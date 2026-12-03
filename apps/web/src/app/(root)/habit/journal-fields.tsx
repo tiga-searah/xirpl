@@ -382,12 +382,9 @@ export function JournalFields({
 }) {
   const copy = attendanceCopy(selected);
   const checkedAt = checkinAt(check);
-  // Only today follows the clock; a retro bonus day can be filled any time.
-  const gate = editable
-    ? fmtDate(selected) === fmtDate(now)
-      ? attendanceWindow(now)
-      : 'open'
-    : 'closed';
+  // Attendance is measured for the current day only, so it always follows the clock.
+  const isToday = fmtDate(selected) === fmtDate(now);
+  const gate = editable && isToday ? attendanceWindow(now) : 'closed';
 
   return (
     <>
@@ -474,7 +471,9 @@ export function JournalFields({
           variant="special"
           size="lg"
           pointer
-          disabled={!editable || !!checkedAt || gate === 'closed' || busy}
+          disabled={
+            !editable || !isToday || !!checkedAt || gate === 'closed' || busy
+          }
           className="w-full border-[var(--brand-primary-deep)] sm:w-auto sm:min-w-48"
           onClick={checkIn}
         >
@@ -484,13 +483,20 @@ export function JournalFields({
             </>
           ) : !editable ? (
             'Tidak tercatat'
+          ) : !isToday ? (
+            'Hanya untuk hari ini'
           ) : gate === 'closed' ? (
             'Absensi belum dibuka'
           ) : (
             copy.action
           )}
         </Button>
-        {!checkedAt && editable && (
+        {!checkedAt && !isToday && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {copy.title} hanya bisa dicatat pada hari itu sendiri.
+          </p>
+        )}
+        {!checkedAt && isToday && editable && (
           <p className="mt-2 text-xs text-muted-foreground">
             {gate === 'closed'
               ? 'Absensi dibuka pukul 06:00.'

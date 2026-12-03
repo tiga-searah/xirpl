@@ -333,23 +333,19 @@ export default function HabitJournal() {
     }
   };
 
-  // Check in via the check-in endpoint, not through the journal. Bonus-month
-  // past days may be filled late, so the selected date travels with the request.
+  // Check in today via the check-in endpoint, not through the journal.
+  // Attendance measures that day only, so it never accepts a past date.
   const checkIn = async () => {
     const clicked = new Date();
-    const retro = date !== todayStr;
-    if (!retro && attendanceWindow(clicked) === 'closed') {
+    if (attendanceWindow(clicked) === 'closed') {
       setNow(clicked);
       setError('Absensi baru dibuka pukul 06:00.');
       return;
     }
 
-    const type = checkinType(retro ? selected : clicked);
+    const type = checkinType(clicked);
     setBusy(true);
-    const { error: failed } = await api.checkins['check-in'].post({
-      type,
-      ...(retro && { date }),
-    });
+    const { error: failed } = await api.checkins['check-in'].post({ type });
     setBusy(false);
     if (failed) {
       setError('Gagal mencatat kehadiran. Coba lagi.');
@@ -361,7 +357,7 @@ export default function HabitJournal() {
       date,
       is_checked: true,
       type,
-      checked_in_at: retro ? new Date(`${date}T00:00:00+07:00`) : clicked,
+      checked_in_at: clicked,
       checked_out_at: null,
     });
     setVersion((v) => v + 1);

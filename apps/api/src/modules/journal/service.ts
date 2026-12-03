@@ -1,8 +1,11 @@
 import { toDateStr, wibHour } from '@be/lib/utils';
 import { checkinsTable, db, habitJournalsTable } from '@xirpl/db';
 import {
+  applyMonthBonus,
+  capPercent,
   computeDayScore,
-  getEditableJournalDates,
+  isBonusMonth,
+  isEditableJournalDate,
   MODULE_MAX,
 } from '@xirpl/shared';
 import { and, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
@@ -65,6 +68,14 @@ const elapsedDays = (month: string) => {
     : full;
 };
 
+/** Days the monthly target is measured against: all of November, else elapsed. */
+const targetDays = (month: string) => {
+  const [y = 0, m = 0] = month.split('-').map(Number);
+  const full = new Date(y, m, 0).getDate();
+  // Bonus month: every day is open, so the 30 x 100 max is fixed up front.
+  return isBonusMonth(month) ? full : elapsedDays(month);
+};
+
 /**
  * One student's month totals: per-day score (0-100), module counts, perfect
  * days and late check-ins.
@@ -112,17 +123,18 @@ const monthlySummary = (
     days.push({ date, score });
   }
   const n = cap || 1;
+  const total = applyMonthBonus(sum, month);
   return {
     days,
-    score: cap ? Math.round(sum / n) : 0,
-    total_score: sum,
+    // Per-day rate stays 0-100 even though the bonus can push points past max.
+    score: cap ? capPercent(total / n) : 0,
+    total_score: total,
     counts,
     moduleDays,
     perfect,
     late,
     checkinCount,
     avg: (v: number) => Math.round(v / n),
-    pct: (v: number) => Math.round((v / n) * 100),
   };
 };
 
@@ -169,8 +181,7 @@ export const Journal = {
   async upsert(userId: string, body: JournalModel['upsertBody']) {
     const { sport_duration, date: requestedDate, ...rest } = body;
     const targetDate = requestedDate ?? toDateStr();
-    const editableDates = getEditableJournalDates(new Date());
-    if (!editableDates.includes(targetDate)) {
+    if (!isEditableJournalDate(targetDate, new Date())) {
       return { ok: false as const, reason: 'locked' as const };
     }
 
@@ -263,23 +274,32 @@ export const Journal = {
     }
 
     const n = scores.length || 1;
-    const totalScore = scores.reduce((a, s) => a + s.score, 0);
+    const totalScore = applyMonthBonus(
+      scores.reduce((a, s) => a + s.score, 0),
+      month,
+    );
 
     return {
       month,
       rate: Math.round(
         (scores.filter((s) => s.score === 100).length / n) * 100,
       ),
-      average_score: Math.round(totalScore / n),
+      // Daily average follows the bonus total, but never reads above 100%.
+      average_score: capPercent(totalScore / n),
       total_score: totalScore,
       average_score_each: {
-        checkins: Math.round(moduleTotals.checkins / n),
-        prays: Math.round(moduleTotals.prays / n),
-        sports: Math.round(moduleTotals.sports / n),
-        studies: Math.round(moduleTotals.studies / n),
+        checkins: capPercent(moduleTotals.checkins / n),
+        prays: capPercent(moduleTotals.prays / n),
+        sports: capPercent(moduleTotals.sports / n),
+        studies: capPercent(moduleTotals.studies / n),
       },
-      total_score_each: moduleTotals,
-      elapsed_days: elapsedDays(month),
+      total_score_each: {
+        checkins: applyMonthBonus(moduleTotals.checkins, month),
+        prays: applyMonthBonus(moduleTotals.prays, month),
+        sports: applyMonthBonus(moduleTotals.sports, month),
+        studies: applyMonthBonus(moduleTotals.studies, month),
+      },
+      elapsed_days: targetDays(month),
       scores,
     };
   },
@@ -417,9 +437,14 @@ export const Journal = {
         sports: mean((s) => s.avg(s.counts.sports)),
         studies: mean((s) => s.avg(s.counts.studies)),
       },
-      total_score_each: classTotals,
+      total_score_each: {
+        checkins: applyMonthBonus(classTotals.checkins, month),
+        prays: applyMonthBonus(classTotals.prays, month),
+        sports: applyMonthBonus(classTotals.sports, month),
+        studies: applyMonthBonus(classTotals.studies, month),
+      },
       student_count: stats.length,
-      elapsed_days: elapsedDays(month),
+      elapsed_days: targetDays(month),
       scores,
       score_distribution: distribution,
       completed_days: count((s) => s.perfect),
@@ -483,11 +508,16 @@ export const Journal = {
           sports: m.avg(m.counts.sports),
           studies: m.avg(m.counts.studies),
         },
-        total_score_each: m.counts,
+        total_score_each: {
+          checkins: applyMonthBonus(m.counts.checkins, month),
+          prays: applyMonthBonus(m.counts.prays, month),
+          sports: applyMonthBonus(m.counts.sports, month),
+          studies: applyMonthBonus(m.counts.studies, month),
+        },
       };
     });
 
-    return { month, elapsed_days: elapsedDays(month), students };
+    return { month, elapsed_days: targetDays(month), students };
   },
 
   /**
@@ -576,7 +606,7 @@ export const Journal = {
       return { student: s, summary: m, streak: streakFrom(done) };
     });
 
-    const days = elapsedDays(month);
+    const days = targetDays(month);
     const n = rows.length || 1;
     /** Class mean of a per-student value. */
     const mean = (f: (r: (typeof rows)[number]) => number) =>

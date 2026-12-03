@@ -32,16 +32,24 @@ const toCheck = (row: typeof checkinsTable.$inferSelect) => ({
 });
 
 export const Checkins = {
-  /** Check in for today. Returns the check row, or null if already checked in. */
-  async checkIn(userId: string, type: 'school' | 'morning') {
-    const date = toDateStr(new Date());
+  /**
+   * Check in. `date` is for retroactive fills; the caller validates it. A retro
+   * day is stamped at its own 00:00 WIB so filling late never costs points.
+   */
+  async checkIn(
+    userId: string,
+    type: 'school' | 'morning',
+    date = toDateStr(new Date()),
+  ) {
+    const today = toDateStr(new Date());
     const [row] = await db
       .insert(checkinsTable)
       .values({
         user_id: userId,
         date,
         type,
-        checked_in_at: new Date(),
+        checked_in_at:
+          date === today ? new Date() : new Date(`${date}T00:00:00+07:00`),
       })
       .onConflictDoNothing()
       .returning();

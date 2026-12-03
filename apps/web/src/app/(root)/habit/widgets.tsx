@@ -239,7 +239,7 @@ export function HabitStats({
               Total poin bulan ini
               <InfoHint
                 label="Total poin bulan ini"
-                text="Total akumulasi seluruh poin yang kamu kumpulkan di bulan ini. Maksimal 100 poin per hari."
+                text="Total akumulasi seluruh poin yang kamu kumpulkan di bulan ini. Maksimal 100 poin per hari. Di November semua poin dikali 1,5, jadi totalnya bisa melewati batas 30 hari x 100."
               />
             </p>
           </div>
@@ -349,7 +349,9 @@ export function HabitStats({
                   ? recap.total_score_each[mod.api]
                   : Math.round((stats[mod.key] ?? 0) * days);
               const pct =
-                target > 0 ? Math.round((collected / target) * 100) : 0;
+                target > 0
+                  ? Math.min(100, Math.round((collected / target) * 100))
+                  : 0;
               return (
                 <div key={mod.key} className="flex items-center gap-2">
                   <span

@@ -24,6 +24,7 @@ import {
   attendanceWindow,
   type Check,
   checkinAt,
+  fmtDate,
   fmtTime,
   IBADAH,
   isLateCheck,
@@ -381,7 +382,12 @@ export function JournalFields({
 }) {
   const copy = attendanceCopy(selected);
   const checkedAt = checkinAt(check);
-  const gate = attendanceWindow(now);
+  // Only today follows the clock; a retro bonus day can be filled any time.
+  const gate = editable
+    ? fmtDate(selected) === fmtDate(now)
+      ? attendanceWindow(now)
+      : 'open'
+    : 'closed';
 
   return (
     <>

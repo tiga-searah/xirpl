@@ -27,6 +27,30 @@ export function getWibMinuteOfDay(d: Date | string): number {
 }
 export const GRACE_HOUR = 3; // 03:00 AM WIB
 
+/** November 2026 bonus: every day stays open and earned points count 1.5x. */
+export const BONUS_MONTH = '2026-11';
+export const BONUS_MULTIPLIER = 1.5;
+
+/** `YYYY-MM` (or a full date) -> is this the bonus month? */
+export const isBonusMonth = (month: string) =>
+  month.slice(0, 7) === BONUS_MONTH;
+
+/** Earned points with the bonus multiplier; the 30 x 100 max never moves. */
+export const applyMonthBonus = (points: number, month: string) =>
+  isBonusMonth(month) ? Math.round(points * BONUS_MULTIPLIER) : points;
+
+/** Any percentage shown to a student or teacher: rounded and clamped to 100. */
+export const capPercent = (value: number) =>
+  Math.min(100, Math.max(0, Math.round(value)));
+
+/** Any elapsed day of the bonus month is editable; other dates follow the grace window. */
+export const isEditableJournalDate = (date: string, now: Date = new Date()) => {
+  const allowed = getEditableJournalDates(now);
+  if (allowed.includes(date)) return true;
+  // Bonus month: no deadline, but a day that has not happened yet stays locked.
+  return isBonusMonth(date) && date <= allowed[0]!;
+};
+
 export function getEditableJournalDates(now: Date = new Date()): string[] {
   const wibTime = now.getTime() + TZ_OFFSET * 60_000;
   const todayStr = new Date(wibTime).toISOString().slice(0, 10);

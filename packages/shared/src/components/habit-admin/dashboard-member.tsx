@@ -105,7 +105,9 @@ export function MemberTable({
                     ? r.moduleTotals[mod.key]
                     : Math.round((r.modules[mod.key] ?? 0) * days);
                 const pct =
-                  target > 0 ? Math.round((collected / target) * 100) : 0;
+                  target > 0
+                    ? Math.min(100, Math.round((collected / target) * 100))
+                    : 0;
                 return (
                   <td
                     key={mod.key}
@@ -346,7 +348,9 @@ export function MemberDetail({
                     ? row.moduleTotals[mod.key]
                     : Math.round((row.modules[mod.key] ?? 0) * days);
                 const pct =
-                  target > 0 ? Math.round((collected / target) * 100) : 0;
+                  target > 0
+                    ? Math.min(100, Math.round((collected / target) * 100))
+                    : 0;
                 return (
                   <div key={mod.key} className="flex items-center gap-2">
                     <span

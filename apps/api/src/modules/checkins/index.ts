@@ -1,5 +1,6 @@
 import Elysia from 'elysia';
 import { toDateStr } from '@be/lib/utils';
+import { isEditableJournalDate } from '@xirpl/shared';
 import { requireAuth } from '../auth/middleware';
 import { CheckinsModel } from './model';
 import { Checkins } from './service';
@@ -10,7 +11,15 @@ export const checkins = new Elysia({ prefix: '/checkins', tags: ['Checkins'] })
   .post(
     '/check-in',
     async ({ auth, body, status }) => {
-      const data = await Checkins.checkIn(auth.user.id, body.type);
+      const date = body.date ?? toDateStr();
+      // Retroactive check-ins exist only for the bonus month's elapsed days.
+      if (body.date && !isEditableJournalDate(date)) {
+        return status(403, {
+          success: false,
+          message: 'Check-in for this date is locked',
+        });
+      }
+      const data = await Checkins.checkIn(auth.user.id, body.type, date);
       if (!data)
         return status(409, {
           success: false,
@@ -31,6 +40,7 @@ export const checkins = new Elysia({ prefix: '/checkins', tags: ['Checkins'] })
       body: CheckinsModel.checkInBody,
       response: {
         200: CheckinsModel.checkInResponse,
+        403: CheckinsModel.checkInLocked,
         409: CheckinsModel.checkInAlready,
       },
     },

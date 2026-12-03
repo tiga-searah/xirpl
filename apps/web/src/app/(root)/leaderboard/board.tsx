@@ -6,6 +6,7 @@ import { useUser } from '@fe/hooks/use-user';
 import api, { fileUrl } from '@fe/lib/api';
 import { getDayTheme } from '@fe/lib/day-theme';
 import { cn } from '@fe/lib/utils';
+import { isBonusMonth } from '@xirpl/shared';
 import XiRplMascot from '@xirpl/shared/components/mascot';
 import { Button } from '@xirpl/shared/components/ui/button';
 import { Skeleton } from '@xirpl/shared/components/ui/skeleton';
@@ -375,6 +376,8 @@ export default function LeaderboardBoard() {
               Peringkat teman sekelas dari poin bulan terpilih: tiap modul yang
               selesai bernilai 25 poin per hari, jadi hari sempurna bernilai 100
               poin.
+              {isBonusMonth(fmtMonth(month)) &&
+                ' November spesial: semua tanggal terbuka dan total poin dikali 1,5.'}
             </p>
           </div>
 

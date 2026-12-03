@@ -240,7 +240,8 @@ export function ModuleBars({
       totals?.[m.key] !== undefined
         ? totals[m.key]
         : Math.round((stats[m.key] ?? 0) * effectiveDays * effectiveStudents);
-    const pct = target > 0 ? Math.round((collected / target) * 100) : 0;
+    const pct =
+      target > 0 ? Math.min(100, Math.round((collected / target) * 100)) : 0;
     return {
       label: m.label,
       value: collected,

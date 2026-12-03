@@ -2,15 +2,24 @@
 
 import { useUser } from '@fe/hooks/use-user';
 import api, { API_URL } from '@fe/lib/api';
-import { getEditableJournalDates } from '@xirpl/shared';
+import {
+  getEditableJournalDates,
+  isBonusMonth,
+  isEditableJournalDate,
+} from '@xirpl/shared';
 import { HabitScoreNotice } from '@xirpl/shared/components/habit-score-notice';
-import { ClockIcon, LockIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
+import {
+  ClockIcon,
+  LockIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from 'lucide-react';
 import { AnimatePresence, motion as m, useReducedMotion } from 'motion/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isAdminRole } from '../../../../data/habit-admin';
 import {
-  attendanceCopy,
   attendanceWindow,
   type Check,
   type CheckinRecap,
@@ -161,6 +170,8 @@ export default function HabitJournal() {
   const today = useMemo(() => new Date(), []);
   const todayStr = fmtDate(today);
   const defaultDate = useMemo(() => {
+    // Bonus month: open on today, and every past day of it stays fillable.
+    if (isBonusMonth(fmtDate(new Date()))) return fmtDate(new Date());
     const allowed = getEditableJournalDates(new Date());
     return allowed.length > 1 ? allowed[1]! : allowed[0]!;
   }, []);
@@ -168,9 +179,8 @@ export default function HabitJournal() {
     parseDate(params.get('date')) ?? parseDate(defaultDate) ?? today,
   );
   const selected = parseDate(date) ?? today;
-  const allowedDates = useMemo(() => getEditableJournalDates(now), [now]);
-  const editable = allowedDates.includes(date);
-  const isGraceYesterday = editable && date !== todayStr;
+  const editable = isEditableJournalDate(date, now);
+  const isGraceYesterday = editable && date !== todayStr && !isBonusMonth(date);
 
   // The journal is a private page. Save the original destination so users return
   // to the date they had open after logging in.
@@ -260,10 +270,10 @@ export default function HabitJournal() {
   const setDate = (d: Date) =>
     router.replace(`${pathname}?date=${fmtDate(d)}`, { scroll: false });
 
-  const gate = attendanceWindow(now);
-  const copy = attendanceCopy(selected);
+  const isToday = date === todayStr;
   const checkedAt = checkinAt(check);
-  const waitingForOpen = editable && !checkedAt && gate === 'closed';
+  const waitingForOpen =
+    isToday && editable && !checkedAt && attendanceWindow(now) === 'closed';
   useEffect(() => {
     if (!waitingForOpen) return;
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -323,18 +333,23 @@ export default function HabitJournal() {
     }
   };
 
-  // Check in today via the check-in endpoint, not through the journal.
+  // Check in via the check-in endpoint, not through the journal. Bonus-month
+  // past days may be filled late, so the selected date travels with the request.
   const checkIn = async () => {
     const clicked = new Date();
-    if (attendanceWindow(clicked) === 'closed') {
+    const retro = date !== todayStr;
+    if (!retro && attendanceWindow(clicked) === 'closed') {
       setNow(clicked);
       setError('Absensi baru dibuka pukul 06:00.');
       return;
     }
 
-    const type = checkinType(clicked);
+    const type = checkinType(retro ? selected : clicked);
     setBusy(true);
-    const { error: failed } = await api.checkins['check-in'].post({ type });
+    const { error: failed } = await api.checkins['check-in'].post({
+      type,
+      ...(retro && { date }),
+    });
     setBusy(false);
     if (failed) {
       setError('Gagal mencatat kehadiran. Coba lagi.');
@@ -346,7 +361,7 @@ export default function HabitJournal() {
       date,
       is_checked: true,
       type,
-      checked_in_at: clicked,
+      checked_in_at: retro ? new Date(`${date}T00:00:00+07:00`) : clicked,
       checked_out_at: null,
     });
     setVersion((v) => v + 1);
@@ -470,6 +485,14 @@ export default function HabitJournal() {
                 >
                   Ke hari ini
                 </button>
+              </p>
+            )}
+
+            {isBonusMonth(date) && (
+              <p className="mb-6 flex items-center gap-2 rounded-xl border border-violet-300/80 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-800 dark:border-violet-500/30 dark:bg-violet-950/40 dark:text-violet-200">
+                <SparklesIcon className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+                Bulan spesial: semua tanggal November terbuka, dan total poin
+                bulan ini dihitung 1,5x.
               </p>
             )}
 

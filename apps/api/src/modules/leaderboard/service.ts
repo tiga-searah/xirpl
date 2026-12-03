@@ -1,6 +1,6 @@
 import { toDateStr, wibHour } from '@be/lib/utils';
 import { checkinsTable, db, habitJournalsTable } from '@xirpl/db';
-import { computeDayScore } from '@xirpl/shared';
+import { applyMonthBonus, computeDayScore, isBonusMonth } from '@xirpl/shared';
 import { and, between, gte, inArray } from 'drizzle-orm';
 import { User } from '../user/service';
 
@@ -27,12 +27,14 @@ const monthBounds = (month: string) => {
   };
 };
 
-/** Days of `month` that have already happened (today inclusive). */
+/** Days of `month` that count toward the target: the whole bonus month, else elapsed. */
 const elapsedDays = (month: string) => {
-  const today = toDateStr();
-  if (month > today.slice(0, 7)) return 0;
   const [y = 0, m = 0] = month.split('-').map(Number);
   const full = new Date(y, m, 0).getDate();
+  // Bonus month: every day is open, so the target stays the full 30 x 100.
+  if (isBonusMonth(month)) return full;
+  const today = toDateStr();
+  if (month > today.slice(0, 7)) return 0;
   return month === today.slice(0, 7)
     ? Math.min(full, Number(today.slice(8, 10)))
     : full;
@@ -137,6 +139,7 @@ export const Leaderboard = {
         const sScore = computeDayScore(journals.get(date), checkins.get(date));
         points += sScore.total;
       }
+      points = applyMonthBonus(points, month);
 
       // Same semantics as Checkins.getStreak: consecutive on-time days ending
       // at the most recent on-time check-in.

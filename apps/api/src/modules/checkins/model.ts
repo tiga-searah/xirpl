@@ -23,11 +23,9 @@ export const CheckinsModel = {
 
   checkInBody: t.Object({
     type: enums.type,
-    date: t.Optional(t.String({ format: 'date' })),
   }),
   checkInResponse: r.Success('Check in successful'),
   checkInAlready: r.Failed('Already checked in'),
-  checkInLocked: r.Failed('Check-in for this date is locked'),
 
   checkOutResponse: r.Success('Check out successful'),
   checkOutNotCheckedIn: r.Failed('Not checked in yet'),

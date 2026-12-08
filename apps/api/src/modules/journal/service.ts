@@ -98,12 +98,15 @@ const monthlySummary = (
   let late = 0;
   let checkinCount = 0;
   let sum = 0;
+  let displaySum = 0;
   for (let d = 1; d <= cap; d++) {
     const date = `${month}-${String(d).padStart(2, '0')}`;
     const j = journals.get(date);
     const c = checkins.get(date);
     const s = computeDayScore(j, c);
     const score = s.total;
+    // Charted day score: same 1.5x bonus as the month total, capped at 100.
+    const display = capPercent(applyMonthBonus(score, month));
 
     for (const k of MODULE_KEYS) {
       counts[k] += s[k];
@@ -115,19 +118,20 @@ const monthlySummary = (
       }
     }
     sum += score;
-    if (score === 100) perfect++;
+    displaySum += display;
+    if (display === 100) perfect++;
     if (c?.checked_in_at) {
       checkinCount++;
       if (isLate(c.checked_in_at, c.type)) late++;
     }
-    days.push({ date, score });
+    days.push({ date, score: display });
   }
   const n = cap || 1;
   const total = applyMonthBonus(sum, month);
   return {
     days,
-    // Per-day rate stays 0-100 even though the bonus can push points past max.
-    score: cap ? capPercent(total / n) : 0,
+    // Average of the boosted daily chart values, so chart and rate agree.
+    score: cap ? capPercent(displaySum / n) : 0,
     total_score: total,
     counts,
     moduleDays,
@@ -258,15 +262,18 @@ export const Journal = {
 
     const scores: { date: string; score: number }[] = [];
     const moduleTotals = { checkins: 0, prays: 0, sports: 0, studies: 0 };
+    let rawSum = 0;
+    let displaySum = 0;
     for (let d = 1; d <= elapsedDays(month); d++) {
       const date = `${month}-${String(d).padStart(2, '0')}`;
       const j = journalByDate.get(date);
       const c = checkinByDate.get(date);
       const s = computeDayScore(j, c);
-      scores.push({
-        date,
-        score: s.total,
-      });
+      // Same 1.5x bonus as the month total, capped at 100 per day.
+      const display = capPercent(applyMonthBonus(s.total, month));
+      scores.push({ date, score: display });
+      rawSum += s.total;
+      displaySum += display;
       moduleTotals.checkins += s.checkins;
       moduleTotals.prays += s.prays;
       moduleTotals.sports += s.sports;
@@ -274,19 +281,15 @@ export const Journal = {
     }
 
     const n = scores.length || 1;
-    const totalScore = applyMonthBonus(
-      scores.reduce((a, s) => a + s.score, 0),
-      month,
-    );
 
     return {
       month,
       rate: Math.round(
         (scores.filter((s) => s.score === 100).length / n) * 100,
       ),
-      // Daily average follows the bonus total, but never reads above 100%.
-      average_score: capPercent(totalScore / n),
-      total_score: totalScore,
+      // Average of the charted days, so the trend never contradicts the rate.
+      average_score: capPercent(displaySum / n),
+      total_score: applyMonthBonus(rawSum, month),
       average_score_each: {
         checkins: capPercent(moduleTotals.checkins / n),
         prays: capPercent(moduleTotals.prays / n),

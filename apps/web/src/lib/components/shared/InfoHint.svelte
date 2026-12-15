@@ -17,7 +17,7 @@ let {
 let open = $state(false);
 </script>
 
-<Tooltip bind:open>
+<Tooltip bind:open disableCloseOnTriggerClick>
   <TooltipTrigger>
     {#snippet child({ props })}
       <button

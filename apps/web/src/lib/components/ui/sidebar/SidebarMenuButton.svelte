@@ -37,7 +37,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '#lib/components/ui/tooltip/index.ts';
-import { cn } from '#lib/utils.ts';
+import { cn, mergeProps } from '#lib/utils.ts';
 import { useSidebar } from './context.svelte.ts';
 
 let {
@@ -71,7 +71,7 @@ const buttonProps = $derived({
 </script>
 
 {#snippet buttonNode(extraProps: Record<string, unknown> = {})}
-  {@const merged = { ...buttonProps, ...extraProps }}
+  {@const merged = mergeProps(buttonProps, extraProps)}
   {#if child}
     {@render child({ props: merged })}
   {:else}

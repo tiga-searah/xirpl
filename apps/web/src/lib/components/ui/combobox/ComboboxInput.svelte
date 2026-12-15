@@ -3,22 +3,60 @@ import { ChevronDownIcon, XIcon } from '@lucide/svelte';
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';
+import { getComboboxContext } from './context.svelte.ts';
 
 let {
   ref = $bindable(null),
   class: className,
+  value = undefined,
   disabled = false,
   showTrigger = true,
   showClear = false,
   onClear,
+  oninput,
   children,
   ...restProps
 }: Omit<ComboboxPrimitive.InputProps, 'children'> & {
+  value?: string;
   showTrigger?: boolean;
   showClear?: boolean;
   onClear?: () => void;
   children?: Snippet;
 } = $props();
+
+const ctx = getComboboxContext();
+let localValue = $state('');
+
+$effect(() => {
+  const external = value ?? ctx?.inputText;
+  if (external !== undefined) {
+    localValue = external;
+  }
+});
+
+const hasValue = $derived((value ?? localValue).length > 0);
+
+function handleInput(
+  event: Event & { currentTarget: EventTarget & HTMLInputElement },
+) {
+  const next = event.currentTarget.value;
+  localValue = next;
+  ctx?.setInputText(next);
+  oninput?.(event);
+}
+
+function handleClear() {
+  localValue = '';
+  if (ref) {
+    if (ref instanceof HTMLInputElement) {
+      ref.value = '';
+    }
+    ref.dispatchEvent(new Event('input', { bubbles: true }));
+    ref.focus();
+  }
+  ctx?.clear();
+  onClear?.();
+}
 </script>
 
 <div
@@ -32,6 +70,7 @@ let {
   <ComboboxPrimitive.Input
     bind:ref
     {disabled}
+    oninput={handleInput}
     data-slot="input-group-control"
     class="h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-base font-medium text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
     {...restProps}
@@ -40,13 +79,13 @@ let {
     data-slot="input-group-addon"
     class="flex shrink-0 items-center gap-0.5 pr-1.5"
   >
-    {#if showClear}
+    {#if showClear && hasValue}
       <button
         type="button"
         data-slot="combobox-clear"
         aria-label="Hapus pilihan"
         {disabled}
-        onclick={() => onClear?.()}
+        onclick={handleClear}
         class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
       >
         <XIcon class="size-3.5" />

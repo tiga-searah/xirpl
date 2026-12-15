@@ -213,13 +213,17 @@ async function toggle() {
       <div class="flex items-start gap-3">
         <Checkbox
           id="habit-reminder"
-          checked={settings?.enabled ?? false}
+          bind:checked={
+            () => settings?.enabled ?? false,
+            () => {
+              void toggle();
+            }
+          }
           disabled={pending ||
             !supported ||
             !settings ||
             (!settings.enabled &&
               (!settings.publicKey || permission === 'denied'))}
-          onCheckedChange={() => void toggle()}
           aria-describedby="habit-reminder-description habit-reminder-status"
           aria-busy={pending}
         />

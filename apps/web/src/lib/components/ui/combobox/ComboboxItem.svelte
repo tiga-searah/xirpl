@@ -3,6 +3,7 @@ import { CheckIcon } from '@lucide/svelte';
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';
+import { getComboboxContext } from './context.svelte.ts';
 
 let {
   ref = $bindable(null),
@@ -12,6 +13,13 @@ let {
 }: Omit<ComboboxPrimitive.ItemProps, 'children'> & {
   children?: Snippet;
 } = $props();
+
+const ctx = getComboboxContext();
+
+$effect(() => {
+  if (!ctx) return;
+  return ctx.registerItem();
+});
 </script>
 
 <ComboboxPrimitive.Item

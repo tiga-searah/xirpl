@@ -441,12 +441,24 @@ html.dark[data-day-theme="yellow"] {
   --sidebar-ring: #facc15;
 }
 
-/* Scoped admin palette overrides (green instead of web blue; yellow day theme preserved). */
-html[data-app-theme="admin"] {
+/* Scoped admin palette overrides (green instead of web blue; Tuesday green day theme ignored, yellow day theme preserved). */
+html[data-app-theme="admin"],
+html[data-app-theme="admin"][data-day-theme="green"] {
   color-scheme: light;
   --duo-shade: rgb(10 37 64 / 0.15);
   --brand-primary: #43a047;
+  --brand-primary-deep: #2e7d32;
+  --brand-primary-shadow: #1b5e20;
+  --brand-primary-fg: #ffffff;
+  --brand-ink: #43a047;
   --brand-pastel: #bfdfff;
+  --banner-pill-bg: #ffc93c;
+  --banner-pill-fg: #0a2540;
+  --banner-highlight: #ffc93c;
+  --banner-bg: #43a047;
+  --banner-border: #2e7d32;
+  --banner-fg: #ffffff;
+  --banner-shadow-plate: #1b5e20;
   --background: #fffdf7;
   --foreground: #0a2540;
   --card: #ffffff;
@@ -484,11 +496,23 @@ html[data-app-theme="admin"] {
   --grid-border: oklch(0.87 0.01 258);
 }
 
-html.dark[data-app-theme="admin"] {
+html.dark[data-app-theme="admin"],
+html.dark[data-app-theme="admin"][data-day-theme="green"] {
   color-scheme: dark;
   --duo-shade: rgb(0 0 0 / 0.55);
   --brand-primary: #43a047;
+  --brand-primary-deep: #2e7d32;
+  --brand-primary-shadow: #1b5e20;
+  --brand-primary-fg: #ffffff;
+  --brand-ink: #43a047;
   --brand-pastel: #bfdfff;
+  --banner-pill-bg: #ffc93c;
+  --banner-pill-fg: #0a2540;
+  --banner-highlight: #ffc93c;
+  --banner-bg: #43a047;
+  --banner-border: #2e7d32;
+  --banner-fg: #ffffff;
+  --banner-shadow-plate: #1b5e20;
   --background: #121413;
   --foreground: #f0f1f0;
   --card: #1a1c1b;
@@ -527,6 +551,19 @@ html.dark[data-app-theme="admin"] {
 }
 
 html[data-app-theme="admin"][data-day-theme="yellow"] {
+  --brand-primary: #43a047;
+  --brand-primary-deep: #2e7d32;
+  --brand-primary-shadow: #1b5e20;
+  --brand-primary-fg: #ffffff;
+  --brand-ink: #43a047;
+  --brand-pastel: #bfdfff;
+  --banner-pill-bg: #ffc93c;
+  --banner-pill-fg: #0a2540;
+  --banner-highlight: #ffc93c;
+  --banner-bg: #43a047;
+  --banner-border: #2e7d32;
+  --banner-fg: #ffffff;
+  --banner-shadow-plate: #1b5e20;
   --background: #fffef5;
   --secondary: #fef9c3;
   --muted: #fef9c3;
@@ -547,6 +584,19 @@ html[data-app-theme="admin"][data-day-theme="yellow"] {
 }
 
 html.dark[data-app-theme="admin"][data-day-theme="yellow"] {
+  --brand-primary: #43a047;
+  --brand-primary-deep: #2e7d32;
+  --brand-primary-shadow: #1b5e20;
+  --brand-primary-fg: #ffffff;
+  --brand-ink: #43a047;
+  --brand-pastel: #bfdfff;
+  --banner-pill-bg: #ffc93c;
+  --banner-pill-fg: #0a2540;
+  --banner-highlight: #ffc93c;
+  --banner-bg: #43a047;
+  --banner-border: #2e7d32;
+  --banner-fg: #ffffff;
+  --banner-shadow-plate: #1b5e20;
   --background: #121316;
   --card: #1a1b20;
   --popover: #1a1b20;

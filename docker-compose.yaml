@@ -78,18 +78,7 @@ services:
     restart: unless-stopped
     pull_policy: always
     environment:
-      NEXT_PUBLIC_API_URL: $API_URL
-    networks:
-      - public_net
-    depends_on:
-      - api
-
-  admin:
-    image: aryareal/admin-xirpl
-    restart: unless-stopped
-    pull_policy: always
-    environment:
-      NEXT_PUBLIC_API_URL: $API_URL
+      PUBLIC_API_URL: $API_URL
     networks:
       - public_net
     depends_on:

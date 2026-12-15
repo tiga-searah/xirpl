@@ -61,32 +61,3 @@ COPY --from=web-build /app/apps/web/package.json ./apps/web/package.json
 COPY --from=web-build /app/apps/web/build ./apps/web/build
 COPY --from=web-build /app/runtime/node_modules ./node_modules
 CMD ["bun", "apps/web/build/index.js"]
-
-# ── admin ───────────────────────────────────────────
-# pruner
-FROM oven/bun AS admin-prune
-WORKDIR /app
-COPY . .
-RUN bunx turbo prune @xirpl/admin --docker --production
-
-# builder
-FROM oven/bun AS admin-build
-WORKDIR /app
-ARG API_URL=https://api-xirpl.tigasearah.my.id
-ARG WEB_URL=https://xirpl.tigasearah.my.id
-ENV NODE_ENV=production
-ENV NEXT_PUBLIC_API_URL=$API_URL NEXT_PUBLIC_WEB_URL=$WEB_URL
-COPY --from=admin-prune /app/out/json .
-RUN bun install --frozen-lockfile
-COPY --from=admin-prune /app/out/full .
-COPY --from=admin-prune /app/tsconfig.json .
-RUN bun run --cwd apps/admin build
-
-# runner
-FROM oven/bun:slim AS admin
-WORKDIR /app
-ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3620
-COPY --from=admin-build /app/apps/admin/.next/standalone .
-COPY --from=admin-build /app/apps/admin/.next/static ./apps/admin/.next/static
-COPY --from=admin-build /app/apps/admin/public ./apps/admin/public
-CMD ["bun", "apps/admin/server.js"]

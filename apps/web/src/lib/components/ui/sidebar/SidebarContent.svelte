@@ -4,15 +4,18 @@ import type { HTMLAttributes } from 'svelte/elements';
 import { cn } from '#lib/utils.ts';
 
 let {
+  ref = $bindable(null),
   class: className,
   children,
   ...restProps
 }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+  ref?: HTMLDivElement | null;
   children?: Snippet;
 } = $props();
 </script>
 
 <div
+  bind:this={ref}
   data-slot="sidebar-content"
   data-sidebar="content"
   class={cn(

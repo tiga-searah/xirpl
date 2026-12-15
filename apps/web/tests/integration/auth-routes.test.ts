@@ -109,6 +109,10 @@ describe('safeTarget callback redirect sanitizer', () => {
     expect(safeTarget('//evil.com', origin)).toBe('/');
     expect(safeTarget('///evil.com', origin)).toBe('/');
     expect(safeTarget('/\\evil.com', origin)).toBe('/');
+    expect(safeTarget('/\t/evil.com', origin)).toBe('/');
+    expect(safeTarget('/\n/evil.com', origin)).toBe('/');
+    expect(safeTarget('/\r/evil.com', origin)).toBe('/');
+    expect(safeTarget('/\0/evil.com', origin)).toBe('/');
     expect(safeTarget('javascript:alert(1)', origin)).toBe('/');
     expect(safeTarget('http://localhost:3600.evil.com/admin', origin)).toBe(
       '/',

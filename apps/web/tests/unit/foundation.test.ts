@@ -21,7 +21,10 @@ describe('SvelteKit 3 workspace foundation', () => {
   });
 
   it('configures SvelteKit 3 plugin, #lib subpath imports, and @fe/@be aliases', () => {
-    const viteConfig = readFileSync(resolve(WEB_ROOT, 'vite.config.ts'), 'utf8');
+    const viteConfig = readFileSync(
+      resolve(WEB_ROOT, 'vite.config.ts'),
+      'utf8',
+    );
     expect(viteConfig).toContain("'@fe':");
     expect(viteConfig).toContain("'@be':");
     expect(viteConfig).toContain('adapter()');

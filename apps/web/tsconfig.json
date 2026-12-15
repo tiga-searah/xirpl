@@ -10,9 +10,5 @@
       "@be/*": ["../api/src/*"]
     }
   },
-  "include": [
-    "src",
-    "vite.config.ts",
-    "tests"
-  ]
+  "include": ["src", "vite.config.ts", "tests", "../api/src/**/*.d.ts"]
 }

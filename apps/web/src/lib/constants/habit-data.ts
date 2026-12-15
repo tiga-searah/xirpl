@@ -9,6 +9,7 @@ import {
   computeStudyScore,
   MODULE_UI_MAX,
 } from '@xirpl/shared';
+
 export {
   computeCheckinScore,
   computeDayScore,

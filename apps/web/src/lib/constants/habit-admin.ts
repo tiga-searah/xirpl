@@ -4,7 +4,7 @@ import type { UserModel } from '@be/modules/user/model';
 
 type Student = UserModel['Student'];
 
-import api, { API_URL } from '@fe/lib/api';
+import api, { API_URL } from '#lib/client/api.ts';
 import {
   type Check,
   dailySeries,
@@ -15,12 +15,16 @@ import {
   type ModuleKey,
   moduleStats,
   totalScore,
-} from './habit-data';
+} from './habit-data.ts';
 
 export type Member = Student;
 export type AdminRole = Extract<
   Member['role'],
   'developer' | 'teacher' | 'homeroom_teacher'
+>;
+export type SidebarAdminRole = Extract<
+  Member['role'],
+  'developer' | 'teacher' | 'homeroom_teacher' | 'leader' | 'vice_leader'
 >;
 
 /** Same as `ADMIN_ROLES` on the server; decides dashboard menu access. */
@@ -30,10 +34,24 @@ export const ADMIN_ROLES = [
   'homeroom_teacher',
 ] as const satisfies readonly AdminRole[];
 
+/** Includes student class leaders for admin sidebar/UI navigation visibility. */
+export const SIDEBAR_ADMIN_ROLES = [
+  'developer',
+  'teacher',
+  'homeroom_teacher',
+  'leader',
+  'vice_leader',
+] as const satisfies readonly SidebarAdminRole[];
+
 export const isAdminRole = (role?: string | null): role is AdminRole =>
   !!role && (ADMIN_ROLES as readonly string[]).includes(role);
 
-/** Recharts paints SVG, so the module palette needs literal colors, not classes. */
+export const isSidebarAdminRole = (
+  role?: string | null,
+): role is SidebarAdminRole =>
+  !!role && (SIDEBAR_ADMIN_ROLES as readonly string[]).includes(role);
+
+/** Recharts/SVG charts need literal colors, not Tailwind classes. */
 export const MODULE_HEX: Record<ModuleKey, string> = {
   ibadah: '#8b5cf6',
   hadir: '#0ea5e9',
@@ -115,6 +133,7 @@ export type MemberRow = {
   totalScore: number;
   modules: Record<ModuleKey, number>;
   moduleTotals?: Record<ModuleKey, number>;
+  elapsedDays?: number;
   late: number;
   absent: number;
   present: number;

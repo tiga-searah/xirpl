@@ -1,4 +1,4 @@
-import type { MascotPose, MascotTool } from '@xirpl/shared/components/mascot';
+import type { MascotPose, MascotTool } from '#lib/types/mascot.ts';
 
 export interface PicketDay {
   day: string;

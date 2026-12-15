@@ -9,6 +9,7 @@ coverage
 
 # output
 .next
+.svelte-kit
 .turbo
 .drizzle
 out

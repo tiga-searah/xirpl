@@ -3,7 +3,13 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "dist/**", "build/**", ".expo/**"]
+      "outputs": [
+        ".next/**",
+        ".svelte-kit/**",
+        "dist/**",
+        "build/**",
+        ".expo/**"
+      ]
     },
     "dev": {
       "cache": false,

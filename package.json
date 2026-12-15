@@ -30,6 +30,7 @@
   "workspaces": [
     "apps/**",
     "!apps/web/.next/**",
+    "!apps/web/.svelte-kit/**",
     "!apps/admin/.next/**",
     "packages/**",
     "services/**"

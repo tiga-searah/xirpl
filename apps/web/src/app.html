@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id" data-scroll-behavior="smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.ico" />
+    <script>
+      (() => {
+        try {
+          const m =
+            localStorage.getItem('mode-watcher-mode') ||
+            localStorage.getItem('theme');
+          const d =
+            m === 'dark' ||
+            ((!m || m === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', d);
+          document.documentElement.style.colorScheme = d ? 'dark' : 'light';
+        } catch {}
+      })();
+    </script>
+    <script>
+      (() => {
+        try {
+          const d = new Date();
+          const m = d.getMonth();
+          const dt = d.getDate();
+          const day = d.getDay();
+          let t = 'default';
+          if (m === 10 && dt === 25) {
+            t = 'yellow';
+          } else if (day === 2) {
+            t = 'green';
+          } else if (day === 5) {
+            t = 'yellow';
+          }
+          document.documentElement.dataset.dayTheme = t;
+        } catch {}
+      })();
+    </script>
+    <script
+      defer
+      src="https://analytics-xirpl.tigasearah.my.id/script.js"
+      data-website-id="297e3767-4ac8-4d41-85e6-1cf8255ae5b9"
+    ></script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

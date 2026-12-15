@@ -184,10 +184,29 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
 
     const report: ParityEntry[] = [];
 
+    const BASELINE_TIME_ISO = '2026-12-15T10:31:32+07:00';
+
     for (const vp of VIEWPORTS) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
       });
+      await context.addInitScript((fixedIso: string) => {
+        const fixedMs = new Date(fixedIso).getTime();
+        const OrigDate = Date;
+        class FixedDate extends OrigDate {
+          constructor(...args: unknown[]) {
+            if (args.length === 0) {
+              super(fixedMs);
+            } else {
+              super(...(args as ConstructorParameters<typeof Date>));
+            }
+          }
+          static now() {
+            return fixedMs;
+          }
+        }
+        window.Date = FixedDate as DateConstructor;
+      }, BASELINE_TIME_ISO);
       await context.addCookies([
         { name: 'access_token', value: 'admin', url: WEB_ORIGIN },
       ]);

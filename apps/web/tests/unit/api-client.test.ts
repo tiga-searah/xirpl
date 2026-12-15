@@ -1,10 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   API_URL,
+  authFetch,
   createApiClient,
+  createAuthFetch,
   type FetchLike,
   fileUrl,
 } from '#lib/client/api.ts';
+import { downloadRecapPdf } from '#lib/constants/habit-admin.ts';
 
 describe('api client', () => {
   it('formats fileUrl for relative filenames and absolute URLs', () => {
@@ -107,5 +110,78 @@ describe('api client', () => {
 
     expect(status).toBe(401);
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('authFetch and downloadRecapPdf', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('createAuthFetch retries once after /auth/refresh on 401', async () => {
+    let attempts = 0;
+    const mockFetch = vi.fn<FetchLike>(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/refresh')) {
+        return new Response(null, { status: 200 });
+      }
+      attempts++;
+      if (attempts === 1) {
+        return new Response(null, { status: 401 });
+      }
+      return new Response('ok', { status: 200 });
+    });
+
+    const fetcher = createAuthFetch('http://api.test', mockFetch);
+    const res = await fetcher('http://api.test/journals/pdf?month=2026-04');
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('ok');
+    expect(attempts).toBe(2);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('downloadRecapPdf uses authFetch to refresh on 401 and retry once', async () => {
+    let pdfCalls = 0;
+    let refreshCalls = 0;
+
+    const mockFetch = vi.fn<FetchLike>(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/refresh')) {
+        refreshCalls++;
+        return new Response(null, { status: 200 });
+      }
+      pdfCalls++;
+      if (pdfCalls === 1) {
+        return new Response(null, { status: 401 });
+      }
+      return new Response(new Blob(['%PDF-1.4']), { status: 200 });
+    });
+
+    const click = vi.fn();
+    const anchor = { href: '', download: '', click };
+    vi.stubGlobal('fetch', mockFetch);
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => anchor),
+    });
+    const createObjectURL = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:recap');
+    const revokeObjectURL = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+
+    // Sanity check: exported authFetch delegates to global fetch
+    expect(typeof authFetch).toBe('function');
+
+    await downloadRecapPdf(new Date(2026, 3, 1));
+
+    expect(refreshCalls).toBe(1);
+    expect(pdfCalls).toBe(2);
+    expect(anchor.download).toBe('journal-recap-2026-04.pdf');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:recap');
   });
 });

@@ -35,6 +35,12 @@
             t = 'yellow';
           }
           document.documentElement.dataset.dayTheme = t;
+          if (
+            location.pathname === '/admin' ||
+            location.pathname.startsWith('/admin/')
+          ) {
+            document.documentElement.dataset.appTheme = 'admin';
+          }
         } catch {}
       })();
     </script>

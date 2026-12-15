@@ -90,7 +90,16 @@ const sharedProps = $derived({
 
 {#if child}
   {@render child({
-    props: { ...sharedProps, ...(href ? { href } : { type, disabled }) },
+    props: {
+      ...sharedProps,
+      ...(href
+        ? {
+            href: disabled ? undefined : href,
+            'aria-disabled': disabled || undefined,
+            tabindex: disabled ? -1 : undefined,
+          }
+        : { type, disabled }),
+    },
   })}
 {:else if href}
   <a

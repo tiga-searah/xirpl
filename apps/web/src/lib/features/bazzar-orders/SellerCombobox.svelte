@@ -16,27 +16,38 @@ let {
   value,
   onChange,
   disabled = false,
+  students: studentsProp,
+  loadingStudents: loadingStudentsProp = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  students?: Student[];
+  loadingStudents?: boolean;
 } = $props();
 
-let students = $state<Student[]>([]);
-let loading = $state(true);
+let fetchedStudents = $state<Student[]>([]);
+let fetchingStudents = $state(false);
 let filterQuery = $state('');
 
+const students = $derived(studentsProp ?? fetchedStudents);
+const loading = $derived(
+  studentsProp === undefined ? fetchingStudents : loadingStudentsProp,
+);
+
 $effect(() => {
+  if (studentsProp !== undefined) return;
   let alive = true;
+  fetchingStudents = true;
   api.users.students
     .get()
     .then(({ data }) => {
-      if (!alive || !data) return;
-      students = data.data;
-      loading = false;
+      if (!alive) return;
+      if (data) fetchedStudents = data.data;
+      fetchingStudents = false;
     })
     .catch(() => {
-      if (alive) loading = false;
+      if (alive) fetchingStudents = false;
     });
   return () => {
     alive = false;

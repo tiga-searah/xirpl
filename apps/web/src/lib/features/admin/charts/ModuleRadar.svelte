@@ -1,4 +1,5 @@
 <script lang="ts">
+import { clientToSvgPoint } from '#lib/components/shared/svg-pointer.ts';
 import type { ModuleKey } from '#lib/constants/habit-data.ts';
 import {
   computeModuleProgress,
@@ -46,12 +47,14 @@ const tooltipStyle = $derived.by(() => {
 });
 
 function updateHover(clientX: number, clientY: number, target: SVGSVGElement) {
-  const rect = target.getBoundingClientRect();
-  hoveredIndex = findNearestRadarAxis(
-    layout,
-    clientX - rect.left,
-    clientY - rect.top,
+  const { x, y } = clientToSvgPoint(
+    clientX,
+    clientY,
+    target.getBoundingClientRect(),
+    layout.width,
+    layout.height,
   );
+  hoveredIndex = findNearestRadarAxis(layout, x, y);
 }
 
 function handlePointerMove(e: PointerEvent & { currentTarget: SVGSVGElement }) {

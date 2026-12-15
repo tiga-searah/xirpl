@@ -1,4 +1,5 @@
 <script lang="ts">
+import { clientToSvgPoint } from '#lib/components/shared/svg-pointer.ts';
 import {
   BUCKET_HEX,
   computeBarChartLayout,
@@ -46,8 +47,14 @@ const tooltipStyle = $derived.by(() => {
 });
 
 function updateHover(clientX: number, target: SVGSVGElement) {
-  const rect = target.getBoundingClientRect();
-  hoveredIndex = findBarIndexAtX(layout.bars, clientX - rect.left);
+  const { x } = clientToSvgPoint(
+    clientX,
+    0,
+    target.getBoundingClientRect(),
+    layout.width,
+    layout.height,
+  );
+  hoveredIndex = findBarIndexAtX(layout.bars, x);
 }
 
 function handlePointerMove(e: PointerEvent & { currentTarget: SVGSVGElement }) {

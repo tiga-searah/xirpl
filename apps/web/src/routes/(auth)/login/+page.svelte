@@ -46,7 +46,7 @@ function handleLogin() {
       onclick={handleLogin}
     >
       <Avatar class="size-5">
-        <AvatarImage src="/images/google_icon.webp" />
+        <AvatarImage src="/images/google_icon.webp" alt="" />
       </Avatar>
       <p>Lanjutkan dengan Google</p>
     </Button>

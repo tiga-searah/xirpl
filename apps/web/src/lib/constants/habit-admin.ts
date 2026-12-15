@@ -4,7 +4,7 @@ import type { UserModel } from '@be/modules/user/model';
 
 type Student = UserModel['Student'];
 
-import api, { API_URL } from '#lib/client/api.ts';
+import api, { API_URL, authFetch } from '#lib/client/api.ts';
 import {
   type Check,
   dailySeries,
@@ -87,9 +87,12 @@ export async function fetchMembers(): Promise<Member[]> {
 
 /** Downloads the class recap PDF from GET /journals/pdf for the given month. */
 export async function downloadRecapPdf(month: Date) {
-  const res = await fetch(`${API_URL}/journals/pdf?month=${fmtMonth(month)}`, {
-    credentials: 'include',
-  });
+  const res = await authFetch(
+    `${API_URL}/journals/pdf?month=${fmtMonth(month)}`,
+    {
+      credentials: 'include',
+    },
+  );
   if (!res.ok) throw new Error(`PDF export failed (${res.status})`);
   const blob = await res.blob();
   const a = document.createElement('a');

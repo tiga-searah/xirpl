@@ -1,4 +1,5 @@
 <script lang="ts">
+import { clientToSvgPoint } from './svg-pointer.ts';
 import {
   computeTrendLayout,
   findNearestPointIndex,
@@ -49,9 +50,14 @@ const tooltipStyle = $derived.by(() => {
 
 function updateHoverFromClientX(clientX: number, target: SVGSVGElement) {
   if (!layout) return;
-  const rect = target.getBoundingClientRect();
-  const localX = clientX - rect.left;
-  hoveredIndex = findNearestPointIndex(layout.points, localX);
+  const { x } = clientToSvgPoint(
+    clientX,
+    0,
+    target.getBoundingClientRect(),
+    layout.width,
+    layout.height,
+  );
+  hoveredIndex = findNearestPointIndex(layout.points, x);
 }
 
 function handlePointerMove(e: PointerEvent & { currentTarget: SVGSVGElement }) {

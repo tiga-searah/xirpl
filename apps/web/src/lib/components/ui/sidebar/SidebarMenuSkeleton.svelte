@@ -11,7 +11,12 @@ let {
   showIcon?: boolean;
 } = $props();
 
-const width = `${Math.floor(Math.random() * 40) + 50}%`;
+const uid = $props.id();
+let hash = 0;
+for (let i = 0; i < uid.length; i++) {
+  hash = (hash * 31 + uid.charCodeAt(i)) >>> 0;
+}
+const width = `${50 + (hash % 40)}%`;
 </script>
 
 <div

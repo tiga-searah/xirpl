@@ -102,6 +102,7 @@ const canManage = $derived(
 );
 
 let students = $state<Student[]>([]);
+let loadingStudents = $state(true);
 let orders = $state<BazzarOrder[]>([]);
 let loading = $state(true);
 let busy = $state(false);
@@ -123,9 +124,13 @@ $effect(() => {
   api.users.students
     .get()
     .then(({ data }) => {
-      if (alive && data) students = data.data;
+      if (!alive) return;
+      if (data) students = data.data;
+      loadingStudents = false;
     })
-    .catch(() => {});
+    .catch(() => {
+      if (alive) loadingStudents = false;
+    });
   return () => {
     alive = false;
   };
@@ -699,6 +704,8 @@ async function deleteOrder(id: string) {
             <SellerCombobox
               value={form.seller}
               disabled={busy}
+              {students}
+              {loadingStudents}
               onChange={(seller) => (form = { ...form, seller })}
             />
           </div>
@@ -1037,10 +1044,9 @@ async function deleteOrder(id: string) {
           <div class="border-border bg-card flex rounded-xl border-2 p-1">
             {#snippet groupNoneTrigger(props: Record<string, unknown>)}
               <button
-                {...props}
+                {...mergeProps(props, { onclick: () => (groupBy = 'none') })}
                 type="button"
                 aria-pressed={groupBy === 'none'}
-                onclick={() => (groupBy = 'none')}
                 aria-label="Tanpa grup"
                 class={cn(
                   'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
@@ -1060,10 +1066,11 @@ async function deleteOrder(id: string) {
 
             {#snippet groupStudentsTrigger(props: Record<string, unknown>)}
               <button
-                {...props}
+                {...mergeProps(props, {
+                  onclick: () => (groupBy = 'students'),
+                })}
                 type="button"
                 aria-pressed={groupBy === 'students'}
-                onclick={() => (groupBy = 'students')}
                 aria-label="Grup berdasarkan murid"
                 class={cn(
                   'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
@@ -1083,10 +1090,9 @@ async function deleteOrder(id: string) {
 
             {#snippet groupItemTrigger(props: Record<string, unknown>)}
               <button
-                {...props}
+                {...mergeProps(props, { onclick: () => (groupBy = 'item') })}
                 type="button"
                 aria-pressed={groupBy === 'item'}
-                onclick={() => (groupBy = 'item')}
                 aria-label="Grup berdasarkan item"
                 class={cn(
                   'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
@@ -1109,10 +1115,9 @@ async function deleteOrder(id: string) {
           <div class="border-border bg-card flex rounded-xl border-2 p-1">
             {#snippet viewListTrigger(props: Record<string, unknown>)}
               <button
-                {...props}
+                {...mergeProps(props, { onclick: () => (view = 'list') })}
                 type="button"
                 aria-pressed={view === 'list'}
-                onclick={() => (view = 'list')}
                 aria-label="Tampilan grid"
                 class={cn(
                   'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
@@ -1132,10 +1137,9 @@ async function deleteOrder(id: string) {
 
             {#snippet viewTableTrigger(props: Record<string, unknown>)}
               <button
-                {...props}
+                {...mergeProps(props, { onclick: () => (view = 'table') })}
                 type="button"
                 aria-pressed={view === 'table'}
-                onclick={() => (view = 'table')}
                 aria-label="Tampilan tabel"
                 class={cn(
                   'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',

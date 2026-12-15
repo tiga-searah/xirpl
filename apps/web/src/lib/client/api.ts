@@ -10,15 +10,17 @@ export type FetchLike = (
   init?: RequestInit,
 ) => Promise<Response>;
 
-export function createApiClient(
+export function createAuthFetch(
   baseUrl: string = API_URL,
-  customFetch: FetchLike = fetch,
-) {
+  customFetch?: FetchLike,
+): typeof fetch {
+  const doFetch: FetchLike =
+    customFetch ?? ((input, init) => fetch(input, init));
   let refreshing: Promise<boolean> | null = null;
 
   async function refreshAccessToken() {
     if (!refreshing) {
-      refreshing = customFetch(`${baseUrl}/auth/refresh`, {
+      refreshing = doFetch(`${baseUrl}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
       })
@@ -31,8 +33,8 @@ export function createApiClient(
     return refreshing;
   }
 
-  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const res = await customFetch(input, init);
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await doFetch(input, init);
     if (res.status !== 401) return res;
 
     const url =
@@ -43,9 +45,18 @@ export function createApiClient(
           : input.url;
     if (url.endsWith('/auth/refresh')) return res;
 
-    if (await refreshAccessToken()) return customFetch(input, init);
+    if (await refreshAccessToken()) return doFetch(input, init);
     return res;
   }) as typeof fetch;
+}
+
+export const authFetch = createAuthFetch();
+
+export function createApiClient(
+  baseUrl: string = API_URL,
+  customFetch: FetchLike = fetch,
+) {
+  const fetcher = createAuthFetch(baseUrl, customFetch);
 
   // @ts-expect-error Eden App type inference depth
   return treaty<App>(baseUrl, {

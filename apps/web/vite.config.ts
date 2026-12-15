@@ -5,8 +5,104 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { createLogger } from 'vite';
+import { createLogger, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+function loadLucideIconMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const lucideDist = resolve(
+    import.meta.dirname,
+    'node_modules/@lucide/svelte/dist',
+  );
+  const sources = [
+    'icons/index.js',
+    'aliases/aliases.js',
+    'aliases/prefixed.js',
+    'aliases/suffixed.js',
+  ];
+  const exportPattern =
+    /default\s+as\s+(\w+)\s*\}\s*from\s*['"](?:\.\.\/icons|\.)\/([^'"]+?)(?:\.(?:svelte|js))?['"]/g;
+
+  for (const rel of sources) {
+    try {
+      const content = readFileSync(resolve(lucideDist, rel), 'utf8');
+      for (const match of content.matchAll(exportPattern)) {
+        const [, exportName, iconSlug] = match;
+        if (exportName && iconSlug && !map.has(exportName)) {
+          map.set(exportName, iconSlug);
+        }
+      }
+    } catch {
+      // Ignore missing alias files if package layout changes
+    }
+  }
+  return map;
+}
+
+function lucideOptimizeImports(): Plugin {
+  const iconMap = loadLucideIconMap();
+  const importPattern =
+    /import\s*\{([^}]+)\}\s*from\s*['"]@lucide\/svelte['"]\s*;?/g;
+
+  return {
+    name: 'lucide-optimize-imports',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.includes('node_modules') || !code.includes('@lucide/svelte')) {
+        return null;
+      }
+
+      let changed = false;
+      const transformed = code.replace(
+        importPattern,
+        (_, specifiers: string) => {
+          const lines: string[] = [];
+          const remaining: string[] = [];
+
+          for (const raw of specifiers.split(',')) {
+            const part = raw.trim();
+            if (!part) continue;
+            if (part.startsWith('type ')) {
+              remaining.push(part);
+              continue;
+            }
+            const [imported, alias] = part
+              .split(/\s+as\s+/)
+              .map((s) => s.trim());
+            const slug = imported ? iconMap.get(imported) : undefined;
+            if (slug) {
+              lines.push(
+                `import ${alias || imported} from '@lucide/svelte/icons/${slug}';`,
+              );
+              changed = true;
+            } else {
+              remaining.push(part);
+            }
+          }
+
+          if (remaining.length > 0) {
+            lines.push(
+              `import { ${remaining.join(', ')} } from '@lucide/svelte';`,
+            );
+          }
+          return lines.join('\n');
+        },
+      );
+
+      return changed ? { code: transformed, map: null } : null;
+    },
+  };
+}
+
+function readSidebarVersion(path: string): string | undefined {
+  try {
+    const content = readFileSync(path, 'utf8');
+    const match = content.match(/\bV(\d+\.\d+\.\d+(?:-[\w.]+)?)\b/);
+    return match?.[1];
+  } catch {
+    return undefined;
+  }
+}
 
 function readPackageVersion(path: string): string | undefined {
   try {
@@ -18,6 +114,9 @@ function readPackageVersion(path: string): string | undefined {
 }
 
 const appVersion =
+  readSidebarVersion(
+    resolve(import.meta.dirname, 'src/lib/components/layout/AppSidebar.svelte'),
+  ) ??
   readPackageVersion(resolve(import.meta.dirname, 'package.json')) ??
   readPackageVersion(resolve(import.meta.dirname, '../../package.json')) ??
   '0.0.0';
@@ -38,7 +137,7 @@ logger.info = (msg, options) => {
   baseInfo(formatted, options);
 };
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   customLogger: logger,
   plugins: [
     tailwindcss(),
@@ -47,14 +146,32 @@ export default defineConfig({
       preprocess: vitePreprocess(),
       adapter: adapter(),
     }),
+    lucideOptimizeImports(),
   ],
   resolve: {
     alias: {
+      ...(command === 'serve'
+        ? {
+            '#lib/assets/images.ts': resolve(
+              import.meta.dirname,
+              'src/lib/assets/images.dev.ts',
+            ),
+          }
+        : {}),
       '@fe': resolve(import.meta.dirname, 'src'),
       '@be': resolve(import.meta.dirname, '../api/src'),
     },
   },
+  optimizeDeps: {
+    include: [
+      'bits-ui',
+      'clsx',
+      'mode-watcher',
+      'tailwind-merge',
+      'tailwind-variants',
+    ],
+  },
   test: {
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
   },
-});
+}));

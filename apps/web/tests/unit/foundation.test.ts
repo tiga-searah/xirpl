@@ -3,11 +3,10 @@ import { resolve } from 'node:path';
 import type { AuthModel } from '@be/modules/auth/model';
 import { SITE_NAME } from '@xirpl/shared';
 import { describe, expect, it } from 'vitest';
-import svelteConfig from '../../svelte.config.js';
 
 const WEB_ROOT = resolve(import.meta.dirname, '../..');
 
-describe('SvelteKit workspace foundation', () => {
+describe('SvelteKit 3 workspace foundation', () => {
   it('resolves @xirpl/shared workspace package', () => {
     expect(SITE_NAME).toBe('XI RPL');
   });
@@ -21,11 +20,16 @@ describe('SvelteKit workspace foundation', () => {
     expect(locals.isAdmin).toBe(false);
   });
 
-  it('configures SvelteKit aliases for @fe and @be', () => {
-    expect(svelteConfig.kit?.alias).toMatchObject({
-      '@fe': 'src',
-      '@be': '../api/src',
-    });
+  it('configures SvelteKit 3 plugin, #lib subpath imports, and @fe/@be aliases', () => {
+    const viteConfig = readFileSync(resolve(WEB_ROOT, 'vite.config.ts'), 'utf8');
+    expect(viteConfig).toContain("'@fe':");
+    expect(viteConfig).toContain("'@be':");
+    expect(viteConfig).toContain('adapter()');
+
+    const pkg = JSON.parse(
+      readFileSync(resolve(WEB_ROOT, 'package.json'), 'utf8'),
+    );
+    expect(pkg.imports?.['#lib/*']).toBe('./src/lib/*');
   });
 
   it('preserves static assets and app.html FOUC/analytics setup', () => {

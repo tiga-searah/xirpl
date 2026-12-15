@@ -159,11 +159,11 @@ const clock = $derived(schedule?.clock ?? null);
 @keyframes schedule-enter {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    translate: 0 12px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
   }
 }
 

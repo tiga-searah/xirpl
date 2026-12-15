@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
-import { type Snippet, untrack } from 'svelte';
+import type { Snippet } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { setComboboxContext } from './context.svelte.ts';
 
@@ -19,7 +19,7 @@ type Props = Omit<
 let {
   open = $bindable(false),
   value = $bindable(''),
-  inputValue = $bindable(''),
+  inputValue = $bindable<string | undefined>(undefined),
   onValueChange,
   onInputValueChange,
   children,
@@ -27,35 +27,22 @@ let {
 }: Props = $props();
 
 const itemIds = new SvelteSet<symbol>();
-let localInputText = $state(untrack(() => inputValue || value || ''));
-let lastPropValue = untrack(() => value);
-let lastPropInputValue = untrack(() => inputValue);
-
-$effect(() => {
-  if (inputValue !== lastPropInputValue) {
-    lastPropInputValue = inputValue;
-    localInputText = inputValue;
-  }
-});
-
-$effect(() => {
-  if (value !== lastPropValue) {
-    lastPropValue = value;
-    localInputText = value ?? '';
-  }
-});
+let selectionVersion = $state(0);
 
 setComboboxContext({
   get hasItems() {
     return itemIds.size > 0;
   },
   get inputText() {
-    return localInputText;
+    return inputValue;
   },
-  setInputText(text: string) {
-    localInputText = text;
-    lastPropInputValue = text;
-    inputValue = text;
+  get selectionVersion() {
+    return selectionVersion;
+  },
+  notifyInput(text: string) {
+    if (inputValue !== undefined) {
+      inputValue = text;
+    }
     onInputValueChange?.(text);
   },
   registerItem() {
@@ -65,14 +52,16 @@ setComboboxContext({
       itemIds.delete(id);
     };
   },
-  clear() {
-    localInputText = '';
-    lastPropInputValue = '';
-    lastPropValue = '';
-    inputValue = '';
+  clearValue(alsoClearInputText = false) {
     value = '';
-    onInputValueChange?.('');
     onValueChange?.('');
+    if (alsoClearInputText) {
+      if (inputValue !== undefined) {
+        inputValue = '';
+      }
+      onInputValueChange?.('');
+    }
+    selectionVersion += 1;
   },
 });
 </script>
@@ -81,12 +70,9 @@ setComboboxContext({
   type="single"
   bind:open
   bind:value
-  inputValue={localInputText}
+  {inputValue}
   onValueChange={(next) => {
-    localInputText = next;
-    lastPropValue = next;
-    lastPropInputValue = next;
-    inputValue = next;
+    selectionVersion += 1;
     onValueChange?.(next);
   }}
   {...restProps}

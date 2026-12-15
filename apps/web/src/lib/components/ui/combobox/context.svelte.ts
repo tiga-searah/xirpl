@@ -2,10 +2,11 @@ import { getContext, setContext } from 'svelte';
 
 export type ComboboxContextValue = {
   readonly hasItems: boolean;
-  readonly inputText: string;
-  setInputText: (text: string) => void;
+  readonly inputText: string | undefined;
+  readonly selectionVersion: number;
+  notifyInput: (text: string) => void;
   registerItem: () => () => void;
-  clear: () => void;
+  clearValue: (alsoClearInputText?: boolean) => void;
 };
 
 const COMBOBOX_CONTEXT_KEY = Symbol('xirpl:combobox');

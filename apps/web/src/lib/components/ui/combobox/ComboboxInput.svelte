@@ -28,9 +28,12 @@ const ctx = getComboboxContext();
 let localValue = $state('');
 
 $effect(() => {
+  void ctx?.selectionVersion;
   const external = value ?? ctx?.inputText;
   if (external !== undefined) {
     localValue = external;
+  } else if (ref instanceof HTMLInputElement) {
+    localValue = ref.value;
   }
 });
 
@@ -41,20 +44,20 @@ function handleInput(
 ) {
   const next = event.currentTarget.value;
   localValue = next;
-  ctx?.setInputText(next);
+  ctx?.notifyInput(next);
   oninput?.(event);
 }
 
 function handleClear() {
   localValue = '';
-  if (ref) {
-    if (ref instanceof HTMLInputElement) {
-      ref.value = '';
-    }
+  if (ref instanceof HTMLInputElement) {
+    ref.value = '';
     ref.dispatchEvent(new Event('input', { bubbles: true }));
     ref.focus();
+    ctx?.clearValue(false);
+  } else {
+    ctx?.clearValue(true);
   }
-  ctx?.clear();
   onClear?.();
 }
 </script>

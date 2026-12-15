@@ -13,6 +13,7 @@ import {
   TrophyIcon,
 } from '@lucide/svelte';
 import { SITE_NAME } from '@xirpl/shared';
+import { untrack } from 'svelte';
 import { page } from '$app/state';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {
@@ -82,9 +83,11 @@ $effect(() => {
 // transition and the sheet re-pops mid-render.
 $effect(() => {
   void currentPath;
-  sb.setOpenMobile(false);
-  const activeEl = contentEl?.querySelector('[data-active]');
-  activeEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  untrack(() => {
+    sb.setOpenMobile(false);
+    const activeEl = contentEl?.querySelector('[data-active]');
+    activeEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 });
 </script>
 

@@ -1,0 +1,66 @@
+<script lang="ts">
+import { ChevronDownIcon, XIcon } from '@lucide/svelte';
+import { Combobox as ComboboxPrimitive } from 'bits-ui';
+import type { Snippet } from 'svelte';
+import { cn } from '#lib/utils.ts';
+
+let {
+  ref = $bindable(null),
+  class: className,
+  disabled = false,
+  showTrigger = true,
+  showClear = false,
+  onClear,
+  children,
+  ...restProps
+}: Omit<ComboboxPrimitive.InputProps, 'children'> & {
+  showTrigger?: boolean;
+  showClear?: boolean;
+  onClear?: () => void;
+  children?: Snippet;
+} = $props();
+</script>
+
+<div
+  data-slot="input-group"
+  role="group"
+  class={cn(
+    'group/input-group relative flex h-9 w-full min-w-0 items-center rounded-xl border-2 border-input bg-transparent transition-colors outline-none focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-[:disabled]:bg-input/50 has-[:disabled]:opacity-50 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-3 has-[[aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[:disabled]:bg-input/80 dark:has-[[aria-invalid=true]]:ring-destructive/40',
+    className,
+  )}
+>
+  <ComboboxPrimitive.Input
+    bind:ref
+    {disabled}
+    data-slot="input-group-control"
+    class="h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-base font-medium text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+    {...restProps}
+  />
+  <div
+    data-slot="input-group-addon"
+    class="flex shrink-0 items-center gap-0.5 pr-1.5"
+  >
+    {#if showClear}
+      <button
+        type="button"
+        data-slot="combobox-clear"
+        aria-label="Hapus pilihan"
+        {disabled}
+        onclick={() => onClear?.()}
+        class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      >
+        <XIcon class="size-3.5" />
+      </button>
+    {/if}
+    {#if showTrigger}
+      <ComboboxPrimitive.Trigger
+        {disabled}
+        data-slot="combobox-trigger"
+        class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      >
+        <ChevronDownIcon class="size-4" />
+      </ComboboxPrimitive.Trigger>
+    {/if}
+  </div>
+  {@render children?.()}
+</div>

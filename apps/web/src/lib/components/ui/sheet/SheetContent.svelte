@@ -1,5 +1,5 @@
 <script lang="ts">
-import { XIcon } from '@lucide/svelte';
+import XIcon from '@lucide/svelte/icons/x';
 import { Dialog as SheetPrimitive } from 'bits-ui';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { cn } from '#lib/utils.ts';

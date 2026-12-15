@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ChevronRightIcon } from '@lucide/svelte';
+import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import { SITE_NAME } from '@xirpl/shared';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { ADMIN_DASHBOARD_SECTIONS as SECTIONS } from '#lib/constants/navigation.ts';

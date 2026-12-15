@@ -1,13 +1,11 @@
 <script lang="ts">
-import {
-  BookOpenIcon,
-  CheckIcon,
-  ClockIcon,
-  DumbbellIcon,
-  MoonStarIcon,
-  SparklesIcon,
-  XIcon,
-} from '@lucide/svelte';
+import BookOpenIcon from '@lucide/svelte/icons/book-open';
+import CheckIcon from '@lucide/svelte/icons/check';
+import ClockIcon from '@lucide/svelte/icons/clock';
+import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
+import MoonStarIcon from '@lucide/svelte/icons/moon-star';
+import SparklesIcon from '@lucide/svelte/icons/sparkles';
+import XIcon from '@lucide/svelte/icons/x';
 import { fade, scale } from 'svelte/transition';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { cn } from '#lib/utils.ts';

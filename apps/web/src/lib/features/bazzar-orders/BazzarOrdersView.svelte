@@ -1,27 +1,25 @@
 <script lang="ts">
 import type { BazzarOrder } from '@be/modules/bazzar-orders/model';
 import type { UserModel } from '@be/modules/user/model';
-import {
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
-  BanIcon,
-  BoxesIcon,
-  CheckIcon,
-  ChefHatIcon,
-  ChevronDownIcon,
-  CoffeeIcon,
-  LayoutListIcon,
-  LockIcon,
-  PencilIcon,
-  RefreshCwIcon,
-  SplitIcon,
-  Table2Icon,
-  Trash2Icon,
-  UsersIcon,
-  UtensilsCrossedIcon,
-  WalletIcon,
-} from '@lucide/svelte';
+import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
+import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+import BanIcon from '@lucide/svelte/icons/ban';
+import BoxesIcon from '@lucide/svelte/icons/boxes';
+import CheckIcon from '@lucide/svelte/icons/check';
+import ChefHatIcon from '@lucide/svelte/icons/chef-hat';
+import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+import CoffeeIcon from '@lucide/svelte/icons/coffee';
+import LayoutListIcon from '@lucide/svelte/icons/layout-list';
+import LockIcon from '@lucide/svelte/icons/lock';
+import PencilIcon from '@lucide/svelte/icons/pencil';
+import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
+import SplitIcon from '@lucide/svelte/icons/split';
+import Table2Icon from '@lucide/svelte/icons/table-2';
+import Trash2Icon from '@lucide/svelte/icons/trash-2';
+import UsersIcon from '@lucide/svelte/icons/users';
+import UtensilsCrossedIcon from '@lucide/svelte/icons/utensils-crossed';
+import WalletIcon from '@lucide/svelte/icons/wallet';
 import type { Snippet } from 'svelte';
 import api from '#lib/client/api.ts';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';

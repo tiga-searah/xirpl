@@ -1,5 +1,5 @@
 <script lang="ts">
-import { HomeIcon } from '@lucide/svelte';
+import HomeIcon from '@lucide/svelte/icons/home';
 import { SITE_NAME } from '@xirpl/shared';
 import { page } from '$app/state';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';

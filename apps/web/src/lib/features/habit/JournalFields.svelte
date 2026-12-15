@@ -1,15 +1,13 @@
 <script lang="ts">
-import {
-  CheckIcon,
-  ClockIcon,
-  DumbbellIcon,
-  LoaderCircleIcon,
-  LockIcon,
-  MoonStarIcon,
-  NotebookPenIcon,
-  UploadIcon,
-  XIcon,
-} from '@lucide/svelte';
+import CheckIcon from '@lucide/svelte/icons/check';
+import ClockIcon from '@lucide/svelte/icons/clock';
+import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
+import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
+import LockIcon from '@lucide/svelte/icons/lock';
+import MoonStarIcon from '@lucide/svelte/icons/moon-star';
+import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import UploadIcon from '@lucide/svelte/icons/upload';
+import XIcon from '@lucide/svelte/icons/x';
 import type { Snippet } from 'svelte';
 import { scale, slide } from 'svelte/transition';
 import { fileUrl } from '#lib/client/api.ts';

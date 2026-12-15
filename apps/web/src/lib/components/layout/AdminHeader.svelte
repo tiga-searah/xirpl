@@ -1,5 +1,8 @@
 <script lang="ts">
-import { AlignLeftIcon, LogOutIcon, MoonIcon, SunIcon } from '@lucide/svelte';
+import AlignLeftIcon from '@lucide/svelte/icons/align-left';
+import LogOutIcon from '@lucide/svelte/icons/log-out';
+import MoonIcon from '@lucide/svelte/icons/moon';
+import SunIcon from '@lucide/svelte/icons/sun';
 import { SITE_NAME } from '@xirpl/shared';
 import api, { fileUrl } from '#lib/client/api.ts';
 import {

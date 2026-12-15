@@ -1,5 +1,5 @@
 <script lang="ts">
-import { CrownIcon } from '@lucide/svelte';
+import CrownIcon from '@lucide/svelte/icons/crown';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import type { LeaderboardEntry } from '#lib/constants/habit-data.ts';
 import { cn } from '#lib/utils.ts';

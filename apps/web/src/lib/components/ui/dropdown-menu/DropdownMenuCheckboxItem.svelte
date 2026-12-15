@@ -1,5 +1,5 @@
 <script lang="ts">
-import { CheckIcon } from '@lucide/svelte';
+import CheckIcon from '@lucide/svelte/icons/check';
 import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';

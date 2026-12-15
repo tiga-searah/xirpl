@@ -1,11 +1,9 @@
 <script lang="ts">
 import type { UserModel } from '@be/modules/user/model';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  RotateCcwIcon,
-  TrophyIcon,
-} from '@lucide/svelte';
+import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
+import TrophyIcon from '@lucide/svelte/icons/trophy';
 import api from '#lib/client/api.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';

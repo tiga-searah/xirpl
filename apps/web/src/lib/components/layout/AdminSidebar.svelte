@@ -1,5 +1,5 @@
 <script lang="ts">
-import { AlignRightIcon } from '@lucide/svelte';
+import AlignRightIcon from '@lucide/svelte/icons/align-right';
 import { SITE_NAME } from '@xirpl/shared';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {

@@ -1,13 +1,11 @@
 <script lang="ts">
-import {
-  BookOpen,
-  Calendar,
-  Clock,
-  GraduationCap,
-  Grid3x3,
-  LayoutList,
-  Users,
-} from '@lucide/svelte';
+import BookOpen from '@lucide/svelte/icons/book-open';
+import Calendar from '@lucide/svelte/icons/calendar';
+import Clock from '@lucide/svelte/icons/clock';
+import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
+import LayoutList from '@lucide/svelte/icons/layout-list';
+import Users from '@lucide/svelte/icons/users';
 import { SITE_NAME } from '@xirpl/shared';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import {

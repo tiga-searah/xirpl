@@ -1,5 +1,7 @@
 <script lang="ts">
-import { CheckIcon, ClockIcon, MapPinIcon } from '@lucide/svelte';
+import CheckIcon from '@lucide/svelte/icons/check';
+import ClockIcon from '@lucide/svelte/icons/clock';
+import MapPinIcon from '@lucide/svelte/icons/map-pin';
 import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';

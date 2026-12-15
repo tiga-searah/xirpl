@@ -1,11 +1,9 @@
 <script lang="ts">
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  DownloadIcon,
-  SearchIcon,
-  TrendingUpIcon,
-} from '@lucide/svelte';
+import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import DownloadIcon from '@lucide/svelte/icons/download';
+import SearchIcon from '@lucide/svelte/icons/search';
+import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 import { fly } from 'svelte/transition';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';

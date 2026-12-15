@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { page } from '$app/state';
 import { enhancedImage } from '#lib/assets/images.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
+import { page } from '$app/state';
 
 const NAILONG_BY_PATH: Record<string, string> = {
   '/albums': '/images/nailong-3.webp',
@@ -54,8 +54,6 @@ const nailongSrc = $derived(
       <enhanced:img
         src={enhancedImage(nailongSrc)}
         alt="Nailong"
-        width="112"
-        height="112"
         loading="eager"
         class="h-auto w-full drop-shadow-[0_6px_12px_rgba(10,37,64,0.2)]"
       />

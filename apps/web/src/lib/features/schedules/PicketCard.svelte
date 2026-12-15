@@ -1,5 +1,6 @@
 <script lang="ts">
-import { CalendarDays, Users2Icon } from '@lucide/svelte';
+import CalendarDays from '@lucide/svelte/icons/calendar-days';
+import Users2Icon from '@lucide/svelte/icons/users-2';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Card, CardContent } from '#lib/components/ui/card/index.ts';
 import type { PicketDay } from '#lib/constants/picket-schedule.ts';

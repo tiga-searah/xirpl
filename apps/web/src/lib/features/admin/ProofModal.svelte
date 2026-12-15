@@ -1,5 +1,5 @@
 <script lang="ts">
-import { XIcon } from '@lucide/svelte';
+import XIcon from '@lucide/svelte/icons/x';
 import { fileUrl } from '#lib/client/api.ts';
 
 let {

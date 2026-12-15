@@ -1,5 +1,5 @@
 <script lang="ts">
-import { FlameIcon } from '@lucide/svelte';
+import FlameIcon from '@lucide/svelte/icons/flame';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
 import TrendArea from '#lib/components/shared/TrendArea.svelte';
 import {

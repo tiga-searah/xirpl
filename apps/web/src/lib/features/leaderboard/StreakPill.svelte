@@ -1,5 +1,5 @@
 <script lang="ts">
-import { FlameIcon } from '@lucide/svelte';
+import FlameIcon from '@lucide/svelte/icons/flame';
 import { cn } from '#lib/utils.ts';
 
 let {

@@ -1,11 +1,9 @@
 <script lang="ts">
-import {
-  ArrowLeftIcon,
-  CalendarDaysIcon,
-  ClockIcon,
-  FlameIcon,
-  ShieldAlertIcon,
-} from '@lucide/svelte';
+import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';
+import ClockIcon from '@lucide/svelte/icons/clock';
+import FlameIcon from '@lucide/svelte/icons/flame';
+import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
 import { fly } from 'svelte/transition';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
 import TrendArea from '#lib/components/shared/TrendArea.svelte';

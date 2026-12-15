@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ShieldAlertIcon } from '@lucide/svelte';
+import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
 import type { Snippet } from 'svelte';
 import { Card, CardContent } from '#lib/components/ui/card/index.ts';
 

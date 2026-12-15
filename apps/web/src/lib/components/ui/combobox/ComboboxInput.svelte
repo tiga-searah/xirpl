@@ -1,5 +1,6 @@
 <script lang="ts">
-import { ChevronDownIcon, XIcon } from '@lucide/svelte';
+import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+import XIcon from '@lucide/svelte/icons/x';
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';

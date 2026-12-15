@@ -1,5 +1,8 @@
 <script lang="ts">
-import { ClockIcon, LockIcon, TriangleAlertIcon, XIcon } from '@lucide/svelte';
+import ClockIcon from '@lucide/svelte/icons/clock';
+import LockIcon from '@lucide/svelte/icons/lock';
+import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+import XIcon from '@lucide/svelte/icons/x';
 import { getEditableJournalDates } from '@xirpl/shared';
 import { slide } from 'svelte/transition';
 import api, { API_URL } from '#lib/client/api.ts';

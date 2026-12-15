@@ -1,11 +1,9 @@
 <script lang="ts">
-import {
-  AlignRightIcon,
-  ClipboardCheckIcon,
-  Code2Icon,
-  LayoutDashboardIcon,
-  LockIcon,
-} from '@lucide/svelte';
+import AlignRightIcon from '@lucide/svelte/icons/align-right';
+import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
+import Code2Icon from '@lucide/svelte/icons/code-2';
+import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
+import LockIcon from '@lucide/svelte/icons/lock';
 import { SITE_NAME } from '@xirpl/shared';
 import { untrack } from 'svelte';
 import { Button } from '#lib/components/ui/button/index.ts';

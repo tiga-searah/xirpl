@@ -1,12 +1,10 @@
 <script lang="ts">
-import {
-  AlignLeftIcon,
-  FlameIcon,
-  LogOutIcon,
-  MoonIcon,
-  SunIcon,
-  UserRoundIcon,
-} from '@lucide/svelte';
+import AlignLeftIcon from '@lucide/svelte/icons/align-left';
+import FlameIcon from '@lucide/svelte/icons/flame';
+import LogOutIcon from '@lucide/svelte/icons/log-out';
+import MoonIcon from '@lucide/svelte/icons/moon';
+import SunIcon from '@lucide/svelte/icons/sun';
+import UserRoundIcon from '@lucide/svelte/icons/user-round';
 import { SITE_NAME } from '@xirpl/shared';
 import { page } from '$app/state';
 import api, { fileUrl } from '#lib/client/api.ts';

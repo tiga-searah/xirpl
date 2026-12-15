@@ -1,5 +1,5 @@
 <script lang="ts">
-import { SplitIcon } from '@lucide/svelte';
+import SplitIcon from '@lucide/svelte/icons/split';
 import { cn } from '#lib/utils.ts';
 import { FLAVOR_LABEL, FLAVOR_STYLE, flavorLabel } from './orders.ts';
 

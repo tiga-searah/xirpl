@@ -1,5 +1,7 @@
 <script lang="ts">
-import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
+import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+import ChevronRight from '@lucide/svelte/icons/chevron-right';
+import X from '@lucide/svelte/icons/x';
 import { fade } from 'svelte/transition';
 import { enhancedImage } from '#lib/assets/images.ts';
 import type { Album } from '#lib/constants/albums.ts';

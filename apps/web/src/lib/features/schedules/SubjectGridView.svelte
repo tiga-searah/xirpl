@@ -1,5 +1,5 @@
 <script lang="ts">
-import { MapPin } from '@lucide/svelte';
+import MapPin from '@lucide/svelte/icons/map-pin';
 import {
   type Day,
   TIMETABLE_PERIODS,

@@ -1,13 +1,11 @@
-import {
-  AlbumIcon,
-  BookOpenCheckIcon,
-  CalendarDaysIcon,
-  ClipboardListIcon,
-  HomeIcon,
-  ScrollTextIcon,
-  TrophyIcon,
-  UsersIcon,
-} from '@lucide/svelte';
+import AlbumIcon from '@lucide/svelte/icons/album';
+import BookOpenCheckIcon from '@lucide/svelte/icons/book-open-check';
+import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';
+import ClipboardListIcon from '@lucide/svelte/icons/clipboard-list';
+import HomeIcon from '@lucide/svelte/icons/home';
+import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
+import TrophyIcon from '@lucide/svelte/icons/trophy';
+import UsersIcon from '@lucide/svelte/icons/users';
 
 export type SidebarNavItem = {
   name: string;

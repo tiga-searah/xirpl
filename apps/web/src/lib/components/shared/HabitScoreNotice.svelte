@@ -1,5 +1,5 @@
 <script lang="ts">
-import { XIcon } from '@lucide/svelte';
+import XIcon from '@lucide/svelte/icons/x';
 import { slide } from 'svelte/transition';
 import { cn } from '#lib/utils.ts';
 import HabitScoreModal from './HabitScoreModal.svelte';

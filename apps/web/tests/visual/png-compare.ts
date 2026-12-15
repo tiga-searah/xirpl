@@ -12,6 +12,8 @@ export interface PngDiffResult {
   baselineHeight: number;
   actualWidth: number;
   actualHeight: number;
+  widthDelta: number;
+  heightDelta: number;
   sameDimensions: boolean;
   rmse: number;
   diffPercent: number;
@@ -146,15 +148,19 @@ export function comparePngFiles(
   const baseline = decodePng(readFileSync(baselinePath));
   const actual = decodePng(readFileSync(actualPath));
 
-  const w = Math.min(baseline.width, actual.width);
-  const h = Math.min(baseline.height, actual.height);
-  const totalPixels = w * h;
+  const minW = Math.min(baseline.width, actual.width);
+  const minH = Math.min(baseline.height, actual.height);
+  const maxW = Math.max(baseline.width, actual.width);
+  const maxH = Math.max(baseline.height, actual.height);
+  const unionPixels = maxW * maxH;
+  const overlapPixels = minW * minH;
+  const extraPixels = unionPixels - overlapPixels;
 
-  let squaredErrorSum = 0;
-  let diffPixels = 0;
+  let squaredErrorSum = extraPixels * (255 * 255 * 3);
+  let diffPixels = extraPixels;
 
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  for (let y = 0; y < minH; y++) {
+    for (let x = 0; x < minW; x++) {
       const bi = (y * baseline.width + x) * 4;
       const ai = (y * actual.width + x) * 4;
 
@@ -174,14 +180,16 @@ export function comparePngFiles(
   }
 
   const rmse =
-    totalPixels > 0 ? Math.sqrt(squaredErrorSum / (totalPixels * 3)) : 0;
-  const diffPercent = totalPixels > 0 ? (diffPixels / totalPixels) * 100 : 0;
+    unionPixels > 0 ? Math.sqrt(squaredErrorSum / (unionPixels * 3)) : 0;
+  const diffPercent = unionPixels > 0 ? (diffPixels / unionPixels) * 100 : 0;
 
   return {
     baselineWidth: baseline.width,
     baselineHeight: baseline.height,
     actualWidth: actual.width,
     actualHeight: actual.height,
+    widthDelta: Math.abs(actual.width - baseline.width),
+    heightDelta: Math.abs(actual.height - baseline.height),
     sameDimensions:
       baseline.width === actual.width && baseline.height === actual.height,
     rmse: Number(rmse.toFixed(2)),

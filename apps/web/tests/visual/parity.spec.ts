@@ -3,8 +3,10 @@ import { resolve } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { comparePngFiles, type PngDiffResult } from './png-compare.ts';
 
-const WEB_ORIGIN = new URL(process.env.PW_BASE_URL || 'http://127.0.0.1:3619')
-  .origin;
+const WEB_ORIGIN = new URL(
+  process.env.PW_BASE_URL ||
+    `http://127.0.0.1:${process.env.PW_WEB_PORT || '3619'}`,
+).origin;
 
 const OUT_DIR = resolve(
   import.meta.dirname,
@@ -13,25 +15,61 @@ const OUT_DIR = resolve(
 const BASELINE_DIR =
   process.env.BASELINE_DIR ||
   '/home/znenn/.gemini/antigravity-cli/brain/d38b3c79-0b2e-4574-8e12-c5b297843f06/baseline';
+const SKIP_BASELINE_DIFF = process.env.SKIP_BASELINE_DIFF === '1';
 
 interface VisualCase {
   name: string;
   path: string;
+  /**
+   * Note: BASELINE_DIR reflects authenticated views on `auth: true` routes
+   * (scratch/mock-api.ts returned authenticated `/me` even without cookies).
+   */
   auth: boolean;
+  maxDiffPercent: number;
 }
 
 const ROUTES: VisualCase[] = [
-  { name: 'web-home', path: '/', auth: false },
-  { name: 'web-albums', path: '/albums', auth: false },
-  { name: 'web-schedules-subject', path: '/schedules/subject', auth: false },
-  { name: 'web-schedules-picket', path: '/schedules/picket', auth: false },
-  { name: 'web-habit', path: '/habit', auth: true },
-  { name: 'web-leaderboard', path: '/leaderboard', auth: true },
-  { name: 'web-bazzar-orders', path: '/bazzar-orders', auth: true },
-  { name: 'web-login', path: '/login', auth: false },
-  { name: 'web-error', path: '/error?code=NOT_ALLOWED', auth: false },
-  { name: 'admin-home', path: '/admin', auth: true },
-  { name: 'admin-habit', path: '/admin/habit', auth: true },
+  { name: 'web-home', path: '/', auth: false, maxDiffPercent: 32 },
+  { name: 'web-albums', path: '/albums', auth: false, maxDiffPercent: 32 },
+  {
+    name: 'web-schedules-subject',
+    path: '/schedules/subject',
+    auth: false,
+    maxDiffPercent: 32,
+  },
+  {
+    name: 'web-schedules-picket',
+    path: '/schedules/picket',
+    auth: false,
+    maxDiffPercent: 8,
+  },
+  { name: 'web-habit', path: '/habit', auth: true, maxDiffPercent: 15 },
+  {
+    name: 'web-leaderboard',
+    path: '/leaderboard',
+    auth: true,
+    maxDiffPercent: 8,
+  },
+  {
+    name: 'web-bazzar-orders',
+    path: '/bazzar-orders',
+    auth: true,
+    maxDiffPercent: 8,
+  },
+  { name: 'web-login', path: '/login', auth: false, maxDiffPercent: 8 },
+  {
+    name: 'web-error',
+    path: '/error?code=NOT_ALLOWED',
+    auth: false,
+    maxDiffPercent: 8,
+  },
+  { name: 'admin-home', path: '/admin', auth: true, maxDiffPercent: 8 },
+  {
+    name: 'admin-habit',
+    path: '/admin/habit',
+    auth: true,
+    maxDiffPercent: 15,
+  },
 ];
 
 const VIEWPORTS = [
@@ -99,6 +137,36 @@ async function checkLayoutHealth(
   );
 }
 
+function assertBaselineParity(
+  filename: string,
+  outPath: string,
+  maxDiffPercent: number,
+): PngDiffResult | undefined {
+  if (SKIP_BASELINE_DIFF) return undefined;
+
+  const baselinePath = resolve(BASELINE_DIR, filename);
+  expect(
+    existsSync(baselinePath),
+    `Expected baseline PNG to exist at ${baselinePath}`,
+  ).toBe(true);
+
+  const diff = comparePngFiles(baselinePath, outPath);
+  expect(
+    diff.actualWidth,
+    `${filename} width mismatch (${diff.actualWidth} vs ${diff.baselineWidth})`,
+  ).toBe(diff.baselineWidth);
+  expect(
+    diff.heightDelta,
+    `${filename} height delta ${diff.heightDelta}px exceeds 24px (${diff.actualHeight} vs ${diff.baselineHeight})`,
+  ).toBeLessThanOrEqual(24);
+  expect(
+    diff.diffPercent,
+    `${filename} pixel diff ${diff.diffPercent}% exceeds ${maxDiffPercent}% (RMSE=${diff.rmse})`,
+  ).toBeLessThanOrEqual(maxDiffPercent);
+
+  return diff;
+}
+
 test.describe('Visual & layout parity matrix (38 views)', () => {
   test('captures all 38 viewports/states and validates layout & baseline parity', async ({
     browser,
@@ -107,6 +175,13 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
     mkdirSync(OUT_DIR, { recursive: true });
 
     const baselineAvailable = existsSync(BASELINE_DIR);
+    if (!SKIP_BASELINE_DIFF) {
+      expect(
+        baselineAvailable,
+        `BASELINE_DIR not accessible at ${BASELINE_DIR}. Set SKIP_BASELINE_DIFF=1 only if intentionally running without baseline PNGs.`,
+      ).toBe(true);
+    }
+
     const report: ParityEntry[] = [];
 
     for (const vp of VIEWPORTS) {
@@ -145,6 +220,10 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
           `${route.name}-${vp.label} horizontal overflow (${health.scrollWidth} > ${vp.width})`,
         ).toBe(false);
         expect(
+          health.hasReasonableHeight,
+          `${route.name}-${vp.label} reasonable height (${health.scrollHeight})`,
+        ).toBe(true);
+        expect(
           health.textLength,
           `${route.name}-${vp.label} rendered text`,
         ).toBeGreaterThan(0);
@@ -157,7 +236,7 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
         const outPath = resolve(OUT_DIR, filename);
         await page.screenshot({ path: outPath, fullPage: true });
 
-        const entry: ParityEntry = {
+        report.push({
           filename,
           route: route.path,
           viewport: `${vp.width}x${vp.height}`,
@@ -165,16 +244,8 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
           scrollWidth: health.scrollWidth,
           scrollHeight: health.scrollHeight,
           brokenImages: health.brokenImages,
-        };
-
-        if (baselineAvailable) {
-          const baselinePath = resolve(BASELINE_DIR, filename);
-          if (existsSync(baselinePath)) {
-            entry.diff = comparePngFiles(baselinePath, outPath);
-            expect(entry.diff.actualWidth).toBe(entry.diff.baselineWidth);
-          }
-        }
-        report.push(entry);
+          diff: assertBaselineParity(filename, outPath, route.maxDiffPercent),
+        });
       }
 
       if (vp.label === 'desktop') {
@@ -197,13 +268,14 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
             `${route.name}-dark-desktop should have .dark class`,
           ).toBe(true);
           expect(health.overflowsX).toBe(false);
+          expect(health.hasReasonableHeight).toBe(true);
           expect(health.brokenImages).toBe(0);
 
           const filename = `${route.name}-dark-desktop.png`;
           const outPath = resolve(OUT_DIR, filename);
           await page.screenshot({ path: outPath, fullPage: true });
 
-          const entry: ParityEntry = {
+          report.push({
             filename,
             route: route.path,
             viewport: `${vp.width}x${vp.height}`,
@@ -211,16 +283,8 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
             scrollWidth: health.scrollWidth,
             scrollHeight: health.scrollHeight,
             brokenImages: health.brokenImages,
-          };
-
-          if (baselineAvailable) {
-            const baselinePath = resolve(BASELINE_DIR, filename);
-            if (existsSync(baselinePath)) {
-              entry.diff = comparePngFiles(baselinePath, outPath);
-              expect(entry.diff.actualWidth).toBe(entry.diff.baselineWidth);
-            }
-          }
-          report.push(entry);
+            diff: assertBaselineParity(filename, outPath, route.maxDiffPercent),
+          });
         }
 
         // Open sidebar capture on web-home
@@ -245,7 +309,9 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
         await page.screenshot({ path: outPath });
 
         const health = await checkLayoutHealth(page, vp.width, vp.height);
-        const entry: ParityEntry = {
+        expect(health.hasReasonableHeight).toBe(true);
+
+        report.push({
           filename,
           route: '/',
           viewport: `${vp.width}x${vp.height}`,
@@ -253,15 +319,8 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
           scrollWidth: health.scrollWidth,
           scrollHeight: health.scrollHeight,
           brokenImages: health.brokenImages,
-        };
-        if (baselineAvailable) {
-          const baselinePath = resolve(BASELINE_DIR, filename);
-          if (existsSync(baselinePath)) {
-            entry.diff = comparePngFiles(baselinePath, outPath);
-            expect(entry.diff.actualWidth).toBe(entry.diff.baselineWidth);
-          }
-        }
-        report.push(entry);
+          diff: assertBaselineParity(filename, outPath, 32),
+        });
       }
 
       expect(pageErrors).toEqual([]);
@@ -270,6 +329,9 @@ test.describe('Visual & layout parity matrix (38 views)', () => {
     }
 
     expect(report).toHaveLength(38);
+    if (!SKIP_BASELINE_DIFF) {
+      expect(report.every((entry) => entry.diff !== undefined)).toBe(true);
+    }
     writeFileSync(
       resolve(OUT_DIR, 'report.json'),
       JSON.stringify(

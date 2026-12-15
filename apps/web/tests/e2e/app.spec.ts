@@ -1,7 +1,11 @@
+import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-const WEB_ORIGIN = new URL(process.env.PW_BASE_URL || 'http://127.0.0.1:3619')
-  .origin;
+const WEB_ORIGIN = new URL(
+  process.env.PW_BASE_URL ||
+    `http://127.0.0.1:${process.env.PW_WEB_PORT || '3619'}`,
+).origin;
 
 async function setAuthCookie(
   context: BrowserContext,
@@ -312,19 +316,22 @@ test.describe('Protected user flows', () => {
     const payload = saveReq.postDataJSON() as { prayed_badiyah_isya?: boolean };
     expect(payload.prayed_badiyah_isya).toBe(true);
 
-    // Click an earlier recorded date on calendar (day 1 of current month)
-    const dayOneBtn = page
-      .locator('button[aria-label^="1 "]')
-      .filter({ hasText: /^1$/ })
-      .first();
-    if (await dayOneBtn.isEnabled()) {
-      await dayOneBtn.click();
-      await expect(page).toHaveURL(/\?date=\d{4}-\d{2}-01$/);
-      const todayBtn = page.getByRole('button', { name: 'Ke hari ini' });
-      if (await todayBtn.isVisible()) {
-        await todayBtn.click();
-      }
+    // Click an earlier enabled date on calendar (falling back to previous month if today is day 1)
+    const nonTodayDays = page.locator(
+      'button[aria-label*="modul selesai"]:not([disabled]):not([aria-current="date"])',
+    );
+    if ((await nonTodayDays.count()) === 0) {
+      await page
+        .getByRole('button', { name: 'Bulan sebelumnya' })
+        .first()
+        .click();
+      await expect(nonTodayDays.first()).toBeVisible();
     }
+    await nonTodayDays.first().click();
+    await expect(page).toHaveURL(/\?date=\d{4}-\d{2}-\d{2}$/);
+    await expect(page.getByText('Catatan tanggal ini terkunci.')).toBeVisible();
+    await page.getByRole('button', { name: 'Ke hari ini' }).click();
+    await expect(page.getByText('Catatan tanggal ini terkunci.')).toBeHidden();
 
     await guards.assertClean();
   });
@@ -506,5 +513,106 @@ test.describe('Admin server guard & dashboard flows', () => {
     await expect(page.getByPlaceholder('Cari nama atau NIS')).toBeVisible();
 
     await guards.assertClean();
+  });
+});
+
+test.describe('Performance, Core Web Vitals & bundle budgets', () => {
+  test('meets LCP <= 2500ms, CLS <= 0.1 and client chunk budgets', async ({
+    page,
+    context,
+  }) => {
+    await setAuthCookie(context, 'admin');
+
+    await page.addInitScript(() => {
+      type PerfState = { lcp: number; cls: number };
+      const state: PerfState = { lcp: 0, cls: 0 };
+      (window as unknown as { __cwv?: PerfState }).__cwv = state;
+
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          state.lcp = Math.max(state.lcp, entry.startTime);
+        }
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & {
+            hadRecentInput?: boolean;
+            value?: number;
+          };
+          if (!shift.hadRecentInput && typeof shift.value === 'number') {
+            state.cls += shift.value;
+          }
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+
+    const metrics: Array<{ route: string; lcpMs: number; cls: number }> = [];
+    for (const route of ['/', '/schedules/subject', '/habit', '/admin/habit']) {
+      await page.goto(route);
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(300);
+
+      const cwv = await page.evaluate(() => {
+        const w = window as unknown as {
+          __cwv?: { lcp: number; cls: number };
+        };
+        return w.__cwv ?? { lcp: 0, cls: 0 };
+      });
+
+      expect(cwv.lcp, `${route} LCP should be <= 2500ms`).toBeLessThanOrEqual(
+        2500,
+      );
+      expect(cwv.cls, `${route} CLS should be <= 0.1`).toBeLessThanOrEqual(0.1);
+      metrics.push({
+        route,
+        lcpMs: Math.round(cwv.lcp),
+        cls: Number(cwv.cls.toFixed(4)),
+      });
+    }
+
+    const immutableDir = resolve(
+      import.meta.dirname,
+      '../../build/client/_app/immutable',
+    );
+    expect(existsSync(immutableDir)).toBe(true);
+
+    const jsSizes: Array<{ file: string; bytes: number }> = [];
+    const cssSizes: Array<{ file: string; bytes: number }> = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = resolve(dir, name);
+        const st = statSync(full);
+        if (st.isDirectory()) {
+          walk(full);
+        } else if (name.endsWith('.js')) {
+          jsSizes.push({ file: name, bytes: st.size });
+        } else if (name.endsWith('.css')) {
+          cssSizes.push({ file: name, bytes: st.size });
+        }
+      }
+    };
+    walk(immutableDir);
+
+    jsSizes.sort((a, b) => b.bytes - a.bytes);
+    cssSizes.sort((a, b) => b.bytes - a.bytes);
+
+    expect(jsSizes.length).toBeGreaterThan(0);
+    expect(cssSizes.length).toBeGreaterThan(0);
+    expect(jsSizes[0]!.bytes).toBeLessThanOrEqual(250 * 1024);
+    expect(cssSizes[0]!.bytes).toBeLessThanOrEqual(250 * 1024);
+
+    writeFileSync(
+      resolve(import.meta.dirname, '../../test-results/perf-report.json'),
+      JSON.stringify(
+        {
+          metrics,
+          largestJsChunks: jsSizes.slice(0, 5),
+          largestCssChunks: cssSizes.slice(0, 5),
+        },
+        null,
+        2,
+      ),
+    );
   });
 });

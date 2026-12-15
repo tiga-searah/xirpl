@@ -120,8 +120,8 @@ $effect(() => {
               <div
                 class="nailong-pop pointer-events-none absolute -top-14 -left-4 z-30 w-24 -rotate-12 sm:-top-18 sm:-left-6 sm:w-32"
               >
-                <img
-                  src="/images/nailong-1.webp"
+                <enhanced:img
+                  src="#lib/assets/images/nailong-1.webp"
                   alt="Nailong"
                   width="130"
                   height="130"
@@ -135,8 +135,8 @@ $effect(() => {
             <div
               class="relative aspect-[16/11] w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-slate-900 shadow-inner"
             >
-              <img
-                src="/images/banner-1.jpg"
+              <enhanced:img
+                src="#lib/assets/images/banner-1.jpg"
                 alt="Foto Bersama Siswa XI RPL"
                 fetchpriority="high"
                 decoding="async"
@@ -184,8 +184,8 @@ $effect(() => {
               <div
                 class="relative size-10 overflow-hidden rounded-xl border-2 border-[#0a2540] shadow-sm sm:size-12"
               >
-                <img
-                  src="/images/banner-2.jpg"
+                <enhanced:img
+                  src="#lib/assets/images/banner-2.jpg"
                   alt="Thumbnail kegiatan"
                   class="absolute inset-0 size-full object-cover"
                 />
@@ -201,8 +201,8 @@ $effect(() => {
     <div
       class="nailong-rise pointer-events-none absolute bottom-0 left-4 z-10 hidden w-28 lg:block xl:left-10 xl:w-36"
     >
-      <img
-        src="/images/nailong-2.webp"
+      <enhanced:img
+        src="#lib/assets/images/nailong-2.webp"
         alt="Nailong"
         width="150"
         height="150"

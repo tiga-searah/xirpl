@@ -125,8 +125,8 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 
       <div class="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         {#if isYellow}
-          <img
-            src="/images/nailong-7.webp"
+          <enhanced:img
+            src="#lib/assets/images/nailong-7.webp"
             alt="Nailong"
             width="104"
             height="104"

@@ -1,0 +1,89 @@
+import {
+  AlbumIcon,
+  BookOpenCheckIcon,
+  CalendarDaysIcon,
+  ClipboardListIcon,
+  HomeIcon,
+  ScrollTextIcon,
+  TrophyIcon,
+  UsersIcon,
+} from '@lucide/svelte';
+
+export type SidebarNavItem = {
+  name: string;
+  icon: typeof HomeIcon;
+  path?: string;
+};
+
+export type SidebarNavGroup = {
+  title: string;
+  items: readonly SidebarNavItem[];
+};
+
+export const APP_SIDEBAR_GROUPS: readonly SidebarNavGroup[] = [
+  {
+    title: 'Menu',
+    items: [
+      { name: 'Home', icon: HomeIcon, path: '/' },
+      { name: 'Album', icon: AlbumIcon, path: '/albums' },
+      { name: 'Jurnal Kebiasaan', icon: BookOpenCheckIcon, path: '/habit' },
+      { name: 'Peringkat', icon: TrophyIcon, path: '/leaderboard' },
+    ],
+  },
+  {
+    title: 'Administrasi Kelas',
+    items: [
+      {
+        name: 'Jadwal Pelajaran',
+        icon: CalendarDaysIcon,
+        path: '/schedules/subject',
+      },
+      {
+        name: 'Jadwal Piket',
+        icon: ClipboardListIcon,
+        path: '/schedules/picket',
+      },
+    ],
+  },
+] as const;
+
+export const ADMIN_SIDEBAR_GROUPS: readonly SidebarNavGroup[] = [
+  {
+    title: 'Menu',
+    items: [
+      { name: 'Beranda', icon: HomeIcon, path: '/admin' },
+      { name: 'Kebiasaan', icon: ScrollTextIcon, path: '/admin/habit' },
+      { name: 'Jadwal Pelajaran', icon: CalendarDaysIcon, path: undefined },
+      { name: 'Jadwal Piket', icon: ClipboardListIcon, path: undefined },
+    ],
+  },
+] as const;
+
+export const ADMIN_DASHBOARD_SECTIONS = [
+  {
+    href: '/admin/habit',
+    title: 'Dashboard Kebiasaan',
+    desc: 'Rekap kebiasaan seluruh anggota kelas.',
+    icon: ScrollTextIcon,
+    ready: true,
+    accent: 'bg-pastel-blue',
+  },
+  {
+    href: '/schedules',
+    title: 'Jadwal Pelajaran',
+    desc: 'Kelola jadwal pelajaran kelas.',
+    icon: CalendarDaysIcon,
+    ready: false,
+    accent: 'bg-pastel-green',
+  },
+  {
+    href: '/picket',
+    title: 'Picket',
+    desc: 'Kelola jadwal piket.',
+    icon: UsersIcon,
+    ready: false,
+    accent: 'bg-pastel-yellow',
+  },
+] as const;
+
+export type AdminDashboardSection = (typeof ADMIN_DASHBOARD_SECTIONS)[number];

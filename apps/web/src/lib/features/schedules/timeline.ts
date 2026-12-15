@@ -25,13 +25,7 @@ export type TimelineItem =
       startTime: string;
     };
 
-export const WEEKDAY_NAMES = [
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-] as const;
+export { WEEKDAY_NAMES } from '#lib/constants/subject-schedule.ts';
 
 export function getBellScheduleForDay(dayName: string): TimeSlot[] {
   if (dayName === 'Senin') return mondaySchedule;

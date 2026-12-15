@@ -25,6 +25,14 @@ export interface Day {
 /** Period count in the timetable grid (Period 0 shows as an event in the timeline). */
 export const TIMETABLE_PERIODS = 11;
 
+export const WEEKDAY_NAMES = [
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+] as const;
+
 export interface TimetableCell {
   period: number;
   span: number;

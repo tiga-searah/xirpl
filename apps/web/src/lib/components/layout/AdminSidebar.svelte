@@ -1,13 +1,6 @@
 <script lang="ts">
-import {
-  AlignRightIcon,
-  CalendarDaysIcon,
-  ClipboardListIcon,
-  HomeIcon,
-  ScrollTextIcon,
-} from '@lucide/svelte';
+import { AlignRightIcon } from '@lucide/svelte';
 import { SITE_NAME } from '@xirpl/shared';
-import { page } from '$app/state';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {
   Sidebar,
@@ -22,28 +15,24 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '#lib/components/ui/sidebar/index.ts';
+import { ADMIN_SIDEBAR_GROUPS } from '#lib/constants/navigation.ts';
 import { cn } from '#lib/utils.ts';
+import { page } from '$app/state';
+import SidebarActiveIndicator from './SidebarActiveIndicator.svelte';
 
-const bars = [
-  {
-    title: 'Menu',
-    items: [
-      { name: 'Beranda', icon: HomeIcon, path: '/admin' },
-      { name: 'Kebiasaan', icon: ScrollTextIcon, path: '/admin/habit' },
-      { name: 'Jadwal Pelajaran', icon: CalendarDaysIcon, path: undefined },
-      { name: 'Jadwal Piket', icon: ClipboardListIcon, path: undefined },
-    ],
-  },
-] as const;
-
-const activeClass =
-  'bg-pastel-green border-brand-blue/50 text-brand-blue shadow-[0_3px_0_0_var(--duo-shade)] hover:bg-pastel-green hover:text-brand-blue dark:bg-green-500/20 dark:text-green-300';
+const activeText =
+  'text-brand-blue hover:bg-transparent hover:text-brand-blue data-active:bg-transparent dark:text-green-300 dark:hover:text-green-300';
+const activeFallback =
+  'bg-pastel-green border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)] data-active:bg-pastel-green dark:bg-green-500/20';
 
 const itemBase =
-  'h-11 rounded-2xl border-2 border-transparent text-base font-extrabold';
+  'relative z-10 h-11 rounded-2xl border-2 border-transparent text-base font-extrabold transition-colors duration-200';
 
 const sb = useSidebar();
 const currentPath = $derived(page.url.pathname);
+
+let contentEl = $state<HTMLDivElement | null>(null);
+let pillVisible = $state(false);
 
 // Close after navigation commits — closing on click races the route
 // transition and the sheet re-pops mid-render.
@@ -86,8 +75,14 @@ $effect(() => {
     </div>
   </SidebarHeader>
 
-  <SidebarContent class="whitespace-nowrap">
-    {#each bars as group (group.title)}
+  <SidebarContent bind:ref={contentEl} class="relative whitespace-nowrap">
+    <SidebarActiveIndicator
+      container={contentEl}
+      activeKey={currentPath}
+      bind:visible={pillVisible}
+      class="bg-pastel-green border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)] dark:bg-green-500/20"
+    />
+    {#each ADMIN_SIDEBAR_GROUPS as group (group.title)}
       <SidebarGroup>
         <SidebarGroupLabel class="text-xs font-extrabold tracking-widest uppercase">
           {group.title}
@@ -99,7 +94,11 @@ $effect(() => {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   {isActive}
-                  class={cn(itemBase, isActive && activeClass)}
+                  class={cn(
+                    itemBase,
+                    isActive && activeText,
+                    isActive && !pillVisible && activeFallback,
+                  )}
                 >
                   {#snippet child({ props })}
                     {#if item.path}

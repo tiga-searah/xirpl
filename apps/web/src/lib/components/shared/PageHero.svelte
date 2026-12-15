@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 import { page } from '$app/state';
+import { enhancedImage } from '#lib/assets/images.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 
 const NAILONG_BY_PATH: Record<string, string> = {
@@ -50,8 +51,8 @@ const nailongSrc = $derived(
     <div
       class="pointer-events-none absolute right-4 bottom-0 hidden w-24 sm:block sm:w-28"
     >
-      <img
-        src={nailongSrc}
+      <enhanced:img
+        src={enhancedImage(nailongSrc)}
         alt="Nailong"
         width="112"
         height="112"

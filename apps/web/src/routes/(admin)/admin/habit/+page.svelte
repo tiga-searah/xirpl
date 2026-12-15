@@ -19,8 +19,8 @@ $effect(() => {
 
 <div class="relative">
   {#if isYellow}
-    <img
-      src="/images/nailong-11.webp"
+    <enhanced:img
+      src="#lib/assets/images/nailong-11.webp"
       alt="Nailong"
       width="120"
       height="120"

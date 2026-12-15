@@ -1,20 +1,13 @@
 <script lang="ts">
 import {
-  AlbumIcon,
   AlignRightIcon,
-  BookOpenCheckIcon,
-  CalendarDaysIcon,
   ClipboardCheckIcon,
-  ClipboardListIcon,
   Code2Icon,
-  HomeIcon,
   LayoutDashboardIcon,
   LockIcon,
-  TrophyIcon,
 } from '@lucide/svelte';
 import { SITE_NAME } from '@xirpl/shared';
 import { untrack } from 'svelte';
-import { page } from '$app/state';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {
   Sidebar,
@@ -30,41 +23,19 @@ import {
   useSidebar,
 } from '#lib/components/ui/sidebar/index.ts';
 import { isSidebarAdminRole } from '#lib/constants/habit-admin.ts';
+import { APP_SIDEBAR_GROUPS } from '#lib/constants/navigation.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { cn } from '#lib/utils.ts';
+import { page } from '$app/state';
+import SidebarActiveIndicator from './SidebarActiveIndicator.svelte';
 
 let { user = null }: { user?: SessionUser | null } = $props();
 
-const bars = [
-  {
-    title: 'Menu',
-    items: [
-      { name: 'Home', icon: HomeIcon, path: '/' },
-      { name: 'Album', icon: AlbumIcon, path: '/albums' },
-      { name: 'Jurnal Kebiasaan', icon: BookOpenCheckIcon, path: '/habit' },
-      { name: 'Peringkat', icon: TrophyIcon, path: '/leaderboard' },
-    ],
-  },
-  {
-    title: 'Administrasi Kelas',
-    items: [
-      {
-        name: 'Jadwal Pelajaran',
-        icon: CalendarDaysIcon,
-        path: '/schedules/subject',
-      },
-      {
-        name: 'Jadwal Piket',
-        icon: ClipboardListIcon,
-        path: '/schedules/picket',
-      },
-    ],
-  },
-] as const;
-
 const activeText =
-  'text-[var(--brand-ink)] hover:bg-transparent hover:text-[var(--brand-ink)]';
+  'text-[var(--brand-ink)] hover:bg-transparent hover:text-[var(--brand-ink)] data-active:bg-transparent';
+const activeFallback =
+  'bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)] data-active:bg-pastel-blue';
 const itemBase =
   'relative z-10 h-11 rounded-2xl border-2 border-transparent text-base font-extrabold transition-colors duration-200';
 
@@ -73,6 +44,7 @@ const isAdmin = $derived(isSidebarAdminRole(user?.role));
 const currentPath = $derived(page.url.pathname);
 
 let contentEl = $state<HTMLDivElement | null>(null);
+let pillVisible = $state(false);
 let isYellow = $state(false);
 
 $effect(() => {
@@ -124,8 +96,17 @@ $effect(() => {
     </div>
   </SidebarHeader>
 
-  <SidebarContent bind:ref={contentEl} class="scroll-smooth whitespace-nowrap">
-    {#each bars as group (group.title)}
+  <SidebarContent
+    bind:ref={contentEl}
+    class="relative scroll-smooth whitespace-nowrap"
+  >
+    <SidebarActiveIndicator
+      container={contentEl}
+      activeKey={`${currentPath}:${Boolean(user)}`}
+      bind:visible={pillVisible}
+      class="bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)]"
+    />
+    {#each APP_SIDEBAR_GROUPS as group (group.title)}
       <SidebarGroup>
         <SidebarGroupLabel class="text-xs font-extrabold tracking-widest uppercase">
           {group.title}
@@ -135,14 +116,9 @@ $effect(() => {
             {#each group.items as item (item.name)}
               {@const isActive = currentPath === item.path}
               <SidebarMenuItem class="relative">
-                {#if isActive}
-                  <span
-                    class="bg-pastel-blue border-brand-blue/50 pointer-events-none absolute inset-0 z-0 rounded-2xl border-2 shadow-[0_3px_0_0_var(--duo-shade)]"
-                  ></span>
-                {/if}
                 <SidebarMenuButton
                   {isActive}
-                  class={cn(itemBase, isActive && activeText)}
+                  class={cn(itemBase, isActive && activeText, isActive && !pillVisible && activeFallback)}
                 >
                   {#snippet child({ props })}
                     <a
@@ -181,14 +157,13 @@ $effect(() => {
         <SidebarGroupContent>
           <SidebarMenu class="gap-1.5">
             <SidebarMenuItem class="relative">
-              {#if isBazzarActive}
-                <span
-                  class="bg-pastel-blue border-brand-blue/50 pointer-events-none absolute inset-0 z-0 rounded-2xl border-2 shadow-[0_3px_0_0_var(--duo-shade)]"
-                ></span>
-              {/if}
               <SidebarMenuButton
                 isActive={isBazzarActive}
-                class={cn(itemBase, isBazzarActive && activeText)}
+                class={cn(
+                  itemBase,
+                  isBazzarActive && activeText,
+                  isBazzarActive && !pillVisible && activeFallback,
+                )}
               >
                 {#snippet child({ props })}
                   <a
@@ -244,8 +219,8 @@ $effect(() => {
     <div class="border-border/70 flex flex-col gap-1 px-2 pt-3 pb-1">
       {#if isYellow}
         <div class="mb-1 flex justify-center">
-          <img
-            src="/images/nailong-9.webp"
+          <enhanced:img
+            src="#lib/assets/images/nailong-9.webp"
             alt="Nailong"
             width="56"
             height="56"

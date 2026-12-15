@@ -14,6 +14,7 @@ import {
   type Lesson,
   scheduleData,
   type TimeSlot,
+  WEEKDAY_NAMES,
 } from '#lib/constants/subject-schedule.ts';
 import StatCard from '#lib/features/schedules/StatCard.svelte';
 import SubjectGridView from '#lib/features/schedules/SubjectGridView.svelte';
@@ -23,7 +24,6 @@ import {
   formatCountdown,
   getBellScheduleForDay,
   getScheduleStats,
-  WEEKDAY_NAMES,
 } from '#lib/features/schedules/timeline.ts';
 import WeekendView from '#lib/features/schedules/WeekendView.svelte';
 import { cn } from '#lib/utils.ts';

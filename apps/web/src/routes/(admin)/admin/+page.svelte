@@ -1,40 +1,9 @@
 <script lang="ts">
-import {
-  CalendarDaysIcon,
-  ChevronRightIcon,
-  ScrollTextIcon,
-  UsersIcon,
-} from '@lucide/svelte';
+import { ChevronRightIcon } from '@lucide/svelte';
 import { SITE_NAME } from '@xirpl/shared';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+import { ADMIN_DASHBOARD_SECTIONS as SECTIONS } from '#lib/constants/navigation.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
-
-const SECTIONS = [
-  {
-    href: '/admin/habit',
-    title: 'Dashboard Kebiasaan',
-    desc: 'Rekap kebiasaan seluruh anggota kelas.',
-    icon: ScrollTextIcon,
-    ready: true,
-    accent: 'bg-pastel-blue',
-  },
-  {
-    href: '/schedules',
-    title: 'Jadwal Pelajaran',
-    desc: 'Kelola jadwal pelajaran kelas.',
-    icon: CalendarDaysIcon,
-    ready: false,
-    accent: 'bg-pastel-green',
-  },
-  {
-    href: '/picket',
-    title: 'Picket',
-    desc: 'Kelola jadwal piket.',
-    icon: UsersIcon,
-    ready: false,
-    accent: 'bg-pastel-yellow',
-  },
-] as const;
 
 let isYellow = $state(false);
 
@@ -53,8 +22,8 @@ $effect(() => {
     <div class="flex items-end justify-center gap-3">
       <XiRplMascot pose="cheer" size={140} class="h-auto w-32 sm:w-36" />
       {#if isYellow}
-        <img
-          src="/images/nailong-10.webp"
+        <enhanced:img
+          src="#lib/assets/images/nailong-10.webp"
           alt="Nailong"
           width="120"
           height="120"

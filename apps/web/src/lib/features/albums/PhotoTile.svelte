@@ -1,4 +1,5 @@
 <script lang="ts">
+import { enhancedImage } from '#lib/assets/images.ts';
 import type { Album } from '#lib/constants/albums.ts';
 import { photoSizes } from '#lib/constants/photo-sizes.ts';
 
@@ -37,8 +38,8 @@ const displayAlbum = $derived(captionAlbum ?? album);
   class="photo-tile group bg-secondary focus-visible:ring-ring relative block w-full break-inside-avoid overflow-hidden focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:outline-none"
 >
   <!-- Original file width/height: tile height follows the photo's ratio, not forced into a box. -->
-  <img
-    src={photo}
+  <enhanced:img
+    src={enhancedImage(photo)}
     alt={`Foto ${photoIndex + 1} album ${displayAlbum.title}`}
     {width}
     {height}

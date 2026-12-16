@@ -17,7 +17,7 @@ $effect(() => {
 
 <section
   id="banner"
-  class="relative mb-8 w-full overflow-hidden border-b-4 border-[var(--banner-border)] bg-[var(--banner-bg)] py-10 transition-colors duration-300 sm:mb-12 sm:py-14 md:py-18 lg:py-22"
+  class="relative mb-8 w-full overflow-hidden border-b-4 border-(--banner-border) bg-(--banner-bg) py-10 transition-colors duration-300 sm:mb-12 sm:py-14 md:py-18 lg:py-22"
 >
   <!-- Repeating diagonal line stripes (-45deg) for the entire banner width -->
   <div
@@ -28,7 +28,7 @@ $effect(() => {
 
   <!-- Decorative wide-band concentric circles at bottom-left -->
   <svg
-    class="pointer-events-none absolute -bottom-48 -left-48 size-[580px] text-white/10 sm:size-[680px]"
+    class="pointer-events-none absolute -bottom-48 -left-48 size-145 text-white/10 sm:size-170"
     viewBox="0 0 600 600"
     fill="none"
     aria-hidden="true"

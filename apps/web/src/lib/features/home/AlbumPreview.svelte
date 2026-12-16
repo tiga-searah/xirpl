@@ -65,7 +65,7 @@ const recent = albums.slice(-4).reverse();
 
   <a
     href="/albums"
-    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-[var(--brand-ink)] uppercase"
+    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-(--brand-ink) uppercase"
   >
     Lihat semua album →
   </a>

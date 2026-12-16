@@ -489,7 +489,7 @@ async function deleteOrder(id: string) {
 {#snippet ordersTable(items: BazzarOrder[])}
   <div class="duo-card overflow-hidden rounded-2xl border-2">
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[60rem] border-collapse text-sm">
+      <table class="w-full min-w-240 border-collapse text-sm">
         <thead>
           <tr class="bg-muted text-muted-foreground text-left text-xs font-extrabold uppercase">
             {#each TABLE_COLUMNS as col (col.key)}

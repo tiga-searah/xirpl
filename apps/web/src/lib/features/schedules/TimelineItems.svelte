@@ -46,7 +46,7 @@ const cardState = $derived(
 {#if item.type === 'break'}
   {@const breakItem = item.data as TimeSlot}
   <div
-    class="timeline-item relative pl-14 transition-transform duration-200 hover:-translate-y-[5px] hover:scale-[1.01] md:pl-20"
+    class="timeline-item relative pl-14 transition-transform duration-200 hover:-translate-y-1.25 hover:scale-[1.01] md:pl-20"
     style="--delay: {400 + index * 100}ms"
   >
     <!-- Status Node -->

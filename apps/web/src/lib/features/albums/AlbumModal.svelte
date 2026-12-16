@@ -76,7 +76,7 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
     <div
       class="z-50 border-b border-white/15 bg-black/50 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]"
     >
-      <div class="mx-auto max-w-[1920px] px-4 py-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-480 px-4 py-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between">
           <div class="text-white">
             <h2 class="text-xl font-bold">{selectedAlbum.title}</h2>

@@ -31,7 +31,7 @@ import SidebarActiveIndicator from './SidebarActiveIndicator.svelte';
 let { user = null }: { user?: SessionUser | null } = $props();
 
 const activeText =
-  'text-[var(--brand-ink)] hover:bg-transparent hover:text-[var(--brand-ink)] data-active:bg-transparent';
+  'text-(--brand-ink) hover:bg-transparent hover:text-(--brand-ink) data-active:bg-transparent';
 const activeFallback =
   'bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)] data-active:bg-pastel-blue';
 const itemBase =

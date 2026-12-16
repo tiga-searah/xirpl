@@ -124,7 +124,7 @@ const timelineTabs = [
   >
     <div
       class={cn(
-        'mx-auto max-w-[1400px] px-4 py-8 transition-all duration-500 sm:px-6 lg:px-8',
+        'mx-auto max-w-350 px-4 py-8 transition-all duration-500 sm:px-6 lg:px-8',
         isTransitioning ? 'scale-95 opacity-0' : 'scale-100 opacity-100',
       )}
     >

@@ -7,7 +7,7 @@ let { dayWeekend }: { dayWeekend: string } = $props();
 <div
   class="weekend-card border-border bg-card duo-card flex flex-col items-center gap-4 rounded-3xl p-8 text-center sm:p-12"
 >
-  <div class="w-full max-w-[280px]">
+  <div class="w-full max-w-70">
     <XiRplMascot size={320} pose="sleep" class="h-auto w-full" />
   </div>
   <h2

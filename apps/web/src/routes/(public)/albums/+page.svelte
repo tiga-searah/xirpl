@@ -234,7 +234,7 @@ $effect(() => {
         <XiRplMascot
           pose="cozy"
           size={160}
-          class="h-auto w-full max-w-[160px]"
+          class="h-auto w-full max-w-40"
         />
         <p class="text-muted-foreground font-medium">
           Belum ada album. Momen pertama menunggu untuk diabadikan!

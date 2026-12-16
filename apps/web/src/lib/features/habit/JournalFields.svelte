@@ -391,7 +391,7 @@ const gate = $derived(attendanceWindow(now));
     size="lg"
     pointer
     disabled={!editable || !!checkedAt || gate === 'closed' || busy}
-    class="w-full border-[var(--brand-primary-deep)] sm:w-auto sm:min-w-48"
+    class="w-full border-(--brand-primary-deep) sm:w-auto sm:min-w-48"
     onclick={checkIn}
   >
     {#if checkedAt}

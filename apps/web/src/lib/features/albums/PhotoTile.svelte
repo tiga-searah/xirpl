@@ -28,7 +28,7 @@ const displayAlbum = $derived(captionAlbum ?? album);
   type="button"
   onclick={() => onClick(album, photoIndex)}
   aria-label={`Buka album ${displayAlbum.title}, foto ${photoIndex + 1} dari ${album.photos.length}`}
-  class="photo-tile group bg-secondary focus-visible:ring-ring relative block w-full break-inside-avoid overflow-hidden focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:outline-none"
+  class="photo-tile group bg-secondary focus-visible:ring-ring relative block w-full break-inside-avoid overflow-hidden focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-inset focus-visible:outline-none"
 >
   <enhanced:img
     src={enhancedImage(photo)}

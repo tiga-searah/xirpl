@@ -235,7 +235,7 @@ function stepMonth(delta: number) {
               >
                 <DownloadIcon class="size-4" />
                 {exporting ? 'Menyiapkan…' : 'Export PDF'}
-                <span class="absolute -top-2 -right-2 rotate-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-1.5 py-px text-[10px] font-extrabold tracking-wider text-white uppercase shadow-sm">
+                <span class="absolute -top-2 -right-2 rotate-3 rounded-full bg-linear-to-r from-sky-500 to-blue-600 px-1.5 py-px text-[10px] font-extrabold tracking-wider text-white uppercase shadow-sm">
                   New
                 </span>
               </Button>

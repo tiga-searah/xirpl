@@ -240,7 +240,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             class="mt-6 block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <div class="self-banner-enter duo-card flex items-center gap-3 rounded-2xl border-2 border-brand-blue/40 bg-pastel-blue/70 px-4 py-3 [--duo-shade:color-mix(in_srgb,var(--brand-primary)_35%,transparent)]">
-              <span class="rounded-full bg-brand-blue px-2 py-0.5 text-[10px] font-black tracking-wide text-[var(--brand-primary-fg)] uppercase">
+              <span class="rounded-full bg-brand-blue px-2 py-0.5 text-[10px] font-black tracking-wide text-(--brand-primary-fg) uppercase">
                 Kamu
               </span>
               <span class="text-sm font-extrabold tabular-nums text-foreground">
@@ -297,7 +297,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
                         </span>
                       </a>
                       {#if me}
-                        <span class="shrink-0 rounded-full bg-brand-blue px-1.5 py-0.5 text-[10px] font-black tracking-wide text-[var(--brand-primary-fg)] uppercase">
+                        <span class="shrink-0 rounded-full bg-brand-blue px-1.5 py-0.5 text-[10px] font-black tracking-wide text-(--brand-primary-fg) uppercase">
                           Kamu
                         </span>
                       {/if}

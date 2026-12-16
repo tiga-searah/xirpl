@@ -40,7 +40,7 @@ $effect(() => {
 
   <!-- Decorative wide-band concentric circles at top-right -->
   <svg
-    class="pointer-events-none absolute -top-48 -right-48 size-[580px] text-white/10 sm:size-[680px]"
+    class="pointer-events-none absolute -top-48 -right-48 size-145 text-white/10 sm:size-170"
     viewBox="0 0 600 600"
     fill="none"
     aria-hidden="true"
@@ -62,7 +62,7 @@ $effect(() => {
         <!-- Pill badge -->
         <div class="banner-item mb-4 sm:mb-6" style="--delay: 0ms">
           <span
-            class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-[var(--banner-pill-bg)] px-4 py-1.5 text-xs font-black tracking-[0.14em] text-[var(--banner-pill-fg)] uppercase shadow-[0_3px_0_0_#0a2540]"
+            class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-(--banner-pill-bg) px-4 py-1.5 text-xs font-black tracking-[0.14em] text-(--banner-pill-fg) uppercase shadow-[0_3px_0_0_#0a2540]"
           >
             <span class="font-mono text-[11px] font-black" aria-hidden="true">
               &gt;_
@@ -73,7 +73,7 @@ $effect(() => {
 
         <!-- Subheading -->
         <p
-          class="banner-item font-display text-lg font-bold tracking-tight text-[var(--banner-fg)] uppercase sm:text-xl md:text-2xl lg:text-3xl"
+          class="banner-item font-display text-lg font-bold tracking-tight text-(--banner-fg) uppercase sm:text-xl md:text-2xl lg:text-3xl"
           style="--delay: 120ms"
         >
           Welcome to the class of
@@ -81,7 +81,7 @@ $effect(() => {
 
         <!-- Dominant Display Heading -->
         <h1
-          class="banner-item font-display my-2 text-6xl leading-none font-black tracking-tight text-[var(--banner-fg)] drop-shadow-md sm:text-7xl md:my-3 md:text-8xl lg:text-9xl"
+          class="banner-item font-display my-2 text-6xl leading-none font-black tracking-tight text-(--banner-fg) drop-shadow-md sm:text-7xl md:my-3 md:text-8xl lg:text-9xl"
           style="--delay: 240ms"
         >
           {SITE_NAME}
@@ -89,11 +89,11 @@ $effect(() => {
 
         <!-- Subline -->
         <p
-          class="banner-item font-display text-lg font-bold text-[var(--banner-fg)] sm:text-xl md:text-2xl lg:text-3xl"
+          class="banner-item font-display text-lg font-bold text-(--banner-fg) sm:text-xl md:text-2xl lg:text-3xl"
           style="--delay: 360ms"
         >
           of{' '}
-          <strong class="font-black text-[var(--banner-highlight)] drop-shadow-xs">
+          <strong class="font-black text-(--banner-highlight) drop-shadow-xs">
             SMK N 1 Kandeman
           </strong>
         </p>
@@ -105,16 +105,16 @@ $effect(() => {
         style="--delay: 480ms"
       >
         <div
-          class="polaroid-float relative w-full max-w-[360px] sm:max-w-[440px] md:max-w-[480px] lg:max-w-[520px]"
+          class="polaroid-float relative w-full max-w-90 sm:max-w-110 md:max-w-120 lg:max-w-130"
         >
           <!-- Dark Shadow Plate / Backing Layer -->
           <div
-            class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl bg-[var(--banner-shadow-plate)] opacity-80 sm:rounded-[2.25rem]"
+            class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl bg-(--banner-shadow-plate) opacity-80 sm:rounded-[2.25rem]"
           ></div>
 
           <!-- White Polaroid Card -->
           <div
-            class="relative rotate-[-3deg] rounded-3xl border-[3px] border-[#0a2540] bg-white p-3 pb-4 shadow-2xl sm:rounded-[2.25rem] sm:p-4 sm:pb-5 dark:bg-white"
+            class="relative -rotate-3 rounded-3xl border-3 border-[#0a2540] bg-white p-3 pb-4 shadow-2xl sm:rounded-[2.25rem] sm:p-4 sm:pb-5 dark:bg-white"
           >
             {#if isYellow}
               <div
@@ -133,7 +133,7 @@ $effect(() => {
 
             <!-- Main Photo -->
             <div
-              class="relative aspect-[16/11] w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-slate-900 shadow-inner"
+              class="relative aspect-16/11 w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-slate-900 shadow-inner"
             >
               <enhanced:img
                 src="#lib/assets/images/banner-1.jpg"

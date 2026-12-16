@@ -42,7 +42,7 @@ const iconColorClass = $derived(
 </script>
 
 <div
-  class="group border-border bg-card duo-card flex items-center gap-4 rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-[5px] hover:scale-[1.02]"
+  class="group border-border bg-card duo-card flex items-center gap-4 rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-1.25 hover:scale-[1.02]"
 >
   <div
     class={cn(

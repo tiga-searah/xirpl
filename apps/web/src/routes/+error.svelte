@@ -22,14 +22,14 @@ const isNotFound = $derived(page.status === 404);
   <XiRplMascot
     pose="search"
     size={200}
-    class="h-auto w-full max-w-[220px]"
+    class="h-auto w-full max-w-55"
   />
   <h1
-    class="font-[family-name:var(--font-lexend)] text-brand-blue text-7xl font-bold"
+    class="font-lexend text-brand-blue text-7xl font-bold"
   >
     {page.status}
   </h1>
-  <p class="font-[family-name:var(--font-funnel)] text-lg">
+  <p class="font-funnel text-lg">
     {isNotFound
       ? "The page you're looking for dosen't exist!"
       : (page.error?.message ?? 'Something went wrong.')}

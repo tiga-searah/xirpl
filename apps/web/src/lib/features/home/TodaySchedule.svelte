@@ -101,7 +101,7 @@ const clock = $derived(schedule?.clock ?? null);
               {/if}
               {#if active}
                 <span
-                  class="bg-brand-blue duo-card flex shrink-0 items-center gap-1 rounded-full border-transparent px-3 py-1 text-xs font-extrabold tracking-wide text-[var(--brand-primary-fg)] uppercase [--duo-depth:3px] [--duo-shade:var(--brand-primary-shadow)]"
+                  class="bg-brand-blue duo-card flex shrink-0 items-center gap-1 rounded-full border-transparent px-3 py-1 text-xs font-extrabold tracking-wide text-(--brand-primary-fg) uppercase [--duo-depth:3px] [--duo-shade:var(--brand-primary-shadow)]"
                 >
                   <ClockIcon class="size-3.5" /> Sekarang
                 </span>
@@ -138,7 +138,7 @@ const clock = $derived(schedule?.clock ?? null);
       <XiRplMascot
         pose="sleep"
         size={180}
-        class="h-auto w-full max-w-[180px]"
+        class="h-auto w-full max-w-45"
       />
       <p class="text-lg font-extrabold uppercase">
         Tidak ada jadwal hari ini.
@@ -151,7 +151,7 @@ const clock = $derived(schedule?.clock ?? null);
 
   <a
     href="/schedules/subject"
-    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-[var(--brand-ink)] uppercase"
+    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-(--brand-ink) uppercase"
   >
     Lihat jadwal lengkap →
   </a>

@@ -53,7 +53,7 @@ const clock = $derived(schedule?.clock ?? null);
             : 0}
         <li
           class={cn(
-            'schedule-item bg-card duo-card duo-press flex flex-col gap-3 rounded-2xl border-l-[10px] p-4 sm:p-5',
+            'schedule-item bg-card duo-card duo-press flex flex-col gap-3 rounded-2xl border-l-10 p-4 sm:p-5',
             l.color,
             active &&
               'bg-pastel-blue/50 [--duo-depth:6px] dark:bg-blue-500/15',

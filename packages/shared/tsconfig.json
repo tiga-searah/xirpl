@@ -5,7 +5,6 @@
     "types": ["bun"],
     "moduleDetection": "force",
     "declaration": true,
-    "jsx": "react-jsx",
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true

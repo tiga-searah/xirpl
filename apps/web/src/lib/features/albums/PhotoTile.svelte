@@ -1,5 +1,4 @@
 <script lang="ts">
-import { enhancedImage } from '#lib/assets/images.ts';
 import type { Album } from '#lib/constants/albums.ts';
 
 let {
@@ -30,11 +29,12 @@ const displayAlbum = $derived(captionAlbum ?? album);
   aria-label={`Buka album ${displayAlbum.title}, foto ${photoIndex + 1} dari ${album.photos.length}`}
   class="photo-tile group bg-secondary focus-visible:ring-ring relative block w-full break-inside-avoid overflow-hidden focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-inset focus-visible:outline-none"
 >
-  <enhanced:img
-    src={enhancedImage(photo)}
+  <img
+    src={photo}
     alt={`Foto ${photoIndex + 1} album ${displayAlbum.title}`}
     class="h-auto w-full"
     loading={index < 6 ? 'eager' : 'lazy'}
+    decoding="async"
     fetchpriority={index < 6 ? 'high' : undefined}
   />
 </button>

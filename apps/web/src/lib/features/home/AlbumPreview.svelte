@@ -1,5 +1,4 @@
 <script lang="ts">
-import { enhancedImage } from '#lib/assets/images.ts';
 import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { AspectRatio } from '#lib/components/ui/aspect-ratio/index.ts';
@@ -27,10 +26,11 @@ const recent = albums.slice(-4).reverse();
               ratio={4 / 5}
               class="border-border duo-card duo-press overflow-hidden rounded-2xl"
             >
-              <enhanced:img
-                src={enhancedImage(a.cover)}
+              <img
+                src={a.cover}
                 alt={`Album ${a.title}`}
                 loading="lazy"
+                decoding="async"
                 class="absolute inset-0 size-full object-cover object-center"
               />
             </AspectRatio>

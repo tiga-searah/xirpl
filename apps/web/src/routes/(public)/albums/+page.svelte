@@ -2,7 +2,6 @@
 import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 import { SITE_NAME } from '@xirpl/shared';
 import type { Component } from 'svelte';
-import { enhancedImage } from '#lib/assets/images.ts';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { type Album, albums } from '#lib/constants/albums.ts';
@@ -202,11 +201,12 @@ $effect(() => {
           >
             <div class="bg-secondary relative aspect-4/5 overflow-hidden">
               {#if album.cover}
-                <enhanced:img
-                  src={enhancedImage(album.cover)}
+                <img
+                  src={album.cover}
                   alt={`Sampul album ${album.title}`}
                   class="absolute inset-0 size-full object-cover object-center"
                   loading={index < 4 ? 'eager' : 'lazy'}
+                  decoding="async"
                   fetchpriority={index < 4 ? 'high' : undefined}
                 />
               {/if}

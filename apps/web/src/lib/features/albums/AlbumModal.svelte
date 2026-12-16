@@ -3,7 +3,6 @@ import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 import ChevronRight from '@lucide/svelte/icons/chevron-right';
 import X from '@lucide/svelte/icons/x';
 import { fade } from 'svelte/transition';
-import { enhancedImage } from '#lib/assets/images.ts';
 import type { Album } from '#lib/constants/albums.ts';
 import { cn } from '#lib/utils.ts';
 
@@ -133,11 +132,12 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
           class="modal-image relative h-full w-full"
           style="cursor: {cursorStyle}"
         >
-          <enhanced:img
-            src={enhancedImage(selectedAlbum.photos[currentImageIndex])}
+          <img
+            src={selectedAlbum.photos[currentImageIndex]}
             alt={`${selectedAlbum.title} - ${currentImageIndex + 1}`}
             class="absolute inset-0 size-full object-contain select-none"
             style={imageTransform}
+            decoding="async"
             draggable="false"
           />
         </div>
@@ -175,11 +175,12 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
               type="button"
               aria-label={`Lihat foto ${idx + 1}`}
             >
-              <enhanced:img
-                src={enhancedImage(photo)}
+              <img
+                src={photo}
                 alt={`Thumbnail ${idx + 1}`}
                 class="absolute inset-0 size-full object-cover"
                 loading="lazy"
+                decoding="async"
               />
             </button>
           {/each}

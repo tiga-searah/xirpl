@@ -22,17 +22,20 @@
     <script>
       (() => {
         try {
-          const d = new Date();
-          const m = d.getMonth();
-          const dt = d.getDate();
-          const day = d.getDay();
+          const themeMode = localStorage.getItem('day-theme-mode');
           let t = 'default';
-          if (m === 10 && dt === 25) {
-            t = 'yellow';
-          } else if (day === 2) {
-            t = 'green';
-          } else if (day === 5) {
-            t = 'yellow';
+          if (themeMode !== 'normal') {
+            const d = new Date();
+            const m = d.getMonth();
+            const dt = d.getDate();
+            const day = d.getDay();
+            if (m === 10 && dt === 25) {
+              t = 'yellow';
+            } else if (day === 2) {
+              t = 'green';
+            } else if (day === 5) {
+              t = 'yellow';
+            }
           }
           document.documentElement.dataset.dayTheme = t;
           if (

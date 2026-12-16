@@ -30,8 +30,16 @@ describe('day-theme', () => {
     expect(getDayTheme(new Date(2026, 3, 19))).toBe('default');
   });
 
+  it('returns default on all dates when themeMode is normal', () => {
+    expect(getDayTheme(new Date(2026, 3, 14), 'normal')).toBe('default');
+    expect(getDayTheme(new Date(2026, 3, 17), 'normal')).toBe('default');
+    expect(getDayTheme(new Date(2025, 10, 25), 'normal')).toBe('default');
+    expect(getDayTheme(new Date(2026, 10, 25), 'normal')).toBe('default');
+  });
+
   it('provides an inline init script matching the date rules', () => {
     expect(DAY_THEME_INIT_SCRIPT).toContain('dataset.dayTheme');
+    expect(DAY_THEME_INIT_SCRIPT).toContain('day-theme-mode');
     expect(DAY_THEME_INIT_SCRIPT).toContain('m===10&&dt===25');
     expect(DAY_THEME_INIT_SCRIPT).toContain('day===2');
     expect(DAY_THEME_INIT_SCRIPT).toContain('day===5');

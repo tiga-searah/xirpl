@@ -7,6 +7,12 @@ $effect(() => {
   };
   apply();
   const timer = setInterval(apply, 60_000);
-  return () => clearInterval(timer);
+  window.addEventListener('day-theme-change', apply);
+  window.addEventListener('storage', apply);
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener('day-theme-change', apply);
+    window.removeEventListener('storage', apply);
+  };
 });
 </script>

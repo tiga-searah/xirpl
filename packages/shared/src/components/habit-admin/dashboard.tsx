@@ -74,7 +74,17 @@ export default function AdminDashboard() {
   const [sort, setSort] = useState<SortKey>('score');
   const [exporting, setExporting] = useState<'pdf' | 'xlsx' | null>(null);
 
+  const isMonthFinished = useMemo(() => {
+    const now = new Date();
+    return (
+      month.getFullYear() < now.getFullYear() ||
+      (month.getFullYear() === now.getFullYear() &&
+        month.getMonth() < now.getMonth())
+    );
+  }, [month]);
+
   const exportPdf = () => {
+    if (!isMonthFinished) return;
     setExporting('pdf');
     downloadRecapPdf(month)
       .catch(() => alert('Gagal mengunduh PDF. Coba lagi.'))
@@ -82,7 +92,7 @@ export default function AdminDashboard() {
   };
 
   const exportXlsx = () => {
-    if (!downloadRecapXlsx) return;
+    if (!downloadRecapXlsx || !isMonthFinished) return;
     setExporting('xlsx');
     downloadRecapXlsx(month)
       .catch(() => alert('Gagal mengunduh Excel. Coba lagi.'))
@@ -222,13 +232,20 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-3">
               {!selected && (
-                <div className="flex items-center gap-2">
+                <div
+                  className="flex items-center gap-2"
+                  title={
+                    !isMonthFinished
+                      ? 'Export tersedia setelah bulan selesai'
+                      : undefined
+                  }
+                >
                   <Button
                     variant="outline"
                     pointer
                     className="relative h-10"
                     onClick={exportPdf}
-                    disabled={exporting !== null}
+                    disabled={exporting !== null || !isMonthFinished}
                   >
                     <DownloadIcon className="size-4" />
                     {exporting === 'pdf' ? 'Menyiapkan…' : 'Export PDF'}
@@ -239,7 +256,7 @@ export default function AdminDashboard() {
                       pointer
                       className="relative h-10"
                       onClick={exportXlsx}
-                      disabled={exporting !== null}
+                      disabled={exporting !== null || !isMonthFinished}
                     >
                       <DownloadIcon className="size-4" />
                       {exporting === 'xlsx' ? 'Menyiapkan…' : 'Export Excel'}

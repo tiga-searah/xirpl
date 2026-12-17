@@ -4,11 +4,9 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [
-        ".next/**",
         ".svelte-kit/**",
         "dist/**",
         "build/**",
-        ".expo/**"
       ]
     },
     "dev": {

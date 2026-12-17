@@ -22,8 +22,8 @@
     "db:seed": "bun run --cwd packages/db db:seed"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.2",
-    "turbo": "^2.11.10",
+    "@biomejs/biome": "^2.6.11",
+    "turbo": "^2.11.17",
     "typescript": "^7.0.2"
   },
   "workspaces": [

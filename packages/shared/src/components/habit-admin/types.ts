@@ -85,6 +85,7 @@ export type HabitAdminCtx = {
   fetchMemberDetail: (id: string, month: Date) => Promise<MemberDetail>;
   fetchMemberDay: (id: string, date: string) => Promise<MemberDay>;
   downloadRecapPdf: (month: Date) => Promise<void>;
+  downloadRecapXlsx?: (month: Date) => Promise<void>;
   MODULE_HEX: Record<ModuleKey, string>;
   MODULES: readonly {
     key: ModuleKey;

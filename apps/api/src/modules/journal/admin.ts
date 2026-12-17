@@ -5,6 +5,7 @@ import { User } from '../user/service';
 import { JournalModel } from './model';
 import { renderJournalRecap } from './pdf/journal-recap';
 import { Journal } from './service';
+import { renderJournalXlsx } from './xlsx/journal-recap';
 
 export const journalAdmin = new Elysia({ tags: ['Journals'] })
   .use(requireAdmin)
@@ -186,6 +187,31 @@ export const journalAdmin = new Elysia({ tags: ['Journals'] })
             summary: 'Download Monthly Journal Recap PDF',
             description:
               'Generate and download the monthly journal recap as a PDF: a class-wide overview page followed by a per-student recap.',
+          },
+          query: JournalModel.pdfQuery,
+        },
+      )
+
+      // GET /journals/xlsx
+      .get(
+        '/xlsx',
+        async ({ query }) => {
+          const recap = await Journal.getMonthlyXlsxRecap(query.month);
+          const xlsx = await renderJournalXlsx(recap);
+          return new Response(new Uint8Array(xlsx), {
+            headers: {
+              'content-type':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'content-disposition': `attachment; filename="journal-recap-${query.month}.xlsx"`,
+              'content-length': String(xlsx.byteLength),
+            },
+          });
+        },
+        {
+          detail: {
+            summary: 'Download Monthly Journal Recap XLSX',
+            description:
+              'Generate and download the monthly journal recap as an Excel workbook (.xlsx) with per-student daily tables, formulas, and charts.',
           },
           query: JournalModel.pdfQuery,
         },

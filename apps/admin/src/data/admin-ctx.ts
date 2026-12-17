@@ -5,6 +5,7 @@ import { useUser } from '../hooks/use-user';
 import { fileUrl } from '../lib/api';
 import {
   downloadRecapPdf,
+  downloadRecapXlsx,
   fetchClassSummary,
   fetchMemberDay,
   fetchMemberDetail,
@@ -41,6 +42,7 @@ export const adminCtx: HabitAdminCtx = {
   fetchMemberDetail,
   fetchMemberDay,
   downloadRecapPdf,
+  downloadRecapXlsx,
   MODULE_HEX,
   MODULES,
   IBADAH,

@@ -81,6 +81,20 @@ export async function downloadRecapPdf(month: Date) {
   URL.revokeObjectURL(a.href);
 }
 
+/** Downloads the class recap Excel workbook from GET /journals/xlsx for the given month. */
+export async function downloadRecapXlsx(month: Date) {
+  const res = await fetch(`${API_URL}/journals/xlsx?month=${fmtMonth(month)}`, {
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error(`XLSX export failed (${res.status})`);
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `journal-recap-${fmtMonth(month)}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 /** Class recap: summary cards, daily trend, score distribution. */
 export async function fetchClassSummary(month: Date) {
   const { data } = await api.journals.stats.get({

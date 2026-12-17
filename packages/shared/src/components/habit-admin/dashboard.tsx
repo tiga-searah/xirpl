@@ -50,6 +50,7 @@ export default function AdminDashboard() {
     useUser,
     isAdminRole,
     downloadRecapPdf,
+    downloadRecapXlsx,
     fetchClassSummary,
     fetchMemberRows,
     fetchMembers,
@@ -71,13 +72,21 @@ export default function AdminDashboard() {
   });
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('score');
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<'pdf' | 'xlsx' | null>(null);
 
   const exportPdf = () => {
-    setExporting(true);
+    setExporting('pdf');
     downloadRecapPdf(month)
       .catch(() => alert('Gagal mengunduh PDF. Coba lagi.'))
-      .finally(() => setExporting(false));
+      .finally(() => setExporting(null));
+  };
+
+  const exportXlsx = () => {
+    if (!downloadRecapXlsx) return;
+    setExporting('xlsx');
+    downloadRecapXlsx(month)
+      .catch(() => alert('Gagal mengunduh Excel. Coba lagi.'))
+      .finally(() => setExporting(null));
   };
 
   const allowed = isAdminRole(user?.role);
@@ -213,19 +222,33 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-3">
               {!selected && (
-                <Button
-                  variant="outline"
-                  pointer
-                  className="relative h-10"
-                  onClick={exportPdf}
-                  disabled={exporting}
-                >
-                  <DownloadIcon className="size-4" />
-                  {exporting ? 'Menyiapkan…' : 'Export PDF'}
-                  <span className="absolute -top-2 -right-2 rotate-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-1.5 py-px text-[10px] font-extrabold tracking-wider text-white uppercase shadow-sm">
-                    New
-                  </span>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    pointer
+                    className="relative h-10"
+                    onClick={exportPdf}
+                    disabled={exporting !== null}
+                  >
+                    <DownloadIcon className="size-4" />
+                    {exporting === 'pdf' ? 'Menyiapkan…' : 'Export PDF'}
+                  </Button>
+                  {downloadRecapXlsx && (
+                    <Button
+                      variant="outline"
+                      pointer
+                      className="relative h-10"
+                      onClick={exportXlsx}
+                      disabled={exporting !== null}
+                    >
+                      <DownloadIcon className="size-4" />
+                      {exporting === 'xlsx' ? 'Menyiapkan…' : 'Export Excel'}
+                      <span className="absolute -top-2 -right-2 rotate-3 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 px-1.5 py-px text-[10px] font-extrabold tracking-wider text-white uppercase shadow-sm">
+                        New
+                      </span>
+                    </Button>
+                  )}
+                </div>
               )}
               <div className="flex items-center gap-1 rounded-xl border border-border p-1 dark:border-border">
                 <button

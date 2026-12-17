@@ -670,8 +670,148 @@ export const Journal = {
       })),
     };
   },
+
+  /**
+   * Full per-student, per-day data for the monthly XLSX recap workbook.
+   */
+  async getMonthlyXlsxRecap(month: string) {
+    const students = await User.getStudents();
+    const ids = students.map((s) => s.id);
+    const { first, last } = monthBounds(month);
+    const [year = 0, monthNo = 0] = month.split('-').map(Number);
+    const daysInMonth = new Date(year, monthNo, 0).getDate();
+
+    const [jrows, crows] = await Promise.all([
+      ids.length
+        ? db
+            .select()
+            .from(habitJournalsTable)
+            .where(
+              and(
+                inArray(habitJournalsTable.user_id, ids),
+                between(habitJournalsTable.date, first, last),
+              ),
+            )
+        : [],
+      ids.length
+        ? db
+            .select()
+            .from(checkinsTable)
+            .where(
+              and(
+                inArray(checkinsTable.user_id, ids),
+                between(checkinsTable.date, first, last),
+              ),
+            )
+        : [],
+    ]);
+
+    const jByUser = new Map<string, Map<string, JournalRow>>();
+    for (const r of jrows) {
+      if (!jByUser.has(r.user_id)) jByUser.set(r.user_id, new Map());
+      jByUser.get(r.user_id)!.set(r.date, r);
+    }
+    const cByUser = new Map<string, Map<string, CheckinRow>>();
+    for (const r of crows) {
+      if (!cByUser.has(r.user_id)) cByUser.set(r.user_id, new Map());
+      cByUser.get(r.user_id)!.set(r.date, r);
+    }
+
+    return {
+      month,
+      year,
+      monthNo,
+      daysInMonth,
+      students: students.map((s) => {
+        const journals = jByUser.get(s.id) ?? new Map<string, JournalRow>();
+        const checkins = cByUser.get(s.id) ?? new Map<string, CheckinRow>();
+        const days = Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const date = `${month}-${String(day).padStart(2, '0')}`;
+          const j = journals.get(date);
+          const c = checkins.get(date);
+          const score = computeDayScore(j, c);
+
+          let timeFraction: number | null = null;
+          let checkinStatus: 'Bangun' | 'Hadir' | 'Terlambat' | null = null;
+          if (c?.checked_in_at) {
+            const wib = new Date(c.checked_in_at.getTime() + 7 * 3_600_000);
+            timeFraction =
+              (wib.getUTCHours() * 3600 +
+                wib.getUTCMinutes() * 60 +
+                wib.getUTCSeconds()) /
+              86_400;
+            checkinStatus = isLate(c.checked_in_at, c.type)
+              ? 'Terlambat'
+              : c.type === 'morning'
+                ? 'Bangun'
+                : 'Hadir';
+          }
+
+          const hasSport =
+            j !== undefined &&
+            j.did_sport !== null &&
+            j.did_sport !== undefined;
+          const hasStudy =
+            j !== undefined &&
+            j.did_study !== null &&
+            j.did_study !== undefined;
+          const durMins = j ? intervalToMinutes(j.sport_duration) : null;
+
+          return {
+            day,
+            total: capPercent(applyMonthBonus(score.total, month)),
+            checkin: {
+              timeFraction,
+              status: checkinStatus,
+              score: score.checkins,
+            },
+            ibadah: {
+              tahajud: j?.prayed_tahajud === true,
+              dhuha: j?.prayed_dhuha === true,
+              qabliyahSubuh: j?.prayed_qabliyah_fajr === true,
+              badiyahIsya: j?.prayed_badiyah_isya === true,
+              score: score.prays,
+            },
+            olahraga: {
+              state: (j?.did_sport === true
+                ? 'done'
+                : j?.did_sport === false
+                  ? 'skipped'
+                  : 'empty') as 'done' | 'skipped' | 'empty',
+              jenis: hasSport ? j.sport_type?.trim() || '-' : '',
+              durasi: hasSport ? (durMins ? `${durMins}m` : '-') : '',
+              alasan: hasSport ? j.sport_skip_reason?.trim() || '-' : '',
+              score: score.sports,
+            },
+            belajar: {
+              state: (j?.did_study === true
+                ? 'done'
+                : j?.did_study === false
+                  ? 'skipped'
+                  : 'empty') as 'done' | 'skipped' | 'empty',
+              topik: hasStudy ? j.study_about?.trim() || '-' : '',
+              media: hasStudy ? j.study_media?.trim() || '-' : '',
+              alasan: hasStudy ? j.study_skip_reason?.trim() || '-' : '',
+              score: score.studies,
+            },
+          };
+        });
+
+        return {
+          id: s.id,
+          nis: s.nis,
+          name: s.name,
+          days,
+        };
+      }),
+    };
+  },
 };
 
 export type MonthlyJournalRecap = Awaited<
   ReturnType<typeof Journal.getMonthlyRecap>
+>;
+export type MonthlyJournalXlsxRecap = Awaited<
+  ReturnType<typeof Journal.getMonthlyXlsxRecap>
 >;

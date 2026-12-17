@@ -398,9 +398,6 @@ function handleReset() {
           <h2 class="font-display text-lg font-bold tracking-tight text-foreground">
             Tambah Mata Pelajaran ({currentDay.name})
           </h2>
-          <p class="text-sm text-muted-foreground">
-            Lengkapi detail mata pelajaran, guru pengampu, dan waktu (WIB).
-          </p>
         </div>
 
         {@render lessonForm()}
@@ -420,7 +417,7 @@ function handleReset() {
             Hari {currentDay.name}
           </h2>
           <p class="text-xs text-muted-foreground">
-            {currentDay.lessons.length} sesi terjadwal · Zona waktu WIB
+            {currentDay.lessons.length} sesi · WIB
           </p>
         </div>
       </div>

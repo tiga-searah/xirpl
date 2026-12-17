@@ -51,6 +51,29 @@ export const isSidebarAdminRole = (
 ): role is SidebarAdminRole =>
   !!role && (SIDEBAR_ADMIN_ROLES as readonly string[]).includes(role);
 
+export const canViewHabitRecap = (role?: string | null): boolean =>
+  isAdminRole(role);
+
+export const canManageSchedules = (role?: string | null): boolean =>
+  isSidebarAdminRole(role);
+
+export const canManageKas = (role?: string | null): boolean =>
+  role === 'developer' || role === 'treasurer';
+
+const ROLE_LABELS: Record<string, string> = {
+  developer: 'Developer',
+  teacher: 'Guru',
+  homeroom_teacher: 'Wali Kelas',
+  leader: 'Ketua Kelas',
+  vice_leader: 'Wakil Ketua',
+  treasurer: 'Bendahara',
+  secretary: 'Sekretaris',
+  member: 'Siswa',
+};
+
+export const getRoleLabel = (role?: string | null): string | null =>
+  role ? (ROLE_LABELS[role] ?? role) : null;
+
 /** Recharts/SVG charts need literal colors, not Tailwind classes. */
 export const MODULE_HEX: Record<ModuleKey, string> = {
   ibadah: '#8b5cf6',

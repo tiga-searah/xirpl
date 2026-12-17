@@ -168,7 +168,7 @@ function handleReset() {
             Jadwal Piket
           </h1>
           <p class="mt-1 text-sm font-medium text-muted-foreground">
-            {days.length} hari piket · {totalMembers} petugas terjadwal
+            {days.length} hari · {totalMembers} petugas
           </p>
         </div>
 

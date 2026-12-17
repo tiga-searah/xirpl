@@ -54,7 +54,7 @@ export function findMemberByNis(
 }
 
 export function buildMemberUrl(pathname: string, nis: number): string {
-  return `${pathname}?member=${encodeURIComponent(String(nis))}`;
+  return `${pathname}?tab=rekap&member=${encodeURIComponent(String(nis))}`;
 }
 
 export function stepMonthDate(month: Date, delta: number): Date {

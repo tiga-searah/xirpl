@@ -2,12 +2,9 @@
 import ClockIcon from '@lucide/svelte/icons/clock';
 import LockIcon from '@lucide/svelte/icons/lock';
 import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-import XIcon from '@lucide/svelte/icons/x';
 import { getEditableJournalDates } from '@xirpl/shared';
-import { slide } from 'svelte/transition';
 import api, { API_URL } from '#lib/client/api.ts';
 import HabitScoreNotice from '#lib/components/shared/HabitScoreNotice.svelte';
-import { isAdminRole } from '#lib/constants/habit-admin.ts';
 import {
   attendanceWindow,
   type Check,
@@ -40,7 +37,6 @@ import type { UploadProgress } from './types.ts';
 
 const MAX_PHOTO = 5 * 1024 * 1024;
 const SAVE_DELAY = 500;
-const HABIT_ADMIN_NOTICE_KEY = 'dismissed_habit_admin_notice';
 
 let { user }: { user: SessionUser } = $props();
 
@@ -59,8 +55,6 @@ let now = $state(new Date());
 let journalLoading = $state(true);
 let holidaysLoading = $state(true);
 let holidaysVersion = $state(0);
-let showAdminNotice = $state(false);
-let reduce = $state(false);
 
 const today = new Date();
 const todayStr = fmtDate(today);
@@ -136,28 +130,6 @@ function dropProofs(prev: Journal, next: Journal) {
         .delete()
         .catch(() => {});
     }
-  }
-}
-
-$effect(() => {
-  if (typeof window === 'undefined') return;
-  reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try {
-    const isDismissed = localStorage.getItem(HABIT_ADMIN_NOTICE_KEY) === 'true';
-    if (!isDismissed) {
-      showAdminNotice = true;
-    }
-  } catch {
-    showAdminNotice = true;
-  }
-});
-
-function dismissAdminNotice() {
-  showAdminNotice = false;
-  try {
-    localStorage.setItem(HABIT_ADMIN_NOTICE_KEY, 'true');
-  } catch {
-    // ignore
   }
 }
 
@@ -395,42 +367,6 @@ const visibleStreak = $derived.by(() => {
         </p>
 
         <HabitScoreNotice />
-
-        {#if isAdminRole(user?.role) && showAdminNotice}
-          <div
-            transition:slide={{ duration: reduce ? 0 : 250 }}
-            class="mt-4 overflow-hidden"
-          >
-            <aside
-              aria-label="Pemberitahuan Dashboard Admin"
-              class="inline-flex w-full sm:w-auto items-center justify-between gap-3 rounded-xl border border-brand-blue/40 bg-pastel-blue/30 px-3.5 py-2 text-sm text-foreground shadow-xs"
-            >
-              <p class="leading-snug">
-                <span class="font-semibold text-brand-navy dark:text-foreground">
-                  Mencari dashboard admin?
-                </span>{' '}
-                <span class="text-slate-600 dark:text-slate-300">
-                  Sekarang admin memiliki halaman webnya tersendiri.{' '}
-                </span>
-                <a
-                  href="/admin/habit"
-                  class="font-bold text-brand-blue underline underline-offset-4 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                >
-                  Klik untuk mengakses
-                </a>
-              </p>
-
-              <button
-                type="button"
-                onclick={dismissAdminNotice}
-                aria-label="Tutup pemberitahuan"
-                class="cursor-pointer ml-1 -mr-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-black/5 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                <XIcon class="size-3.5" />
-              </button>
-            </aside>
-          </div>
-        {/if}
       </header>
 
       <div class="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[1fr_360px]">

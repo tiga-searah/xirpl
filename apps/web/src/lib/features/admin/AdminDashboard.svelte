@@ -22,7 +22,6 @@ import { Button } from '#lib/components/ui/button/index.ts';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '#lib/components/ui/card/index.ts';
@@ -210,7 +209,7 @@ function handleBack() {
     window.history.back();
     return;
   }
-  void goto(page.url.pathname, { replace: true, reset: false });
+  void goto(`${page.url.pathname}?tab=rekap`, { replace: true, reset: false });
 }
 
 function stepMonth(delta: number) {
@@ -377,7 +376,7 @@ function stepMonth(delta: number) {
             icon={TrendingUpIcon}
             label="Rata-rata kelas"
             value={`${klass.score}%`}
-            hint={`${klass.perfect} hari penuh tercatat`}
+            hint={`${klass.perfect} hari penuh`}
             tone="emerald"
             info="Rata-rata keterisian jurnal seluruh anggota bulan ini. Hari sempurna bernilai 100% (100 poin)."
           />
@@ -403,7 +402,7 @@ function stepMonth(delta: number) {
             value={`${klass.atRisk}`}
             hint="di bawah 50%"
             tone="rose"
-            info="Jumlah anggota dengan rata-rata keterisian bulan ini di bawah 50%. Pakai ini untuk memilih siapa yang perlu ditindaklanjuti lebih dulu."
+            info="Jumlah anggota dengan rata-rata keterisian bulan ini di bawah 50%."
           />
         </div>
 
@@ -417,9 +416,6 @@ function stepMonth(delta: number) {
                   text="Tiap titik adalah satu tanggal: rata-rata keterisian seluruh anggota pada hari itu (0–100%)."
                 />
               </CardTitle>
-              <CardDescription>
-                Rata-rata keterisian per tanggal.
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <TrendArea series={klass.trend} />
@@ -435,7 +431,6 @@ function stepMonth(delta: number) {
                   text="Radar empat sumbu, satu per modul, membandingkan total poin terkumpul dari seluruh anggota kelas dengan target maksimal bulan ini."
                 />
               </CardTitle>
-              <CardDescription>Rata-rata seluruh anggota.</CardDescription>
             </CardHeader>
             <CardContent>
               <ModuleRadar
@@ -456,7 +451,6 @@ function stepMonth(delta: number) {
                   text="Berapa anggota yang jatuh di tiap rentang poin. Menunjukkan apakah kelas merata atau terbelah antara yang rajin dan yang tertinggal."
                 />
               </CardTitle>
-              <CardDescription>Jumlah anggota per rentang.</CardDescription>
             </CardHeader>
             <CardContent>
               <DistributionBars data={klass.buckets} />
@@ -472,9 +466,6 @@ function stepMonth(delta: number) {
                   text="Akumulasi seluruh poin yang dikumpulkan seluruh anggota kelas per modul bulan ini dibanding target maksimal."
                 />
               </CardTitle>
-              <CardDescription>
-                Total poin terkumpul dari seluruh anggota kelas.
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <ModuleBars
@@ -489,18 +480,13 @@ function stepMonth(delta: number) {
 
         <Card class="mt-6">
           <CardHeader class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
-                Daftar anggota{' '}
-                <InfoHint
-                  label="Daftar anggota"
-                  text="Kolom Ibadah sampai Belajar adalah persen hari modul itu selesai bulan ini. Hadir memakai 07:01 pada hari sekolah dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu."
-                />
-              </CardTitle>
-              <CardDescription>
-                Klik satu nama untuk melihat statistik lengkapnya.
-              </CardDescription>
-            </div>
+            <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+              Daftar anggota{' '}
+              <InfoHint
+                label="Daftar anggota"
+                text="Kolom Ibadah sampai Belajar adalah persen hari modul itu selesai bulan ini. Hadir memakai 07:01 pada hari sekolah dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu."
+              />
+            </CardTitle>
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <div class="relative flex-1 sm:flex-initial">
                 <SearchIcon class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

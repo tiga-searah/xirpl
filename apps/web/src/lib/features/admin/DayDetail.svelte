@@ -80,7 +80,7 @@ const attendanceStatusText = $derived.by(() => {
 
 {#if !picked}
   <p class="flex h-40 items-center justify-center rounded-xl bg-secondary text-sm text-muted-foreground dark:bg-secondary/40">
-    Belum ada tanggal yang dipilih.
+    Pilih tanggal di kalender.
   </p>
 {:else if loading}
   <div class="grid gap-4 sm:grid-cols-2">
@@ -152,12 +152,12 @@ const attendanceStatusText = $derived.by(() => {
     <DetailBlock icon={DumbbellIcon} title="Olahraga" tone="text-emerald-500">
       {#if journal?.did_sport === true}
         <dl class="space-y-1 text-sm text-muted-foreground dark:text-foreground">
-          <Row label="Jenis" value={journal.sport_type || '—'} />
+          <Row label="Jenis" value={journal.sport_type || '-'} />
           <Row
             label="Durasi"
             value={journal.sport_duration
               ? `${journal.sport_duration} menit`
-              : '—'}
+              : '-'}
           />
           {@render proofs([
             { label: 'Olahraga', url: journal.sport_proof_url },
@@ -166,7 +166,7 @@ const attendanceStatusText = $derived.by(() => {
       {:else if journal?.did_sport === false}
         <p class="text-sm text-muted-foreground dark:text-foreground">
           Tidak olahraga{journal.sport_skip_reason
-            ? ` — ${journal.sport_skip_reason}`
+            ? `: ${journal.sport_skip_reason}`
             : '.'}
         </p>
       {:else}
@@ -181,8 +181,8 @@ const attendanceStatusText = $derived.by(() => {
     >
       {#if journal?.did_study === true}
         <dl class="space-y-1 text-sm text-muted-foreground dark:text-foreground">
-          <Row label="Topik" value={journal.study_about || '—'} />
-          <Row label="Media" value={journal.study_media || '—'} />
+          <Row label="Topik" value={journal.study_about || '-'} />
+          <Row label="Media" value={journal.study_media || '-'} />
           {@render proofs([
             { label: 'Mulai', url: journal.study_start_proof_url },
             { label: 'Selesai', url: journal.study_end_proof_url },
@@ -191,7 +191,7 @@ const attendanceStatusText = $derived.by(() => {
       {:else if journal?.did_study === false}
         <p class="text-sm text-muted-foreground dark:text-foreground">
           Tidak belajar{journal.study_skip_reason
-            ? ` — ${journal.study_skip_reason}`
+            ? `: ${journal.study_skip_reason}`
             : '.'}
         </p>
       {:else}

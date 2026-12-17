@@ -3,6 +3,7 @@ import { getDayTheme } from '#lib/day-theme.ts';
 
 $effect(() => {
   const apply = () => {
+    delete document.documentElement.dataset.appTheme;
     document.documentElement.dataset.dayTheme = getDayTheme();
   };
   apply();

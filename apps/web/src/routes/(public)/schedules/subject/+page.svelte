@@ -8,12 +8,15 @@ import LayoutList from '@lucide/svelte/icons/layout-list';
 import Users from '@lucide/svelte/icons/users';
 import { SITE_NAME } from '@xirpl/shared';
 import PageHero from '#lib/components/shared/PageHero.svelte';
+import { canManageSchedules } from '#lib/constants/habit-admin.ts';
 import {
   type Lesson,
   scheduleData,
   type TimeSlot,
   WEEKDAY_NAMES,
 } from '#lib/constants/subject-schedule.ts';
+import AdminSchedules from '#lib/features/admin/AdminSchedules.svelte';
+import ScheduleHeaderBar from '#lib/features/schedules/ScheduleHeaderBar.svelte';
 import StatCard from '#lib/features/schedules/StatCard.svelte';
 import SubjectGridView from '#lib/features/schedules/SubjectGridView.svelte';
 import TimelineItems from '#lib/features/schedules/TimelineItems.svelte';
@@ -25,6 +28,14 @@ import {
 } from '#lib/features/schedules/timeline.ts';
 import WeekendView from '#lib/features/schedules/WeekendView.svelte';
 import { cn } from '#lib/utils.ts';
+import { page } from '$app/state';
+
+let { data } = $props();
+
+const isManage = $derived(
+  canManageSchedules(data.user?.role) &&
+    page.url.searchParams.get('mode') === 'manage',
+);
 
 let currentTime = $state<Date | null>(null);
 let currentDay = $state(0);
@@ -118,7 +129,11 @@ const timelineTabs = [
   />
 </svelte:head>
 
-{#if viewMode === 'grid'}
+<ScheduleHeaderBar user={data.user} active="subject" {isManage} />
+
+{#if isManage}
+  <AdminSchedules />
+{:else if viewMode === 'grid'}
   <div
     class="bg-background text-foreground min-h-screen transition-colors duration-300"
   >

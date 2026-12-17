@@ -7,7 +7,6 @@ import SnowflakeIcon from '@lucide/svelte/icons/snowflake';
 import SunIcon from '@lucide/svelte/icons/sun';
 import UserRoundIcon from '@lucide/svelte/icons/user-round';
 import { SITE_NAME } from '@xirpl/shared';
-import { page } from '$app/state';
 import api, { fileUrl } from '#lib/client/api.ts';
 import {
   Avatar,
@@ -27,6 +26,7 @@ import { fmtDate, type StreakData } from '#lib/constants/habit-data.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { mode, toggleThemeWithReveal } from '#lib/theme.svelte.ts';
 import { cn } from '#lib/utils.ts';
+import { page } from '$app/state';
 
 let { user = null }: { user?: SessionUser | null } = $props();
 

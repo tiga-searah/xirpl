@@ -10,7 +10,6 @@ import TrendArea from '#lib/components/shared/TrendArea.svelte';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '#lib/components/ui/card/index.ts';
@@ -184,7 +183,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         value={`${row.late}`}
         hint="absen lewat batas"
         tone="sky"
-        info="Berapa kali anggota ini absen lewat batas bulan ini. Batasnya 07:01 pada hari sekolah, dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu — kesiangan, kesorean setelah 15:00, kemalaman setelah 18:00. Tetap tercatat hadir."
+        info="Berapa kali anggota ini absen lewat batas bulan ini. Batasnya 07:01 pada hari sekolah, dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu (kesiangan, kesorean setelah 15:00, kemalaman setelah 18:00). Tetap tercatat hadir."
       />
       <Stat
         icon={ShieldAlertIcon}
@@ -206,9 +205,6 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
               text="Persen ketuntasan anggota ini per tanggal (0–100%)."
             />
           </CardTitle>
-          <CardDescription>
-            Persentase ketuntasan tiap tanggal.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <TrendArea series={row.series} name={member.name} />
@@ -224,7 +220,6 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
               text="Persen ketuntasan per modul untuk anggota ini bulan ini. Angka di daftar bawah radar adalah nilai yang sama dalam bentuk pasti."
             />
           </CardTitle>
-          <CardDescription>Kekuatan dan kelemahan.</CardDescription>
         </CardHeader>
         <CardContent>
           <ModuleRadar
@@ -259,12 +254,9 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
             Kalender {MONTHS[month.getMonth()]}{' '}
             <InfoHint
               label="Kalender"
-              text="Warna tiap tanggal menunjukkan perolehan poin hari itu. Klik satu tanggal untuk melihat rinciannya di kartu sebelahnya."
+              text="Warna tiap tanggal menunjukkan jumlah modul selesai hari itu."
             />
           </CardTitle>
-          <CardDescription>
-            Warna makin pekat berarti makin banyak modul selesai.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <HeatCalendar
@@ -285,11 +277,6 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
               ? 'Rincian hari'
               : `Rincian ${day} ${MONTHS[month.getMonth()]}`}
           </CardTitle>
-          <CardDescription>
-            {day === null
-              ? 'Pilih satu tanggal di kalender.'
-              : 'Catatan yang diisi anggota pada tanggal ini.'}
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <DayDetail

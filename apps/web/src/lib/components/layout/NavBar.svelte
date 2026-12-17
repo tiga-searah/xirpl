@@ -3,6 +3,7 @@ import AlignLeftIcon from '@lucide/svelte/icons/align-left';
 import FlameIcon from '@lucide/svelte/icons/flame';
 import LogOutIcon from '@lucide/svelte/icons/log-out';
 import MoonIcon from '@lucide/svelte/icons/moon';
+import SnowflakeIcon from '@lucide/svelte/icons/snowflake';
 import SunIcon from '@lucide/svelte/icons/sun';
 import UserRoundIcon from '@lucide/svelte/icons/user-round';
 import { SITE_NAME } from '@xirpl/shared';
@@ -130,21 +131,37 @@ function handleThemeSelect(e: Event) {
       {#if streak}
         <a
           href="/habit"
-          title={`Streak ${streak.streak} hari`}
+          title={isActiveStreak
+            ? `Streak ${streak.streak} hari`
+            : `Streak ${streak.streak} hari (belum dinyalakan hari ini)`}
           class={cn(
-            'duo-card duo-press flex h-11 items-center gap-1.5 rounded-full px-3 font-extrabold [--duo-depth:3px] sm:px-3.5',
+            'duo-card duo-press relative flex h-11 items-center gap-1.5 overflow-hidden rounded-full px-3 font-extrabold [--duo-depth:3px] sm:px-3.5',
             isActiveStreak
               ? 'border-brand-yellow bg-pastel-yellow text-brand-navy [--duo-shade:#e0a800] dark:bg-amber-400/20 dark:text-amber-200'
               : 'border-muted-foreground/30 bg-muted-foreground/15 text-muted-foreground [--duo-shade:color-mix(in_srgb,var(--muted-foreground)_35%,transparent)]',
           )}
         >
-          <FlameIcon
-            class={cn(
-              'size-4 sm:size-4.5',
-              isActiveStreak && 'text-amber-600',
-            )}
-          />
-          <span class="text-base tabular-nums">{streak.streak}</span>
+          {#if !isActiveStreak}
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-linear-to-tr from-white/0 via-white/45 to-sky-200/30 dark:via-sky-200/10 dark:to-sky-300/10"
+            ></span>
+          {/if}
+          <span class="relative inline-flex items-center justify-center">
+            <FlameIcon
+              class={cn(
+                'size-4 sm:size-4.5',
+                isActiveStreak && 'text-amber-600',
+              )}
+            />
+            {#if !isActiveStreak}
+              <SnowflakeIcon
+                aria-hidden="true"
+                class="absolute -top-1 -right-1.5 size-3 text-sky-400 drop-shadow-[0_0_2px_rgba(255,255,255,0.8)] dark:text-sky-300 dark:drop-shadow-none"
+              />
+            {/if}
+          </span>
+          <span class="relative text-base tabular-nums">{streak.streak}</span>
           <span class="sr-only">hari streak</span>
         </a>
       {/if}
@@ -159,7 +176,13 @@ function handleThemeSelect(e: Event) {
               src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
               alt=""
             />
-            <AvatarFallback>{triggerInitial}</AvatarFallback>
+            <AvatarFallback class="bg-pastel-blue font-bold text-brand-navy">
+              {#if triggerInitial}
+                {triggerInitial}
+              {:else}
+                <UserRoundIcon class="size-5" aria-hidden="true" />
+              {/if}
+            </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent

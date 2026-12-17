@@ -2,7 +2,7 @@
 import type { AuthModel } from '@be/modules/auth/model';
 import { page } from '$app/state';
 import api from '#lib/client/api.ts';
-import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+import { Switch } from '#lib/components/ui/switch/index.ts';
 import {
   Tooltip,
   TooltipContent,
@@ -13,8 +13,10 @@ type SessionUser = AuthModel['meResponse']['data'];
 
 let {
   user: propUser = undefined,
+  embedded = false,
 }: {
   user?: SessionUser | null;
+  embedded?: boolean;
 } = $props();
 
 const activeUser = $derived(
@@ -205,32 +207,13 @@ async function toggle() {
 </script>
 
 {#if activeUser}
-  <section
-    aria-label="Pengingat check-in"
-    class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"
-  >
-    <div class="rounded-xl border border-border bg-card p-4 text-sm">
-      <div class="flex items-start gap-3">
-        <Checkbox
-          id="habit-reminder"
-          bind:checked={
-            () => settings?.enabled ?? false,
-            () => {
-              void toggle();
-            }
-          }
-          disabled={pending ||
-            !supported ||
-            !settings ||
-            (!settings.enabled &&
-              (!settings.publicKey || permission === 'denied'))}
-          aria-describedby="habit-reminder-description habit-reminder-status"
-          aria-busy={pending}
-        />
-        <div class="flex flex-wrap items-center gap-2">
+  {#if embedded}
+    <div class="p-4 text-sm" aria-label="Pengingat check-in">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
           <label
             for="habit-reminder"
-            class="font-semibold text-foreground"
+            class="cursor-pointer text-sm font-bold text-foreground"
           >
             Ingatkan check-in untuk weekday pukul 06.45 WIB
           </label>
@@ -251,6 +234,22 @@ async function toggle() {
             </TooltipContent>
           </Tooltip>
         </div>
+        <Switch
+          id="habit-reminder"
+          bind:checked={
+            () => settings?.enabled ?? false,
+            () => {
+              void toggle();
+            }
+          }
+          disabled={pending ||
+            !supported ||
+            !settings ||
+            (!settings.enabled &&
+              (!settings.publicKey || permission === 'denied'))}
+          aria-describedby="habit-reminder-description habit-reminder-status"
+          aria-busy={pending}
+        />
       </div>
 
       {#if error}
@@ -268,5 +267,70 @@ async function toggle() {
         </button>
       {/if}
     </div>
-  </section>
+  {:else}
+    <section
+      aria-label="Pengingat check-in"
+      class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"
+    >
+      <div class="rounded-xl border border-border bg-card p-4 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+            <label
+              for="habit-reminder"
+              class="cursor-pointer font-semibold text-foreground"
+            >
+              Ingatkan check-in untuk weekday pukul 06.45 WIB
+            </label>
+            <Tooltip>
+              <TooltipTrigger>
+                {#snippet child({ props })}
+                  <button
+                    {...props}
+                    type="button"
+                    class="cursor-help rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300"
+                  >
+                    Beta
+                  </button>
+                {/snippet}
+              </TooltipTrigger>
+              <TooltipContent>
+                Fitur ini masih dalam tahap uji coba
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <Switch
+            id="habit-reminder"
+            bind:checked={
+              () => settings?.enabled ?? false,
+              () => {
+                void toggle();
+              }
+            }
+            disabled={pending ||
+              !supported ||
+              !settings ||
+              (!settings.enabled &&
+                (!settings.publicKey || permission === 'denied'))}
+            aria-describedby="habit-reminder-description habit-reminder-status"
+            aria-busy={pending}
+          />
+        </div>
+
+        {#if error}
+          <p role="alert" class="mt-3 text-rose-700 dark:text-rose-300">
+            {error}
+          </p>
+        {/if}
+        {#if error && !settings && !pending}
+          <button
+            type="button"
+            onclick={() => (attempt += 1)}
+            class="mt-3 cursor-pointer rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Coba lagi
+          </button>
+        {/if}
+      </div>
+    </section>
+  {/if}
 {/if}

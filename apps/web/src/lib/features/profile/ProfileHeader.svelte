@@ -5,6 +5,8 @@ import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 import PencilIcon from '@lucide/svelte/icons/pencil';
 import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import UserRoundIcon from '@lucide/svelte/icons/user-round';
+import { cubicOut } from 'svelte/easing';
+import { fade, scale, slide } from 'svelte/transition';
 import { fileUrl } from '#lib/client/api.ts';
 import {
   Avatar,
@@ -227,6 +229,7 @@ function savePreview(e: SubmitEvent) {
       />
       <button
         type="button"
+        transition:scale={{ duration: 180, start: 0.75, easing: cubicOut }}
         onclick={() => fileInputEl?.click()}
         aria-label="Ganti foto profil"
         class="absolute -right-1 -bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-2 border-background bg-brand-blue text-white shadow-sm transition-transform hover:scale-105"
@@ -253,15 +256,17 @@ function savePreview(e: SubmitEvent) {
       </div>
 
       {#if !readonly && !editing}
-        <Button
-          variant="outline"
-          size="sm"
-          class="rounded-xl text-xs font-bold"
-          onclick={startEdit}
-        >
-          <PencilIcon class="size-3.5" aria-hidden="true" />
-          Edit Profil
-        </Button>
+        <div transition:fade={{ duration: 150 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            class="rounded-xl text-xs font-bold"
+            onclick={startEdit}
+          >
+            <PencilIcon class="size-3.5" aria-hidden="true" />
+            Edit Profil
+          </Button>
+        </div>
       {/if}
     </div>
 
@@ -270,7 +275,11 @@ function savePreview(e: SubmitEvent) {
     </p>
 
     {#if editing}
-      <form onsubmit={savePreview} class="space-y-3 pt-2">
+      <form
+        onsubmit={savePreview}
+        transition:slide={{ duration: 240, easing: cubicOut }}
+        class="space-y-3 pt-2 pb-1.5"
+      >
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block space-y-1">
             <span class="text-xs font-bold text-foreground">Username</span>
@@ -317,7 +326,7 @@ function savePreview(e: SubmitEvent) {
           ></textarea>
         </label>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-2">
             <span class="text-[11px] text-muted-foreground">
               Pratinjau lokal · {draftBio.length}/{BIO_MAX}
@@ -338,7 +347,7 @@ function savePreview(e: SubmitEvent) {
               type="button"
               variant="ghost"
               size="sm"
-              class="rounded-xl text-xs font-bold"
+              class="flex-1 rounded-xl text-xs font-bold sm:flex-initial"
               onclick={cancelEdit}
             >
               Batal
@@ -346,21 +355,25 @@ function savePreview(e: SubmitEvent) {
             <Button
               type="submit"
               size="sm"
-              class="rounded-xl text-xs font-bold"
+              class="flex-1 rounded-xl text-xs font-bold sm:flex-initial"
             >
               Simpan
             </Button>
           </div>
         </div>
       </form>
-    {:else if activeBio.trim()}
-      <p class="pt-0.5 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
-        {activeBio}
-      </p>
     {:else}
-      <p class="pt-0.5 text-sm text-muted-foreground italic">
-        Belum ada bio.
-      </p>
+      <div in:fade={{ duration: 200, delay: 80 }}>
+        {#if activeBio.trim()}
+          <p class="pt-0.5 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+            {activeBio}
+          </p>
+        {:else}
+          <p class="pt-0.5 text-sm text-muted-foreground italic">
+            Belum ada bio.
+          </p>
+        {/if}
+      </div>
     {/if}
   </div>
 </header>

@@ -1,10 +1,17 @@
 <script lang="ts">
+import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
+import CalendarIcon from '@lucide/svelte/icons/calendar';
+import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import ClockIcon from '@lucide/svelte/icons/clock';
 import DownloadIcon from '@lucide/svelte/icons/download';
+import FlameIcon from '@lucide/svelte/icons/flame';
+import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import SearchIcon from '@lucide/svelte/icons/search';
+import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
 import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
-import { fly } from 'svelte/transition';
+import XIcon from '@lucide/svelte/icons/x';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import api from '#lib/client/api.ts';
@@ -19,6 +26,15 @@ import {
   CardHeader,
   CardTitle,
 } from '#lib/components/ui/card/index.ts';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '#lib/components/ui/dropdown-menu/index.ts';
 import { Input } from '#lib/components/ui/input/index.ts';
 import {
   type ClassSummary,
@@ -64,18 +80,19 @@ let month = $state(
 let query = $state('');
 let sort = $state<SortKey>('score');
 let exporting = $state(false);
-let reduce = $state(false);
+let exportError = $state<string | null>(null);
+let loadError = $state<string | null>(null);
+let retryTick = $state(0);
 let holidaysVersion = $state(0);
 let pushedMember = $state(false);
 
 const selectedId = $derived(page.url.searchParams.get('member'));
 const selected = $derived(findMemberByNis(members, selectedId));
 const visible = $derived(filterAndSortMemberRows(rows, query, sort));
-
-$effect(() => {
-  if (typeof window === 'undefined') return;
-  reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-});
+const currentMonthLabel = $derived(MONTHS[month.getMonth()] ?? '');
+const currentSortLabel = $derived(
+  SORTS.find((s) => s.key === sort)?.label ?? SORTS[0].label,
+);
 
 $effect(() => {
   if (!allowed) return;
@@ -102,13 +119,17 @@ $effect(() => {
 
 $effect(() => {
   if (!allowed) return;
+  void retryTick;
   let alive = true;
   fetchMembers()
     .then((list) => {
       if (alive) members = list;
     })
     .catch(() => {
-      if (alive) members = [];
+      if (alive) {
+        members = [];
+        loadError = 'Gagal memuat daftar anggota. Periksa koneksi lalu coba lagi.';
+      }
     });
   return () => {
     alive = false;
@@ -117,13 +138,19 @@ $effect(() => {
 
 $effect(() => {
   if (!allowed) return;
+  void retryTick;
   const targetMonth = month;
   let alive = true;
+  loadError = null;
   fetchClassSummary(targetMonth)
     .then((s) => {
       if (alive) klass = s;
     })
-    .catch(() => {});
+    .catch(() => {
+      if (alive) {
+        loadError = 'Gagal memuat ringkasan kelas. Periksa koneksi lalu coba lagi.';
+      }
+    });
   return () => {
     alive = false;
   };
@@ -155,11 +182,21 @@ $effect(() => {
 
 function exportPdf() {
   exporting = true;
+  exportError = null;
   downloadRecapPdf(month)
-    .catch(() => alert('Gagal mengunduh PDF. Coba lagi.'))
+    .catch(() => {
+      exportError = 'Gagal mengunduh PDF. Silakan coba lagi.';
+    })
     .finally(() => {
       exporting = false;
     });
+}
+
+function retryLoad() {
+  loadError = null;
+  klass = null;
+  members = null;
+  retryTick += 1;
 }
 
 function setMember(nis: number) {
@@ -206,17 +243,14 @@ function stepMonth(delta: number) {
   </Guard>
 {:else}
   <div class="bg-background min-h-screen transition-colors duration-300">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header
-        in:fly={{ y: reduce ? 0 : -16, duration: reduce ? 0 : 600 }}
-        class="mb-8 space-y-4"
-      >
-        <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <header class="mb-6 space-y-4 border-b border-border/70 pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 class="text-3xl font-bold tracking-tight text-foreground md:text-4xl dark:text-white">
+            <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl dark:text-white">
               Dasbor Kebiasaan
             </h1>
-            <p class="mt-1.5 text-base text-muted-foreground">
+            <p class="mt-1 text-sm font-medium text-muted-foreground">
               {members?.length ?? 0} anggota ·{' '}
               {month.toLocaleDateString('id-ID', {
                 month: 'long',
@@ -224,56 +258,70 @@ function stepMonth(delta: number) {
               })}
             </p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
             {#if !selected}
               <Button
                 variant="outline"
                 pointer
-                class="relative h-10"
+                class="h-10 rounded-xl"
                 onclick={exportPdf}
                 disabled={exporting}
               >
                 <DownloadIcon class="size-4" />
                 {exporting ? 'Menyiapkan…' : 'Export PDF'}
-                <span class="absolute -top-2 -right-2 rotate-3 rounded-full bg-linear-to-r from-sky-500 to-blue-600 px-1.5 py-px text-[10px] font-extrabold tracking-wider text-white uppercase shadow-sm">
-                  New
-                </span>
               </Button>
             {/if}
-            <div class="flex items-center gap-1 rounded-xl border border-border p-1 dark:border-border">
+            <div class="flex h-10 items-center gap-0.5 rounded-xl border-2 border-border bg-card p-1">
               <button
                 type="button"
                 aria-label="Bulan sebelumnya"
                 onclick={() => stepMonth(-1)}
-                class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground dark:hover:bg-secondary dark:hover:text-foreground"
+                class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <ChevronLeftIcon class="size-4" />
               </button>
-              <select
-                aria-label="Pilih bulan"
-                value={month.getMonth()}
-                onchange={(e) => {
-                  month = setMonthIndex(
-                    month,
-                    Number(e.currentTarget.value),
-                  );
-                }}
-                class="flex cursor-pointer items-center gap-1 rounded-lg bg-transparent px-2 py-1 text-sm font-semibold text-foreground outline-none hover:bg-secondary dark:text-foreground dark:hover:bg-secondary"
-              >
-                {#each MONTHS as n, i (n)}
-                  <option
-                    value={i}
-                    class="bg-card text-foreground dark:bg-secondary dark:text-foreground"
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  {#snippet child({ props })}
+                    <button
+                      {...props}
+                      type="button"
+                      aria-label="Pilih bulan"
+                      class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <CalendarIcon class="size-3.5 text-muted-foreground" />
+                      <span>{currentMonthLabel}</span>
+                      <ChevronDownIcon class="size-3.5 text-muted-foreground" />
+                    </button>
+                  {/snippet}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" class="w-44 rounded-xl">
+                  <DropdownMenuLabel class="text-xs text-muted-foreground">
+                    Pilih Bulan
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuRadioGroup
+                    value={String(month.getMonth())}
+                    onValueChange={(val) => {
+                      month = setMonthIndex(month, Number(val));
+                    }}
                   >
-                    {n}
-                  </option>
-                {/each}
-              </select>
+                    {#each MONTHS as n, i (n)}
+                      <DropdownMenuRadioItem
+                        value={String(i)}
+                        class="cursor-pointer rounded-lg font-medium"
+                      >
+                        {n}
+                      </DropdownMenuRadioItem>
+                    {/each}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <button
                 type="button"
                 aria-label="Bulan berikutnya"
                 onclick={() => stepMonth(1)}
-                class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground dark:hover:bg-secondary dark:hover:text-foreground"
+                class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <ChevronRightIcon class="size-4" />
               </button>
@@ -281,10 +329,40 @@ function stepMonth(delta: number) {
           </div>
         </div>
 
+        {#if exportError}
+          <div
+            role="alert"
+            class="flex items-center justify-between gap-3 rounded-xl border-2 border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm font-medium text-destructive"
+          >
+            <span>{exportError}</span>
+            <button
+              type="button"
+              aria-label="Tutup pesan error"
+              onclick={() => (exportError = null)}
+              class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-destructive/15"
+            >
+              <XIcon class="size-4" />
+            </button>
+          </div>
+        {/if}
+
         <HabitScoreNotice tone="green" />
       </header>
 
-      {#if !members || !klass}
+      {#if loadError}
+        <Card class="mx-auto max-w-md text-center">
+          <CardContent class="flex flex-col items-center gap-3 py-8">
+            <p class="font-display text-lg font-bold text-foreground">
+              Data tidak dapat dimuat
+            </p>
+            <p class="text-sm text-muted-foreground">{loadError}</p>
+            <Button variant="outline" pointer onclick={retryLoad}>
+              <RotateCcwIcon class="size-4" />
+              Coba lagi
+            </Button>
+          </CardContent>
+        </Card>
+      {:else if !members || !klass}
         <DashboardSkeleton bare />
       {:else if selected}
         <MemberDetail
@@ -304,7 +382,7 @@ function stepMonth(delta: number) {
             info="Rata-rata keterisian jurnal seluruh anggota bulan ini. Hari sempurna bernilai 100% (100 poin)."
           />
           <Stat
-            icon={TrendingUpIcon}
+            icon={FlameIcon}
             label="Sedang streak"
             value={`${klass.streaking}`}
             hint="anggota ≥ 3 hari beruntun"
@@ -312,7 +390,7 @@ function stepMonth(delta: number) {
             info="Berapa anggota yang sedang punya rentetan minimal 3 hari berturut-turut hadir tepat waktu. Dihitung mundur dari hari ini, jadi tidak ikut berubah saat kamu ganti bulan."
           />
           <Stat
-            icon={TrendingUpIcon}
+            icon={ClockIcon}
             label="Keterlambatan"
             value={`${klass.late}`}
             hint="absen lewat batas bulan ini"
@@ -320,7 +398,7 @@ function stepMonth(delta: number) {
             info="Total kejadian absen lewat batas bulan ini. Batasnya 07:01 pada hari sekolah, dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu."
           />
           <Stat
-            icon={TrendingUpIcon}
+            icon={ShieldAlertIcon}
             label="Perlu perhatian"
             value={`${klass.atRisk}`}
             hint="di bawah 50%"
@@ -332,7 +410,7 @@ function stepMonth(delta: number) {
         <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Card class="lg:col-span-2">
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
                 Tren harian kelas{' '}
                 <InfoHint
                   label="Tren harian kelas"
@@ -350,7 +428,7 @@ function stepMonth(delta: number) {
 
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
                 Ketuntasan modul{' '}
                 <InfoHint
                   label="Ketuntasan modul"
@@ -371,7 +449,7 @@ function stepMonth(delta: number) {
 
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
                 Sebaran skor{' '}
                 <InfoHint
                   label="Sebaran skor"
@@ -387,7 +465,7 @@ function stepMonth(delta: number) {
 
           <Card class="lg:col-span-2">
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
                 Total poin per modul{' '}
                 <InfoHint
                   label="Total poin per modul"
@@ -412,7 +490,7 @@ function stepMonth(delta: number) {
         <Card class="mt-6">
           <CardHeader class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
                 Daftar anggota{' '}
                 <InfoHint
                   label="Daftar anggota"
@@ -423,29 +501,49 @@ function stepMonth(delta: number) {
                 Klik satu nama untuk melihat statistik lengkapnya.
               </CardDescription>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative">
-                <SearchIcon class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+              <div class="relative flex-1 sm:flex-initial">
+                <SearchIcon class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   bind:value={query}
                   placeholder="Cari nama atau NIS"
-                  class="h-9 w-52 pl-8"
+                  class="h-10 w-full rounded-xl pl-9 sm:w-56"
                 />
               </div>
-              <select
-                aria-label="Urutkan"
-                bind:value={sort}
-                class="h-9 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 dark:border-border dark:bg-secondary dark:text-foreground"
-              >
-                {#each SORTS as s (s.key)}
-                  <option
-                    value={s.key}
-                    class="bg-card text-foreground dark:bg-secondary dark:text-foreground"
-                  >
-                    {s.label}
-                  </option>
-                {/each}
-              </select>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  {#snippet child({ props })}
+                    <Button
+                      {...props}
+                      variant="outline"
+                      pointer
+                      class="h-10 w-full justify-between gap-2 rounded-xl sm:w-auto"
+                    >
+                      <span class="flex items-center gap-2">
+                        <ArrowUpDownIcon class="size-4 text-muted-foreground" />
+                        <span>{currentSortLabel}</span>
+                      </span>
+                      <ChevronDownIcon class="size-4 text-muted-foreground" />
+                    </Button>
+                  {/snippet}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" class="w-52 rounded-xl">
+                  <DropdownMenuLabel class="text-xs text-muted-foreground">
+                    Urutkan Berdasarkan
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuRadioGroup bind:value={sort}>
+                    {#each SORTS as s (s.key)}
+                      <DropdownMenuRadioItem
+                        value={s.key}
+                        class="cursor-pointer rounded-lg font-medium"
+                      >
+                        {s.label}
+                      </DropdownMenuRadioItem>
+                    {/each}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </CardHeader>
           <CardContent class="px-0">
@@ -453,6 +551,8 @@ function stepMonth(delta: number) {
               rows={visible}
               elapsedDays={klass.elapsedDays}
               loading={rowsLoading}
+              hasFilter={query.trim().length > 0}
+              onResetFilter={() => (query = '')}
               onPick={setMember}
             />
           </CardContent>

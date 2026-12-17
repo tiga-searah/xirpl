@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-bun';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { createLogger, type Plugin } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { createLogger, defineConfig, type Plugin } from 'vite';
 
 function loadLucideIconMap(): Map<string, string> {
   const map = new Map<string, string>();
@@ -170,8 +169,5 @@ export default defineConfig(({ command }) => ({
       'tailwind-merge',
       'tailwind-variants',
     ],
-  },
-  test: {
-    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
   },
 }));

@@ -8,7 +8,7 @@
     "start": "PORT=${PORT:-3610} bun build/index.js",
     "preview": "bun --bun vite preview --port 3610",
     "typecheck": "bun --bun svelte-kit sync && bun --bun svelte-check --tsconfig ./tsconfig.json",
-    "test:unit": "bun --bun vitest run",
+    "test:unit": "bun test tests/unit tests/integration",
     "test:e2e": "bunx playwright test"
   },
   "dependencies": {
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/adapter-bun": "^1.0.3",
     "@sveltejs/enhanced-img": "^1.0.1",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -40,8 +40,7 @@
     "svelte-check": "^4.8.0",
     "tailwindcss": "^4",
     "typescript": "^6",
-    "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vite": "^8.4.0"
   },
   "ignoreScripts": [
     "sharp",

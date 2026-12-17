@@ -26,11 +26,6 @@ export const APP_SIDEBAR_GROUPS: readonly SidebarNavGroup[] = [
       { name: 'Album', icon: AlbumIcon, path: '/albums' },
       { name: 'Jurnal Kebiasaan', icon: BookOpenCheckIcon, path: '/habit' },
       { name: 'Peringkat', icon: TrophyIcon, path: '/leaderboard' },
-    ],
-  },
-  {
-    title: 'Administrasi Kelas',
-    items: [
       {
         name: 'Jadwal Pelajaran',
         icon: CalendarDaysIcon,
@@ -51,8 +46,12 @@ export const ADMIN_SIDEBAR_GROUPS: readonly SidebarNavGroup[] = [
     items: [
       { name: 'Beranda', icon: HomeIcon, path: '/admin' },
       { name: 'Kebiasaan', icon: ScrollTextIcon, path: '/admin/habit' },
-      { name: 'Jadwal Pelajaran', icon: CalendarDaysIcon, path: undefined },
-      { name: 'Jadwal Piket', icon: ClipboardListIcon, path: undefined },
+      {
+        name: 'Jadwal Pelajaran',
+        icon: CalendarDaysIcon,
+        path: '/admin/schedules',
+      },
+      { name: 'Jadwal Piket', icon: ClipboardListIcon, path: '/admin/picket' },
     ],
   },
 ] as const;
@@ -67,19 +66,19 @@ export const ADMIN_DASHBOARD_SECTIONS = [
     accent: 'bg-pastel-blue',
   },
   {
-    href: '/schedules',
+    href: '/admin/schedules',
     title: 'Jadwal Pelajaran',
     desc: 'Kelola jadwal pelajaran kelas.',
     icon: CalendarDaysIcon,
-    ready: false,
+    ready: true,
     accent: 'bg-pastel-green',
   },
   {
-    href: '/picket',
-    title: 'Picket',
-    desc: 'Kelola jadwal piket.',
+    href: '/admin/picket',
+    title: 'Jadwal Piket',
+    desc: 'Kelola jadwal piket harian kelas.',
     icon: UsersIcon,
-    ready: false,
+    ready: true,
     accent: 'bg-pastel-yellow',
   },
 ] as const;

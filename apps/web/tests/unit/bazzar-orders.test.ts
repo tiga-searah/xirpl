@@ -1,5 +1,5 @@
 import type { BazzarOrder } from '@be/modules/bazzar-orders/model';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   BAZZAR_LOCKED,
   computeOrderTotals,

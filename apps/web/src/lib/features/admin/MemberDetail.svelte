@@ -130,11 +130,11 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         <button
           type="button"
           onclick={onBack}
-          class="mb-2 flex cursor-pointer items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          class="mb-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeftIcon class="size-4" /> Semua anggota
         </button>
-        <h2 class="text-2xl font-bold tracking-tight text-foreground dark:text-white">
+        <h2 class="font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white">
           {member.name}
         </h2>
         <p class="text-sm text-muted-foreground">
@@ -143,13 +143,13 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
       </div>
       <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-baseline sm:gap-4">
         <div class="flex items-baseline gap-2">
-          <span class="text-3xl font-bold tabular-nums text-foreground dark:text-foreground">
+          <span class="font-display text-3xl font-extrabold tabular-nums text-foreground dark:text-foreground">
             {row.totalScore ?? row.score * row.tracked}
           </span>
           <span class="text-sm text-muted-foreground">total poin</span>
         </div>
         <div class="flex items-baseline gap-1.5 border-t border-border/50 pt-1 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-4">
-          <span class="text-2xl font-bold tabular-nums text-foreground dark:text-foreground">
+          <span class="font-display text-2xl font-extrabold tabular-nums text-foreground dark:text-foreground">
             {row.score}%
           </span>
           <span class="text-xs text-muted-foreground">

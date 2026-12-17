@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { enhancedImage } from '#lib/assets/images.ts';
+import { animatedImage } from '#lib/assets/images.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 import { page } from '$app/state';
 
@@ -26,7 +26,16 @@ let {
 let isYellow = $state(false);
 
 $effect(() => {
-  isYellow = getDayTheme() === 'yellow';
+  const update = () => {
+    isYellow = getDayTheme() === 'yellow';
+  };
+  update();
+  window.addEventListener('day-theme-change', update);
+  window.addEventListener('storage', update);
+  return () => {
+    window.removeEventListener('day-theme-change', update);
+    window.removeEventListener('storage', update);
+  };
 });
 
 const nailongSrc = $derived(
@@ -51,9 +60,11 @@ const nailongSrc = $derived(
     <div
       class="pointer-events-none absolute right-4 bottom-0 hidden w-24 sm:block sm:w-28"
     >
-      <enhanced:img
-        src={enhancedImage(nailongSrc)}
+      <img
+        src={animatedImage(nailongSrc)}
         alt="Nailong"
+        width="112"
+        height="112"
         loading="eager"
         class="h-auto w-full drop-shadow-[0_6px_12px_rgba(10,37,64,0.2)]"
       />
@@ -88,7 +99,7 @@ const nailongSrc = $derived(
       >
         {#if isYellow}
           <img
-            src={nailongSrc}
+            src={animatedImage(nailongSrc)}
             alt="Nailong"
             width="96"
             height="96"

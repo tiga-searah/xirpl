@@ -1,7 +1,7 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
 import { page } from '$app/state';
-import { enhancedImage } from '#lib/assets/images.ts';
+import { assetImage } from '#lib/assets/images.ts';
 import { API_URL } from '#lib/client/api.ts';
 import { Avatar, AvatarImage } from '#lib/components/ui/avatar/index.ts';
 import { Button } from '#lib/components/ui/button/index.ts';
@@ -47,7 +47,7 @@ function handleLogin() {
       onclick={handleLogin}
     >
       <Avatar class="size-5">
-        <AvatarImage src={enhancedImage('/images/google_icon.webp').img.src} alt="" />
+        <AvatarImage src={assetImage('/images/google_icon.webp')} alt="" />
       </Avatar>
       <p>Lanjutkan dengan Google</p>
     </Button>

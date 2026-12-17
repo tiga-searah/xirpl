@@ -5,6 +5,7 @@ import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
 import api from '#lib/client/api.ts';
+import { animatedImage } from '#lib/assets/images.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
@@ -123,8 +124,8 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 
       <div class="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         {#if isYellow}
-          <enhanced:img
-            src="#lib/assets/images/nailong-7.webp"
+          <img
+            src={animatedImage('/images/nailong-7.webp')}
             alt="Nailong"
             width="104"
             height="104"

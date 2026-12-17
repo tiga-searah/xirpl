@@ -1,5 +1,5 @@
 import { isRedirect } from '@sveltejs/kit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { safeTarget } from '#lib/features/auth/redirect.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { load as adminLayoutLoad } from '../../src/routes/(admin)/admin/+layout.server.ts';

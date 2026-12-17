@@ -1,5 +1,6 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
+import { animatedImage } from '#lib/assets/images.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 import AdminDashboard from '#lib/features/admin/AdminDashboard.svelte';
 
@@ -19,8 +20,8 @@ $effect(() => {
 
 <div class="relative">
   {#if isYellow}
-    <enhanced:img
-      src="#lib/assets/images/nailong-11.webp"
+    <img
+      src={animatedImage('/images/nailong-11.webp')}
       alt="Nailong"
       width="120"
       height="120"

@@ -1,5 +1,5 @@
 import { isRedirect } from '@sveltejs/kit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { load as bazzarLoad } from '../../src/routes/(public)/bazzar-orders/+page.server.ts';
 import { load as habitLoad } from '../../src/routes/(public)/habit/+page.server.ts';

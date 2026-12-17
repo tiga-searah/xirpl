@@ -1,6 +1,7 @@
 <script lang="ts">
 import LogOutIcon from '@lucide/svelte/icons/log-out';
 import api from '#lib/client/api.ts';
+import HabitNotifications from '#lib/components/shared/HabitNotifications.svelte';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {
@@ -9,7 +10,10 @@ import {
   getDayThemeMode,
   setDayThemeMode,
 } from '#lib/day-theme.ts';
+import type { SessionUser } from '#lib/server/auth/session.ts';
 import { cn } from '#lib/utils.ts';
+
+let { user = null }: { user?: SessionUser | null } = $props();
 
 let dayThemeMode = $state<DayThemeMode>('dynamic');
 let mounted = $state(false);
@@ -89,6 +93,8 @@ async function handleLogout() {
         {/each}
       </div>
     </div>
+
+    <HabitNotifications {user} embedded />
 
     <div class="flex items-center justify-between gap-3 p-4">
       <div class="flex items-center gap-1.5">

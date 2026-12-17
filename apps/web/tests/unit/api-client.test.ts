@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   API_URL,
   authFetch,
@@ -32,7 +32,7 @@ describe('api client', () => {
     const { data, status } = await client.health.get();
 
     expect(status).toBe(200);
-    expect(data).toEqual({ ok: true });
+    expect(data as unknown).toEqual({ ok: true });
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
@@ -114,8 +114,12 @@ describe('api client', () => {
 });
 
 describe('authFetch and downloadRecapPdf', () => {
+  const originalFetch = globalThis.fetch;
+  const originalDocument = globalThis.document;
+
   afterEach(() => {
-    vi.unstubAllGlobals();
+    globalThis.fetch = originalFetch;
+    globalThis.document = originalDocument;
     vi.restoreAllMocks();
   });
 
@@ -161,10 +165,10 @@ describe('authFetch and downloadRecapPdf', () => {
 
     const click = vi.fn();
     const anchor = { href: '', download: '', click };
-    vi.stubGlobal('fetch', mockFetch);
-    vi.stubGlobal('document', {
+    globalThis.fetch = mockFetch as unknown as typeof fetch;
+    globalThis.document = {
       createElement: vi.fn(() => anchor),
-    });
+    } as unknown as Document;
     const createObjectURL = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:recap');

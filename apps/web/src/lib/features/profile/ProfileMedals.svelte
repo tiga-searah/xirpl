@@ -4,7 +4,7 @@ import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 
 <section class="space-y-2.5">
   <h2 class="text-xs font-extrabold tracking-wider text-muted-foreground uppercase">
-    Medal &amp; Pencapaian
+    Medal
   </h2>
 
   <div class="flex items-center gap-3.5 rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-4">

@@ -73,5 +73,5 @@ $effect(() => {
 
   <ProfileMedals />
 
-  <ProfileSettings />
+  <ProfileSettings user={data.user} />
 </div>

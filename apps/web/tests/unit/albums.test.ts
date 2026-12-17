@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { albums } from '#lib/constants/albums.ts';
 import {
   buildAlbumCards,
@@ -14,7 +14,7 @@ describe('albums collection helpers', () => {
     expect(cards[0].id).toBe(0);
     expect(cards[0].title).toBe('Semua Foto');
     expect(cards[0].photos).toHaveLength(totalPhotos);
-    expect(cards[0].cover).toBe(cards[0].photos.at(-1));
+    expect(cards[0].cover as string | undefined).toBe(cards[0].photos.at(-1));
   });
 
   it('returns an empty list when no albums exist', () => {

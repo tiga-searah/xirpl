@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { Member, MemberRow } from '#lib/constants/habit-admin.ts';
 import { levelsByDay, scoreLevel } from '#lib/constants/habit-data.ts';
 import {

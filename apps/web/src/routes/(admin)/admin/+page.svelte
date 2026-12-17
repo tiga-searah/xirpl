@@ -1,6 +1,7 @@
 <script lang="ts">
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import { SITE_NAME } from '@xirpl/shared';
+import { animatedImage } from '#lib/assets/images.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { ADMIN_DASHBOARD_SECTIONS as SECTIONS } from '#lib/constants/navigation.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
@@ -22,8 +23,8 @@ $effect(() => {
     <div class="flex items-end justify-center gap-3">
       <XiRplMascot pose="cheer" size={140} class="h-auto w-32 sm:w-36" />
       {#if isYellow}
-        <enhanced:img
-          src="#lib/assets/images/nailong-10.webp"
+        <img
+          src={animatedImage('/images/nailong-10.webp')}
           alt="Nailong"
           width="120"
           height="120"

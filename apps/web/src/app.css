@@ -293,6 +293,7 @@
 
 /* Tuesday (Selasa): fresh emerald-green palette */
 html[data-day-theme="green"] {
+  --duo-shade: rgb(15 107 51 / 0.18);
   --brand-primary: #169347;
   --brand-primary-deep: #0f6b33;
   --brand-primary-shadow: #0a4220;
@@ -326,6 +327,7 @@ html[data-day-theme="green"] {
 }
 
 html.dark[data-day-theme="green"] {
+  --duo-shade: rgb(0 0 0 / 0.55);
   --brand-primary: #34d399;
   --brand-primary-deep: #15803d;
   --brand-primary-shadow: #06351d;
@@ -368,6 +370,7 @@ html.dark[data-day-theme="green"] {
 
 /* Friday (Jumat) & November 25: bright yellow palette (matching Yeni Sri Utami's yellow-400 / #ffff00) */
 html[data-day-theme="yellow"] {
+  --duo-shade: rgb(161 98 7 / 0.2);
   --brand-primary: #facc15;
   --brand-primary-deep: #ca8a04;
   --brand-primary-shadow: #854d0e;
@@ -401,6 +404,7 @@ html[data-day-theme="yellow"] {
 }
 
 html.dark[data-day-theme="yellow"] {
+  --duo-shade: rgb(0 0 0 / 0.55);
   --brand-primary: #facc15;
   --brand-primary-deep: #ca8a04;
   --brand-primary-shadow: #4a3505;
@@ -445,13 +449,13 @@ html.dark[data-day-theme="yellow"] {
 html[data-app-theme="admin"],
 html[data-app-theme="admin"][data-day-theme="green"] {
   color-scheme: light;
-  --duo-shade: rgb(10 37 64 / 0.15);
+  --duo-shade: rgb(27 94 32 / 0.18);
   --brand-primary: #43a047;
   --brand-primary-deep: #2e7d32;
   --brand-primary-shadow: #1b5e20;
   --brand-primary-fg: #ffffff;
-  --brand-ink: #43a047;
-  --brand-pastel: #bfdfff;
+  --brand-ink: #2e7d32;
+  --brand-pastel: #dcf5e0;
   --banner-pill-bg: #ffc93c;
   --banner-pill-fg: #0a2540;
   --banner-highlight: #ffc93c;
@@ -500,12 +504,12 @@ html.dark[data-app-theme="admin"],
 html.dark[data-app-theme="admin"][data-day-theme="green"] {
   color-scheme: dark;
   --duo-shade: rgb(0 0 0 / 0.55);
-  --brand-primary: #43a047;
-  --brand-primary-deep: #2e7d32;
+  --brand-primary: #7fae85;
+  --brand-primary-deep: #4e8056;
   --brand-primary-shadow: #1b5e20;
-  --brand-primary-fg: #ffffff;
-  --brand-ink: #43a047;
-  --brand-pastel: #bfdfff;
+  --brand-primary-fg: #121413;
+  --brand-ink: #9bd0a2;
+  --brand-pastel: #1e3124;
   --banner-pill-bg: #ffc93c;
   --banner-pill-fg: #0a2540;
   --banner-highlight: #ffc93c;
@@ -551,19 +555,20 @@ html.dark[data-app-theme="admin"][data-day-theme="green"] {
 }
 
 html[data-app-theme="admin"][data-day-theme="yellow"] {
-  --brand-primary: #43a047;
-  --brand-primary-deep: #2e7d32;
-  --brand-primary-shadow: #1b5e20;
-  --brand-primary-fg: #ffffff;
-  --brand-ink: #43a047;
-  --brand-pastel: #bfdfff;
-  --banner-pill-bg: #ffc93c;
-  --banner-pill-fg: #0a2540;
-  --banner-highlight: #ffc93c;
-  --banner-bg: #43a047;
-  --banner-border: #2e7d32;
+  --duo-shade: rgb(161 98 7 / 0.2);
+  --brand-primary: #eab308;
+  --brand-primary-deep: #ca8a04;
+  --brand-primary-shadow: #854d0e;
+  --brand-primary-fg: #0a2540;
+  --brand-ink: #a16207;
+  --brand-pastel: #fef08a;
+  --banner-pill-bg: #ffffff;
+  --banner-pill-fg: #a16207;
+  --banner-highlight: #fef08a;
+  --banner-bg: #eab308;
+  --banner-border: #ca8a04;
   --banner-fg: #ffffff;
-  --banner-shadow-plate: #1b5e20;
+  --banner-shadow-plate: #854d0e;
   --background: #fffef5;
   --secondary: #fef9c3;
   --muted: #fef9c3;
@@ -584,19 +589,20 @@ html[data-app-theme="admin"][data-day-theme="yellow"] {
 }
 
 html.dark[data-app-theme="admin"][data-day-theme="yellow"] {
-  --brand-primary: #43a047;
-  --brand-primary-deep: #2e7d32;
-  --brand-primary-shadow: #1b5e20;
-  --brand-primary-fg: #ffffff;
-  --brand-ink: #43a047;
-  --brand-pastel: #bfdfff;
-  --banner-pill-bg: #ffc93c;
-  --banner-pill-fg: #0a2540;
-  --banner-highlight: #ffc93c;
-  --banner-bg: #43a047;
-  --banner-border: #2e7d32;
+  --duo-shade: rgb(0 0 0 / 0.55);
+  --brand-primary: #facc15;
+  --brand-primary-deep: #ca8a04;
+  --brand-primary-shadow: #4a3505;
+  --brand-primary-fg: #181409;
+  --brand-ink: #fde047;
+  --brand-pastel: #2b2712;
+  --banner-pill-bg: #ffffff;
+  --banner-pill-fg: #a16207;
+  --banner-highlight: #fef08a;
+  --banner-bg: #ca8a04;
+  --banner-border: #a16207;
   --banner-fg: #ffffff;
-  --banner-shadow-plate: #1b5e20;
+  --banner-shadow-plate: #713f12;
   --background: #121316;
   --card: #1a1b20;
   --popover: #1a1b20;

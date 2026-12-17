@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   type FetchLike,
   isAdminRole,
@@ -35,11 +35,19 @@ function makeMockEvent(options: {
   cookie?: string;
   pathname?: string;
   method?: string;
+  host?: string;
+  forwardedHost?: string;
   fetchImpl?: FetchLike;
 }): RequestEvent {
   const headers = new Headers();
   if (options.cookie) {
     headers.set('cookie', options.cookie);
+  }
+  if (options.host) {
+    headers.set('host', options.host);
+  }
+  if (options.forwardedHost) {
+    headers.set('x-forwarded-host', options.forwardedHost);
   }
   const url = new URL(`http://localhost:3600${options.pathname ?? '/'}`);
   return {
@@ -256,6 +264,27 @@ describe('resolveSession', () => {
 });
 
 describe('hooks.server.ts and hooks.client.ts', () => {
+  it('redirects admin-xirpl.tigasearah.my.id to https://xirpl.tigasearah.my.id/admin', async () => {
+    const mockFetch = vi.fn<FetchLike>();
+    const resolve = vi.fn(async () => new Response('ok', { status: 200 }));
+
+    const response = await handle({
+      event: makeMockEvent({
+        forwardedHost: 'admin-xirpl.tigasearah.my.id',
+        pathname: '/',
+        fetchImpl: mockFetch,
+      }),
+      resolve,
+    });
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(
+      'https://xirpl.tigasearah.my.id/admin',
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
   it('populates event.locals, forwards refreshed Set-Cookie headers, and applies security headers', async () => {
     const devUser = makeUser('developer');
     const mockFetch = vi.fn<FetchLike>(async (input, init) => {

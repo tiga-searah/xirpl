@@ -1,4 +1,5 @@
 <script lang="ts">
+import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import type { MemberRow } from '#lib/constants/habit-admin.ts';
 import { cn } from '#lib/utils.ts';
@@ -9,11 +10,15 @@ let {
   rows,
   elapsedDays = 1,
   loading = false,
+  hasFilter = false,
+  onResetFilter,
   onPick,
 }: {
   rows: MemberRow[];
   elapsedDays?: number;
   loading?: boolean;
+  hasFilter?: boolean;
+  onResetFilter?: () => void;
   onPick: (nis: number) => void;
 } = $props();
 
@@ -30,22 +35,36 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
     </div>
   </div>
 {:else if !rows.length}
-  <p class="px-4 py-10 text-center text-sm text-muted-foreground">
-    Tidak ada anggota yang cocok.
-  </p>
+  <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+    <p class="text-sm text-muted-foreground">
+      {hasFilter
+        ? 'Tidak ada anggota yang cocok dengan pencarian ini.'
+        : 'Belum ada data anggota untuk bulan ini.'}
+    </p>
+    {#if hasFilter && onResetFilter}
+      <button
+        type="button"
+        onclick={onResetFilter}
+        class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-secondary"
+      >
+        Reset pencarian
+      </button>
+    {/if}
+  </div>
 {:else}
   <div class="overflow-x-auto">
     <table class="w-full min-w-3xl text-sm">
       <thead>
-        <tr class="border-b border-border/70 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase dark:border-border">
-          <th class="px-4 py-2.5">Anggota</th>
-          <th class="px-4 py-2.5">Rata-rata</th>
-          <th class="px-4 py-2.5">Ibadah</th>
-          <th class="px-4 py-2.5">Hadir</th>
-          <th class="px-4 py-2.5">Olahraga</th>
-          <th class="px-4 py-2.5">Belajar</th>
-          <th class="px-4 py-2.5">Telat</th>
-          <th class="px-4 py-2.5">Absen</th>
+        <tr class="border-b border-border/70 bg-muted/40 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase dark:border-border">
+          <th class="px-4 py-3">Anggota</th>
+          <th class="px-4 py-3">Rata-rata</th>
+          <th class="px-4 py-3">Ibadah</th>
+          <th class="px-4 py-3">Hadir</th>
+          <th class="px-4 py-3">Olahraga</th>
+          <th class="px-4 py-3">Belajar</th>
+          <th class="px-4 py-3">Telat</th>
+          <th class="px-4 py-3">Absen</th>
+          <th class="w-10 px-2 py-3"><span class="sr-only">Detail</span></th>
         </tr>
       </thead>
       <tbody>
@@ -101,6 +120,9 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
             </td>
             <td class="px-4 py-3 tabular-nums text-muted-foreground dark:text-foreground">
               {r.absent}
+            </td>
+            <td class="px-2 py-3 text-muted-foreground">
+              <ChevronRightIcon class="size-4 opacity-50 transition-transform group-hover:translate-x-0.5" />
             </td>
           </tr>
         {/each}

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { AuthModel } from '@be/modules/auth/model';
 import { SITE_NAME } from '@xirpl/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 const WEB_ROOT = resolve(import.meta.dirname, '../..');
 

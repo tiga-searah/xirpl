@@ -5,6 +5,7 @@ import ClipboardListIcon from '@lucide/svelte/icons/clipboard-list';
 import HomeIcon from '@lucide/svelte/icons/home';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
+import UserCogIcon from '@lucide/svelte/icons/user-cog';
 import UsersIcon from '@lucide/svelte/icons/users';
 
 export type SidebarNavItem = {
@@ -52,6 +53,7 @@ export const ADMIN_SIDEBAR_GROUPS: readonly SidebarNavGroup[] = [
         path: '/admin/schedules',
       },
       { name: 'Jadwal Piket', icon: ClipboardListIcon, path: '/admin/picket' },
+      { name: 'Pengubah Role', icon: UserCogIcon },
     ],
   },
 ] as const;

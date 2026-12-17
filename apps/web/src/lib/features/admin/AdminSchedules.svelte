@@ -10,7 +10,7 @@ import SaveIcon from '@lucide/svelte/icons/save';
 import Trash2Icon from '@lucide/svelte/icons/trash-2';
 import UserIcon from '@lucide/svelte/icons/user';
 import { cubicOut } from 'svelte/easing';
-import { slide } from 'svelte/transition';
+import { fly, slide } from 'svelte/transition';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { Input } from '#lib/components/ui/input/index.ts';
 import {
@@ -50,6 +50,19 @@ function cloneSchedule(source: readonly Day[]): Day[] {
 
 let days = $state<Day[]>(cloneSchedule(scheduleData));
 let selectedDayIndex = $state(0);
+let transitionDirection = $state(1);
+let tabButtons = $state<(HTMLButtonElement | undefined)[]>([]);
+let indicator = $state({ left: 0, width: 0, ready: false });
+
+$effect(() => {
+  const btn = tabButtons[selectedDayIndex];
+  if (!btn) return;
+  indicator = {
+    left: btn.offsetLeft,
+    width: btn.offsetWidth,
+    ready: true,
+  };
+});
 let dirty = $state(false);
 let savedNotice = $state(false);
 
@@ -79,6 +92,8 @@ function hexForLesson(lesson: Lesson): string {
 }
 
 function selectDay(index: number) {
+  if (index === selectedDayIndex) return;
+  transitionDirection = index > selectedDayIndex ? 1 : -1;
   selectedDayIndex = index;
   closeForm();
 }
@@ -323,20 +338,29 @@ function handleReset() {
       <div
         role="tablist"
         aria-label="Pilih hari"
-        class="flex w-full items-center gap-1 overflow-x-auto rounded-xl border-2 border-border bg-card p-1 sm:w-auto"
+        class="relative flex w-full items-center gap-1 overflow-x-auto rounded-xl border-2 border-border bg-card p-1 sm:w-auto"
       >
+        {#if indicator.ready}
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 rounded-lg bg-primary shadow-xs transition-all duration-250 ease-out"
+            style:transform={`translateX(${indicator.left}px)`}
+            style:width={`${indicator.width}px`}
+          ></span>
+        {/if}
         {#each days as d, i (d.name)}
           {@const active = i === selectedDayIndex}
           <button
+            bind:this={tabButtons[i]}
             type="button"
             role="tab"
             aria-selected={active}
             onclick={() => selectDay(i)}
             class={cn(
-              'flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors',
+              'relative z-10 flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200',
               active
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                ? 'text-primary-foreground'
+                : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground',
             )}
           >
             <span>{d.name}</span>
@@ -383,8 +407,14 @@ function handleReset() {
       </section>
     {/if}
 
-    <section>
-      <div class="flex items-center justify-between border-b border-border/70 pb-3">
+    <div class="grid overflow-hidden">
+      {#key selectedDayIndex}
+        <section
+          class="[grid-area:1/1]"
+          in:fly={{ x: transitionDirection * 40, duration: 240, easing: cubicOut }}
+          out:fly={{ x: transitionDirection * -40, duration: 200, easing: cubicOut }}
+        >
+          <div class="flex items-center justify-between border-b border-border/70 pb-3">
         <div>
           <h2 class="font-display text-base font-bold tracking-tight text-foreground">
             Hari {currentDay.name}
@@ -487,6 +517,8 @@ function handleReset() {
           {/each}
         </ul>
       {/if}
-    </section>
+        </section>
+      {/key}
+    </div>
   </div>
 </div>

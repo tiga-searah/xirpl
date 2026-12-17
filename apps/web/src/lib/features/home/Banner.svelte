@@ -1,6 +1,6 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
-import { animatedImage } from '#lib/assets/images.ts';
+import { animatedImage, enhancedImage } from '#lib/assets/images.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { getDayTheme } from '#lib/day-theme.ts';
 
@@ -278,7 +278,7 @@ const layerStyle = (
               class="relative aspect-16/11 w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-slate-900 shadow-inner"
             >
               <enhanced:img
-                src="#lib/assets/images/banner-1.jpg"
+                src={enhancedImage('/images/banner-1.jpg')}
                 alt="Foto Bersama Siswa XI RPL"
                 fetchpriority="high"
                 decoding="async"
@@ -335,7 +335,7 @@ const layerStyle = (
                 class="relative size-10 overflow-hidden rounded-xl border-2 border-[#0a2540] shadow-sm sm:size-12"
               >
                 <enhanced:img
-                  src="#lib/assets/images/banner-2.jpg"
+                  src={enhancedImage('/images/banner-2.jpg')}
                   alt="Thumbnail kegiatan"
                   class="absolute inset-0 size-full object-cover"
                 />

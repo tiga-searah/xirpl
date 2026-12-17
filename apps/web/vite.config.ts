@@ -114,7 +114,10 @@ function readPackageVersion(path: string): string | undefined {
 
 const appVersion =
   readSidebarVersion(
-    resolve(import.meta.dirname, 'src/lib/components/layout/AppSidebar.svelte'),
+    resolve(
+      import.meta.dirname,
+      'src/lib/components/layout/SidebarFooterMeta.svelte',
+    ),
   ) ??
   readPackageVersion(resolve(import.meta.dirname, 'package.json')) ??
   readPackageVersion(resolve(import.meta.dirname, '../../package.json')) ??
@@ -136,9 +139,36 @@ logger.info = (msg, options) => {
   baseInfo(formatted, options);
 };
 
+function devImagesAlias(): Plugin {
+  const devImagesPath = resolve(
+    import.meta.dirname,
+    'src/lib/assets/images.dev.ts',
+  );
+  const prodImagesPath = resolve(
+    import.meta.dirname,
+    'src/lib/assets/images.ts',
+  );
+
+  return {
+    name: 'dev-images-alias',
+    enforce: 'pre',
+    resolveId(source) {
+      if (
+        source === '#lib/assets/images.ts' ||
+        source === '#lib/assets/images' ||
+        source === prodImagesPath
+      ) {
+        return devImagesPath;
+      }
+      return null;
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   customLogger: logger,
   plugins: [
+    ...(command === 'serve' ? [devImagesAlias()] : []),
     tailwindcss(),
     enhancedImages(),
     sveltekit({

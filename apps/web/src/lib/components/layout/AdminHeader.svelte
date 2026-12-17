@@ -3,7 +3,9 @@ import AlignLeftIcon from '@lucide/svelte/icons/align-left';
 import LogOutIcon from '@lucide/svelte/icons/log-out';
 import MoonIcon from '@lucide/svelte/icons/moon';
 import SunIcon from '@lucide/svelte/icons/sun';
+import UserRoundIcon from '@lucide/svelte/icons/user-round';
 import { SITE_NAME } from '@xirpl/shared';
+import { page } from '$app/state';
 import api, { fileUrl } from '#lib/client/api.ts';
 import {
   Avatar,
@@ -29,34 +31,51 @@ const sb = useSidebar();
 const expanded = $derived(sb.isMobile ? sb.openMobile : sb.open);
 
 let mounted = $state(false);
+let themeItemRef = $state<HTMLElement | null>(null);
+
 $effect(() => {
   mounted = true;
 });
 
-const initial = $derived(
+const loginHref = $derived(
+  `/login?r=${encodeURIComponent(page.url.pathname + page.url.search)}`,
+);
+const triggerInitial = $derived(
   (user?.display_name || user?.username)?.charAt(0) ?? '',
 );
-
-function handleThemeToggle(e: MouseEvent) {
-  toggleThemeWithReveal({ clientX: e.clientX, clientY: e.clientY });
-}
+const menuInitial = $derived(
+  (user?.display_name?.trim() || user?.username)?.charAt(0).toUpperCase() ?? '',
+);
 
 async function handleLogout() {
   await api.auth.logout.post();
   location.reload();
 }
+
+function handleThemeSelect(e: Event) {
+  e.preventDefault();
+  const {
+    left = 0,
+    top = 0,
+    width = 0,
+    height = 0,
+  } = themeItemRef?.getBoundingClientRect() ?? {};
+  toggleThemeWithReveal({
+    clientX: left + width / 2,
+    clientY: top + height / 2,
+  });
+}
 </script>
 
-<header
-  class="sticky top-0 z-10 border-b-2 border-border bg-background/80 backdrop-blur"
+<nav
+  class="bg-background sticky top-0 z-50 h-16 w-full border-b-2"
   style="view-transition-name: navbar"
 >
-  <div class="mx-auto flex max-w-360 items-center gap-2 px-3 py-2.5 md:px-4">
-    <!-- Like web NavBar: toggle + brand slide away while sidebar is open. -->
+  <div class="mx-auto flex h-full max-w-360 items-center justify-between gap-2 px-3 md:px-4">
     <div
       class={cn(
-        'flex items-center gap-1 transition-all duration-500',
-        expanded && 'pointer-events-none -translate-y-5 opacity-0',
+        'flex items-center gap-1 transition-all duration-500 ease-out',
+        expanded ? 'pointer-events-none -translate-y-5 opacity-0' : 'translate-y-0 opacity-100',
       )}
     >
       <Button
@@ -65,10 +84,10 @@ async function handleLogout() {
         class="size-10 rounded-2xl"
         aria-label={expanded ? 'Tutup menu' : 'Buka menu'}
         aria-expanded={expanded}
-        onclick={sb.toggleSidebar}
         pointer
+        onclick={sb.toggleSidebar}
       >
-        <AlignLeftIcon />
+        <AlignLeftIcon class="size-5" />
       </Button>
       <a
         href="/admin"
@@ -80,74 +99,99 @@ async function handleLogout() {
           alt=""
           width="32"
           height="32"
-          class="size-8 rounded-lg"
+          class="rounded-lg"
         />
         <span class="flex flex-col leading-tight">
-          <span class="font-display text-lg font-extrabold uppercase tracking-tight">
+          <span class="font-display text-brand-navy text-lg font-extrabold tracking-tight uppercase sm:text-xl dark:text-white">
             {SITE_NAME}
           </span>
-          <span class="font-display text-xs font-bold uppercase tracking-widest text-primary">
+          <span class="font-display text-[11px] font-bold tracking-widest text-primary uppercase">
             Admin
           </span>
         </span>
       </a>
     </div>
 
-    <div class="ml-auto flex items-center gap-2">
-      {#if mounted}
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label="Ganti tema"
-          onclick={handleThemeToggle}
-        >
-          {#if mode.current === 'dark'}
-            <SunIcon class="size-6" />
-          {:else}
-            <MoonIcon class="size-6" />
-          {/if}
-        </Button>
-      {/if}
-
+    <div class="flex items-center gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger
           class="ring-offset-background focus-visible:ring-ring cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           aria-label="Profil"
         >
-          <Avatar class="size-10 border-2">
+          <Avatar class="border-border size-10 border-2">
             <AvatarImage
               src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
               alt=""
             />
-            <AvatarFallback>{initial}</AvatarFallback>
+            <AvatarFallback class="bg-pastel-blue font-bold text-brand-navy">
+              {#if triggerInitial}
+                {triggerInitial}
+              {:else}
+                <UserRoundIcon class="size-5" aria-hidden="true" />
+              {/if}
+            </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="w-fit overflow-hidden rounded-2xl p-0"
+          class="w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0"
           align="end"
         >
-          <div class="grid grid-cols-[1fr_auto] grid-rows-[auto_auto] gap-x-2 px-4 py-2">
-            <Avatar size="lg" class="row-span-2 self-center">
-              <AvatarImage
-                src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
-                alt=""
-              />
-              <AvatarFallback>{initial}</AvatarFallback>
-            </Avatar>
-            <h2 class="font-bold">
-              {user?.display_name ?? user?.username ?? '—'}
-            </h2>
-            <p class="text-sm text-muted-foreground">{user?.email}</p>
-          </div>
-          <DropdownMenuSeparator class="m-0" />
           <DropdownMenuItem
-            class="h-10 cursor-pointer justify-center font-bold"
-            onSelect={handleLogout}
+            class="cursor-pointer gap-3 rounded-none px-4 py-4 hover:bg-accent focus:bg-accent"
           >
-            <LogOutIcon /> Log Out
+            {#snippet child({ props })}
+              <a {...props} href={user ? '/profile' : loginHref}>
+                <Avatar class="size-11 shrink-0 border-2 border-border">
+                  <AvatarImage
+                    src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
+                    alt=""
+                  />
+                  <AvatarFallback class="bg-pastel-blue font-bold text-brand-navy">
+                    {#if menuInitial}
+                      {menuInitial}
+                    {:else}
+                      <UserRoundIcon aria-hidden="true" />
+                    {/if}
+                  </AvatarFallback>
+                </Avatar>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-bold">
+                    {user?.display_name?.trim() || user?.username || 'Masuk'}
+                  </p>
+                  <p class="truncate text-xs text-muted-foreground">
+                    {user?.email ?? 'Masuk ke akun kamu'}
+                  </p>
+                </div>
+              </a>
+            {/snippet}
           </DropdownMenuItem>
+          {#if user}
+            <DropdownMenuSeparator class="m-0" />
+            <DropdownMenuItem
+              class="min-h-11 cursor-pointer justify-center rounded-none font-bold"
+              onSelect={handleLogout}
+            >
+              <LogOutIcon aria-hidden="true" /> Log Out
+            </DropdownMenuItem>
+          {/if}
+          <DropdownMenuSeparator class="m-0" />
+          {#if mounted}
+            <DropdownMenuItem
+              bind:ref={themeItemRef}
+              class="h-10 cursor-pointer justify-center font-bold"
+              onSelect={handleThemeSelect}
+            >
+              {#if mode.current === 'dark'}
+                <MoonIcon />
+                Mode Terang
+              {:else}
+                <SunIcon />
+                Mode Gelap
+              {/if}
+            </DropdownMenuItem>
+          {/if}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   </div>
-</header>
+</nav>

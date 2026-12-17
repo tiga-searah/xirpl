@@ -669,3 +669,55 @@ html.dark[data-app-theme="admin"][data-day-theme="yellow"] {
     /* biome-ignore-end lint/complexity/noImportantStyles: done */
   }
 }
+
+@keyframes hypr-slide-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes hypr-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes hypr-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hypr-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+html[data-nav-direction='to-admin']::view-transition-old(root) {
+  animation: hypr-slide-out-left 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-nav-direction='to-admin']::view-transition-new(root) {
+  animation: hypr-slide-in-right 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-nav-direction='from-admin']::view-transition-old(root) {
+  animation: hypr-slide-out-right 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-nav-direction='from-admin']::view-transition-new(root) {
+  animation: hypr-slide-in-left 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

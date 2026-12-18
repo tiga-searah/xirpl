@@ -55,6 +55,7 @@ let now = $state(new Date());
 let journalLoading = $state(true);
 let holidaysLoading = $state(true);
 let holidaysVersion = $state(0);
+let reduce = $state(false);
 
 const today = new Date();
 const todayStr = fmtDate(today);
@@ -132,6 +133,11 @@ function dropProofs(prev: Journal, next: Journal) {
     }
   }
 }
+
+$effect(() => {
+  if (typeof window === 'undefined') return;
+  reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+});
 
 // Public holidays turn weekdays into Bangun Pagi too; fetch this and last
 // year so the streak window (current + previous month) is covered.
@@ -353,7 +359,7 @@ const visibleStreak = $derived.by(() => {
   <div class="bg-background min-h-screen transition-colors duration-300">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <header class="habit-header-enter mb-10">
-        <h1 class="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl dark:text-white">
+        <h1 class="font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl dark:text-white">
           Jurnal Kebiasaan
         </h1>
         <p class="mt-1.5 text-base text-muted-foreground">
@@ -384,7 +390,7 @@ const visibleStreak = $derived.by(() => {
           {#if !editable}
             <p class="mb-6 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
               <LockIcon class="size-4 shrink-0" />
-              Catatan tanggal ini terkunci.
+              Catatan tanggal ini terkunci
               <button
                 type="button"
                 onclick={() => setDate(today)}
@@ -399,7 +405,7 @@ const visibleStreak = $derived.by(() => {
             <p class="mb-6 flex items-center gap-2 rounded-xl border border-sky-300/80 bg-pastel-blue/40 px-4 py-3 text-sm font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-200">
               <ClockIcon class="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
               Masa tenggang aktif: kamu masih bisa mengisi catatan kemarin
-              hingga pukul 03:00 WIB.
+              hingga pukul 03:00 WIB
               <button
                 type="button"
                 onclick={() => setDate(today)}
@@ -450,7 +456,7 @@ const visibleStreak = $derived.by(() => {
 @keyframes habit-header-in {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -459,6 +465,6 @@ const visibleStreak = $derived.by(() => {
 }
 
 .habit-header-enter {
-  animation: habit-header-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: habit-header-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 </style>

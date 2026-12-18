@@ -164,10 +164,10 @@ function handleReset() {
     <header class="mb-6 space-y-4 border-b border-border/70 pb-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl dark:text-white">
+          <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-white">
             Jadwal Piket
           </h1>
-          <p class="mt-1 text-sm font-medium text-muted-foreground">
+          <p class="mt-1 text-sm font-medium tabular-nums text-muted-foreground">
             {days.length} hari · {totalMembers} petugas
           </p>
         </div>
@@ -215,9 +215,8 @@ function handleReset() {
         {#if indicator.ready}
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 rounded-lg bg-primary shadow-xs transition-all duration-250 ease-out"
-            style:transform={`translateX(${indicator.left}px)`}
-            style:width={`${indicator.width}px`}
+            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 w-px origin-left rounded-lg bg-primary shadow-xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style:transform={`translateX(${indicator.left}px) scaleX(${indicator.width})`}
           ></span>
         {/if}
         {#each days as item, i (item.day)}
@@ -259,7 +258,7 @@ function handleReset() {
       >
         <Input
           bind:value={draftName}
-          placeholder={`Tambah petugas ${currentDay.day}...`}
+          placeholder={`Tambah petugas ${currentDay.day}`}
           aria-label={`Tambah petugas hari ${currentDay.day}`}
           class="h-10 w-full rounded-xl sm:w-56"
         />
@@ -285,10 +284,10 @@ function handleReset() {
         >
           <div class="flex items-center justify-between border-b border-border/70 pb-3">
         <div>
-          <h2 class="font-display text-base font-bold tracking-tight text-foreground">
+          <h2 class="font-display text-base font-semibold text-foreground">
             Petugas Piket Hari {currentDay.day}
           </h2>
-          <p class="text-xs text-muted-foreground">
+          <p class="text-xs tabular-nums text-muted-foreground">
             {currentDay.members.length} anggota bertugas
           </p>
         </div>
@@ -304,7 +303,7 @@ function handleReset() {
 
       {#if !currentDay.members.length}
         <p class="py-12 text-center text-sm text-muted-foreground">
-          Belum ada petugas piket untuk hari {currentDay.day}.
+          Belum ada petugas piket untuk hari {currentDay.day}
         </p>
       {:else}
         <ul class="divide-y divide-border/60">

@@ -116,7 +116,7 @@ function stepMinute(delta: number) {
       }}
       class="w-6 bg-transparent text-center font-semibold text-foreground outline-none"
     />
-    <span class="font-bold text-muted-foreground select-none">:</span>
+    <span class="font-medium text-muted-foreground select-none">:</span>
     <input
       bind:this={minuteEl}
       type="text"
@@ -137,7 +137,7 @@ function stepMinute(delta: number) {
       }}
       class="w-6 bg-transparent text-center font-semibold text-foreground outline-none"
     />
-    <span class="ml-1 text-[11px] font-semibold text-muted-foreground select-none">
+    <span class="ml-1 text-xs font-medium text-muted-foreground select-none">
       WIB
     </span>
   </div>

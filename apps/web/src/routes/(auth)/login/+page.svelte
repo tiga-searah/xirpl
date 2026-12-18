@@ -1,6 +1,5 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
-import { page } from '$app/state';
 import { assetImage } from '#lib/assets/images.ts';
 import { API_URL } from '#lib/client/api.ts';
 import { Avatar, AvatarImage } from '#lib/components/ui/avatar/index.ts';
@@ -13,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#lib/components/ui/card/index.ts';
+import { page } from '$app/state';
 
 function handleLogin() {
   const target = page.url.searchParams.get('r') || '/';
@@ -23,20 +23,19 @@ function handleLogin() {
 }
 </script>
 
-<header class="absolute top-5 flex scale-110 items-center gap-2 lg:scale-120">
-  <img src="/favicon.ico" alt="Logo" width="35" height="35" />
-  <h1 class="font-display text-brand-navy text-xl font-extrabold uppercase dark:text-white">
+<header class="absolute top-5 flex items-center gap-2.5">
+  <img src="/favicon.ico" alt="Logo" width="38" height="38" />
+  <h1 class="font-display text-brand-navy text-2xl font-semibold dark:text-white">
     {SITE_NAME}
   </h1>
 </header>
-<!-- w-[min(88vw,20rem)]: on small screens the card shrinks instead of overflowing; scale-120 used to make it 384px, wider than a 320px viewport -->
-<Card class="border-border duo-card w-[min(88vw,20rem)] scale-100 rounded-3xl lg:scale-120">
+<Card class="border-border duo-card w-[min(88vw,24rem)] rounded-2xl">
   <CardHeader>
-    <CardTitle class="text-lg font-extrabold">
+    <CardTitle class="text-lg font-semibold">
       Login ke {SITE_NAME}
     </CardTitle>
     <CardDescription class="font-medium">
-      Dapatkan akses fitur khusus kelas.
+      Dapatkan akses fitur khusus kelas
     </CardDescription>
   </CardHeader>
   <CardContent>

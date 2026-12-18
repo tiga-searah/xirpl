@@ -15,7 +15,7 @@ import TodaySchedule from '#lib/features/home/TodaySchedule.svelte';
   <section id="assigments" class="scroll-mt-20">
     <SectionHeader
       title="Informasi"
-      desc="Informasi terbaru akan segera hadir!"
+      desc="Informasi terbaru akan segera hadir"
     />
     <div
       class="border-border bg-card flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-10 text-center"
@@ -25,8 +25,8 @@ import TodaySchedule from '#lib/features/home/TodaySchedule.svelte';
         size={160}
         class="h-auto w-full max-w-40"
       />
-      <p class="text-muted-foreground font-bold uppercase">
-        Belum ada informasi yang terbaru.
+      <p class="text-muted-foreground font-medium">
+        Belum ada informasi yang terbaru
       </p>
     </div>
   </section>

@@ -54,7 +54,7 @@ const lead = $derived((new Date(year, mo, 1).getDay() + 6) % 7);
         aria-label={`${day} ${MONTHS[mo]}, ${lvl} dari 4 modul selesai`}
         aria-pressed={selected === day}
         class={cn(
-          'flex aspect-square items-center justify-center rounded-lg text-sm font-medium transition-all',
+          'flex aspect-square items-center justify-center rounded-lg text-sm font-medium transition-colors',
           disabled
             ? 'cursor-not-allowed text-muted-foreground/40'
             : cn('cursor-pointer', HEAT_BG[lvl], HEAT_TEXT[lvl]),

@@ -133,22 +133,22 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         >
           <ArrowLeftIcon class="size-4" /> Semua anggota
         </button>
-        <h2 class="font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-foreground dark:text-white">
           {member.name}
         </h2>
-        <p class="text-sm text-muted-foreground">
+        <p class="text-sm tabular-nums text-muted-foreground">
           NIS {member.nis} · {row.logged} dari {row.tracked} hari terisi
         </p>
       </div>
       <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-baseline sm:gap-4">
         <div class="flex items-baseline gap-2">
-          <span class="font-display text-3xl font-extrabold tabular-nums text-foreground dark:text-foreground">
+          <span class="font-display text-3xl font-semibold tabular-nums text-foreground dark:text-foreground">
             {row.totalScore ?? row.score * row.tracked}
           </span>
           <span class="text-sm text-muted-foreground">total poin</span>
         </div>
         <div class="flex items-baseline gap-1.5 border-t border-border/50 pt-1 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-4">
-          <span class="font-display text-2xl font-extrabold tabular-nums text-foreground dark:text-foreground">
+          <span class="font-display text-2xl font-semibold tabular-nums text-foreground dark:text-foreground">
             {row.score}%
           </span>
           <span class="text-xs text-muted-foreground">
@@ -198,7 +198,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
       <Card class="lg:col-span-2">
         <CardHeader>
-          <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
             Tren harian{' '}
             <InfoHint
               label="Tren harian"
@@ -213,7 +213,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
 
       <Card>
         <CardHeader>
-          <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
             Profil modul{' '}
             <InfoHint
               label="Profil modul"
@@ -250,7 +250,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
 
       <Card>
         <CardHeader>
-          <CardTitle class="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
             Kalender {MONTHS[month.getMonth()]}{' '}
             <InfoHint
               label="Kalender"
@@ -272,7 +272,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
 
       <Card class="lg:col-span-2">
         <CardHeader>
-          <CardTitle class="text-lg font-bold tracking-tight">
+          <CardTitle class="text-lg font-semibold">
             {day === null
               ? 'Rincian hari'
               : `Rincian ${day} ${MONTHS[month.getMonth()]}`}

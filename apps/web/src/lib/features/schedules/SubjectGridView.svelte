@@ -23,14 +23,14 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
     <thead>
       <tr>
         <th
-          class="border-border bg-secondary text-muted-foreground w-24 border-b-2 p-3 text-xs font-extrabold tracking-widest uppercase"
+          class="border-border bg-secondary text-muted-foreground w-24 border-b-2 p-3 text-xs font-semibold"
         >
           Hari
         </th>
         {#each PERIODS as p (p)}
           <th
             scope="col"
-            class="border-border bg-secondary text-foreground border-b-2 border-l-2 p-3 text-base font-extrabold tabular-nums"
+            class="border-border bg-secondary text-foreground border-b-2 border-l-2 p-3 text-base font-semibold tabular-nums"
           >
             {p}
           </th>
@@ -45,7 +45,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
           <th
             scope="row"
             class={cn(
-              'border-border bg-pastel-blue text-brand-navy p-3 text-left text-lg font-extrabold tracking-wide uppercase dark:bg-blue-500/20 dark:text-white',
+              'border-border bg-pastel-blue text-brand-navy p-3 text-left text-lg font-semibold dark:bg-blue-500/20 dark:text-white',
               rowLine,
             )}
           >
@@ -62,18 +62,18 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
                 )}
               >
                 <p
-                  class="text-center text-sm leading-tight font-extrabold text-balance text-black"
+                  class="text-center text-sm leading-tight font-semibold text-balance text-black"
                 >
                   {cell.lesson.subject}
                 </p>
                 <p
-                  class="mt-1 text-center text-[11px] leading-tight font-bold text-balance text-black"
+                  class="mt-1 text-center text-xs leading-tight font-medium text-balance text-black"
                 >
                   {cell.lesson.teacher}
                 </p>
                 {#if cell.lesson.room}
                   <p
-                    class="mt-2 flex items-center gap-1 text-[10px] font-extrabold text-black uppercase"
+                    class="mt-2 flex items-center gap-1 text-xs font-medium text-black"
                   >
                     <MapPin class="size-2.5 shrink-0" />
                     {cell.lesson.room}
@@ -105,9 +105,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
       <div
         class="bg-pastel-blue border-border flex items-baseline justify-between rounded-2xl border-2 px-4 py-3 dark:bg-blue-500/15"
       >
-        <h3
-          class="text-brand-navy text-lg font-extrabold tracking-widest uppercase dark:text-white"
-        >
+        <h3 class="text-brand-navy text-lg font-semibold dark:text-white">
           {day.name}
         </h3>
       </div>
@@ -115,23 +113,23 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
       {#each day.lessons as lesson (lesson.time)}
         <div
           class={cn(
-            'bg-card duo-card flex flex-col gap-3 rounded-2xl border-l-[10px] p-4',
+            'bg-card duo-card flex flex-col gap-3 rounded-2xl border-l-8 p-4',
             lesson.color,
           )}
         >
           <div class="flex items-center gap-3.5">
             <span
-              class="text-brand-navy w-20 shrink-0 font-mono text-sm font-extrabold tabular-nums dark:text-white"
+              class="text-brand-navy w-20 shrink-0 font-mono text-sm font-semibold tabular-nums dark:text-white"
             >
               {lesson.startTime}
               <span
-                class="text-muted-foreground block font-sans text-xs font-bold"
+                class="text-muted-foreground block font-sans text-xs font-medium tabular-nums"
               >
                 {lesson.endTime}
               </span>
             </span>
             <div class="flex min-w-0 flex-1 flex-col">
-              <span class="text-base leading-tight font-extrabold">
+              <span class="text-base leading-tight font-semibold">
                 {lesson.subject}
               </span>
               <span
@@ -142,7 +140,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
             </div>
             {#if lesson.room}
               <span
-                class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-extrabold uppercase"
+                class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-medium"
               >
                 <MapPin class="size-3.5" /> {lesson.room}
               </span>
@@ -155,7 +153,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
 </div>
 
 <style>
-@keyframes grid-row-enter {
+@keyframes fade-rise {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -166,24 +164,13 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
   }
 }
 
-@keyframes grid-card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .grid-row {
-  animation: grid-row-enter 0.35s ease-out both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 
 .grid-card {
-  animation: grid-card-enter 0.35s ease-out both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 </style>

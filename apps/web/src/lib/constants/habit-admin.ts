@@ -55,7 +55,7 @@ export const canViewHabitRecap = (role?: string | null): boolean =>
   isAdminRole(role);
 
 export const canManageSchedules = (role?: string | null): boolean =>
-  isSidebarAdminRole(role);
+  role === 'developer' || role === 'leader' || role === 'vice_leader';
 
 export const canManageKas = (role?: string | null): boolean =>
   role === 'developer' || role === 'treasurer';
@@ -108,21 +108,33 @@ export async function fetchMembers(): Promise<Member[]> {
   return data?.data ?? [];
 }
 
-/** Downloads the class recap PDF from GET /journals/pdf for the given month. */
-export async function downloadRecapPdf(month: Date) {
-  const res = await authFetch(
-    `${API_URL}/journals/pdf?month=${fmtMonth(month)}`,
-    {
-      credentials: 'include',
-    },
-  );
-  if (!res.ok) throw new Error(`PDF export failed (${res.status})`);
+async function downloadRecapFile(
+  month: Date,
+  format: 'pdf' | 'xlsx',
+): Promise<void> {
+  const ym = fmtMonth(month);
+  const res = await authFetch(`${API_URL}/journals/${format}?month=${ym}`, {
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    throw new Error(`${format.toUpperCase()} export failed (${res.status})`);
+  }
   const blob = await res.blob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `journal-recap-${fmtMonth(month)}.pdf`;
+  a.download = `journal-recap-${ym}.${format}`;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+/** Downloads the class recap PDF from GET /journals/pdf for the given month. */
+export function downloadRecapPdf(month: Date) {
+  return downloadRecapFile(month, 'pdf');
+}
+
+/** Downloads the class recap Excel workbook from GET /journals/xlsx for the given month. */
+export function downloadRecapXlsx(month: Date) {
+  return downloadRecapFile(month, 'xlsx');
 }
 
 /** Class recap: summary cards, daily trend, score distribution. */

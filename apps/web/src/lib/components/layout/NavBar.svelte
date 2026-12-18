@@ -98,7 +98,7 @@ function handleThemeSelect(e: Event) {
   <div class="mx-auto flex h-full max-w-360 items-center justify-between gap-2 px-3 md:px-4">
     <div
       class={cn(
-        'flex items-center gap-1 transition-all duration-500 ease-out',
+        'flex items-center gap-1 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
         expanded ? 'pointer-events-none -translate-y-5 opacity-0' : 'translate-y-0 opacity-100',
       )}
     >
@@ -121,7 +121,7 @@ function handleThemeSelect(e: Event) {
           height="32"
           class="rounded-lg"
         />
-        <span class="font-display text-brand-navy text-lg font-extrabold tracking-tight uppercase sm:text-xl dark:text-white">
+        <span class="font-display text-brand-navy text-lg font-semibold sm:text-xl dark:text-white">
           {SITE_NAME}
         </span>
       </a>
@@ -135,29 +135,23 @@ function handleThemeSelect(e: Event) {
             ? `Streak ${streak.streak} hari`
             : `Streak ${streak.streak} hari (belum dinyalakan hari ini)`}
           class={cn(
-            'duo-card duo-press relative flex h-11 items-center gap-1.5 overflow-hidden rounded-full px-3 font-extrabold [--duo-depth:3px] sm:px-3.5',
+            'duo-card duo-press relative flex h-11 items-center gap-1.5 overflow-hidden rounded-full px-3 font-semibold tabular-nums [--duo-depth:3px] sm:px-3.5',
             isActiveStreak
               ? 'border-brand-yellow bg-pastel-yellow text-brand-navy [--duo-shade:#e0a800] dark:bg-amber-400/20 dark:text-amber-200'
               : 'border-muted-foreground/30 bg-muted-foreground/15 text-muted-foreground [--duo-shade:color-mix(in_srgb,var(--muted-foreground)_35%,transparent)]',
           )}
         >
-          {#if !isActiveStreak}
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-0 bg-linear-to-tr from-white/0 via-white/45 to-sky-200/30 dark:via-sky-200/10 dark:to-sky-300/10"
-            ></span>
-          {/if}
           <span class="relative inline-flex items-center justify-center">
             <FlameIcon
               class={cn(
-                'size-4 sm:size-4.5',
+                'size-4',
                 isActiveStreak && 'text-amber-600',
               )}
             />
             {#if !isActiveStreak}
               <SnowflakeIcon
                 aria-hidden="true"
-                class="absolute -top-1 -right-1.5 size-3 text-sky-400 drop-shadow-[0_0_2px_rgba(255,255,255,0.8)] dark:text-sky-300 dark:drop-shadow-none"
+                class="absolute -top-1 -right-1.5 size-3 text-sky-400 dark:text-sky-300"
               />
             {/if}
           </span>
@@ -176,7 +170,7 @@ function handleThemeSelect(e: Event) {
               src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
               alt=""
             />
-            <AvatarFallback class="bg-pastel-blue font-bold text-brand-navy">
+            <AvatarFallback class="bg-pastel-blue font-semibold text-brand-navy">
               {#if triggerInitial}
                 {triggerInitial}
               {:else}
@@ -199,7 +193,7 @@ function handleThemeSelect(e: Event) {
                     src={user?.avatar_url ? fileUrl(user.avatar_url) : undefined}
                     alt=""
                   />
-                  <AvatarFallback class="bg-pastel-blue font-bold text-brand-navy">
+                  <AvatarFallback class="bg-pastel-blue font-semibold text-brand-navy">
                     {#if menuInitial}
                       {menuInitial}
                     {:else}
@@ -208,7 +202,7 @@ function handleThemeSelect(e: Event) {
                   </AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate font-bold">
+                  <p class="truncate font-semibold">
                     {user?.display_name?.trim() || user?.username || 'Masuk'}
                   </p>
                   <p class="truncate text-xs text-muted-foreground">
@@ -221,7 +215,7 @@ function handleThemeSelect(e: Event) {
           {#if user}
             <DropdownMenuSeparator class="m-0" />
             <DropdownMenuItem
-              class="min-h-11 cursor-pointer justify-center rounded-none font-bold"
+              class="min-h-11 cursor-pointer justify-center rounded-none font-medium"
               onSelect={handleLogout}
             >
               <LogOutIcon aria-hidden="true" /> Log Out
@@ -231,7 +225,7 @@ function handleThemeSelect(e: Event) {
           {#if mounted}
             <DropdownMenuItem
               bind:ref={themeItemRef}
-              class="h-10 cursor-pointer justify-center font-bold"
+              class="h-10 cursor-pointer justify-center font-medium"
               onSelect={handleThemeSelect}
             >
               {#if mode.current === 'dark'}

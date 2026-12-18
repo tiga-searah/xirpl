@@ -12,8 +12,6 @@ import SearchIcon from '@lucide/svelte/icons/search';
 import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
 import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 import XIcon from '@lucide/svelte/icons/x';
-import { goto } from '$app/navigation';
-import { page } from '$app/state';
 import api from '#lib/client/api.ts';
 import HabitScoreNotice from '#lib/components/shared/HabitScoreNotice.svelte';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
@@ -38,6 +36,7 @@ import { Input } from '#lib/components/ui/input/index.ts';
 import {
   type ClassSummary,
   downloadRecapPdf,
+  downloadRecapXlsx,
   fetchClassSummary,
   fetchMemberRows,
   fetchMembers,
@@ -47,10 +46,13 @@ import {
 } from '#lib/constants/habit-admin.ts';
 import { MONTHS, setHolidays } from '#lib/constants/habit-data.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
 import {
   buildMemberUrl,
   filterAndSortMemberRows,
   findMemberByNis,
+  isMonthFinished,
   SORTS,
   type SortKey,
   setMonthIndex,
@@ -78,7 +80,7 @@ let month = $state(
 );
 let query = $state('');
 let sort = $state<SortKey>('score');
-let exporting = $state(false);
+let exporting = $state<'pdf' | 'xlsx' | null>(null);
 let exportError = $state<string | null>(null);
 let loadError = $state<string | null>(null);
 let retryTick = $state(0);
@@ -89,6 +91,7 @@ const selectedId = $derived(page.url.searchParams.get('member'));
 const selected = $derived(findMemberByNis(members, selectedId));
 const visible = $derived(filterAndSortMemberRows(rows, query, sort));
 const currentMonthLabel = $derived(MONTHS[month.getMonth()] ?? '');
+const monthFinished = $derived(isMonthFinished(month));
 const currentSortLabel = $derived(
   SORTS.find((s) => s.key === sort)?.label ?? SORTS[0].label,
 );
@@ -127,7 +130,8 @@ $effect(() => {
     .catch(() => {
       if (alive) {
         members = [];
-        loadError = 'Gagal memuat daftar anggota. Periksa koneksi lalu coba lagi.';
+        loadError =
+          'Gagal memuat daftar anggota. Periksa koneksi lalu coba lagi.';
       }
     });
   return () => {
@@ -147,7 +151,8 @@ $effect(() => {
     })
     .catch(() => {
       if (alive) {
-        loadError = 'Gagal memuat ringkasan kelas. Periksa koneksi lalu coba lagi.';
+        loadError =
+          'Gagal memuat ringkasan kelas. Periksa koneksi lalu coba lagi.';
       }
     });
   return () => {
@@ -179,15 +184,18 @@ $effect(() => {
   };
 });
 
-function exportPdf() {
-  exporting = true;
+function exportRecap(format: 'pdf' | 'xlsx') {
+  if (!monthFinished) return;
+  exporting = format;
   exportError = null;
-  downloadRecapPdf(month)
+  const action = format === 'pdf' ? downloadRecapPdf : downloadRecapXlsx;
+  const label = format === 'pdf' ? 'PDF' : 'XLSX';
+  action(month)
     .catch(() => {
-      exportError = 'Gagal mengunduh PDF. Silakan coba lagi.';
+      exportError = `Gagal mengunduh ${label}. Silakan coba lagi.`;
     })
     .finally(() => {
-      exporting = false;
+      exporting = null;
     });
 }
 
@@ -209,7 +217,7 @@ function handleBack() {
     window.history.back();
     return;
   }
-  void goto(`${page.url.pathname}?tab=rekap`, { replace: true, reset: false });
+  void goto(page.url.pathname, { replace: true, reset: false });
 }
 
 function stepMonth(delta: number) {
@@ -246,10 +254,10 @@ function stepMonth(delta: number) {
       <header class="mb-6 space-y-4 border-b border-border/70 pb-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl dark:text-white">
+            <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-white">
               Dasbor Kebiasaan
             </h1>
-            <p class="mt-1 text-sm font-medium text-muted-foreground">
+            <p class="mt-1 text-sm font-medium tabular-nums text-muted-foreground">
               {members?.length ?? 0} anggota ·{' '}
               {month.toLocaleDateString('id-ID', {
                 month: 'long',
@@ -259,16 +267,36 @@ function stepMonth(delta: number) {
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             {#if !selected}
-              <Button
-                variant="outline"
-                pointer
-                class="h-10 rounded-xl"
-                onclick={exportPdf}
-                disabled={exporting}
+              <div
+                class="flex flex-wrap items-center gap-2"
+                title={!monthFinished
+                  ? 'Export tersedia setelah bulan selesai'
+                  : undefined}
               >
-                <DownloadIcon class="size-4" />
-                {exporting ? 'Menyiapkan…' : 'Export PDF'}
-              </Button>
+                <Button
+                  variant="outline"
+                  pointer
+                  class="h-10 rounded-xl"
+                  onclick={() => exportRecap('pdf')}
+                  disabled={exporting !== null || !monthFinished}
+                >
+                  <DownloadIcon class="size-4" />
+                  {exporting === 'pdf' ? 'Menyiapkan' : 'Export PDF'}
+                </Button>
+                <Button
+                  variant="outline"
+                  pointer
+                  class="h-10 rounded-xl"
+                  onclick={() => exportRecap('xlsx')}
+                  disabled={exporting !== null || !monthFinished}
+                >
+                  <DownloadIcon class="size-4" />
+                  {exporting === 'xlsx' ? 'Menyiapkan' : 'Export XLSX'}
+                  <span class="text-xs font-medium text-primary">
+                    New
+                  </span>
+                </Button>
+              </div>
             {/if}
             <div class="flex h-10 items-center gap-0.5 rounded-xl border-2 border-border bg-card p-1">
               <button
@@ -351,7 +379,7 @@ function stepMonth(delta: number) {
       {#if loadError}
         <Card class="mx-auto max-w-md text-center">
           <CardContent class="flex flex-col items-center gap-3 py-8">
-            <p class="font-display text-lg font-bold text-foreground">
+            <p class="font-display text-lg font-semibold text-foreground">
               Data tidak dapat dimuat
             </p>
             <p class="text-sm text-muted-foreground">{loadError}</p>
@@ -409,7 +437,7 @@ function stepMonth(delta: number) {
         <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Card class="lg:col-span-2">
             <CardHeader>
-              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-semibold">
                 Tren harian kelas{' '}
                 <InfoHint
                   label="Tren harian kelas"
@@ -424,7 +452,7 @@ function stepMonth(delta: number) {
 
           <Card>
             <CardHeader>
-              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-semibold">
                 Ketuntasan modul{' '}
                 <InfoHint
                   label="Ketuntasan modul"
@@ -444,7 +472,7 @@ function stepMonth(delta: number) {
 
           <Card>
             <CardHeader>
-              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-semibold">
                 Sebaran skor{' '}
                 <InfoHint
                   label="Sebaran skor"
@@ -459,7 +487,7 @@ function stepMonth(delta: number) {
 
           <Card class="lg:col-span-2">
             <CardHeader>
-              <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CardTitle class="font-display flex items-center gap-2 text-lg font-semibold">
                 Total poin per modul{' '}
                 <InfoHint
                   label="Total poin per modul"
@@ -480,7 +508,7 @@ function stepMonth(delta: number) {
 
         <Card class="mt-6">
           <CardHeader class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle class="font-display flex items-center gap-2 text-lg font-bold tracking-tight">
+            <CardTitle class="font-display flex items-center gap-2 text-lg font-semibold">
               Daftar anggota{' '}
               <InfoHint
                 label="Daftar anggota"

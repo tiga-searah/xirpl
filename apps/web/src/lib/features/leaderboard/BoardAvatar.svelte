@@ -37,7 +37,7 @@ const initials = (raw: string) =>
   {/if}
   <AvatarFallback
     class={cn(
-      'bg-white font-black text-brand-blue dark:bg-secondary',
+      'bg-white font-semibold text-brand-blue dark:bg-secondary',
       className,
     )}
   >

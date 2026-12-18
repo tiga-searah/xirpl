@@ -1,7 +1,7 @@
 <script lang="ts">
+import { safeTarget } from '#lib/features/auth/redirect.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { safeTarget } from '#lib/features/auth/redirect.ts';
 
 let dots = $state(0);
 
@@ -24,4 +24,4 @@ $effect(() => {
 });
 </script>
 
-<h1 class="text-xl font-bold">Signin in{'.'.repeat(dots)}</h1>
+<h1 class="text-xl font-semibold">Signing in{'.'.repeat(dots)}</h1>

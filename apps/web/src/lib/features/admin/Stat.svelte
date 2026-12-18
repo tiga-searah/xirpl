@@ -41,7 +41,7 @@ let {
         {label}
         <InfoHint {label} text={info} />
       </p>
-      <p class="font-display text-2xl leading-tight font-extrabold tabular-nums text-foreground sm:text-3xl dark:text-white">
+      <p class="font-display text-2xl leading-tight font-semibold tabular-nums text-foreground sm:text-3xl dark:text-white">
         {value}
       </p>
       <p class="truncate text-xs text-muted-foreground">{hint}</p>

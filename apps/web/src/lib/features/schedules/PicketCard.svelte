@@ -42,14 +42,14 @@ let { item }: { item: PicketDay } = $props();
           />
         </div>
         <h3
-          class="text-foreground min-w-0 truncate text-lg font-black tracking-tight"
+          class="text-foreground min-w-0 truncate text-lg font-semibold"
         >
           {item.day}
         </h3>
       </div>
       <span
         class={cn(
-          'text-muted-foreground flex shrink-0 items-center gap-1 text-xs font-bold',
+          'text-muted-foreground flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums',
           item.iconColor,
         )}
       >
@@ -69,7 +69,7 @@ let { item }: { item: PicketDay } = $props();
           >
             <span
               class={cn(
-                'flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-black tabular-nums',
+                'flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums',
                 item.lightColor,
                 item.iconColor,
               )}
@@ -77,7 +77,7 @@ let { item }: { item: PicketDay } = $props();
             >
               {memberIndex + 1}
             </span>
-            <span class="text-foreground min-w-0 truncate text-sm font-semibold">
+            <span class="text-foreground min-w-0 truncate text-sm font-medium">
               {member}
             </span>
           </li>

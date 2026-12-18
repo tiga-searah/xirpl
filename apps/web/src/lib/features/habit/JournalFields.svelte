@@ -175,21 +175,21 @@ const gate = $derived(attendanceWindow(now));
           />
         {:else if photoUploading}
           <LoaderCircleIcon class="mb-2 size-6 animate-spin text-muted-foreground" />
-          <p class="mb-1.5 text-sm font-semibold text-muted-foreground">
+          <p class="mb-1.5 text-sm font-semibold tabular-nums text-muted-foreground">
             {pct}%
           </p>
           <div class="h-1.5 w-2/3 overflow-hidden rounded-full bg-muted">
             <div
-              class="h-full rounded-full bg-foreground transition-[width] duration-200"
-              style:width={`${pct}%`}
+              class="h-full w-full origin-left rounded-full bg-foreground transition-transform duration-200"
+              style:transform={`scaleX(${pct / 100})`}
             ></div>
           </div>
-          <p class="mt-1.5 text-xs text-muted-foreground">
+          <p class="mt-1.5 text-xs tabular-nums text-muted-foreground">
             {formatBytes(photoUploading.sent)} / {formatBytes(photoUploading.total)}
           </p>
           {#if photoUploading.sent >= photoUploading.total}
             <p class="mt-1 text-xs font-medium text-muted-foreground">
-              Sedang dikompres…
+              Sedang dikompres
             </p>
           {/if}
         {:else}
@@ -301,7 +301,7 @@ const gate = $derived(attendanceWindow(now));
 >
   <h2 class="mb-5 flex items-center gap-2.5">
     <MoonStarIcon class={cn('size-5', TONES.ibadah)} />
-    <span class="text-xl font-bold tracking-tight text-foreground dark:text-foreground">
+    <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Ibadah
     </span>
     <InfoHint
@@ -356,7 +356,7 @@ const gate = $derived(attendanceWindow(now));
 >
   <h2 class="mb-5 flex items-center gap-2.5">
     <ClockIcon class={cn('size-5', TONES.hadir)} />
-    <span class="text-xl font-bold tracking-tight text-foreground dark:text-foreground">
+    <span class="text-xl font-semibold text-foreground dark:text-foreground">
       {copy.title}
     </span>
     <InfoHint
@@ -372,7 +372,7 @@ const gate = $derived(attendanceWindow(now));
     <p class="mb-4 text-sm">
       <span
         class={cn(
-          'font-bold',
+          'font-semibold',
           isLateCheck(check)
             ? 'text-amber-600 dark:text-amber-400'
             : 'text-emerald-600 dark:text-emerald-400',
@@ -408,17 +408,17 @@ const gate = $derived(attendanceWindow(now));
   {#if !checkedAt && editable}
     <p class="mt-2 text-xs text-muted-foreground">
       {#if gate === 'closed'}
-        Absensi dibuka pukul 06:00.
+        Absensi dibuka pukul 06:00
       {:else if gate === 'open'}
-        {copy.verb} sebelum {copy.deadline} supaya tidak tercatat {copy.late.toLowerCase()}.
+        {copy.verb} sebelum {copy.deadline} supaya tidak tercatat {copy.late.toLowerCase()}
       {:else}
-        Lewat {copy.deadline}, {copy.noun} akan tercatat {lateLabel(now).toLowerCase()}.
+        Lewat {copy.deadline}, {copy.noun} akan tercatat {lateLabel(now).toLowerCase()}
       {/if}
     </p>
   {/if}
   {#if !checkedAt && !editable}
     <p class="mt-2 text-xs text-muted-foreground">
-      Tidak ada catatan {copy.noun} pada tanggal ini.
+      Tidak ada catatan {copy.noun} pada tanggal ini
     </p>
   {/if}
 </section>
@@ -430,7 +430,7 @@ const gate = $derived(attendanceWindow(now));
 >
   <h2 class="mb-5 flex items-center gap-2.5">
     <DumbbellIcon class={cn('size-5', TONES.olahraga)} />
-    <span class="text-xl font-bold tracking-tight text-foreground dark:text-foreground">
+    <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Olahraga
     </span>
     <InfoHint
@@ -570,7 +570,7 @@ const gate = $derived(attendanceWindow(now));
 >
   <h2 class="mb-5 flex items-center gap-2.5">
     <NotebookPenIcon class={cn('size-5', TONES.belajar)} />
-    <span class="text-xl font-bold tracking-tight text-foreground dark:text-foreground">
+    <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Gemar Belajar
     </span>
     <InfoHint
@@ -689,7 +689,7 @@ const gate = $derived(attendanceWindow(now));
       {#if !(data.study_start_proof_url && data.study_end_proof_url)}
         <p class="text-xs text-muted-foreground sm:col-span-2">
           Upload kedua bukti (mulai dan selesai) untuk mendapatkan
-          masing-masing 7 poin (total 14 poin).
+          masing-masing 7 poin (total 14 poin)
         </p>
       {/if}
     </div>
@@ -727,7 +727,7 @@ const gate = $derived(attendanceWindow(now));
 @keyframes section-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -736,7 +736,7 @@ const gate = $derived(attendanceWindow(now));
 }
 
 .section-enter {
-  animation: section-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: section-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--sec-delay, 0ms);
 }
 </style>

@@ -5,11 +5,11 @@ import type { Component } from 'svelte';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { type Album, albums } from '#lib/constants/albums.ts';
+import type { AlbumModalProps } from '#lib/features/albums/AlbumModal.svelte';
 import {
   buildAlbumCards,
   findSourceAlbum,
 } from '#lib/features/albums/album-collections.ts';
-import type { AlbumModalProps } from '#lib/features/albums/AlbumModal.svelte';
 import PhotoTile from '#lib/features/albums/PhotoTile.svelte';
 
 const albumCards = buildAlbumCards(albums);
@@ -158,17 +158,17 @@ $effect(() => {
       <button
         type="button"
         onclick={() => (activeAlbum = null)}
-        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
         <ArrowLeftIcon class="size-4" /> Semua album
       </button>
       <div class="mb-6">
         <h2
-          class="text-foreground text-2xl font-bold md:text-3xl dark:text-white"
+          class="text-foreground text-2xl font-semibold md:text-3xl dark:text-white"
         >
           {activeAlbum.title}
         </h2>
-        <p class="text-muted-foreground mt-1 text-sm">
+        <p class="text-muted-foreground mt-1 text-sm tabular-nums">
           {activeAlbum.photos.length} foto · {activeAlbum.date}
         </p>
       </div>
@@ -213,14 +213,14 @@ $effect(() => {
             </div>
             <div class="p-3 sm:p-4">
               <h3
-                class="text-foreground text-sm font-extrabold tracking-wide uppercase sm:text-base dark:text-white"
+                class="text-foreground text-sm font-semibold sm:text-base dark:text-white"
               >
                 {album.title}
               </h3>
-              <p class="text-muted-foreground mt-1 text-xs font-bold">
+              <p class="text-muted-foreground mt-1 text-xs font-medium tabular-nums">
                 {album.photos.length} foto
               </p>
-              <p class="text-muted-foreground mt-1 truncate text-xs">
+              <p class="text-muted-foreground mt-1 truncate text-xs tabular-nums">
                 {album.date}
               </p>
             </div>
@@ -237,7 +237,7 @@ $effect(() => {
           class="h-auto w-full max-w-40"
         />
         <p class="text-muted-foreground font-medium">
-          Belum ada album. Momen pertama menunggu untuk diabadikan!
+          Belum ada album. Momen pertama menunggu untuk diabadikan
         </p>
       </div>
     {/if}
@@ -265,10 +265,10 @@ $effect(() => {
 </div>
 
 <style>
-@keyframes hero-enter {
+@keyframes fade-rise {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -276,23 +276,12 @@ $effect(() => {
   }
 }
 
-@keyframes card-enter {
-  from {
-    opacity: 0;
-    translate: 0 16px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
 .hero-enter {
-  animation: hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .album-card {
-  animation: card-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 </style>

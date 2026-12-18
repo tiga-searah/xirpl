@@ -4,8 +4,8 @@ import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
-import api from '#lib/client/api.ts';
 import { animatedImage } from '#lib/assets/images.ts';
+import api from '#lib/client/api.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
@@ -91,7 +91,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 
 {#if entries === null && !failed}
   <div class="mx-auto max-w-360 px-4 py-8 pb-16 sm:px-6">
-    <Skeleton class="h-44 rounded-[2rem]" />
+    <Skeleton class="h-44 rounded-2xl" />
     <div class="mx-auto mt-8 max-w-3xl">
       <BoardSkeleton />
     </div>
@@ -99,29 +99,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 {:else}
   <div class="mx-auto max-w-360 px-4 py-8 pb-16 sm:px-6">
     <!-- Colored greeting with a yellow pill, like the main banner -->
-    <header class="board-header-enter relative mb-8 overflow-hidden rounded-[2rem] border-2 border-brand-blue/25 bg-pastel-blue/50 p-6 sm:p-8 dark:bg-pastel-blue/40">
-      <svg
-        class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/60 dark:text-white/10"
-        viewBox="0 0 600 600"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle
-          cx="300"
-          cy="300"
-          r="270"
-          stroke="currentColor"
-          stroke-width="36"
-        />
-        <circle
-          cx="300"
-          cy="300"
-          r="170"
-          stroke="currentColor"
-          stroke-width="36"
-        />
-      </svg>
-
+    <header class="board-header-enter relative mb-8 overflow-hidden rounded-2xl border-2 border-brand-blue/25 bg-pastel-blue/50 p-6 sm:p-8 dark:bg-pastel-blue/40">
       <div class="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         {#if isYellow}
           <img
@@ -130,23 +108,23 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             width="104"
             height="104"
             loading="eager"
-            class="pointer-events-none absolute -top-2 right-0 hidden h-auto w-24 sm:block drop-shadow-[0_6px_12px_rgba(10,37,64,0.2)]"
+            class="pointer-events-none absolute -top-2 right-0 hidden h-auto w-24 sm:block"
           />
         {/if}
         <div>
-          <span class="inline-flex items-center gap-2 rounded-full border-2 border-brand-navy bg-brand-yellow px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-brand-navy shadow-[0_3px_0_0_#0a2540]">
+          <span class="inline-flex items-center gap-2 rounded-full border border-brand-navy/20 bg-brand-yellow px-3 py-1 text-xs font-semibold text-brand-navy">
             <span class="font-mono" aria-hidden="true">
               &gt;_
             </span>
             Leaderboard
           </span>
-          <h1 class="font-display mt-3 text-4xl font-black tracking-tight text-brand-navy sm:text-5xl dark:text-white">
+          <h1 class="font-display mt-3 text-4xl font-semibold tracking-tight text-brand-navy sm:text-5xl dark:text-white">
             Papan Peringkat
           </h1>
           <p class="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed font-medium sm:text-base">
             Peringkat teman sekelas dari poin bulan terpilih: tiap modul yang
             selesai bernilai 25 poin per hari, jadi hari sempurna bernilai 100
-            poin.
+            poin
           </p>
         </div>
 
@@ -164,7 +142,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
           {#key fmtMonth(month)}
             <span
               aria-live="polite"
-              class="month-pill-enter rounded-full border-2 border-border bg-card px-4 py-2 text-sm font-extrabold whitespace-nowrap text-foreground"
+              class="month-pill-enter rounded-full border-2 border-border bg-card px-4 py-2 text-sm font-semibold tabular-nums whitespace-nowrap text-foreground"
             >
               {MONTHS[month.getMonth()]} {month.getFullYear()}
             </span>
@@ -186,16 +164,16 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 
     <div class="mx-auto max-w-3xl">
       {#if failed}
-        <div class="flex flex-col items-center gap-3 rounded-[2rem] border-2 border-dashed border-border px-6 py-14 text-center">
+        <div class="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border px-6 py-14 text-center">
           <TrophyIcon
             class="size-9 text-muted-foreground/50"
             aria-hidden="true"
           />
-          <p class="text-lg font-extrabold text-foreground">
+          <p class="text-lg font-semibold text-foreground">
             Gagal memuat papan peringkat
           </p>
           <p class="max-w-sm text-sm text-muted-foreground">
-            Periksa koneksi kamu lalu coba lagi.
+            Periksa koneksi kamu lalu coba lagi
           </p>
           <Button
             variant="special"
@@ -207,16 +185,16 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
           </Button>
         </div>
       {:else if list.length === 0}
-        <div class="flex flex-col items-center gap-3 rounded-[2rem] border-2 border-dashed border-border px-6 py-12 text-center">
+        <div class="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border px-6 py-12 text-center">
           <XiRplMascot
             size={220}
             class="h-auto w-full max-w-50 opacity-95"
           />
-          <p class="mt-2 text-lg font-extrabold text-foreground">
+          <p class="mt-2 text-lg font-semibold text-foreground">
             Belum ada peringkat bulan ini
           </p>
           <p class="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Isi jurnal dan absen hari ini untuk mengumpulkan poin pertamamu.
+            Isi jurnal dan absen hari ini untuk mengumpulkan poin pertamamu
           </p>
           <Button href="/habit" variant="special" class="mt-1" pointer>
             Buka Jurnal Kebiasaan
@@ -241,16 +219,16 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             class="mt-6 block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <div class="self-banner-enter duo-card flex items-center gap-3 rounded-2xl border-2 border-brand-blue/40 bg-pastel-blue/70 px-4 py-3 [--duo-shade:color-mix(in_srgb,var(--brand-primary)_35%,transparent)]">
-              <span class="rounded-full bg-brand-blue px-2 py-0.5 text-[10px] font-black tracking-wide text-(--brand-primary-fg) uppercase">
+              <span class="rounded-full bg-brand-blue px-2 py-0.5 text-xs font-medium text-(--brand-primary-fg)">
                 Kamu
               </span>
-              <span class="text-sm font-extrabold tabular-nums text-foreground">
+              <span class="text-sm font-semibold tabular-nums text-foreground">
                 #{self.rank}
               </span>
               <StreakPill value={self.streak} class="ml-auto" />
-              <span class="text-sm font-bold tabular-nums text-foreground">
+              <span class="text-sm font-semibold tabular-nums text-foreground">
                 {self.points}{' '}
-                <span class="text-xs font-semibold text-muted-foreground">
+                <span class="text-xs font-medium text-muted-foreground">
                   poin
                 </span>
               </span>
@@ -276,7 +254,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
                           : 'hover:bg-secondary/50 dark:hover:bg-secondary/50',
                       )}
                     >
-                      <span class="w-8 shrink-0 text-center text-sm font-black tabular-nums text-muted-foreground">
+                      <span class="w-8 shrink-0 text-center text-sm font-semibold tabular-nums text-muted-foreground">
                         {entry.rank}
                       </span>
 
@@ -291,23 +269,23 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
                           class="size-10 text-xs"
                         />
                         <span
-                          class="min-w-0 truncate text-sm font-bold"
+                          class="min-w-0 truncate text-sm font-semibold"
                           title={entry.name}
                         >
                           {entry.name}
                         </span>
                       </a>
                       {#if me}
-                        <span class="shrink-0 rounded-full bg-brand-blue px-1.5 py-0.5 text-[10px] font-black tracking-wide text-(--brand-primary-fg) uppercase">
+                        <span class="shrink-0 rounded-full bg-brand-blue px-2 py-0.5 text-xs font-medium text-(--brand-primary-fg)">
                           Kamu
                         </span>
                       {/if}
 
                       <span class="ml-auto flex shrink-0 items-center gap-3">
-                        <span class="hidden min-[420px]:block">
+                        <span class="hidden sm:block">
                           <StreakPill value={entry.streak} />
                         </span>
-                        <span class="min-w-14 text-right text-sm font-extrabold tabular-nums text-foreground">
+                        <span class="min-w-14 text-right text-sm font-semibold tabular-nums text-foreground">
                           {entry.points}
                           <span class="sr-only"> poin</span>
                         </span>
@@ -328,7 +306,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 @keyframes board-header-in {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -350,7 +328,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 @keyframes self-banner-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -359,14 +337,14 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
 }
 
 .board-header-enter {
-  animation: board-header-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: board-header-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .month-pill-enter {
-  animation: month-pill-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: month-pill-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .self-banner-enter {
-  animation: self-banner-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: self-banner-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 </style>

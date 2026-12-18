@@ -72,18 +72,16 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
     aria-label={selectedAlbum.title}
   >
     <!-- Header -->
-    <div
-      class="z-50 border-b border-white/15 bg-black/50 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]"
-    >
+    <div class="z-50 border-b border-white/15 bg-black/50">
       <div class="mx-auto max-w-480 px-4 py-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between">
           <div class="text-white">
-            <h2 class="text-xl font-bold">{selectedAlbum.title}</h2>
-            <p class="mt-0.5 text-sm font-medium text-white/70">
+            <h2 class="text-xl font-semibold">{selectedAlbum.title}</h2>
+            <p class="mt-0.5 text-sm font-medium text-white/70 tabular-nums">
               {currentImageIndex + 1} dari {selectedAlbum.photos.length} Foto
               {#if zoom > 1}
                 <span
-                  class="ml-2 rounded bg-indigo-500/20 px-1.5 py-0.5 text-xs text-indigo-300"
+                  class="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-xs text-white tabular-nums"
                 >
                   Zoom: {zoom.toFixed(1)}x
                 </span>
@@ -158,18 +156,16 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
     </div>
 
     <!-- Thumbnail Strip -->
-    <div
-      class="z-50 border-t border-white/15 bg-black/75 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-    >
+    <div class="z-50 border-t border-white/15 bg-black/75 py-4">
       <div class="scrollbar-minimal mx-auto max-w-7xl overflow-x-auto px-4">
         <div class="flex min-w-max justify-center gap-3 sm:justify-start">
           {#each selectedAlbum.photos as photo, idx (photo)}
             <button
               onclick={() => onThumbnailClick(idx)}
               class={cn(
-                'relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all',
+                'relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity]',
                 idx === currentImageIndex
-                  ? 'border-indigo-500 opacity-100'
+                  ? 'border-primary opacity-100'
                   : 'border-transparent opacity-40 hover:opacity-100',
               )}
               type="button"
@@ -194,15 +190,15 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
 @keyframes modal-image-enter {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
 .modal-image {
-  animation: modal-image-enter 0.3s ease-out both;
+  animation: modal-image-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 </style>

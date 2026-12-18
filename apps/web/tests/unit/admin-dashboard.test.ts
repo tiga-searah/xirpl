@@ -5,6 +5,7 @@ import {
   buildMemberUrl,
   filterAndSortMemberRows,
   findMemberByNis,
+  isMonthFinished,
   scoreBarClass,
   setMonthIndex,
   stepMonthDate,
@@ -234,6 +235,12 @@ describe('admin member filtering, sorting, URL state, and heatmap levels', () =>
     expect(stepMonthDate(jan, -1).getFullYear()).toBe(2025);
     expect(stepMonthDate(jan, -1).getMonth()).toBe(11);
     expect(setMonthIndex(jan, 6).getMonth()).toBe(6);
+
+    const now = new Date(2026, 11, 18);
+    expect(isMonthFinished(new Date(2026, 10, 1), now)).toBe(true);
+    expect(isMonthFinished(new Date(2025, 11, 1), now)).toBe(true);
+    expect(isMonthFinished(new Date(2026, 11, 1), now)).toBe(false);
+    expect(isMonthFinished(new Date(2027, 0, 1), now)).toBe(false);
   });
 
   it('computes heatmap levels 0..4 for member calendar days', () => {

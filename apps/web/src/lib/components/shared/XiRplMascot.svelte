@@ -36,9 +36,9 @@ const BUBBLE_TEXT: Record<Exclude<MascotPose, 'happy'>, string> = {
   sleep: 'zzz',
   search: '?',
   cozy: '<3',
-  cheer: 'Yay!',
+  cheer: 'Yay',
   cold: 'brr',
-  angry: 'grr!',
+  angry: 'grr',
 };
 
 const TILT_DEG: Record<Exclude<MascotPose, 'happy'>, number> = {
@@ -494,8 +494,7 @@ const BROOM_BRISTLE_XS = [-26, -8, 10, 28] as const;
       x="660"
       y="470"
       font-family="Arial, Helvetica, sans-serif"
-      font-weight="900"
-      font-style="italic"
+      font-weight="600"
       font-size="74"
       fill="#FFFFFF"
       letter-spacing="1">XI</text
@@ -504,8 +503,7 @@ const BROOM_BRISTLE_XS = [-26, -8, 10, 28] as const;
       x="770"
       y="470"
       font-family="Arial, Helvetica, sans-serif"
-      font-weight="900"
-      font-style="italic"
+      font-weight="600"
       font-size="74"
       fill={yellow}
       letter-spacing="1">RPL</text
@@ -514,8 +512,7 @@ const BROOM_BRISTLE_XS = [-26, -8, 10, 28] as const;
       x="953"
       y="460"
       font-family="Arial, Helvetica, sans-serif"
-      font-weight="900"
-      font-style="italic"
+      font-weight="600"
       font-size="46"
       fill={yellow}
       opacity="0.9">//</text
@@ -791,8 +788,7 @@ const BROOM_BRISTLE_XS = [-26, -8, 10, 28] as const;
       y="968"
       text-anchor="middle"
       font-family="Arial, Helvetica, sans-serif"
-      font-weight="900"
-      font-style="italic"
+      font-weight="600"
       font-size="40"
       fill={stroke}>&gt;&gt; RPL</text
     >

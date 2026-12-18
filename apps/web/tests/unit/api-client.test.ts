@@ -7,7 +7,10 @@ import {
   type FetchLike,
   fileUrl,
 } from '#lib/client/api.ts';
-import { downloadRecapPdf } from '#lib/constants/habit-admin.ts';
+import {
+  downloadRecapPdf,
+  downloadRecapXlsx,
+} from '#lib/constants/habit-admin.ts';
 
 describe('api client', () => {
   it('formats fileUrl for relative filenames and absolute URLs', () => {
@@ -187,5 +190,33 @@ describe('authFetch and downloadRecapPdf', () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:recap');
+  });
+
+  it('downloadRecapXlsx downloads journal-recap-YYYY-MM.xlsx from /journals/xlsx', async () => {
+    const mockFetch = vi.fn<FetchLike>(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      expect(url).toContain('/journals/xlsx?month=2026-04');
+      return new Response(new Blob(['PK']), { status: 200 });
+    });
+
+    const click = vi.fn();
+    const anchor = { href: '', download: '', click };
+    globalThis.fetch = mockFetch as unknown as typeof fetch;
+    globalThis.document = {
+      createElement: vi.fn(() => anchor),
+    } as unknown as Document;
+    const createObjectURL = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:xlsx');
+    const revokeObjectURL = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+
+    await downloadRecapXlsx(new Date(2026, 3, 1));
+
+    expect(anchor.download).toBe('journal-recap-2026-04.xlsx');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:xlsx');
   });
 });

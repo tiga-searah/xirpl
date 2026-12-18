@@ -16,7 +16,6 @@ import {
   WEEKDAY_NAMES,
 } from '#lib/constants/subject-schedule.ts';
 import AdminSchedules from '#lib/features/admin/AdminSchedules.svelte';
-import ScheduleHeaderBar from '#lib/features/schedules/ScheduleHeaderBar.svelte';
 import StatCard from '#lib/features/schedules/StatCard.svelte';
 import SubjectGridView from '#lib/features/schedules/SubjectGridView.svelte';
 import TimelineItems from '#lib/features/schedules/TimelineItems.svelte';
@@ -129,8 +128,6 @@ const timelineTabs = [
   />
 </svelte:head>
 
-<ScheduleHeaderBar user={data.user} active="subject" {isManage} />
-
 {#if isManage}
   <AdminSchedules />
 {:else if viewMode === 'grid'}
@@ -139,8 +136,8 @@ const timelineTabs = [
   >
     <div
       class={cn(
-        'mx-auto max-w-350 px-4 py-8 transition-all duration-500 sm:px-6 lg:px-8',
-        isTransitioning ? 'scale-95 opacity-0' : 'scale-100 opacity-100',
+        'mx-auto max-w-350 px-4 py-8 transition-[transform,opacity] duration-300 sm:px-6 lg:px-8',
+        isTransitioning ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
       )}
     >
       <div class="hero-enter">
@@ -157,7 +154,7 @@ const timelineTabs = [
               <button
                 onclick={() => handleViewChange(item.grid)}
                 class={cn(
-                  'group relative flex items-center gap-2 rounded-xl px-4 py-2.5 transition-all duration-300 outline-none',
+                  'group relative flex items-center gap-2 rounded-xl px-4 py-2.5 transition-colors duration-200 outline-none',
                   isGrid === item.grid
                     ? 'text-blue-600 dark:text-blue-400'
                     : 'text-muted-foreground hover:text-foreground',
@@ -166,19 +163,19 @@ const timelineTabs = [
               >
                 {#if isGrid === item.grid}
                   <div
-                    class="bg-card dark:bg-secondary absolute inset-0 rounded-xl shadow-[0_2px_0_0_var(--duo-shade)]"
+                    class="bg-card dark:bg-secondary absolute inset-0 rounded-xl shadow-xs"
                   ></div>
                 {/if}
                 <span class="relative z-10 flex items-center gap-2">
                   <Icon
                     class={cn(
-                      'h-4 w-4 transition-transform group-hover:scale-110',
+                      'h-4 w-4',
                       isGrid === item.grid
                         ? 'text-blue-600 dark:text-blue-400'
                         : 'text-muted-foreground',
                     )}
                   />
-                  <span class="text-sm font-bold">{item.label}</span>
+                  <span class="text-sm font-medium">{item.label}</span>
                 </span>
               </button>
             {/each}
@@ -216,15 +213,15 @@ const timelineTabs = [
   >
     <div
       class={cn(
-        'mx-auto max-w-4xl px-4 py-8 transition-all duration-500 sm:px-6 lg:px-8',
-        isTransitioning ? 'scale-95 opacity-0' : 'scale-100 opacity-100',
+        'mx-auto max-w-4xl px-4 py-8 transition-[transform,opacity] duration-300 sm:px-6 lg:px-8',
+        isTransitioning ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
       )}
     >
       <div class="hero-enter">
         <PageHero
           pill="Jadwal"
           title="Jadwal Hari Ini"
-          desc="Alur kegiatan kelas hari ini, dari upacara sampai jam terakhir, lengkap dengan hitung mundur."
+          desc="Alur kegiatan kelas hari ini, dari upacara sampai jam terakhir, lengkap dengan hitung mundur"
         >
           <div
             class="bg-secondary dark:bg-secondary flex items-center gap-1 rounded-2xl p-1.5"
@@ -234,7 +231,7 @@ const timelineTabs = [
               <button
                 onclick={() => handleViewChange(item.grid)}
                 class={cn(
-                  'group relative flex items-center gap-2 rounded-xl px-4 py-2 transition-all duration-300 outline-none',
+                  'group relative flex items-center gap-2 rounded-xl px-4 py-2 transition-colors duration-200 outline-none',
                   isGrid === item.grid
                     ? 'text-blue-600 dark:text-blue-400'
                     : 'text-muted-foreground hover:text-foreground',
@@ -243,19 +240,19 @@ const timelineTabs = [
               >
                 {#if isGrid === item.grid}
                   <div
-                    class="bg-card dark:bg-secondary absolute inset-0 rounded-xl shadow-[0_2px_0_0_var(--duo-shade)]"
+                    class="bg-card dark:bg-secondary absolute inset-0 rounded-xl shadow-xs"
                   ></div>
                 {/if}
                 <span class="relative z-10 flex items-center gap-2">
                   <Icon
                     class={cn(
-                      'h-4 w-4 transition-transform group-hover:scale-110',
+                      'h-4 w-4',
                       isGrid === item.grid
                         ? 'text-blue-600 dark:text-blue-400'
                         : 'text-muted-foreground',
                     )}
                   />
-                  <span class="text-sm font-bold">{item.label}</span>
+                  <span class="text-sm font-medium">{item.label}</span>
                 </span>
               </button>
             {/each}
@@ -263,32 +260,32 @@ const timelineTabs = [
         </PageHero>
       </div>
 
-      <div class="mb-8 flex flex-wrap gap-4">
+      <div class="mb-8 flex flex-wrap gap-3">
         <div
-          class="pill-enter bg-pastel-blue text-brand-blue border-brand-blue/30 flex items-center gap-2 rounded-2xl border-2 px-4 py-2 dark:bg-blue-500/20 dark:text-blue-200"
-          style="--delay: 100ms"
+          class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
+          style="--delay: 60ms"
         >
-          <Calendar class="h-4 w-4" />
-          <span class="text-sm font-extrabold tracking-wider uppercase">
+          <Calendar class="text-muted-foreground h-4 w-4" />
+          <span class="text-sm font-medium">
             {isWeekend ? dayWeekend : dayName}
           </span>
         </div>
         <div
-          class="pill-enter bg-pastel-yellow text-brand-navy border-brand-navy/20 flex items-center gap-2 rounded-2xl border-2 px-4 py-2 dark:bg-amber-400/15 dark:text-amber-200"
-          style="--delay: 200ms"
+          class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
+          style="--delay: 120ms"
         >
-          <Clock class="h-4 w-4" />
-          <span class="text-sm font-extrabold whitespace-nowrap tabular-nums">
+          <Clock class="text-muted-foreground h-4 w-4" />
+          <span class="text-sm font-medium whitespace-nowrap tabular-nums">
             {currentTimeString} WIB
           </span>
         </div>
         {#if !isWeekend}
           <div
-            class="pill-enter bg-pastel-green flex items-center gap-2 rounded-2xl border-2 border-emerald-500/40 px-4 py-2 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-            style="--delay: 300ms"
+            class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
+            style="--delay: 180ms"
           >
-            <GraduationCap class="h-4 w-4" />
-            <span class="text-sm font-extrabold tracking-wider uppercase">
+            <GraduationCap class="text-muted-foreground h-4 w-4" />
+            <span class="text-sm font-medium tabular-nums">
               {todaySchedule?.lessons.length || 0} Mapel
             </span>
           </div>
@@ -301,7 +298,7 @@ const timelineTabs = [
         <div class="relative space-y-4">
           <!-- Title -->
           <div class="day-title-enter mb-8 flex items-center gap-3">
-            <h2 class="text-2xl font-bold tracking-tight uppercase">
+            <h2 class="text-2xl font-semibold">
               {todaySchedule?.name}
             </h2>
           </div>
@@ -354,10 +351,10 @@ const timelineTabs = [
 {/if}
 
 <style>
-@keyframes hero-enter {
+@keyframes fade-rise {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -365,38 +362,16 @@ const timelineTabs = [
   }
 }
 
-@keyframes pill-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes day-title-enter {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 .hero-enter {
-  animation: hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pill-enter {
-  animation: pill-enter 0.4s ease-out both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 
 .day-title-enter {
-  animation: day-title-enter 0.5s ease-out 0.4s both;
+  animation: fade-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 </style>

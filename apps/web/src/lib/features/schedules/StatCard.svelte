@@ -42,22 +42,20 @@ const iconColorClass = $derived(
 </script>
 
 <div
-  class="group border-border bg-card duo-card flex items-center gap-4 rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-1.25 hover:scale-[1.02]"
+  class="border-border bg-card duo-card flex items-center gap-4 rounded-2xl p-4"
 >
   <div
     class={cn(
-      'border-border flex h-11 w-11 items-center justify-center rounded-xl border-2 transition-transform group-hover:scale-110',
+      'border-border flex h-11 w-11 items-center justify-center rounded-xl border-2',
       boxColorClass,
     )}
   >
     <Icon class={cn('h-5 w-5', iconColorClass)} />
   </div>
   <div>
-    <p
-      class="text-muted-foreground text-xs font-extrabold tracking-wide uppercase"
-    >
+    <p class="text-muted-foreground text-xs font-medium">
       {label}
     </p>
-    <p class="text-foreground font-extrabold">{value}</p>
+    <p class="text-foreground font-semibold tabular-nums">{value}</p>
   </div>
 </div>

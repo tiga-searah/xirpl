@@ -13,7 +13,7 @@ let {
 
 <span
   class={cn(
-    'flex shrink-0 items-center gap-0.5 text-xs font-bold text-muted-foreground',
+    'flex shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums text-muted-foreground',
     className,
   )}
 >

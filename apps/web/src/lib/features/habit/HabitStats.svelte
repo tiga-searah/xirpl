@@ -56,7 +56,7 @@ const atRisk = $derived(!todayDone && count > 0);
 <Card>
   <CardHeader class="flex flex-row items-start justify-between gap-3">
     <CardTitle
-      class="text-lg font-bold tracking-tight text-foreground dark:text-foreground"
+      class="text-lg font-semibold text-foreground dark:text-foreground"
     >
       Statistik
     </CardTitle>
@@ -80,9 +80,9 @@ const atRisk = $derived(!todayDone && count > 0);
   <CardContent>
     <div class="mb-4 grid grid-cols-2 gap-3">
       <div class="rounded-xl border border-border/70 bg-card p-3 dark:border-border">
-        <span class="text-2xl font-bold tabular-nums text-foreground dark:text-foreground">
+        <span class="text-2xl font-semibold tabular-nums text-foreground dark:text-foreground">
           {total}{' '}
-          <span class="text-sm font-semibold text-muted-foreground">
+          <span class="text-sm font-medium text-muted-foreground">
             poin
           </span>
         </span>
@@ -95,7 +95,7 @@ const atRisk = $derived(!todayDone && count > 0);
         </p>
       </div>
       <div class="rounded-xl border border-border/70 bg-card p-3 dark:border-border">
-        <span class="text-2xl font-bold tabular-nums text-foreground dark:text-foreground">
+        <span class="text-2xl font-semibold tabular-nums text-foreground dark:text-foreground">
           {average}%
         </span>
         <p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
@@ -119,12 +119,6 @@ const atRisk = $derived(!todayDone && count > 0);
             : 'bg-secondary dark:bg-secondary/40',
         )}
       >
-        {#if !todayDone}
-          <span
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 bg-linear-to-tr from-white/0 via-white/45 to-sky-200/30 dark:via-sky-200/10 dark:to-sky-300/10"
-          ></span>
-        {/if}
         <div class="relative flex min-w-0 items-center gap-3">
           <div
             class={cn(
@@ -138,12 +132,12 @@ const atRisk = $derived(!todayDone && count > 0);
             {#if !todayDone}
               <SnowflakeIcon
                 aria-hidden="true"
-                class="absolute -top-1 -right-1 size-3.5 text-sky-400 drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] dark:text-sky-300 dark:drop-shadow-none"
+                class="absolute -top-1 -right-1 size-3.5 text-sky-400 dark:text-sky-300"
               />
             {/if}
           </div>
           <div class="min-w-0">
-            <p class="flex items-center gap-2 text-2xl leading-none font-bold tabular-nums text-foreground dark:text-foreground">
+            <p class="flex items-center gap-2 text-2xl leading-none font-semibold tabular-nums text-foreground dark:text-foreground">
               {count}{' '}
               <span class="text-sm font-medium text-muted-foreground">
                 hari beruntun
@@ -174,7 +168,7 @@ const atRisk = $derived(!todayDone && count > 0);
             text="Porsi hari di bulan ini yang keempat modulnya selesai semua. Hari yang cuma sebagian terisi tidak dihitung di sini."
           />
         </span>
-        <span class="text-sm text-muted-foreground">
+        <span class="text-sm tabular-nums text-muted-foreground">
           {perfect} dari {scores.length} hari penuh
         </span>
       </div>
@@ -182,11 +176,11 @@ const atRisk = $derived(!todayDone && count > 0);
       <div class="flex items-center gap-3">
         <div class="h-2 flex-1 overflow-hidden rounded-full bg-secondary dark:bg-secondary">
           <div
-            style:width={`${recap?.rate ?? 0}%`}
-            class="h-full rounded-full bg-linear-to-r from-emerald-400 to-emerald-600 transition-[width] duration-700 ease-out"
+            style:transform={`scaleX(${(recap?.rate ?? 0) / 100})`}
+            class="h-full w-full origin-left rounded-full bg-linear-to-r from-emerald-400 to-emerald-600 transition-transform duration-500 ease-out"
           ></div>
         </div>
-        <span class="text-sm font-bold tabular-nums text-foreground dark:text-foreground">
+        <span class="text-sm font-semibold tabular-nums text-foreground dark:text-foreground">
           {recap?.rate ?? 0}%
         </span>
       </div>

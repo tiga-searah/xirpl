@@ -26,7 +26,7 @@ $effect(() => {
       alt="Nailong"
       width="56"
       height="56"
-      class="h-14 w-14 object-contain drop-shadow-[0_4px_8px_rgba(10,37,64,0.18)]"
+      class="h-14 w-14 object-contain"
     />
   </div>
 {/if}
@@ -43,7 +43,7 @@ $effect(() => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      class="size-4.5 shrink-0"
+      class="size-4 shrink-0"
     >
       <path
         fill-rule="evenodd"
@@ -61,12 +61,12 @@ $effect(() => {
     aria-label="Dokumentasi API XI RPL"
     class="text-muted-foreground hover:bg-secondary hover:text-foreground flex size-9 items-center justify-center rounded-xl border-2 border-transparent transition-colors"
   >
-    <Code2Icon class="size-4.5" />
+    <Code2Icon class="size-4" />
   </a>
 </div>
-<p class="text-muted-foreground mt-1 text-center text-[11px] font-semibold tracking-wide">
+<p class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums">
   V2.2.0
 </p>
-<p class="text-muted-foreground mt-1 text-center text-[11px] font-semibold tracking-wide">
+<p class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums">
   © 2026 TigaSearah
 </p>

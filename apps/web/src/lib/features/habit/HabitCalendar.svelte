@@ -51,7 +51,7 @@ function step(delta: number) {
       {#key `${year}-${mo}`}
         <div class="cal-title-enter">
           <CardTitle
-            class="text-lg font-bold tracking-tight text-foreground dark:text-foreground"
+            class="text-lg font-semibold text-foreground dark:text-foreground"
           >
             {MONTHS[mo]}{' '}
             <span class="font-normal text-muted-foreground">{year}</span>
@@ -115,7 +115,7 @@ function step(delta: number) {
               aria-current={sameDay(cell, today) ? 'date' : undefined}
               onclick={() => onSelect(cell)}
               class={cn(
-                'flex aspect-square items-center justify-center rounded-lg text-sm font-medium transition-all',
+                'flex aspect-square items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors',
                 future
                   ? 'cursor-not-allowed text-muted-foreground/40'
                   : cn('cursor-pointer', HEAT_BG[lvl], HEAT_TEXT[lvl]),
@@ -170,10 +170,10 @@ function step(delta: number) {
 }
 
 .cal-title-enter {
-  animation: cal-title-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cal-title-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cal-grid-enter {
-  animation: cal-grid-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cal-grid-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 </style>

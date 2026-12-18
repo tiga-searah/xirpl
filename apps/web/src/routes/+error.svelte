@@ -1,9 +1,9 @@
 <script lang="ts">
 import HomeIcon from '@lucide/svelte/icons/home';
 import { SITE_NAME } from '@xirpl/shared';
-import { page } from '$app/state';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
+import { page } from '$app/state';
 
 const isNotFound = $derived(page.status === 404);
 </script>
@@ -25,13 +25,13 @@ const isNotFound = $derived(page.status === 404);
     class="h-auto w-full max-w-55"
   />
   <h1
-    class="font-lexend text-brand-blue text-7xl font-bold"
+    class="font-lexend text-brand-blue text-7xl font-semibold"
   >
     {page.status}
   </h1>
   <p class="font-funnel text-lg">
     {isNotFound
-      ? "The page you're looking for dosen't exist!"
+      ? "The page you're looking for doesn't exist."
       : (page.error?.message ?? 'Something went wrong.')}
   </p>
   <Button variant="special" class="mt-2" href="/">

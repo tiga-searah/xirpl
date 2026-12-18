@@ -2,8 +2,8 @@
 import type { BazzarOrder } from '@be/modules/bazzar-orders/model';
 import type { UserModel } from '@be/modules/user/model';
 import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
-import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
 import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
 import BanIcon from '@lucide/svelte/icons/ban';
 import BoxesIcon from '@lucide/svelte/icons/boxes';
 import CheckIcon from '@lucide/svelte/icons/check';
@@ -99,9 +99,9 @@ const canManage = $derived(
       user.role === 'developer'),
 );
 
-let students = $state<Student[]>([]);
+let students = $state.raw<Student[]>([]);
 let loadingStudents = $state(true);
-let orders = $state<BazzarOrder[]>([]);
+let orders = $state.raw<BazzarOrder[]>([]);
 let loading = $state(true);
 let busy = $state(false);
 let error = $state('');
@@ -360,9 +360,9 @@ async function deleteOrder(id: string) {
       sideOffset={6}
       class="flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-center font-medium shadow-md"
     >
-      <span class="font-extrabold text-xs">{category}</span>
+      <span class="font-semibold text-xs">{category}</span>
       {#if typeof label === 'string'}
-        <span class="text-[11px] opacity-80">{label}</span>
+        <span class="text-xs opacity-80">{label}</span>
       {:else}
         {@render label()}
       {/if}
@@ -383,20 +383,20 @@ async function deleteOrder(id: string) {
     <span class="border-border absolute inset-y-0 left-0 border-r-2 border-dashed"></span>
     <div class="flex flex-wrap items-start justify-between gap-2 pl-2">
       <div class="min-w-0">
-        <h3 class="font-display truncate text-lg font-extrabold">
+        <h3 class="font-display truncate text-lg font-semibold">
           {order.customer_name}
         </h3>
-        <p class="text-muted-foreground flex items-center gap-1 text-sm font-semibold">
+        <p class="text-muted-foreground flex items-center gap-1 text-sm font-medium">
           <UsersIcon class="size-3.5" />
           Penjual: {order.seller}
         </p>
       </div>
       <div class="text-right">
-        <strong class="font-display block text-lg">
+        <strong class="font-display block text-lg font-semibold tabular-nums">
           {rupiah.format(order.price)}
         </strong>
         {#if order.done}
-          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-extrabold text-white">
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
             <CheckIcon class="size-3" /> Selesai
           </span>
         {/if}
@@ -405,16 +405,16 @@ async function deleteOrder(id: string) {
 
     <dl class="mt-3 grid grid-cols-2 gap-2 pl-2 text-sm">
       <div>
-        <dt class="text-muted-foreground text-xs font-bold uppercase">
+        <dt class="text-muted-foreground text-xs font-medium">
           Pangsit Sitt
         </dt>
-        <dd class="font-extrabold">{order.food_quantity} porsi</dd>
+        <dd class="font-semibold tabular-nums">{order.food_quantity} porsi</dd>
       </div>
       <div>
-        <dt class="text-muted-foreground text-xs font-bold uppercase">
+        <dt class="text-muted-foreground text-xs font-medium">
           Es Lemon Tea Mager
         </dt>
-        <dd class="font-extrabold">{order.drink_quantity} cup</dd>
+        <dd class="font-semibold tabular-nums">{order.drink_quantity} cup</dd>
       </div>
     </dl>
 
@@ -423,7 +423,7 @@ async function deleteOrder(id: string) {
         {#each groups as group (group.entry)}
           <li class="flex items-center gap-1">
             <FlavorChip entry={group.entry} />
-            <span class="text-muted-foreground text-xs font-bold">
+            <span class="text-muted-foreground text-xs font-medium tabular-nums">
               ×{group.count}
             </span>
           </li>
@@ -437,7 +437,7 @@ async function deleteOrder(id: string) {
       </p>
     {/if}
 
-    <p class="text-muted-foreground mt-2 pl-2 text-xs font-medium">
+    <p class="text-muted-foreground mt-2 pl-2 text-xs font-medium tabular-nums">
       Dibuat: {clock(order.created_at)}
       {order.updated_at !== order.created_at
         ? ` · Diperbarui: ${clock(order.updated_at)}`
@@ -491,7 +491,7 @@ async function deleteOrder(id: string) {
     <div class="overflow-x-auto">
       <table class="w-full min-w-240 border-collapse text-sm">
         <thead>
-          <tr class="bg-muted text-muted-foreground text-left text-xs font-extrabold uppercase">
+          <tr class="bg-muted text-muted-foreground text-left text-xs font-semibold">
             {#each TABLE_COLUMNS as col (col.key)}
               {@const isSorted = sortKey === col.key}
               <th
@@ -535,7 +535,7 @@ async function deleteOrder(id: string) {
                   : 'bg-card even:bg-muted/30',
               )}
             >
-              <td class="px-3 py-2 font-extrabold">
+              <td class="px-3 py-2 font-semibold">
                 <span class="flex items-center gap-1.5">
                   {#if order.done}
                     <CheckIcon
@@ -545,7 +545,7 @@ async function deleteOrder(id: string) {
                   {order.customer_name}
                 </span>
               </td>
-              <td class="px-3 py-2 font-semibold">{order.seller}</td>
+              <td class="px-3 py-2 font-medium">{order.seller}</td>
               <td class="px-3 py-2 tabular-nums">{order.food_quantity}</td>
               <td class="px-3 py-2">
                 {#if order.food_quantity > 0}
@@ -553,7 +553,7 @@ async function deleteOrder(id: string) {
                     {#each flavorGroups(order.food_flavors, order.food_quantity) as group (group.entry)}
                       <span class="inline-flex items-center gap-1">
                         <FlavorChip entry={group.entry} />
-                        <span class="text-xs font-bold">×{group.count}</span>
+                        <span class="text-xs font-medium tabular-nums">×{group.count}</span>
                       </span>
                     {/each}
                   </span>
@@ -562,13 +562,13 @@ async function deleteOrder(id: string) {
                 {/if}
               </td>
               <td class="px-3 py-2 tabular-nums">{order.drink_quantity}</td>
-              <td class="px-3 py-2 font-bold tabular-nums">
+              <td class="px-3 py-2 font-semibold tabular-nums">
                 {rupiah.format(order.price)}
               </td>
               <td class="text-muted-foreground max-w-56 truncate px-3 py-2">
                 {order.note ?? '—'}
               </td>
-              <td class="text-muted-foreground px-3 py-2 text-xs font-medium whitespace-nowrap">
+              <td class="text-muted-foreground px-3 py-2 text-xs font-medium whitespace-nowrap tabular-nums">
                 {clock(order.created_at)}
               </td>
               {#if canManage}
@@ -639,7 +639,7 @@ async function deleteOrder(id: string) {
     {#if BAZZAR_LOCKED}
       <div
         role="status"
-        class="border-brand-yellow bg-pastel-yellow/70 text-brand-navy flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold dark:bg-amber-400/15 dark:text-amber-200"
+        class="border-brand-yellow bg-pastel-yellow/70 text-brand-navy flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-medium dark:bg-amber-400/15 dark:text-amber-200"
       >
         <LockIcon class="size-4 shrink-0" />
         <span>
@@ -668,7 +668,7 @@ async function deleteOrder(id: string) {
             <ChefHatIcon class="size-5" />
           </span>
           <div>
-            <h2 class="font-display text-xl font-extrabold">
+            <h2 class="font-display text-xl font-semibold">
               {editingId ? 'Ubah pesanan' : 'Catat pesanan baru'}
             </h2>
             <p class="text-muted-foreground text-sm">
@@ -680,7 +680,7 @@ async function deleteOrder(id: string) {
         </div>
 
         <form onsubmit={submit} class="grid gap-4 sm:grid-cols-2">
-          <label class="grid gap-1.5 font-bold">
+          <label class="grid gap-1.5 font-medium">
             Nama pelanggan
             <input
               required
@@ -692,7 +692,7 @@ async function deleteOrder(id: string) {
           </label>
 
           <div class="grid gap-1.5">
-            <span class="flex items-center gap-1.5 font-bold">
+            <span class="flex items-center gap-1.5 font-medium">
               Nama penjual
               <InfoHint
                 label="Nama penjual"
@@ -709,7 +709,7 @@ async function deleteOrder(id: string) {
           </div>
 
           <div class="grid gap-3 rounded-2xl border-2 border-dashed p-4 sm:col-span-2 sm:grid-cols-[10rem_1fr]">
-            <label class="grid content-start gap-1.5 font-bold">
+            <label class="grid content-start gap-1.5 font-medium">
               Pangsit Sitt
               <input
                 type="number"
@@ -724,14 +724,14 @@ async function deleteOrder(id: string) {
                       ? 0
                       : Number(event.currentTarget.value),
                   )}
-                class="border-input bg-background focus-visible:border-ring h-11 rounded-xl border-2 px-3 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                class="border-input bg-background focus-visible:border-ring h-11 rounded-xl border-2 px-3 font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </label>
 
             <div class="space-y-2">
-              <p class="text-sm font-bold">
+              <p class="text-sm font-medium">
                 Varian rasa per porsi Pangsit Sitt{' '}
-                <span class="text-muted-foreground font-medium">
+                <span class="text-muted-foreground font-normal">
                   (kosongkan untuk Original, boleh lebih dari satu = mix)
                 </span>
               </p>
@@ -743,7 +743,7 @@ async function deleteOrder(id: string) {
               <div class="grid max-h-56 gap-2 overflow-y-auto pr-1">
                 {#each form.flavors as row, index (row.id)}
                   <div class="flex flex-wrap items-center gap-2 rounded-xl bg-muted/60 px-2.5 py-2">
-                    <span class="bg-card border-border grid size-7 shrink-0 place-items-center rounded-lg border-2 text-xs font-extrabold">
+                    <span class="bg-card border-border grid size-7 shrink-0 place-items-center rounded-lg border-2 text-xs font-semibold tabular-nums">
                       {index + 1}
                     </span>
                     <div class="flex flex-wrap items-center gap-2 max-sm:grid max-sm:flex-1 max-sm:grid-cols-2">
@@ -753,7 +753,7 @@ async function deleteOrder(id: string) {
                         <label
                           for={id}
                           class={cn(
-                            'flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-bold transition-colors max-sm:justify-self-center',
+                            'flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-medium transition-colors max-sm:justify-self-center',
                             flavor === 'manis' && 'max-sm:col-span-2',
                             checked
                               ? 'border-primary bg-primary/10 text-primary'
@@ -773,13 +773,13 @@ async function deleteOrder(id: string) {
                       {/each}
                     </div>
                     {#if row.picked.length > 1}
-                      <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-extrabold text-purple-800 max-sm:order-2">
+                      <span class="border-border bg-secondary text-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium max-sm:order-2">
                         <SplitIcon class="size-3" />
                         {flavorLabel(toPayloadFlavor(row.picked))} · mix
                       </span>
                     {/if}
                     {#if row.picked.length === 0}
-                      <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-700 max-sm:order-2 dark:bg-slate-800 dark:text-slate-300">
+                      <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 max-sm:order-2 dark:bg-slate-800 dark:text-slate-300">
                         Original
                       </span>
                     {/if}
@@ -789,7 +789,7 @@ async function deleteOrder(id: string) {
             </div>
           </div>
 
-          <label class="grid gap-1.5 font-bold">
+          <label class="grid gap-1.5 font-medium">
             Es Lemon Tea Mager
             <input
               type="number"
@@ -806,33 +806,33 @@ async function deleteOrder(id: string) {
                       ? 0
                       : Number(event.currentTarget.value),
                 })}
-              class="border-input bg-background focus-visible:border-ring h-11 rounded-xl border-2 px-3 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              class="border-input bg-background focus-visible:border-ring h-11 rounded-xl border-2 px-3 font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </label>
 
-          <label class="grid gap-1.5 font-bold">
+          <label class="grid gap-1.5 font-medium">
             Catatan (opsional)
             <textarea
               bind:value={form.note}
-              placeholder="Contoh: tanpa saus, bungkus terpisah…"
+              placeholder="Contoh: tanpa saus, bungkus terpisah"
               class="border-input bg-background focus-visible:border-ring min-h-11 rounded-xl border-2 px-3 py-2 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             ></textarea>
           </label>
 
           <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted/60 p-3 sm:col-span-2">
-            <p class="font-extrabold">
+            <p class="font-semibold">
               Total pesanan:{' '}
-              <span class="text-primary text-lg">
+              <span class="text-primary text-lg tabular-nums">
                 {rupiah.format(totalItems * 5000)}
               </span>
-              <span class="text-muted-foreground ml-2 text-sm font-medium">
+              <span class="text-muted-foreground ml-2 text-sm font-medium tabular-nums">
                 ({totalItems} item)
               </span>
             </p>
             <div class="flex gap-2">
               <Button type="submit" size="lg" disabled={busy}>
                 {busy
-                  ? 'Memproses…'
+                  ? 'Memproses'
                   : editingId
                     ? 'Simpan perubahan'
                     : 'Tambah pesanan'}
@@ -857,12 +857,12 @@ async function deleteOrder(id: string) {
     <section class="space-y-4" aria-labelledby="bazzar-list-title">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="bazzar-list-title" class="font-display text-2xl font-extrabold">
+          <h2 id="bazzar-list-title" class="font-display text-2xl font-semibold">
             Daftar pesanan
           </h2>
           <p class="text-muted-foreground flex items-center gap-1.5 text-sm font-medium">
             <RefreshCwIcon class={cn('size-3.5', loading && 'animate-spin')} />
-            {syncedAt ? 'Diperbarui otomatis setiap 5 detik' : 'Memuat…'}
+            {syncedAt ? 'Diperbarui otomatis setiap 5 detik' : 'Memuat'}
           </p>
         </div>
 
@@ -874,7 +874,7 @@ async function deleteOrder(id: string) {
           <!-- [Sort] -->
           {#snippet sortTooltipLabel()}
             {#if groupBy === 'students'}
-              <div class="flex flex-col items-center gap-0.5 text-[11px] opacity-90">
+              <div class="flex flex-col items-center gap-0.5 text-xs opacity-90">
                 <span class="inline-flex items-center gap-1">
                   <span>{STUDENT_SORT_LABELS[studentSortKey]}</span>
                   {#if studentSortDir === 'asc'}
@@ -893,7 +893,7 @@ async function deleteOrder(id: string) {
                 </span>
               </div>
             {:else}
-              <span class="inline-flex items-center gap-1 text-[11px] opacity-90">
+              <span class="inline-flex items-center gap-1 text-xs opacity-90">
                 <span>{SORT_LABELS[sortKey]}</span>
                 {#if sortDir === 'asc'}
                   <ArrowUpIcon class="size-3 text-primary shrink-0" />
@@ -914,7 +914,7 @@ async function deleteOrder(id: string) {
                           {...mergeProps(tooltipProps, menuProps)}
                           type="button"
                           aria-label="Urutkan pesanan"
-                          class="flex items-center justify-center rounded-lg p-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          class="flex items-center justify-center rounded-lg p-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                           <ArrowUpDownIcon class="size-4" />
                         </button>
@@ -927,7 +927,7 @@ async function deleteOrder(id: string) {
                   sideOffset={6}
                   class="flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-center font-medium shadow-md"
                 >
-                  <span class="font-extrabold text-xs">Urutkan</span>
+                  <span class="font-semibold text-xs">Urutkan</span>
                   {@render sortTooltipLabel()}
                 </TooltipContent>
               </Tooltip>
@@ -1047,7 +1047,7 @@ async function deleteOrder(id: string) {
                 aria-pressed={groupBy === 'none'}
                 aria-label="Tanpa grup"
                 class={cn(
-                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
+                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
                   groupBy === 'none'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted',
@@ -1071,7 +1071,7 @@ async function deleteOrder(id: string) {
                 aria-pressed={groupBy === 'students'}
                 aria-label="Grup berdasarkan murid"
                 class={cn(
-                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
+                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
                   groupBy === 'students'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted',
@@ -1093,7 +1093,7 @@ async function deleteOrder(id: string) {
                 aria-pressed={groupBy === 'item'}
                 aria-label="Grup berdasarkan item"
                 class={cn(
-                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
+                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
                   groupBy === 'item'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted',
@@ -1118,7 +1118,7 @@ async function deleteOrder(id: string) {
                 aria-pressed={view === 'list'}
                 aria-label="Tampilan grid"
                 class={cn(
-                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
+                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
                   view === 'list'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted',
@@ -1140,7 +1140,7 @@ async function deleteOrder(id: string) {
                 aria-pressed={view === 'table'}
                 aria-label="Tampilan tabel"
                 class={cn(
-                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-bold transition-colors',
+                  'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
                   view === 'table'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted',
@@ -1170,45 +1170,45 @@ async function deleteOrder(id: string) {
           aria-label="Rekap pesanan"
         >
           <div class="duo-card rounded-2xl border-2 p-3 border-brand-blue/40 bg-pastel-blue/70 text-brand-navy dark:text-accent-foreground">
-            <p class="flex items-center gap-1.5 text-xs font-extrabold uppercase opacity-80">
+            <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
               <UsersIcon class="size-3.5" /> Pesanan
             </p>
-            <p class="font-display mt-1 text-2xl font-extrabold">
+            <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {orders.length}
             </p>
-            <p class="text-xs font-semibold opacity-70">
+            <p class="text-xs font-medium opacity-70 tabular-nums">
               {totals.doneCount} selesai
             </p>
           </div>
 
           <div class="duo-card rounded-2xl border-2 p-3 border-orange-300 bg-orange-100/80 text-orange-900">
-            <p class="flex items-center gap-1.5 text-xs font-extrabold uppercase opacity-80">
+            <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
               <UtensilsCrossedIcon class="size-3.5" /> Pangsit Sitt
             </p>
-            <p class="font-display mt-1 text-2xl font-extrabold">
+            <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {totals.foodCount}
             </p>
-            <p class="text-xs font-semibold opacity-70">porsi</p>
+            <p class="text-xs font-medium opacity-70">porsi</p>
           </div>
 
           <div class="duo-card rounded-2xl border-2 p-3 border-emerald-300 bg-pastel-green/80 text-emerald-900">
-            <p class="flex items-center gap-1.5 text-xs font-extrabold uppercase opacity-80">
+            <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
               <CoffeeIcon class="size-3.5" /> Es Lemon Tea Mager
             </p>
-            <p class="font-display mt-1 text-2xl font-extrabold">
+            <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {totals.drinkCount}
             </p>
-            <p class="text-xs font-semibold opacity-70">cup</p>
+            <p class="text-xs font-medium opacity-70">cup</p>
           </div>
 
           <div class="duo-card rounded-2xl border-2 p-3 border-brand-yellow/70 bg-pastel-yellow/80 text-brand-navy">
-            <p class="flex items-center gap-1.5 text-xs font-extrabold uppercase opacity-80">
+            <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
               <WalletIcon class="size-3.5" /> Total penjualan
             </p>
-            <p class="font-display mt-1 text-2xl font-extrabold">
+            <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {rupiah.format(totals.totalPrice)}
             </p>
-            <p class="text-xs font-semibold opacity-70">
+            <p class="text-xs font-medium opacity-70 tabular-nums">
               {totals.foodCount + totals.drinkCount} item
             </p>
           </div>
@@ -1216,7 +1216,7 @@ async function deleteOrder(id: string) {
 
         {#if orders.length === 0}
           <div class="bg-card rounded-3xl border-2 border-dashed p-8 text-center">
-            <p class="font-display text-lg font-extrabold">
+            <p class="font-display text-lg font-semibold">
               Belum ada pesanan
             </p>
             <p class="text-muted-foreground text-sm">
@@ -1226,8 +1226,8 @@ async function deleteOrder(id: string) {
         {:else if activeGroups}
           <div class="space-y-4">
             {#if groupBy === 'students'}
-              <div class="flex items-center justify-between px-1 text-xs font-semibold text-muted-foreground">
-                <span>{studentGroups.length} murid</span>
+              <div class="flex items-center justify-between px-1 text-xs font-medium text-muted-foreground">
+                <span class="tabular-nums">{studentGroups.length} murid</span>
                 <span class="inline-flex items-center gap-1">
                   <span>
                     Urutan murid: {STUDENT_SORT_LABELS[studentSortKey]}
@@ -1243,7 +1243,7 @@ async function deleteOrder(id: string) {
             {#each activeGroups as group (group.id)}
               <details
                 open={group.orders.length > 0}
-                class="duo-card group rounded-2xl border-2 bg-card overflow-hidden transition-all"
+                class="duo-card group rounded-2xl border-2 bg-card overflow-hidden transition-colors"
               >
                 <summary class="flex flex-wrap items-center justify-between gap-3 p-4 cursor-pointer select-none hover:bg-muted/40 transition-colors list-none [&::-webkit-details-marker]:hidden">
                   <div class="flex items-center gap-3">
@@ -1257,7 +1257,7 @@ async function deleteOrder(id: string) {
                       {/if}
                     </span>
                     <div>
-                      <h3 class="font-display text-base font-extrabold">
+                      <h3 class="font-display text-base font-semibold">
                         {group.title}
                       </h3>
                       {#if group.subtitle}
@@ -1268,7 +1268,7 @@ async function deleteOrder(id: string) {
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium tabular-nums">
                       <span class="rounded-lg border bg-muted/60 px-2 py-0.5">
                         {group.summary.orderCount} pesanan
                       </span>
@@ -1299,7 +1299,7 @@ async function deleteOrder(id: string) {
 
                 <div class="border-t-2 border-border p-4">
                   {#if group.orders.length === 0}
-                    <p class="text-muted-foreground text-xs italic py-2 text-center">
+                    <p class="text-muted-foreground text-xs py-2 text-center">
                       Belum ada pesanan untuk {group.title}.
                     </p>
                   {:else if view === 'list'}

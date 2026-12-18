@@ -44,18 +44,8 @@ const nailongSrc = $derived(
 </script>
 
 <header
-  class="border-brand-blue/25 bg-pastel-blue/50 relative mb-8 overflow-hidden rounded-[2rem] border-2 p-6 sm:p-8 dark:bg-pastel-blue/40"
+  class="border-brand-blue/25 bg-pastel-blue/50 relative mb-8 overflow-hidden rounded-2xl border-2 p-6 sm:p-8 dark:bg-pastel-blue/40"
 >
-  <svg
-    class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/60 dark:text-white/10"
-    viewBox="0 0 600 600"
-    fill="none"
-    aria-hidden="true"
-  >
-    <circle cx="300" cy="300" r="270" stroke="currentColor" stroke-width="36" />
-    <circle cx="300" cy="300" r="170" stroke="currentColor" stroke-width="36" />
-  </svg>
-
   {#if isYellow && !children}
     <div
       class="pointer-events-none absolute right-4 bottom-0 hidden w-24 sm:block sm:w-28"
@@ -66,7 +56,7 @@ const nailongSrc = $derived(
         width="112"
         height="112"
         loading="eager"
-        class="h-auto w-full drop-shadow-[0_6px_12px_rgba(10,37,64,0.2)]"
+        class="h-auto w-full"
       />
     </div>
   {/if}
@@ -76,13 +66,13 @@ const nailongSrc = $derived(
   >
     <div class="min-w-0 flex-1">
       <span
-        class="border-brand-navy bg-brand-yellow text-brand-navy inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-1 text-[11px] font-black tracking-[0.14em] uppercase shadow-[0_3px_0_0_#0a2540]"
+        class="border-brand-navy bg-brand-yellow text-brand-navy inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-1 text-xs font-medium shadow-[0_3px_0_0_#0a2540]"
       >
         <span class="font-mono" aria-hidden="true">&gt;_</span>
         {pill}
       </span>
       <h1
-        class="font-display text-brand-navy mt-3 text-3xl font-black tracking-tight sm:text-5xl dark:text-white"
+        class="font-display text-brand-navy mt-3 text-3xl font-semibold sm:text-5xl dark:text-white"
       >
         {title}
       </h1>
@@ -104,7 +94,7 @@ const nailongSrc = $derived(
             width="96"
             height="96"
             loading="eager"
-            class="pointer-events-none hidden h-auto w-20 shrink-0 drop-shadow-[0_6px_12px_rgba(10,37,64,0.2)] sm:block sm:w-24"
+            class="pointer-events-none hidden h-auto w-20 shrink-0 sm:block sm:w-24"
           />
         {/if}
         {@render children()}

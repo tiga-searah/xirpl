@@ -32,7 +32,7 @@ const clock = $derived(schedule?.clock ?? null);
 <section id="today-schedule" class="scroll-mt-20">
   <SectionHeader
     title={isToday ? 'Jadwal Hari Ini' : 'Jadwal Besok'}
-    desc={schedule ? formatIndonesianDate(schedule.shownDate) : 'Memuat hari ini...'}
+    desc={schedule ? formatIndonesianDate(schedule.shownDate) : 'Memuat hari ini'}
   />
 
   {#if !now}
@@ -53,7 +53,7 @@ const clock = $derived(schedule?.clock ?? null);
             : 0}
         <li
           class={cn(
-            'schedule-item bg-card duo-card duo-press flex flex-col gap-3 rounded-2xl border-l-10 p-4 sm:p-5',
+            'schedule-item bg-card duo-card duo-press flex flex-col gap-3 rounded-2xl border-l-8 p-4 sm:p-5',
             l.color,
             active &&
               'bg-pastel-blue/50 [--duo-depth:6px] dark:bg-blue-500/15',
@@ -66,18 +66,18 @@ const clock = $derived(schedule?.clock ?? null);
           >
             <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
               <span
-                class="text-brand-navy w-20 shrink-0 font-mono text-sm font-extrabold tabular-nums sm:w-24 sm:text-base dark:text-white"
+                class="text-brand-navy w-20 shrink-0 font-mono text-sm font-semibold tabular-nums sm:w-24 sm:text-base dark:text-white"
               >
                 {l.startTime}
                 <span
-                  class="text-muted-foreground block font-sans text-xs font-bold"
+                  class="text-muted-foreground block font-sans text-xs font-medium tabular-nums"
                 >
                   {l.endTime}
                 </span>
               </span>
               <div class="flex min-w-0 flex-1 flex-col">
                 <span
-                  class="text-base leading-tight font-extrabold sm:leading-normal md:text-lg"
+                  class="text-base leading-tight font-semibold sm:leading-normal md:text-lg"
                 >
                   {l.subject}
                 </span>
@@ -94,14 +94,14 @@ const clock = $derived(schedule?.clock ?? null);
             >
               {#if l.room}
                 <span
-                  class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-extrabold uppercase"
+                  class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-medium"
                 >
                   <MapPinIcon class="size-3.5" /> {l.room}
                 </span>
               {/if}
               {#if active}
                 <span
-                  class="bg-brand-blue duo-card flex shrink-0 items-center gap-1 rounded-full border-transparent px-3 py-1 text-xs font-extrabold tracking-wide text-(--brand-primary-fg) uppercase [--duo-depth:3px] [--duo-shade:var(--brand-primary-shadow)]"
+                  class="bg-brand-blue duo-card flex shrink-0 items-center gap-1 rounded-full border-transparent px-3 py-1 text-xs font-medium text-(--brand-primary-fg) [--duo-depth:3px] [--duo-shade:var(--brand-primary-shadow)]"
                 >
                   <ClockIcon class="size-3.5" /> Sekarang
                 </span>
@@ -123,8 +123,8 @@ const clock = $derived(schedule?.clock ?? null);
               class="bg-secondary border-border mt-0.5 h-2.5 w-full overflow-hidden rounded-full border-2 sm:h-3"
             >
               <span
-                class="bg-brand-yellow block h-full rounded-full transition-[width] duration-500"
-                style="width: {pct}%"
+                class="bg-brand-yellow block h-full w-full origin-left rounded-full transition-transform duration-500"
+                style="transform: scaleX({pct / 100})"
               ></span>
             </span>
           {/if}
@@ -140,18 +140,18 @@ const clock = $derived(schedule?.clock ?? null);
         size={180}
         class="h-auto w-full max-w-45"
       />
-      <p class="text-lg font-extrabold uppercase">
-        Tidak ada jadwal hari ini.
+      <p class="text-lg font-semibold">
+        Tidak ada jadwal hari ini
       </p>
       <p class="text-muted-foreground text-sm font-medium">
-        RPL tidur udah weekend, besok ngoding lagi.
+        RPL tidur udah weekend, besok ngoding lagi
       </p>
     </div>
   {/if}
 
   <a
     href="/schedules/subject"
-    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-(--brand-ink) uppercase"
+    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-medium text-(--brand-ink)"
   >
     Lihat jadwal lengkap →
   </a>
@@ -161,7 +161,7 @@ const clock = $derived(schedule?.clock ?? null);
 @keyframes schedule-enter {
   from {
     opacity: 0;
-    translate: 0 12px;
+    translate: 0 8px;
   }
   to {
     opacity: 1;
@@ -170,7 +170,7 @@ const clock = $derived(schedule?.clock ?? null);
 }
 
 .schedule-item {
-  animation: schedule-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: schedule-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 </style>

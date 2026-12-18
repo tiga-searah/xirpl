@@ -23,20 +23,80 @@ import ColorCirclePicker from './ColorCirclePicker.svelte';
 import Time24Input from './Time24Input.svelte';
 
 const COLOR_PRESETS = [
-  { key: 'border-orange-400', label: 'Oranye', hex: '#fb923c', bg: 'bg-[#ff9966]' },
-  { key: 'border-amber-400', label: 'Amber', hex: '#fbbf24', bg: 'bg-[#f8bb99]' },
-  { key: 'border-yellow-400', label: 'Kuning', hex: '#facc15', bg: 'bg-[#ffffbf]' },
-  { key: 'border-lime-500', label: 'Limau', hex: '#84cc16', bg: 'bg-[#d9f99d]' },
-  { key: 'border-green-500', label: 'Hijau', hex: '#22c55e', bg: 'bg-[#91ff60]' },
-  { key: 'border-emerald-400', label: 'Emerald', hex: '#34d399', bg: 'bg-[#98ef8d]' },
+  {
+    key: 'border-orange-400',
+    label: 'Oranye',
+    hex: '#fb923c',
+    bg: 'bg-[#ff9966]',
+  },
+  {
+    key: 'border-amber-400',
+    label: 'Amber',
+    hex: '#fbbf24',
+    bg: 'bg-[#f8bb99]',
+  },
+  {
+    key: 'border-yellow-400',
+    label: 'Kuning',
+    hex: '#facc15',
+    bg: 'bg-[#ffffbf]',
+  },
+  {
+    key: 'border-lime-500',
+    label: 'Limau',
+    hex: '#84cc16',
+    bg: 'bg-[#d9f99d]',
+  },
+  {
+    key: 'border-green-500',
+    label: 'Hijau',
+    hex: '#22c55e',
+    bg: 'bg-[#91ff60]',
+  },
+  {
+    key: 'border-emerald-400',
+    label: 'Emerald',
+    hex: '#34d399',
+    bg: 'bg-[#98ef8d]',
+  },
   { key: 'border-teal-500', label: 'Teal', hex: '#14b8a6', bg: 'bg-[#99f6e4]' },
-  { key: 'border-sky-400', label: 'Biru Muda', hex: '#38bdf8', bg: 'bg-[#58b2df]' },
+  {
+    key: 'border-sky-400',
+    label: 'Biru Muda',
+    hex: '#38bdf8',
+    bg: 'bg-[#58b2df]',
+  },
   { key: 'border-blue-500', label: 'Biru', hex: '#3b82f6', bg: 'bg-[#0bb7e8]' },
-  { key: 'border-indigo-500', label: 'Indigo', hex: '#6366f1', bg: 'bg-[#c7d2fe]' },
-  { key: 'border-violet-500', label: 'Ungu', hex: '#8b5cf6', bg: 'bg-[#ad8bea]' },
-  { key: 'border-pink-400', label: 'Merah Muda', hex: '#f472b6', bg: 'bg-[#f58bea]' },
-  { key: 'border-rose-700', label: 'Merah', hex: '#be123c', bg: 'bg-[#a83539]' },
-  { key: 'border-amber-700', label: 'Cokelat', hex: '#b45309', bg: 'bg-[#743700]' },
+  {
+    key: 'border-indigo-500',
+    label: 'Indigo',
+    hex: '#6366f1',
+    bg: 'bg-[#c7d2fe]',
+  },
+  {
+    key: 'border-violet-500',
+    label: 'Ungu',
+    hex: '#8b5cf6',
+    bg: 'bg-[#ad8bea]',
+  },
+  {
+    key: 'border-pink-400',
+    label: 'Merah Muda',
+    hex: '#f472b6',
+    bg: 'bg-[#f58bea]',
+  },
+  {
+    key: 'border-rose-700',
+    label: 'Merah',
+    hex: '#be123c',
+    bg: 'bg-[#a83539]',
+  },
+  {
+    key: 'border-amber-700',
+    label: 'Cokelat',
+    hex: '#b45309',
+    bg: 'bg-[#743700]',
+  },
 ] as const;
 
 const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -292,10 +352,10 @@ function handleReset() {
     <header class="mb-6 space-y-4 border-b border-border/70 pb-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl dark:text-white">
+          <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-white">
             Jadwal Pelajaran
           </h1>
-          <p class="mt-1 text-sm font-medium text-muted-foreground">
+          <p class="mt-1 text-sm font-medium tabular-nums text-muted-foreground">
             {days.length} hari aktif · {totalLessons} sesi mata pelajaran
           </p>
         </div>
@@ -343,9 +403,8 @@ function handleReset() {
         {#if indicator.ready}
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 rounded-lg bg-primary shadow-xs transition-all duration-250 ease-out"
-            style:transform={`translateX(${indicator.left}px)`}
-            style:width={`${indicator.width}px`}
+            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 w-px origin-left rounded-lg bg-primary shadow-xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style:transform={`translateX(${indicator.left}px) scaleX(${indicator.width})`}
           ></span>
         {/if}
         {#each days as d, i (d.name)}
@@ -395,7 +454,7 @@ function handleReset() {
         class="mb-6 overflow-hidden border-b border-border/70 pb-6"
       >
         <div class="mb-4">
-          <h2 class="font-display text-lg font-bold tracking-tight text-foreground">
+          <h2 class="font-display text-lg font-semibold text-foreground">
             Tambah Mata Pelajaran ({currentDay.name})
           </h2>
         </div>
@@ -413,10 +472,10 @@ function handleReset() {
         >
           <div class="flex items-center justify-between border-b border-border/70 pb-3">
         <div>
-          <h2 class="font-display text-base font-bold tracking-tight text-foreground">
+          <h2 class="font-display text-base font-semibold text-foreground">
             Hari {currentDay.name}
           </h2>
-          <p class="text-xs text-muted-foreground">
+          <p class="text-xs tabular-nums text-muted-foreground">
             {currentDay.lessons.length} sesi · WIB
           </p>
         </div>
@@ -425,7 +484,7 @@ function handleReset() {
       {#if !currentDay.lessons.length}
         <div class="flex flex-col items-center gap-3 px-4 py-12 text-center">
           <p class="text-sm text-muted-foreground">
-            Belum ada jadwal pelajaran di hari {currentDay.name}.
+            Belum ada jadwal pelajaran di hari {currentDay.name}
           </p>
           <Button
             variant="outline"
@@ -451,10 +510,10 @@ function handleReset() {
                   ></span>
                   <div class="min-w-0 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-display text-base font-bold text-foreground">
+                      <span class="font-display text-base font-semibold text-foreground">
                         {lesson.subject}
                       </span>
-                      <span class="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+                      <span class="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary-foreground">
                         {lesson.time}
                       </span>
                     </div>
@@ -505,7 +564,7 @@ function handleReset() {
               {#if isEditingRow}
                 <div
                   transition:slide={{ duration: 220, easing: cubicOut }}
-                  class="mt-4 border-t border-border/60 pt-4 sm:pl-6.5"
+                  class="mt-4 border-t border-border/60 pt-4 sm:pl-6"
                 >
                   {@render lessonForm()}
                 </div>

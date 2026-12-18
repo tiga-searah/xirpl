@@ -54,7 +54,7 @@ export function findMemberByNis(
 }
 
 export function buildMemberUrl(pathname: string, nis: number): string {
-  return `${pathname}?tab=rekap&member=${encodeURIComponent(String(nis))}`;
+  return `${pathname}?member=${encodeURIComponent(String(nis))}`;
 }
 
 export function stepMonthDate(month: Date, delta: number): Date {
@@ -63,4 +63,13 @@ export function stepMonthDate(month: Date, delta: number): Date {
 
 export function setMonthIndex(month: Date, monthIndex: number): Date {
   return new Date(month.getFullYear(), monthIndex, 1);
+}
+
+/** Whether `month` is strictly before the current calendar month. */
+export function isMonthFinished(month: Date, now: Date = new Date()): boolean {
+  return (
+    month.getFullYear() < now.getFullYear() ||
+    (month.getFullYear() === now.getFullYear() &&
+      month.getMonth() < now.getMonth())
+  );
 }

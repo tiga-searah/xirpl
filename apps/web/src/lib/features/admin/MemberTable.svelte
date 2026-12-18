@@ -38,8 +38,8 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
   <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
     <p class="text-sm text-muted-foreground">
       {hasFilter
-        ? 'Tidak ada anggota yang cocok dengan pencarian ini.'
-        : 'Belum ada data anggota untuk bulan ini.'}
+        ? 'Tidak ada anggota yang cocok dengan pencarian ini'
+        : 'Belum ada data anggota untuk bulan ini'}
     </p>
     {#if hasFilter && onResetFilter}
       <button
@@ -55,7 +55,7 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
   <div class="overflow-x-auto">
     <table class="w-full min-w-3xl text-sm">
       <thead>
-        <tr class="border-b border-border/70 bg-muted/40 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase dark:border-border">
+        <tr class="border-b border-border/70 bg-muted/40 text-left text-xs font-semibold text-muted-foreground dark:border-border">
           <th class="px-4 py-3">Anggota</th>
           <th class="px-4 py-3">Rata-rata</th>
           <th class="px-4 py-3">Ibadah</th>
@@ -90,7 +90,7 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
               <p class="font-semibold text-foreground dark:text-foreground">
                 {r.member.name}
               </p>
-              <p class="text-xs text-muted-foreground">NIS {r.member.nis}</p>
+              <p class="text-xs tabular-nums text-muted-foreground">NIS {r.member.nis}</p>
             </td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-2">

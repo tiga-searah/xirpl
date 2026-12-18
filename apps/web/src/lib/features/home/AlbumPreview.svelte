@@ -11,7 +11,7 @@ const recent = albums.slice(-4).reverse();
 <section id="pictures" class="scroll-mt-20">
   <SectionHeader
     title="Album"
-    desc="Foto kita adalah kenangan kita di masa lampau. Bernostalgialah!"
+    desc="Foto kita adalah kenangan kita di masa lampau. Bernostalgialah"
   />
 
   {#if recent.length}
@@ -35,12 +35,10 @@ const recent = albums.slice(-4).reverse();
               />
             </AspectRatio>
             <div class="px-1">
-              <p
-                class="text-sm font-extrabold tracking-wide uppercase md:text-base"
-              >
+              <p class="text-sm font-semibold md:text-base">
                 {a.title}
               </p>
-              <p class="text-muted-foreground text-xs font-bold">
+              <p class="text-muted-foreground text-xs font-medium tabular-nums">
                 {a.date}
               </p>
             </div>
@@ -58,14 +56,14 @@ const recent = albums.slice(-4).reverse();
         class="h-auto w-full max-w-40"
       />
       <p class="text-muted-foreground font-medium">
-        Belum ada album. Momen pertama menunggu untuk diabadikan!
+        Belum ada album. Momen pertama menunggu untuk diabadikan
       </p>
     </div>
   {/if}
 
   <a
     href="/albums"
-    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-extrabold tracking-wide text-(--brand-ink) uppercase"
+    class="border-brand-blue/40 bg-card duo-card duo-press mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-medium text-(--brand-ink)"
   >
     Lihat semua album →
   </a>
@@ -75,7 +73,7 @@ const recent = albums.slice(-4).reverse();
 @keyframes album-card-enter {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -84,7 +82,7 @@ const recent = albums.slice(-4).reverse();
 }
 
 .album-card {
-  animation: album-card-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: album-card-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0ms);
 }
 </style>

@@ -3,6 +3,7 @@ import ClockIcon from '@lucide/svelte/icons/clock';
 import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
 import MoonStarIcon from '@lucide/svelte/icons/moon-star';
 import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import type { MemberDay } from '#lib/constants/habit-admin.ts';
 import {
   attendanceCopy,
@@ -13,7 +14,6 @@ import {
   lateLabel,
   level,
 } from '#lib/constants/habit-data.ts';
-import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import { cn } from '#lib/utils.ts';
 import DetailBlock from './DetailBlock.svelte';
 import Pill from './Pill.svelte';
@@ -80,7 +80,7 @@ const attendanceStatusText = $derived.by(() => {
 
 {#if !picked}
   <p class="flex h-40 items-center justify-center rounded-xl bg-secondary text-sm text-muted-foreground dark:bg-secondary/40">
-    Pilih tanggal di kalender.
+    Pilih tanggal di kalender
   </p>
 {:else if loading}
   <div class="grid gap-4 sm:grid-cols-2">
@@ -101,7 +101,7 @@ const attendanceStatusText = $derived.by(() => {
   </div>
 {:else if !day}
   <p class="flex h-40 items-center justify-center rounded-xl bg-secondary text-sm text-muted-foreground dark:bg-secondary/40">
-    Tidak ada catatan pada tanggal ini.
+    Tidak ada catatan pada tanggal ini
   </p>
 {:else}
   {@const journal = day.journal}
@@ -131,10 +131,10 @@ const attendanceStatusText = $derived.by(() => {
         : 'Absensi dibuka 06:00. Lewat 07:01 tetap tercatat hadir tapi berstatus terlambat, dan streak anggota putus.'}
     >
       {#if checkedAt}
-        <p class="text-sm text-muted-foreground dark:text-foreground">
+        <p class="text-sm tabular-nums text-muted-foreground dark:text-foreground">
           <span
             class={cn(
-              'font-bold',
+              'font-medium',
               late
                 ? 'text-amber-600 dark:text-amber-400'
                 : 'text-emerald-600 dark:text-emerald-400',
@@ -145,13 +145,13 @@ const attendanceStatusText = $derived.by(() => {
           pada {fmtTime(checkedAt)}
         </p>
       {:else}
-        <p class="text-sm text-muted-foreground">Tidak absen.</p>
+        <p class="text-sm text-muted-foreground">Tidak absen</p>
       {/if}
     </DetailBlock>
 
     <DetailBlock icon={DumbbellIcon} title="Olahraga" tone="text-emerald-500">
       {#if journal?.did_sport === true}
-        <dl class="space-y-1 text-sm text-muted-foreground dark:text-foreground">
+        <dl class="space-y-1 text-sm tabular-nums text-muted-foreground dark:text-foreground">
           <Row label="Jenis" value={journal.sport_type || '-'} />
           <Row
             label="Durasi"
@@ -170,7 +170,7 @@ const attendanceStatusText = $derived.by(() => {
             : '.'}
         </p>
       {:else}
-        <p class="text-sm text-muted-foreground">Belum dijawab.</p>
+        <p class="text-sm text-muted-foreground">Belum dijawab</p>
       {/if}
     </DetailBlock>
 
@@ -195,12 +195,12 @@ const attendanceStatusText = $derived.by(() => {
             : '.'}
         </p>
       {:else}
-        <p class="text-sm text-muted-foreground">Belum dijawab.</p>
+        <p class="text-sm text-muted-foreground">Belum dijawab</p>
       {/if}
     </DetailBlock>
 
-    <p class="text-xs text-muted-foreground sm:col-span-2">
-      {level(journal, check)} dari 4 modul selesai pada tanggal ini.
+    <p class="text-xs tabular-nums text-muted-foreground sm:col-span-2">
+      {level(journal, check)} dari 4 modul selesai pada tanggal ini
     </p>
   </div>
 {/if}

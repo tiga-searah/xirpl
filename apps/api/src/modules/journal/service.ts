@@ -1,8 +1,11 @@
 import { toDateStr, wibHour } from '@be/lib/utils';
 import { checkinsTable, db, habitJournalsTable } from '@xirpl/db';
 import {
+  applyMonthBonus,
+  capPercent,
   computeDayScore,
-  getEditableJournalDates,
+  isBonusMonth,
+  isEditableJournalDate,
   MODULE_MAX,
 } from '@xirpl/shared';
 import { and, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
@@ -65,6 +68,14 @@ const elapsedDays = (month: string) => {
     : full;
 };
 
+/** Days the monthly target is measured against: all of November, else elapsed. */
+const targetDays = (month: string) => {
+  const [y = 0, m = 0] = month.split('-').map(Number);
+  const full = new Date(y, m, 0).getDate();
+  // Bonus month: every day is open, so the 30 x 100 max is fixed up front.
+  return isBonusMonth(month) ? full : elapsedDays(month);
+};
+
 /**
  * One student's month totals: per-day score (0-100), module counts, perfect
  * days and late check-ins.
@@ -87,12 +98,15 @@ const monthlySummary = (
   let late = 0;
   let checkinCount = 0;
   let sum = 0;
+  let displaySum = 0;
   for (let d = 1; d <= cap; d++) {
     const date = `${month}-${String(d).padStart(2, '0')}`;
     const j = journals.get(date);
     const c = checkins.get(date);
     const s = computeDayScore(j, c);
     const score = s.total;
+    // Charted day score: same 1.5x bonus as the month total, capped at 100.
+    const display = capPercent(applyMonthBonus(score, month));
 
     for (const k of MODULE_KEYS) {
       counts[k] += s[k];
@@ -104,25 +118,27 @@ const monthlySummary = (
       }
     }
     sum += score;
-    if (score === 100) perfect++;
+    displaySum += display;
+    if (display === 100) perfect++;
     if (c?.checked_in_at) {
       checkinCount++;
       if (isLate(c.checked_in_at, c.type)) late++;
     }
-    days.push({ date, score });
+    days.push({ date, score: display });
   }
   const n = cap || 1;
+  const total = applyMonthBonus(sum, month);
   return {
     days,
-    score: cap ? Math.round(sum / n) : 0,
-    total_score: sum,
+    // Average of the boosted daily chart values, so chart and rate agree.
+    score: cap ? capPercent(displaySum / n) : 0,
+    total_score: total,
     counts,
     moduleDays,
     perfect,
     late,
     checkinCount,
     avg: (v: number) => Math.round(v / n),
-    pct: (v: number) => Math.round((v / n) * 100),
   };
 };
 
@@ -169,8 +185,7 @@ export const Journal = {
   async upsert(userId: string, body: JournalModel['upsertBody']) {
     const { sport_duration, date: requestedDate, ...rest } = body;
     const targetDate = requestedDate ?? toDateStr();
-    const editableDates = getEditableJournalDates(new Date());
-    if (!editableDates.includes(targetDate)) {
+    if (!isEditableJournalDate(targetDate, new Date())) {
       return { ok: false as const, reason: 'locked' as const };
     }
 
@@ -247,15 +262,18 @@ export const Journal = {
 
     const scores: { date: string; score: number }[] = [];
     const moduleTotals = { checkins: 0, prays: 0, sports: 0, studies: 0 };
+    let rawSum = 0;
+    let displaySum = 0;
     for (let d = 1; d <= elapsedDays(month); d++) {
       const date = `${month}-${String(d).padStart(2, '0')}`;
       const j = journalByDate.get(date);
       const c = checkinByDate.get(date);
       const s = computeDayScore(j, c);
-      scores.push({
-        date,
-        score: s.total,
-      });
+      // Same 1.5x bonus as the month total, capped at 100 per day.
+      const display = capPercent(applyMonthBonus(s.total, month));
+      scores.push({ date, score: display });
+      rawSum += s.total;
+      displaySum += display;
       moduleTotals.checkins += s.checkins;
       moduleTotals.prays += s.prays;
       moduleTotals.sports += s.sports;
@@ -263,23 +281,28 @@ export const Journal = {
     }
 
     const n = scores.length || 1;
-    const totalScore = scores.reduce((a, s) => a + s.score, 0);
 
     return {
       month,
       rate: Math.round(
         (scores.filter((s) => s.score === 100).length / n) * 100,
       ),
-      average_score: Math.round(totalScore / n),
-      total_score: totalScore,
+      // Average of the charted days, so the trend never contradicts the rate.
+      average_score: capPercent(displaySum / n),
+      total_score: applyMonthBonus(rawSum, month),
       average_score_each: {
-        checkins: Math.round(moduleTotals.checkins / n),
-        prays: Math.round(moduleTotals.prays / n),
-        sports: Math.round(moduleTotals.sports / n),
-        studies: Math.round(moduleTotals.studies / n),
+        checkins: capPercent(moduleTotals.checkins / n),
+        prays: capPercent(moduleTotals.prays / n),
+        sports: capPercent(moduleTotals.sports / n),
+        studies: capPercent(moduleTotals.studies / n),
       },
-      total_score_each: moduleTotals,
-      elapsed_days: elapsedDays(month),
+      total_score_each: {
+        checkins: applyMonthBonus(moduleTotals.checkins, month),
+        prays: applyMonthBonus(moduleTotals.prays, month),
+        sports: applyMonthBonus(moduleTotals.sports, month),
+        studies: applyMonthBonus(moduleTotals.studies, month),
+      },
+      elapsed_days: targetDays(month),
       scores,
     };
   },
@@ -417,9 +440,14 @@ export const Journal = {
         sports: mean((s) => s.avg(s.counts.sports)),
         studies: mean((s) => s.avg(s.counts.studies)),
       },
-      total_score_each: classTotals,
+      total_score_each: {
+        checkins: applyMonthBonus(classTotals.checkins, month),
+        prays: applyMonthBonus(classTotals.prays, month),
+        sports: applyMonthBonus(classTotals.sports, month),
+        studies: applyMonthBonus(classTotals.studies, month),
+      },
       student_count: stats.length,
-      elapsed_days: elapsedDays(month),
+      elapsed_days: targetDays(month),
       scores,
       score_distribution: distribution,
       completed_days: count((s) => s.perfect),
@@ -483,11 +511,16 @@ export const Journal = {
           sports: m.avg(m.counts.sports),
           studies: m.avg(m.counts.studies),
         },
-        total_score_each: m.counts,
+        total_score_each: {
+          checkins: applyMonthBonus(m.counts.checkins, month),
+          prays: applyMonthBonus(m.counts.prays, month),
+          sports: applyMonthBonus(m.counts.sports, month),
+          studies: applyMonthBonus(m.counts.studies, month),
+        },
       };
     });
 
-    return { month, elapsed_days: elapsedDays(month), students };
+    return { month, elapsed_days: targetDays(month), students };
   },
 
   /**
@@ -576,7 +609,7 @@ export const Journal = {
       return { student: s, summary: m, streak: streakFrom(done) };
     });
 
-    const days = elapsedDays(month);
+    const days = targetDays(month);
     const n = rows.length || 1;
     /** Class mean of a per-student value. */
     const mean = (f: (r: (typeof rows)[number]) => number) =>
@@ -637,8 +670,148 @@ export const Journal = {
       })),
     };
   },
+
+  /**
+   * Full per-student, per-day data for the monthly XLSX recap workbook.
+   */
+  async getMonthlyXlsxRecap(month: string) {
+    const students = await User.getStudents();
+    const ids = students.map((s) => s.id);
+    const { first, last } = monthBounds(month);
+    const [year = 0, monthNo = 0] = month.split('-').map(Number);
+    const daysInMonth = new Date(year, monthNo, 0).getDate();
+
+    const [jrows, crows] = await Promise.all([
+      ids.length
+        ? db
+            .select()
+            .from(habitJournalsTable)
+            .where(
+              and(
+                inArray(habitJournalsTable.user_id, ids),
+                between(habitJournalsTable.date, first, last),
+              ),
+            )
+        : [],
+      ids.length
+        ? db
+            .select()
+            .from(checkinsTable)
+            .where(
+              and(
+                inArray(checkinsTable.user_id, ids),
+                between(checkinsTable.date, first, last),
+              ),
+            )
+        : [],
+    ]);
+
+    const jByUser = new Map<string, Map<string, JournalRow>>();
+    for (const r of jrows) {
+      if (!jByUser.has(r.user_id)) jByUser.set(r.user_id, new Map());
+      jByUser.get(r.user_id)!.set(r.date, r);
+    }
+    const cByUser = new Map<string, Map<string, CheckinRow>>();
+    for (const r of crows) {
+      if (!cByUser.has(r.user_id)) cByUser.set(r.user_id, new Map());
+      cByUser.get(r.user_id)!.set(r.date, r);
+    }
+
+    return {
+      month,
+      year,
+      monthNo,
+      daysInMonth,
+      students: students.map((s) => {
+        const journals = jByUser.get(s.id) ?? new Map<string, JournalRow>();
+        const checkins = cByUser.get(s.id) ?? new Map<string, CheckinRow>();
+        const days = Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const date = `${month}-${String(day).padStart(2, '0')}`;
+          const j = journals.get(date);
+          const c = checkins.get(date);
+          const score = computeDayScore(j, c);
+
+          let timeFraction: number | null = null;
+          let checkinStatus: 'Bangun' | 'Hadir' | 'Terlambat' | null = null;
+          if (c?.checked_in_at) {
+            const wib = new Date(c.checked_in_at.getTime() + 7 * 3_600_000);
+            timeFraction =
+              (wib.getUTCHours() * 3600 +
+                wib.getUTCMinutes() * 60 +
+                wib.getUTCSeconds()) /
+              86_400;
+            checkinStatus = isLate(c.checked_in_at, c.type)
+              ? 'Terlambat'
+              : c.type === 'morning'
+                ? 'Bangun'
+                : 'Hadir';
+          }
+
+          const hasSport =
+            j !== undefined &&
+            j.did_sport !== null &&
+            j.did_sport !== undefined;
+          const hasStudy =
+            j !== undefined &&
+            j.did_study !== null &&
+            j.did_study !== undefined;
+          const durMins = j ? intervalToMinutes(j.sport_duration) : null;
+
+          return {
+            day,
+            total: capPercent(applyMonthBonus(score.total, month)),
+            checkin: {
+              timeFraction,
+              status: checkinStatus,
+              score: score.checkins,
+            },
+            ibadah: {
+              tahajud: j?.prayed_tahajud === true,
+              dhuha: j?.prayed_dhuha === true,
+              qabliyahSubuh: j?.prayed_qabliyah_fajr === true,
+              badiyahIsya: j?.prayed_badiyah_isya === true,
+              score: score.prays,
+            },
+            olahraga: {
+              state: (j?.did_sport === true
+                ? 'done'
+                : j?.did_sport === false
+                  ? 'skipped'
+                  : 'empty') as 'done' | 'skipped' | 'empty',
+              jenis: hasSport ? j.sport_type?.trim() || '-' : '',
+              durasi: hasSport ? (durMins ? `${durMins}m` : '-') : '',
+              alasan: hasSport ? j.sport_skip_reason?.trim() || '-' : '',
+              score: score.sports,
+            },
+            belajar: {
+              state: (j?.did_study === true
+                ? 'done'
+                : j?.did_study === false
+                  ? 'skipped'
+                  : 'empty') as 'done' | 'skipped' | 'empty',
+              topik: hasStudy ? j.study_about?.trim() || '-' : '',
+              media: hasStudy ? j.study_media?.trim() || '-' : '',
+              alasan: hasStudy ? j.study_skip_reason?.trim() || '-' : '',
+              score: score.studies,
+            },
+          };
+        });
+
+        return {
+          id: s.id,
+          nis: s.nis,
+          name: s.name,
+          days,
+        };
+      }),
+    };
+  },
 };
 
 export type MonthlyJournalRecap = Awaited<
   ReturnType<typeof Journal.getMonthlyRecap>
+>;
+export type MonthlyJournalXlsxRecap = Awaited<
+  ReturnType<typeof Journal.getMonthlyXlsxRecap>
 >;

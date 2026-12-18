@@ -18,9 +18,6 @@ let {
   name?: string;
 } = $props();
 
-const uid = $props.id();
-const gradientId = `trend-area-grad-${uid}`;
-
 let containerWidth = $state(0);
 let hoveredIndex = $state<number | null>(null);
 
@@ -74,7 +71,7 @@ function handlePointerLeave() {
     style:height={`${height}px`}
     class="flex items-center justify-center rounded-xl bg-secondary text-sm text-muted-foreground dark:bg-secondary/40"
   >
-    Belum cukup data untuk bulan ini.
+    Belum cukup data untuk bulan ini
   </p>
 {:else if layout}
   <div
@@ -93,13 +90,6 @@ function handlePointerLeave() {
       onpointerdown={handlePointerMove}
       onpointerleave={handlePointerLeave}
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color={color} stop-opacity="0.35" />
-          <stop offset="100%" stop-color={color} stop-opacity="0" />
-        </linearGradient>
-      </defs>
-
       <!-- Horizontal gridlines + Y-axis labels -->
       {#each layout.yTicks as tick (tick.value)}
         <line
@@ -137,7 +127,7 @@ function handlePointerLeave() {
       {/each}
 
       <!-- Area & line -->
-      <path d={layout.areaPath} fill={`url(#${gradientId})`} />
+      <path d={layout.areaPath} fill={color} fill-opacity="0.12" />
       <path
         d={layout.linePath}
         fill="none"

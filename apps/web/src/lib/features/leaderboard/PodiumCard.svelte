@@ -66,9 +66,9 @@ const me = $derived(entry.user_id === selfId);
   )}
 >
   {#if place === 0}
-    <div class="crown-float absolute -top-5 left-1/2 -translate-x-1/2">
+    <div class="absolute -top-5 left-1/2 -translate-x-1/2 -rotate-8">
       <CrownIcon
-        class="size-9 fill-amber-400 text-amber-600 drop-shadow-md"
+        class="size-9 fill-amber-400 text-amber-600"
         aria-hidden="true"
       />
     </div>
@@ -83,7 +83,7 @@ const me = $derived(entry.user_id === selfId);
 
   <span
     class={cn(
-      'mt-1 grid size-8 place-items-center rounded-full border-2 border-white/70 text-sm font-black shadow-sm',
+      'mt-1 grid size-8 place-items-center rounded-full border-2 border-white/70 text-sm font-semibold tabular-nums shadow-sm',
       medal.badge,
     )}
   >
@@ -101,7 +101,7 @@ const me = $derived(entry.user_id === selfId);
       class={medal.avatar}
     />
     <span
-      class="max-w-full truncate text-sm font-extrabold"
+      class="max-w-full truncate text-sm font-semibold"
       title={entry.name}
     >
       {entry.name}
@@ -109,16 +109,16 @@ const me = $derived(entry.user_id === selfId);
   </a>
 
   <p class="flex items-baseline justify-center gap-1">
-    <span class={cn('font-black tabular-nums text-brand-navy', medal.points)}>
+    <span class={cn('font-semibold tabular-nums text-brand-navy', medal.points)}>
       {entry.points}
     </span>
-    <span class="text-xs font-bold text-brand-navy">poin</span>
+    <span class="text-xs font-medium text-brand-navy">poin</span>
   </p>
 
   <StreakPill value={entry.streak} class="text-brand-navy" />
 
   {#if me}
-    <span class="absolute top-2 right-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] font-black tracking-wide text-white uppercase">
+    <span class="absolute top-2 right-2 rounded-full bg-brand-blue px-2 py-0.5 text-xs font-medium text-white">
       Kamu
     </span>
   {/if}
@@ -128,7 +128,7 @@ const me = $derived(entry.user_id === selfId);
 @keyframes podium-in {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -136,22 +136,8 @@ const me = $derived(entry.user_id === selfId);
   }
 }
 
-@keyframes crown-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-10deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(-5deg);
-  }
-}
-
 .podium-enter {
-  animation: podium-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: podium-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--podium-delay, 0ms);
-}
-
-.crown-float {
-  animation: crown-bob 3.5s ease-in-out infinite;
 }
 </style>

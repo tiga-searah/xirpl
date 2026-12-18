@@ -1,6 +1,5 @@
 <script lang="ts">
 import type { AuthModel } from '@be/modules/auth/model';
-import { page } from '$app/state';
 import api from '#lib/client/api.ts';
 import { Switch } from '#lib/components/ui/switch/index.ts';
 import {
@@ -8,6 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '#lib/components/ui/tooltip/index.ts';
+import { page } from '$app/state';
 
 type SessionUser = AuthModel['meResponse']['data'];
 
@@ -213,7 +213,7 @@ async function toggle() {
         <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
           <label
             for="habit-reminder"
-            class="cursor-pointer text-sm font-bold text-foreground"
+            class="cursor-pointer text-sm font-semibold text-foreground"
           >
             Ingatkan check-in untuk weekday pukul 06.45 WIB
           </label>
@@ -223,7 +223,7 @@ async function toggle() {
                 <button
                   {...props}
                   type="button"
-                  class="cursor-help rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300"
+                  class="cursor-help text-xs font-medium text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Beta
                 </button>
@@ -287,7 +287,7 @@ async function toggle() {
                   <button
                     {...props}
                     type="button"
-                    class="cursor-help rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300"
+                    class="cursor-help text-xs font-medium text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Beta
                   </button>

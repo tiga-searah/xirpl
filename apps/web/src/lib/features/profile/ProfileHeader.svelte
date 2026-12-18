@@ -56,35 +56,43 @@ const ROLE_STYLES: Record<
 > = {
   developer: {
     ring: 'ring-pastel-purple/75 dark:ring-pastel-purple/30',
-    badge: 'bg-pastel-purple/75 text-purple-950 dark:bg-pastel-purple/20 dark:text-purple-200',
+    badge:
+      'bg-pastel-purple/75 text-purple-950 dark:bg-pastel-purple/20 dark:text-purple-200',
   },
   teacher: {
     ring: 'ring-pastel-green/75 dark:ring-pastel-green/30',
-    badge: 'bg-pastel-green/75 text-emerald-950 dark:bg-pastel-green/20 dark:text-emerald-200',
+    badge:
+      'bg-pastel-green/75 text-emerald-950 dark:bg-pastel-green/20 dark:text-emerald-200',
   },
   homeroom_teacher: {
     ring: 'ring-pastel-green/75 dark:ring-pastel-green/30',
-    badge: 'bg-pastel-green/75 text-emerald-950 dark:bg-pastel-green/20 dark:text-emerald-200',
+    badge:
+      'bg-pastel-green/75 text-emerald-950 dark:bg-pastel-green/20 dark:text-emerald-200',
   },
   leader: {
     ring: 'ring-pastel-yellow/80 dark:ring-pastel-yellow/35',
-    badge: 'bg-pastel-yellow/80 text-brand-navy dark:bg-pastel-yellow/20 dark:text-amber-200',
+    badge:
+      'bg-pastel-yellow/80 text-brand-navy dark:bg-pastel-yellow/20 dark:text-amber-200',
   },
   vice_leader: {
     ring: 'ring-pastel-yellow/80 dark:ring-pastel-yellow/35',
-    badge: 'bg-pastel-yellow/80 text-brand-navy dark:bg-pastel-yellow/20 dark:text-amber-200',
+    badge:
+      'bg-pastel-yellow/80 text-brand-navy dark:bg-pastel-yellow/20 dark:text-amber-200',
   },
   treasurer: {
     ring: 'ring-pastel-pink/75 dark:ring-pastel-pink/30',
-    badge: 'bg-pastel-pink/75 text-pink-950 dark:bg-pastel-pink/20 dark:text-pink-200',
+    badge:
+      'bg-pastel-pink/75 text-pink-950 dark:bg-pastel-pink/20 dark:text-pink-200',
   },
   secretary: {
     ring: 'ring-pastel-pink/75 dark:ring-pastel-pink/30',
-    badge: 'bg-pastel-pink/75 text-pink-950 dark:bg-pastel-pink/20 dark:text-pink-200',
+    badge:
+      'bg-pastel-pink/75 text-pink-950 dark:bg-pastel-pink/20 dark:text-pink-200',
   },
   member: {
     ring: 'ring-pastel-blue/75 dark:ring-pastel-blue/35',
-    badge: 'bg-pastel-blue/75 text-brand-navy dark:bg-pastel-blue/25 dark:text-foreground',
+    badge:
+      'bg-pastel-blue/75 text-brand-navy dark:bg-pastel-blue/25 dark:text-foreground',
   },
 };
 
@@ -210,7 +218,7 @@ function savePreview(e: SubmitEvent) {
         src={activeAvatarUrl}
         alt={displayName}
       />
-      <AvatarFallback class="bg-pastel-blue font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+      <AvatarFallback class="bg-pastel-blue font-display text-2xl font-semibold text-brand-navy sm:text-3xl">
         {#if initial}
           {initial}
         {:else}
@@ -232,7 +240,7 @@ function savePreview(e: SubmitEvent) {
         transition:scale={{ duration: 180, start: 0.75, easing: cubicOut }}
         onclick={() => fileInputEl?.click()}
         aria-label="Ganti foto profil"
-        class="absolute -right-1 -bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-2 border-background bg-brand-blue text-white shadow-sm transition-transform hover:scale-105"
+        class="absolute -right-1 -bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-2 border-background bg-brand-blue text-white shadow-sm transition-colors hover:bg-brand-blue/90"
       >
         <CameraIcon class="size-4" aria-hidden="true" />
       </button>
@@ -243,10 +251,10 @@ function savePreview(e: SubmitEvent) {
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="font-display truncate text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 class="font-display truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {displayName}
           </h1>
-          <span class={cn('rounded-full px-2.5 py-0.5 text-[11px] font-extrabold', roleStyle.badge)}>
+          <span class={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', roleStyle.badge)}>
             {ROLE_LABELS[user.role] ?? user.role}
           </span>
         </div>
@@ -260,7 +268,7 @@ function savePreview(e: SubmitEvent) {
           <Button
             variant="outline"
             size="sm"
-            class="rounded-xl text-xs font-bold"
+            class="rounded-xl text-xs font-medium"
             onclick={startEdit}
           >
             <PencilIcon class="size-3.5" aria-hidden="true" />
@@ -282,7 +290,7 @@ function savePreview(e: SubmitEvent) {
       >
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block space-y-1">
-            <span class="text-xs font-bold text-foreground">Username</span>
+            <span class="text-xs font-medium text-foreground">Username</span>
             <Input
               type="text"
               bind:value={draftUsername}
@@ -294,7 +302,7 @@ function savePreview(e: SubmitEvent) {
           </label>
 
           <div class="space-y-1">
-            <span class="block text-xs font-bold text-foreground">Organisasi Islam</span>
+            <span class="block text-xs font-medium text-foreground">Organisasi Islam</span>
             <DropdownMenu>
               <DropdownMenuTrigger
                 class="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-input bg-background px-3 text-sm text-foreground transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -316,26 +324,26 @@ function savePreview(e: SubmitEvent) {
         </div>
 
         <label class="block space-y-1">
-          <span class="text-xs font-bold text-foreground">Bio</span>
+          <span class="text-xs font-medium text-foreground">Bio</span>
           <textarea
             bind:value={draftBio}
             maxlength={BIO_MAX}
             rows={3}
-            placeholder="Tulis bio singkat tentang dirimu..."
+            placeholder="Tulis bio singkat tentang dirimu"
             class="w-full resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           ></textarea>
         </label>
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-2">
-            <span class="text-[11px] text-muted-foreground">
+            <span class="text-xs tabular-nums text-muted-foreground">
               Pratinjau lokal · {draftBio.length}/{BIO_MAX}
             </span>
             {#if draftAvatar}
               <button
                 type="button"
                 onclick={resetAvatar}
-                class="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                class="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
               >
                 <RotateCcwIcon class="size-3" aria-hidden="true" />
                 Reset foto
@@ -347,7 +355,7 @@ function savePreview(e: SubmitEvent) {
               type="button"
               variant="ghost"
               size="sm"
-              class="flex-1 rounded-xl text-xs font-bold sm:flex-initial"
+              class="flex-1 rounded-xl text-xs font-medium sm:flex-initial"
               onclick={cancelEdit}
             >
               Batal
@@ -355,7 +363,7 @@ function savePreview(e: SubmitEvent) {
             <Button
               type="submit"
               size="sm"
-              class="flex-1 rounded-xl text-xs font-bold sm:flex-initial"
+              class="flex-1 rounded-xl text-xs font-medium sm:flex-initial"
             >
               Simpan
             </Button>
@@ -369,8 +377,8 @@ function savePreview(e: SubmitEvent) {
             {activeBio}
           </p>
         {:else}
-          <p class="pt-0.5 text-sm text-muted-foreground italic">
-            Belum ada bio.
+          <p class="pt-0.5 text-sm text-muted-foreground">
+            Belum ada bio
           </p>
         {/if}
       </div>

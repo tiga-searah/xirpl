@@ -5,7 +5,6 @@ import { canManageSchedules } from '#lib/constants/habit-admin.ts';
 import { picketSchedule } from '#lib/constants/picket-schedule.ts';
 import AdminPicket from '#lib/features/admin/AdminPicket.svelte';
 import PicketCard from '#lib/features/schedules/PicketCard.svelte';
-import ScheduleHeaderBar from '#lib/features/schedules/ScheduleHeaderBar.svelte';
 import { cn } from '#lib/utils.ts';
 import { page } from '$app/state';
 
@@ -25,8 +24,6 @@ const isManage = $derived(
   />
 </svelte:head>
 
-<ScheduleHeaderBar user={data.user} active="picket" {isManage} />
-
 {#if isManage}
   <AdminPicket />
 {:else}
@@ -36,7 +33,7 @@ const isManage = $derived(
         <PageHero
           pill="Piket"
           title="Jadwal Piket"
-          desc="Tugas kebersihan harian kelas XI RPL SMKN 1 Kandeman."
+          desc="Tugas kebersihan harian kelas XI RPL SMKN 1 Kandeman"
         />
       </div>
 
@@ -62,7 +59,7 @@ const isManage = $derived(
 @keyframes hero-enter {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -71,6 +68,6 @@ const isManage = $derived(
 }
 
 .hero-enter {
-  animation: hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 </style>

@@ -42,7 +42,9 @@ function measureEl(target: HTMLElement, el: HTMLElement): PillRect | null {
   };
 }
 
-function measureAll(target: HTMLElement): { el: HTMLElement; rect: PillRect }[] {
+function measureAll(
+  target: HTMLElement,
+): { el: HTMLElement; rect: PillRect }[] {
   const nodes = target.querySelectorAll<HTMLElement>(
     '[data-sidebar="menu-button"]',
   );
@@ -163,7 +165,10 @@ $effect(() => {
       queue.push(items[idx].rect);
     }
 
-    const stepDelay = Math.min(85, Math.max(55, Math.round(280 / queue.length)));
+    const stepDelay = Math.min(
+      85,
+      Math.max(55, Math.round(280 / queue.length)),
+    );
     let stepIndex = 0;
     stepping = true;
     visible = true;
@@ -197,7 +202,14 @@ $effect(() => {
     if (cancelled) return;
     const activeEl = target.querySelector<HTMLElement>('[data-active]');
     const next = activeEl ? measureEl(target, activeEl) : null;
-    if (!next) return;
+    if (!next) {
+      clearStepTimer();
+      stepping = false;
+      prevTop = null;
+      rect = null;
+      visible = false;
+      return;
+    }
     clearStepTimer();
     stepping = false;
     prevTop = next.top;
@@ -227,7 +239,7 @@ $effect(() => {
       'pointer-events-none absolute top-0 left-0 z-0 rounded-2xl border-2',
       animate &&
         (stepping
-          ? 'transition-[transform,width,height,opacity] duration-150 ease-out'
+          ? 'transition-[transform,width,height,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]'
           : 'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'),
       className,
     )}

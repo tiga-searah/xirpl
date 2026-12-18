@@ -80,7 +80,7 @@ const filteredStudents = $derived.by(() => {
 >
   <ComboboxInput
     aria-label="Nama penjual"
-    placeholder="Cari nama atau NIS…"
+    placeholder="Cari nama atau NIS"
     showClear
     onClear={() => {
       filterQuery = '';
@@ -93,7 +93,7 @@ const filteredStudents = $derived.by(() => {
       {#each filteredStudents as student (student.id)}
         <ComboboxItem value={student.name} label={student.name}>
           <span class="truncate font-semibold">{student.name}</span>
-          <span class="text-muted-foreground ml-auto text-xs font-medium">
+          <span class="text-muted-foreground ml-auto text-xs font-medium tabular-nums">
             {student.nis}
           </span>
         </ComboboxItem>
@@ -101,7 +101,7 @@ const filteredStudents = $derived.by(() => {
     </ComboboxList>
     <ComboboxEmpty>
       {loading
-        ? 'Memuat siswa…'
+        ? 'Memuat siswa'
         : 'Tidak ada siswa cocok. Nama tetap bisa diketik.'}
     </ComboboxEmpty>
   </ComboboxContent>

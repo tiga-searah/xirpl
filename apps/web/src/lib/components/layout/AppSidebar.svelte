@@ -7,7 +7,6 @@ import XIcon from '@lucide/svelte/icons/x';
 import { SITE_NAME } from '@xirpl/shared';
 import { untrack } from 'svelte';
 import { slide } from 'svelte/transition';
-import { page } from '$app/state';
 import { Button } from '#lib/components/ui/button/index.ts';
 import {
   Sidebar,
@@ -34,6 +33,7 @@ import {
 } from '#lib/constants/navigation.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { cn } from '#lib/utils.ts';
+import { page } from '$app/state';
 import SidebarActiveIndicator from './SidebarActiveIndicator.svelte';
 import SidebarFooterMeta from './SidebarFooterMeta.svelte';
 
@@ -44,7 +44,7 @@ const activeText =
 const activeFallback =
   'bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)] data-active:bg-pastel-blue';
 const itemBase =
-  'relative z-10 h-10 rounded-xl border-2 border-transparent text-sm font-extrabold transition-colors duration-200';
+  'relative z-10 h-10 rounded-xl border-2 border-transparent text-sm font-semibold transition-colors duration-200';
 
 const sb = useSidebar();
 const currentPath = $derived(page.url.pathname);
@@ -89,11 +89,7 @@ function isChildActive(child: SidebarNavChild): boolean {
   const [childPath, childQuery] = child.path.split('?');
   if (currentPath !== childPath) return false;
   if (!childQuery) {
-    return (
-      !page.url.searchParams.has('tab') &&
-      !page.url.searchParams.has('mode') &&
-      !page.url.searchParams.has('member')
-    );
+    return !page.url.searchParams.has('mode');
   }
   const params = new URLSearchParams(childQuery);
   for (const [key, val] of params.entries()) {
@@ -141,10 +137,10 @@ $effect(() => {
           class="rounded-xl"
         />
         <span class="flex flex-col leading-tight">
-          <span class="font-display text-brand-navy text-base font-extrabold dark:text-white">
+          <span class="font-display text-brand-navy text-base font-semibold dark:text-white">
             {SITE_NAME}
           </span>
-          <span class="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
+          <span class="text-muted-foreground text-xs font-medium">
             SMK N 1 Kandeman
           </span>
         </span>
@@ -157,21 +153,21 @@ $effect(() => {
         onclick={sb.toggleSidebar}
         pointer
       >
-        <AlignRightIcon class="size-4.5" />
+        <AlignRightIcon class="size-4" />
       </Button>
     </div>
 
     <div class="relative px-2">
       <SearchIcon
-        class="text-muted-foreground pointer-events-none absolute top-1/2 left-4.5 size-3.5 -translate-y-1/2"
+        class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-3.5 -translate-y-1/2"
       />
       <SidebarInput
         bind:value={searchQuery}
         type="text"
         inputmode="search"
-        placeholder="Cari menu..."
+        placeholder="Cari menu"
         aria-label="Cari menu sidebar"
-        class="h-11 rounded-xl pr-11 pl-8 text-xs font-semibold sm:h-9.5 sm:pr-9.5"
+        class="h-11 rounded-xl pr-11 pl-9 text-xs font-medium sm:h-10 sm:pr-10"
         onkeydown={(e) => {
           if (e.key === 'Escape' && searchQuery) {
             searchQuery = '';
@@ -197,19 +193,19 @@ $effect(() => {
   >
     <SidebarActiveIndicator
       container={contentEl}
-      activeKey={`${currentFullUrl}:${Boolean(user)}:${searchQuery}`}
+      activeKey={`${currentFullUrl}:${Boolean(user)}:${searchQuery}:${JSON.stringify(expandedIds)}`}
       bind:visible={pillVisible}
       class="bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)]"
     />
 
     {#if filteredGroups.length === 0}
-      <div class="text-muted-foreground px-4 py-8 text-center text-xs font-semibold">
-        Menu "{searchQuery}" tidak ditemukan.
+      <div class="text-muted-foreground px-4 py-8 text-center text-xs font-medium">
+        Menu "{searchQuery}" tidak ditemukan
       </div>
     {:else}
       {#each filteredGroups as group (group.title)}
         <SidebarGroup class="py-1.5">
-          <SidebarGroupLabel class="text-[11px] font-extrabold tracking-widest uppercase">
+          <SidebarGroupLabel class="text-xs font-medium">
             {group.title}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -217,17 +213,22 @@ $effect(() => {
               {#each group.items as item (item.id)}
                 {#if item.children?.length}
                   {@const open = isParentExpanded(item)}
-                  <SidebarMenuItem>
+                  {@const parentActive =
+                    !open && item.children.some((c) => isChildActive(c))}
+                  <SidebarMenuItem class="relative">
                     <SidebarMenuButton
+                      isActive={parentActive}
                       onclick={() => toggleExpand(item.id, open)}
                       aria-expanded={open}
                       class={cn(
                         itemBase,
                         'w-full cursor-pointer justify-between text-foreground hover:bg-secondary/70',
+                        parentActive && activeText,
+                        parentActive && !pillVisible && activeFallback,
                       )}
                     >
                       <span class="flex items-center gap-2">
-                        <item.icon class="size-4.5" />
+                        <item.icon class="size-4" />
                         <span>{item.name}</span>
                       </span>
                       <ChevronRightIcon
@@ -241,13 +242,13 @@ $effect(() => {
                     {#if open}
                       <div transition:slide={{ duration: 160 }}>
                         <SidebarMenuSub class="mt-1 gap-1">
-                          {#each item.children as child (child.id)}
-                            {@const active = isChildActive(child)}
+                          {#each item.children as sub (sub.id)}
+                            {@const active = isChildActive(sub)}
                             <SidebarMenuSubItem class="relative">
                               <SidebarMenuSubButton
                                 isActive={active}
                                 class={cn(
-                                  'relative z-10 h-11 rounded-lg border border-transparent text-xs font-bold transition-colors sm:h-9',
+                                  'relative z-10 h-11 rounded-lg border border-transparent text-xs font-medium transition-colors sm:h-9',
                                   active &&
                                     'text-(--brand-ink) hover:bg-transparent hover:text-(--brand-ink) data-active:bg-transparent',
                                   active && !pillVisible && activeFallback,
@@ -256,7 +257,7 @@ $effect(() => {
                                 {#snippet child({ props })}
                                   <a
                                     {...props}
-                                    href={child.path}
+                                    href={sub.path}
                                     onclick={(e) => {
                                       (
                                         props.onclick as
@@ -273,8 +274,8 @@ $effect(() => {
                                       }
                                     }}
                                   >
-                                    <child.icon class="size-3.5" />
-                                    <span>{child.name}</span>
+                                    <sub.icon class="size-3.5" />
+                                    <span>{sub.name}</span>
                                   </a>
                                 {/snippet}
                               </SidebarMenuSubButton>
@@ -316,7 +317,7 @@ $effect(() => {
                             }
                           }}
                         >
-                          <item.icon class="size-4.5" />
+                          <item.icon class="size-4" />
                           <span>{item.name}</span>
                           {#if item.id === 'bazzar-orders'}
                             <LockIcon class="text-muted-foreground ml-auto size-3.5" />

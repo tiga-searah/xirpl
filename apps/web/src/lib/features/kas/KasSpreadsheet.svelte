@@ -296,10 +296,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           <CoinsIcon class="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <CardTitle class="font-display text-2xl font-black tracking-tight sm:text-3xl">
+          <CardTitle class="font-display text-2xl font-semibold tabular-nums sm:text-3xl">
             {formatRupiah(grandTotalKas)}
           </CardTitle>
-          <p class="mt-1 text-xs text-muted-foreground">
+          <p class="mt-1 text-xs text-muted-foreground tabular-nums">
             {localPayments.length} transaksi tercatat
           </p>
         </CardContent>
@@ -313,10 +313,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           <CalendarIcon class="hidden size-4 text-muted-foreground sm:block" />
         </CardHeader>
         <CardContent>
-          <CardTitle class="font-display text-base font-bold tracking-tight sm:text-2xl">
+          <CardTitle class="font-display text-base font-semibold tabular-nums sm:text-2xl">
             {formatRupiah(monthTotalKas)}
           </CardTitle>
-          <p class="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+          <p class="mt-1 text-xs text-muted-foreground tabular-nums">
             {monthPayments.length} pembayaran bulan ini
           </p>
         </CardContent>
@@ -330,10 +330,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           <UsersIcon class="hidden size-4 text-muted-foreground sm:block" />
         </CardHeader>
         <CardContent>
-          <CardTitle class="font-display text-base font-bold tracking-tight sm:text-2xl">
+          <CardTitle class="font-display text-base font-semibold tabular-nums sm:text-2xl">
             {paidAtLeastOnceCount} / {students.length}
           </CardTitle>
-          <p class="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+          <p class="mt-1 text-xs text-muted-foreground">
             Setiap {kasDayLabel}
           </p>
         </CardContent>
@@ -519,7 +519,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
             <Input
               type="search"
               bind:value={searchQuery}
-              placeholder="Cari nama atau NIS siswa..."
+              placeholder="Cari nama atau NIS siswa"
               class="h-11 rounded-xl border-2 pl-9 pr-10"
             />
             {#if searchQuery}
@@ -562,12 +562,12 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           <thead>
             <tr class="border-b-2 border-border bg-muted/60">
               <th
-                class="sticky left-0 z-20 w-12 min-w-12 border-r-2 border-border bg-muted px-2 py-3 text-center font-bold text-foreground shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]"
+                class="sticky left-0 z-20 w-12 min-w-12 border-r-2 border-border bg-muted px-2 py-3 text-center font-semibold text-foreground"
               >
                 No
               </th>
               <th
-                class="whitespace-nowrap border-r border-border/70 px-3 py-3 font-bold text-foreground sm:px-4"
+                class="whitespace-nowrap border-r border-border/70 px-3 py-3 font-semibold text-foreground sm:px-4"
               >
                 Nama Siswa
               </th>
@@ -575,14 +575,14 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                 <th
                   class="min-w-28 whitespace-nowrap border-r border-border/70 px-2.5 py-2.5 text-center sm:min-w-32 sm:px-3"
                 >
-                  <div class="font-bold text-foreground">{col.label}</div>
-                  <div class="text-[11px] font-medium text-muted-foreground">
+                  <div class="font-semibold text-foreground">{col.label}</div>
+                  <div class="text-xs font-medium text-muted-foreground tabular-nums">
                     {col.shortDateLabel}
                   </div>
                 </th>
               {/each}
               <th
-                class="min-w-28 whitespace-nowrap px-3 py-3 text-right font-bold text-foreground sm:min-w-32 sm:px-4"
+                class="min-w-28 whitespace-nowrap px-3 py-3 text-right font-semibold text-foreground sm:min-w-32 sm:px-4"
               >
                 Total Bulan
               </th>
@@ -609,7 +609,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                 >
                   <!-- Frozen Absen Number Column -->
                   <td
-                    class="sticky left-0 z-10 w-12 min-w-12 border-r-2 border-border bg-card px-2 py-2.5 text-center font-mono text-xs font-semibold text-muted-foreground shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] group-hover:bg-muted/40"
+                    class="sticky left-0 z-10 w-12 min-w-12 border-r-2 border-border bg-card px-2 py-2.5 text-center font-mono text-xs font-semibold text-muted-foreground tabular-nums group-hover:bg-muted/40"
                   >
                     {idx + 1}
                   </td>
@@ -625,14 +625,14 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                         </span>
                         {#if student.role === 'treasurer'}
                           <span
-                            class="shrink-0 rounded-md border border-border bg-pastel-yellow px-1.5 py-0.5 text-[10px] font-bold text-foreground"
+                            class="shrink-0 rounded-md border border-border bg-pastel-yellow px-1.5 py-0.5 text-xs font-medium text-foreground"
                           >
                             Bendahara
                           </span>
                         {/if}
                       </div>
                       {#if student.nis}
-                        <div class="font-mono text-[11px] text-muted-foreground">
+                        <div class="font-mono text-xs text-muted-foreground tabular-nums">
                           NIS {student.nis}
                         </div>
                       {/if}
@@ -663,10 +663,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                           )}
                         >
                           {#if payment}
-                            <span class="font-mono text-xs font-bold">
+                            <span class="font-mono text-xs font-semibold tabular-nums">
                               {formatRupiah(payment.amount)}
                             </span>
-                            <span class="flex items-center gap-1 text-[11px] opacity-80">
+                            <span class="flex items-center gap-1 text-xs opacity-80 tabular-nums">
                               {formatShortDateId(payment.paidAt)}
                               <PencilIcon class="size-2.5 opacity-0 transition-opacity group-hover:opacity-70" />
                             </span>
@@ -681,10 +681,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                         <div
                           class="flex min-h-11 flex-col items-center justify-center rounded-xl bg-emerald-500/12 px-2 py-1.5 text-emerald-700 dark:text-emerald-300"
                         >
-                          <span class="font-mono text-xs font-bold">
+                          <span class="font-mono text-xs font-semibold tabular-nums">
                             {formatRupiah(payment.amount)}
                           </span>
-                          <span class="mt-0.5 text-[11px] opacity-80">
+                          <span class="mt-0.5 text-xs opacity-80 tabular-nums">
                             {formatShortDateId(payment.paidAt)}
                           </span>
                         </div>
@@ -696,10 +696,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
 
                   <!-- Student Monthly Total -->
                   <td class="px-3 py-2.5 text-right sm:px-4">
-                    <div class="font-mono text-sm font-bold text-foreground">
+                    <div class="font-mono text-sm font-semibold text-foreground tabular-nums">
                       {formatRupiah(summary.total)}
                     </div>
-                    <div class="text-[11px] text-muted-foreground">
+                    <div class="text-xs text-muted-foreground tabular-nums">
                       {summary.paidWeeks}/{summary.totalWeeks} minggu
                     </div>
                   </td>
@@ -709,26 +709,26 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           </tbody>
 
           <tfoot>
-            <tr class="border-t-2 border-border bg-muted/60 font-bold">
+            <tr class="border-t-2 border-border bg-muted/60 font-semibold">
               <td
-                class="sticky left-0 z-20 w-12 min-w-12 border-r-2 border-border bg-muted px-2 py-3 text-center font-mono text-xs text-muted-foreground shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]"
+                class="sticky left-0 z-20 w-12 min-w-12 border-r-2 border-border bg-muted px-2 py-3 text-center font-mono text-xs text-muted-foreground"
               >
                 #
               </td>
               <td
-                class="border-r border-border/70 px-3 py-3 text-xs text-foreground sm:px-4 sm:text-sm"
+                class="border-r border-border/70 px-3 py-3 text-xs text-foreground tabular-nums sm:px-4 sm:text-sm"
               >
                 Total per Minggu ({filteredStudents.length} siswa)
               </td>
               {#each weeklyTotals as weekTotal, i (weekColumns[i]?.week ?? i)}
                 <td
-                  class="border-r border-border/70 px-2.5 py-3 text-center font-mono text-xs font-bold text-foreground sm:px-3"
+                  class="border-r border-border/70 px-2.5 py-3 text-center font-mono text-xs font-semibold text-foreground tabular-nums sm:px-3"
                 >
                   {formatRupiah(weekTotal)}
                 </td>
               {/each}
               <td
-                class="px-3 py-3 text-right font-mono text-sm font-bold text-foreground sm:px-4"
+                class="px-3 py-3 text-right font-mono text-sm font-semibold text-foreground tabular-nums sm:px-4"
               >
                 {formatRupiah(filteredMonthTotal)}
               </td>
@@ -745,10 +745,10 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
   <AlertDialogContent class="max-w-md rounded-2xl border-2">
     {#if editingCell}
       <div class="space-y-1">
-        <div class="text-xs font-bold text-muted-foreground">
+        <div class="text-xs font-medium text-muted-foreground tabular-nums">
           {editingCell.weekLabel} ({editingCell.shortDateLabel}) · {MONTH_NAMES_ID[selectedMonth - 1]} {selectedYear}
         </div>
-        <AlertDialogTitle class="font-display text-xl font-bold">
+        <AlertDialogTitle class="font-display text-xl font-semibold">
           {editingCell.student.name}
         </AlertDialogTitle>
         {#if editingCell.student.nis}
@@ -822,7 +822,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
         <input type="hidden" name="week" value={editingCell.week} />
 
         <div>
-          <label for="kas-amount" class="mb-1.5 block text-xs font-bold">
+          <label for="kas-amount" class="mb-1.5 block text-xs font-medium">
             Nominal Bayar (Rp)
           </label>
           <Input
@@ -833,7 +833,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
             step={500}
             required
             bind:value={formAmount}
-            class="h-11 rounded-xl border-2 font-mono font-bold"
+            class="h-11 rounded-xl border-2 font-mono font-semibold tabular-nums"
           />
           <div class="mt-2 flex flex-wrap gap-1.5">
             {#each [5000, 10000, 15000, 20000] as preset (preset)}
@@ -841,7 +841,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                 type="button"
                 variant={formAmount === preset ? 'default' : 'secondary'}
                 onclick={() => (formAmount = preset)}
-                class="h-10 rounded-lg px-3 font-mono text-xs font-semibold"
+                class="h-10 rounded-lg px-3 font-mono text-xs font-semibold tabular-nums"
               >
                 {formatRupiah(preset)}
               </Button>
@@ -850,7 +850,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
         </div>
 
         <div>
-          <label for="kas-date" class="mb-1.5 block text-xs font-bold">
+          <label for="kas-date" class="mb-1.5 block text-xs font-medium">
             Tanggal Bayar
           </label>
           <Input
@@ -897,7 +897,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               class="h-11 rounded-xl px-4"
             >
               <CheckIcon class="mr-1.5 size-4" />
-              {submitting ? 'Menyimpan...' : 'Simpan'}
+              {submitting ? 'Menyimpan' : 'Simpan'}
             </Button>
           </div>
         </AlertDialogFooter>

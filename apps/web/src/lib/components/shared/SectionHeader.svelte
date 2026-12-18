@@ -14,7 +14,7 @@ const descriptions = $derived(Array.isArray(desc) ? desc : desc ? [desc] : []);
 
 <header class="mb-6">
   <h2
-    class="font-display text-foreground text-2xl font-extrabold tracking-wide uppercase md:text-3xl lg:text-4xl"
+    class="font-display text-foreground text-2xl font-semibold md:text-3xl lg:text-4xl"
   >
     {title}
   </h2>

@@ -1,0 +1,289 @@
+# API Specification (`api.md`)
+
+> Refer to the `code-like-arya` coding style and structure guide for internal module organization and implementation conventions.
+
+---
+
+## 1. Core Architecture & Conventions
+
+- **Framework:** ElysiaJS running on **Bun** (`apps/api`).
+- **Base Path:** `/api`
+- **Timezone:** All date boundaries, deadlines, check-in windows, journal lock windows (`03:00 WIB`), and monthly resets evaluate in **WIB (`UTC+7`)**.
+- **End-to-End Type Safety:** Export `export type App = typeof app` from the API entry point so `apps/web` consumes routes via **Eden Treaty**.
+- **Validation:** Use **TypeBox** (`t.*`). Reuse generated schemas from `apps/api/src/lib/db/types.ts` (`drizzle-orm/typebox`) wherever possible to avoid duplicating table schemas.
+
+### Response Format
+
+- **Success:**
+
+  ```json
+  {
+    "success": true,
+    "data": {},
+    "meta": { "page": 1, "limit": 20, "total": 100 }
+  }
+
+  ```
+
+  _(Omit `meta` when pagination or extra metadata is not applicable.)_
+
+- **Error:**
+
+  ```json
+  {
+    "success": false,
+    "error": {
+      "code": "FORBIDDEN",
+      "message": "You do not have permission to perform this action.",
+      "details": null
+    }
+  }
+
+  ```
+
+### Global Error Handling (`onError`)
+
+- `400 BAD_REQUEST` — Malformed request or domain rule violation.
+- `401 UNAUTHORIZED` — Missing, invalid, or expired session/token.
+- `403 FORBIDDEN` — Valid session, but denied by permission evaluation.
+- `404 NOT_FOUND` — Resource does not exist.
+- `409 CONFLICT` — Unique constraint collision (e.g., duplicate check-in or username).
+- `422 UNPROCESSABLE_ENTITY` — TypeBox validation error (`details` lists invalid fields).
+- `429 TOO_MANY_REQUESTS` — Cooldown active (e.g., Classroom sync).
+- `500 INTERNAL_SERVER_ERROR` — Unexpected server error (never leak stack traces in production).
+
+---
+
+## 2. Auth & Permission Macro
+
+### Session & Token Handling
+
+- **Cookies:** `HttpOnly`, `SameSite=Lax`, `Secure` (in production).
+- `access_token` — JWT, expires in **1 hour**.
+- `refresh_token` — Opaque token, hashed and stored in `sessions` along with `ip` and `user_agent`.
+
+- On `401` due to an expired `access_token`, clients call `POST /api/auth/refresh` to rotate tokens.
+
+### Route Macro Signature
+
+Authentication and authorization are controlled via two Elysia macro options:
+
+- **Public routes:** Omit both options.
+- **Authenticated-only routes (no specific permission):** Use `{ auth: true }`.
+- **Permission-gated routes:** Use `{ permission: '<resource>.<action>' }`. This **automatically enforces authentication (`401`)** before evaluating permissions (`403`)—do **not** combine it with `{ auth: true }`.
+- **Hardware endpoint (`/api/checkins/rfid`):** Validates a dedicated `x-api-key` header instead.
+
+```ts
+// Public
+app.get('/albums', handler);
+
+// Authenticated-only (no specific permission required)
+app.get('/users/me', handler, {
+	auth: true,
+});
+
+// Permission-gated (authentication is automatically implied)
+app.post('/assignments', handler, {
+	permission: 'assignments.create',
+	body: CreateAssignmentBody,
+});
+```
+
+### Permission Evaluation Order
+
+Given a requested `permission` of `<resource>.<action>`:
+
+1. **Authentication:** Verify active session/token. If missing or invalid → **`401 UNAUTHORIZED`**.
+2. **Super User Bypass:** If `user.role === 'admin'` → **ALLOW**.
+3. **Exact User Override:** Check `user_permissions` for `scope = '<resource>.<action>'`.
+
+- `allowed === false` → **DENY (`403`)**
+- `allowed === true` → **ALLOW**
+
+4. **Wildcard User Override:** Check `user_permissions` for `scope = '<resource>.*'`.
+
+- `allowed === false` → **DENY (`403`)**
+- `allowed === true` → **ALLOW**
+
+5. **Default Role Level:** Check hardcoded default scopes attached to `user.role` (matching either `<resource>.<action>` or `<resource>.*`).
+
+- Match → **ALLOW**
+- No match → **DENY (`403`)**
+
+---
+
+## 3. Endpoints
+
+### Auth & Sessions (`/api/auth`)
+
+| Method   | Endpoint                    | Access                 | Description                                             |
+| -------- | --------------------------- | ---------------------- | ------------------------------------------------------- |
+| `POST`   | `/api/auth/login`           | Public                 | Login with email/username + password                    |
+| `GET`    | `/api/auth/google`          | Public                 | Redirect to Google OAuth consent screen                 |
+| `GET`    | `/api/auth/google/callback` | Public                 | Handle Google OAuth callback & persist Classroom tokens |
+| `POST`   | `/api/auth/refresh`         | Cookie `refresh_token` | Rotate access & refresh tokens via `sessions`           |
+| `POST`   | `/api/auth/logout`          | `{ auth: true }`       | Revoke current session & clear cookies                  |
+| `GET`    | `/api/auth/sessions`        | `{ auth: true }`       | List active sessions for the current user               |
+| `DELETE` | `/api/auth/sessions/:id`    | `{ auth: true }`       | Revoke a specific session                               |
+
+### Users & Profile (`/api/users`)
+
+| Method   | Endpoint                     | Access                                 | Description                                                                   |
+| -------- | ---------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| `GET`    | `/api/users/me`              | `{ auth: true }`                       | Get current user profile, equipped decorations, and effective permissions     |
+| `PATCH`  | `/api/users/me`              | `{ auth: true }`                       | Edit `avatarUrl`, `bio`, `username`, `profileColor` (`displayName` is locked) |
+| `GET`    | `/api/users/:username`       | `permission: 'users.view'`             | View public profile details                                                   |
+| `GET`    | `/api/users`                 | `permission: 'users.list'`             | List all users (admin/authorized staff)                                       |
+| `POST`   | `/api/users`                 | `permission: 'users.create'`           | Provision a new user                                                          |
+| `PATCH`  | `/api/users/:id`             | `permission: 'users.edit'`             | Update user data, role, `rfidUid`, or `isActive`                              |
+| `DELETE` | `/api/users/:id`             | `permission: 'users.delete'`           | Deactivate or delete a user                                                   |
+| `PUT`    | `/api/users/:id/permissions` | `permission: 'users.permissions.edit'` | Set `user_permissions` overrides (`scope`, `allowed: boolean`)                |
+
+### Check-ins & Holidays (`/api/checkins`, `/api/holidays`)
+
+| Method   | Endpoint                | Access                          | Description                                                                 |
+| -------- | ----------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's check-in status, mode (_Kehadiran_ / _Bangun Pagi_), and window |
+| `POST`   | `/api/checkins`         | `permission: 'checkins.create'` | Submit daily check-in via app button                                        |
+| `POST`   | `/api/checkins/rfid`    | `x-api-key` header              | Submit weekday check-in from ESP32 RFID (`rfidUid`)                         |
+| `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`   | View check-in history, streak, and remaining `streakFreezes`                |
+| `GET`    | `/api/holidays`         | `permission: 'holidays.view'`   | List configured holidays                                                    |
+| `POST`   | `/api/holidays`         | `permission: 'holidays.create'` | Manually add a holiday                                                      |
+| `POST`   | `/api/holidays/fetch`   | `permission: 'holidays.create'` | Fetch Indonesian national holidays from public API into DB                  |
+| `PATCH`  | `/api/holidays/:id`     | `permission: 'holidays.edit'`   | Update a holiday                                                            |
+| `DELETE` | `/api/holidays/:id`     | `permission: 'holidays.delete'` | Delete a holiday                                                            |
+
+### Daily Journals (`/api/journals`)
+
+| Method | Endpoint                       | Access                          | Description                                                              |
+| ------ | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------ |
+| `GET`  | `/api/journals/today`          | `permission: 'journals.view'`   | Fetch or initialize today's habit journal                                |
+| `GET`  | `/api/journals/:date`          | `permission: 'journals.view'`   | Fetch journal for a specific date (read-only after `03:00 WIB` next day) |
+| `PUT`  | `/api/journals/:date/worship`  | `permission: 'journals.submit'` | Update core & extra _ibadah sunnah_ entries                              |
+| `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Submit/update exercise module (references private storage `object_key`)  |
+| `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Submit/update study module (references private storage `object_key`)     |
+| `GET`  | `/api/journals/recap`          | `permission: 'journals.recap'`  | View journal recap across all students for a date range                  |
+| `GET`  | `/api/journals/recap/export`   | `permission: 'journals.recap'`  | Export journal recap (`?format=pdf                                       | xlsx`) |
+
+### Assignments (`/api/assignments`)
+
+| Method   | Endpoint                          | Access                             | Description                                                           |
+| -------- | --------------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| `GET`    | `/api/assignments`                | `permission: 'assignments.view'`   | List assignments; triggers one-way Classroom sync (5–10 min cooldown) |
+| `GET`    | `/api/assignments/:id`            | `permission: 'assignments.view'`   | Get assignment details                                                |
+| `POST`   | `/api/assignments`                | `permission: 'assignments.create'` | Create a new internal assignment                                      |
+| `PATCH`  | `/api/assignments/:id`            | `permission: 'assignments.edit'`   | Update an assignment                                                  |
+| `DELETE` | `/api/assignments/:id`            | `permission: 'assignments.delete'` | Delete an assignment                                                  |
+| `POST`   | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Mark assignment as done                                               |
+| `DELETE` | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Undo mark-as-done status                                              |
+| `POST`   | `/api/assignments/sync-classroom` | `permission: 'assignments.view'`   | Trigger manual Classroom sync (respects cooldown; `429` if too soon)  |
+
+### Announcements (`/api/announcements`)
+
+| Method   | Endpoint                               | Access                               | Description                                                      |
+| -------- | -------------------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| `GET`    | `/api/announcements`                   | `permission: 'announcements.view'`   | List announcements with user's todo & RSVP status                |
+| `GET`    | `/api/announcements/:id`               | `permission: 'announcements.view'`   | Get announcement details and _"Ikut"_ attendee list              |
+| `POST`   | `/api/announcements`                   | `permission: 'announcements.create'` | Create announcement & dispatch email + mobile push notifications |
+| `PATCH`  | `/api/announcements/:id`               | `permission: 'announcements.edit'`   | Update announcement                                              |
+| `DELETE` | `/api/announcements/:id`               | `permission: 'announcements.delete'` | Delete announcement                                              |
+| `PATCH`  | `/api/announcements/:id/todos/:todoId` | `permission: 'announcements.view'`   | Toggle personal checklist item                                   |
+| `POST`   | `/api/announcements/:id/rsvp`          | `permission: 'announcements.rsvp'`   | Toggle _"Ikut"_ attendance confirmation                          |
+
+### Class Treasury (`/api/treasury`)
+
+| Method   | Endpoint                         | Access                          | Description                                               |
+| -------- | -------------------------------- | ------------------------------- | --------------------------------------------------------- |
+| `GET`    | `/api/treasury/summary`          | `permission: 'treasury.view'`   | Get balance, total income, and total expenses             |
+| `GET`    | `/api/treasury/transactions`     | `permission: 'treasury.view'`   | List transparent transaction history                      |
+| `POST`   | `/api/treasury/transactions`     | `permission: 'treasury.create'` | Record new income or expense                              |
+| `PATCH`  | `/api/treasury/transactions/:id` | `permission: 'treasury.edit'`   | Edit a transaction                                        |
+| `DELETE` | `/api/treasury/transactions/:id` | `permission: 'treasury.delete'` | Delete a transaction                                      |
+| `GET`    | `/api/treasury/dues`             | `permission: 'treasury.view'`   | View weekly dues status                                   |
+| `POST`   | `/api/treasury/dues/:id/pay`     | `permission: 'treasury.manage'` | Mark student dues as paid, record transaction, & award XP |
+| `PATCH`  | `/api/treasury/settings`         | `permission: 'treasury.manage'` | Update weekly fee amount (`weeklyFee`)                    |
+| `GET`    | `/api/treasury/export`           | `permission: 'treasury.view'`   | Export treasury recap (`?format=pdf                       | xlsx`) |
+
+### Gamification, Leaderboards, & Events
+
+| Method   | Endpoint                                    | Access                            | Description                                             |
+| -------- | ------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
+| `GET`    | `/api/gamification/decorations`             | `permission: 'gamification.view'` | List catalog & user-owned decorations                   |
+| `PATCH`  | `/api/gamification/decorations/:slug/equip` | `permission: 'gamification.view'` | Equip/unequip decoration (`isEquipped`; max 1 per type) |
+| `GET`    | `/api/gamification/badges`                  | `permission: 'gamification.view'` | List badges & user awards                               |
+| `GET`    | `/api/gamification/achievements`            | `permission: 'gamification.view'` | List achievements & user progress                       |
+| `GET`    | `/api/gamification/quests`                  | `permission: 'gamification.view'` | List active daily/weekly adaptive quests                |
+| `GET`    | `/api/gamification/xp-logs`                 | `permission: 'gamification.view'` | List user XP audit history                              |
+| `GET`    | `/api/leaderboards`                         | `permission: 'leaderboards.view'` | Active monthly leaderboard (`?category=xp               | assignments | journal | streaks`) |
+| `GET`    | `/api/leaderboards/months`                  | `permission: 'leaderboards.view'` | List available archived months                          |
+| `GET`    | `/api/leaderboards/:month`                  | `permission: 'leaderboards.view'` | View archived monthly snapshot (`YYYY-MM`)              |
+| `GET`    | `/api/events`                               | `permission: 'events.view'`       | List active & upcoming multiplier events                |
+| `POST`   | `/api/events`                               | `permission: 'events.create'`     | Create a multiplier event                               |
+| `PATCH`  | `/api/events/:id`                           | `permission: 'events.edit'`       | Update an event                                         |
+| `DELETE` | `/api/events/:id`                           | `permission: 'events.delete'`     | Delete an event                                         |
+
+### Albums (`/api/albums`)
+
+| Method   | Endpoint                         | Access                        | Description                                    |
+| -------- | -------------------------------- | ----------------------------- | ---------------------------------------------- |
+| `GET`    | `/api/albums`                    | Public                        | List all class albums                          |
+| `GET`    | `/api/albums/:id`                | Public                        | Get album details and media items              |
+| `POST`   | `/api/albums`                    | `permission: 'albums.create'` | Create a new album                             |
+| `PATCH`  | `/api/albums/:id`                | `permission: 'albums.edit'`   | Edit album title, description, or cover        |
+| `DELETE` | `/api/albums/:id`                | `permission: 'albums.delete'` | Delete an album                                |
+| `POST`   | `/api/albums/:id/media`          | `permission: 'albums.upload'` | Attach uploaded public photo/video to an album |
+| `DELETE` | `/api/albums/:id/media/:mediaId` | `permission: 'albums.delete'` | Remove media from an album                     |
+
+### Schedules (`/api/schedules`)
+
+| Method | Endpoint                 | Access                                 | Description                                                |
+| ------ | ------------------------ | -------------------------------------- | ---------------------------------------------------------- |
+| `GET`  | `/api/schedules/slots`   | Public                                 | Get daily bell/time slot templates (`schedule_slots`)      |
+| `PUT`  | `/api/schedules/slots`   | `permission: 'schedules.lessons.edit'` | Replace/update daily bell/time slot templates              |
+| `GET`  | `/api/schedules/lessons` | Public                                 | Get weekly lesson schedule joined with `schedule_slots`    |
+| `PUT`  | `/api/schedules/lessons` | `permission: 'schedules.lessons.edit'` | Replace/update lesson mappings (`startPeriod`–`endPeriod`) |
+| `GET`  | `/api/schedules/duty`    | Public                                 | Get weekly duty roster (_Jadwal Piket_)                    |
+| `PUT`  | `/api/schedules/duty`    | `permission: 'schedules.duty.edit'`    | Replace/update duty roster                                 |
+
+### Activities (`/api/activities`)
+
+| Method | Endpoint                        | Access                            | Description                                                |
+| ------ | ------------------------------- | --------------------------------- | ---------------------------------------------------------- |
+| `GET`  | `/api/activities`               | `permission: 'activities.view'`   | List active and archived class activities                  |
+| `GET`  | `/api/activities/bazaar/orders` | `permission: 'activities.view'`   | View bazaar order records (archived/read-only)             |
+| `POST` | `/api/activities/bazaar/orders` | `permission: 'activities.create'` | Add a bazaar order (only when activity status is `active`) |
+
+### Notifications (`/api/notifications`)
+
+| Method   | Endpoint                    | Access                                 | Description                                     |
+| -------- | --------------------------- | -------------------------------------- | ----------------------------------------------- |
+| `POST`   | `/api/notifications/tokens` | `permission: 'notifications.register'` | Register Flutter push token (`android` / `ios`) |
+| `DELETE` | `/api/notifications/tokens` | `permission: 'notifications.register'` | Remove push token on logout                     |
+
+### Object Storage — RustFS (`/api/storage`)
+
+Two buckets are configured in **RustFS**:
+
+- **`public`** — Read-only public access (albums, avatars, banners, public attachments).
+- **`private`** — Restricted access (habit journal exercise/study proofs). The database stores only the **`object_key`**, never expiring presigned URLs.
+
+The backend generates object key prefixes based on `purpose` (e.g., `album`, `avatar`, `journal_proof`) so clients cannot overwrite arbitrary paths.
+
+| Method   | Endpoint                       | Access                                 | Description                                                                                                  |
+| -------- | ------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `POST`   | `/api/storage/public/presign`  | `permission: 'storage.public.upload'`  | Generate presigned `PUT` URL for the `public` bucket                                                         |
+| `POST`   | `/api/storage/private/presign` | `permission: 'storage.private.upload'` | Generate presigned `PUT` URL for the `private` bucket                                                        |
+| `GET`    | `/api/storage/private/:key`    | `permission: 'storage.private.read'`   | Verify ownership (or `journals.recap` / `admin`), then redirect to a short-lived presigned `GET` URL (5 min) |
+| `DELETE` | `/api/storage/:bucket/:key`    | `permission: 'storage.delete'`         | Delete object (enforces ownership for `private` files)                                                       |
+
+---
+
+## 4. Background Jobs / Cron (WIB `UTC+7`)
+
+| Schedule (WIB)               | Job                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `05:45` (Weekend/Holiday)    | Push notification check-in reminder (15 min before `06:00` late cutoff)                                                 |
+| `06:45` (Weekday)            | Push notification check-in reminder (15 min before `07:00` late cutoff)                                                 |
+| `21:00` (Daily)              | Push notification reminder if today's Habit Journal is still empty                                                      |
+| Evening before `reminder_at` | Push/email reminder for announcements with scheduled reminders                                                          |
+| `00:00` (1st of every month) | Archive `leaderboard_snapshots`, award monthly badges (including bottom-rank badge), and refill `streak_freezes` to `2` |

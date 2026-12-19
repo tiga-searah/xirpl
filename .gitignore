@@ -1,55 +1,138 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 node_modules
+.pnp
+.pnp.js
 
-# testing
-coverage
-*.lcov
-
-# output
-.next
-.turbo
-.drizzle
+# Output & Build
 out
 dist
-*.tgz
-__pycache__
-
-# production
 build
-dist
-.archives
+*.tgz
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+.svelte-kit
+.next/
 
-# misc
-.DS_Store
-*.pem
+# Testing & Coverage
+coverage
+*.lcov
+test-results
 
-# env files (can opt-in for committing if needed)
+# Logs & Debug
+logs
+*.log
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.trace
+
+# Environment Variables
 .env*
 !.env.example
+!.env.test
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-
-# caches
+# Caches & Lock/Archive Artifacts
 .eslintcache
 .cache
 *.tsbuildinfo
+package-lock.json
+*.zip
+*.tar.gz
+*.bun
+*.pem
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
 
-# IntelliJ based IDEs
-.idea
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+.atom/
+.history
+.svn/
+Icon?
 
-# Agents & AI tooling
-.agents
-.claude
-skills-lock.json
+# Agents
+.agents/skills/*
+
+# Mobile (Flutter / Dart)
+*.class
+*.pyc
+.build/
+.buildlog/
+.swiftpm/
+migrate_working_dir/
+**/doc/api/
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+app.*.symbols
+app.*.map.json
+.widget_preview/
+
+# Mobile (Android)
+apps/mobile/android/app/debug
+apps/mobile/android/app/profile
+apps/mobile/android/app/release
+apps/mobile/android/gradle-wrapper.jar
+apps/mobile/android/.gradle
+apps/mobile/android/captures/
+apps/mobile/android/gradlew
+apps/mobile/android/gradlew.bat
+apps/mobile/android/local.properties
+apps/mobile/android/GeneratedPluginRegistrant.java
+apps/mobile/android/.cxx/
+apps/mobile/android/key.properties
+**/*.keystore
+**/*.jks
+
+# Mobile (iOS)
+**/ios/Flutter/.last_build_id
+**/dgph
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pbxuser
+*.perspectivev3
+**/*sync/
+.sconsign.dblite
+.tags*
+**/.vagrant/
+**/DerivedData/
+**/Pods/
+**/.symlinks/
+apps/mobile/ios/profile
+xcuserdata
+**/.generated/
+apps/mobile/ios/Flutter/App.framework
+apps/mobile/ios/Flutter/Flutter.framework
+apps/mobile/ios/Flutter/Flutter.podspec
+apps/mobile/ios/Flutter/Generated.xcconfig
+apps/mobile/ios/Flutter/ephemeral/
+apps/mobile/ios/Flutter/app.flx
+apps/mobile/ios/Flutter/app.zip
+apps/mobile/ios/Flutter/flutter_assets/
+apps/mobile/ios/Flutter/flutter_export_environment.sh
+apps/mobile/ios/ServiceDefinitions.json
+apps/mobile/ios/Runner/GeneratedPluginRegistrant.*
+!default.mode1v3
+!default.mode2v3
+!default.pbxuser
+!default.perspectivev3
+
+# IoT / Hardware Service (PlatformIO)
+services/checkins/.pio
+services/checkins/.vscode/.browse.c_cpp.db*
+services/checkins/.vscode/c_cpp_properties.json
+services/checkins/.vscode/launch.json
+services/checkins/.vscode/ipch
+services/checkins/include/secrets.h

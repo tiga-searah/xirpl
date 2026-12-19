@@ -1,0 +1,13 @@
+{
+  "name": "@xirpl/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "flutter run",
+    "build": "flutter build apk",
+    "typecheck": "flutter analyze",
+    "lint": "dart analyze",
+    "format": "dart format .",
+    "test": "flutter test"
+  }
+}

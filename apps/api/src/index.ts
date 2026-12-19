@@ -1,15 +1,12 @@
-import app from './app';
-import { startCheckinReminders } from './modules/notifications/reminders';
+import { Elysia } from 'elysia';
 
-const stopReminders = startCheckinReminders();
+const port = Number(process.env.PORT) || 3000;
+const hostname = process.env.HOST || '127.0.0.1';
 
-app
-  .onStop(stopReminders)
-  .listen(process.env.PORT ?? 3601, (server) =>
-    console.log(`API is now running on ${server.url.href}`),
-  );
+const app = new Elysia().get('/', () => 'OK').listen({ port, hostname });
 
-process.on('uncaughtException', (e) => console.error(e.message, e.stack));
-process.on('unhandledRejection', (e) =>
-  console.error('Unhandled rejection', e),
+console.log(
+	`API running at http://${app.server?.hostname}:${app.server?.port}`,
 );
+
+export type App = typeof app;

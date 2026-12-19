@@ -1,0 +1,286 @@
+# Core Features Specification (`core.md`)
+
+> All dates, deadlines, reset windows, and timestamps across the application MUST use **WIB (UTC+7)**.
+
+---
+
+## 1. Auth, Users, & Permissions
+
+### Roles
+
+There are 3 primary user roles:
+
+- `student` — Standard class member.
+- `teacher` — Subject or homeroom teacher.
+- `admin` — Super user with unrestricted access and management privileges across all features.
+
+### Authentication
+
+- **Login only** (no public self-registration). Users are provisioned by `admin` via the User Management page.
+- **Primary method:** Google OAuth (also used later for per-user Google Classroom syncing).
+- **Fallback method:** Email or username + password.
+- **Session management:** JWT stored in cookies containing:
+  - `access_token` (expires in **1 hour**, silently refreshed while the app is active).
+  - `refresh_token`.
+
+### Authorization (RBAC + Permission Scopes)
+
+- Each user has a base role plus optional fine-grained permission strings following a `<resource>.<action>` convention.
+- Each CRUD action has its own distinct permission scope (e.g., `assignments.view`, `assignments.create`, `assignments.edit`, `assignments.delete`).
+  - Example: a user with `assignments.create` can **only** create assignments; editing requires `assignments.edit`, and deleting requires `assignments.delete`.
+  - A wildcard scope (e.g., `assignments.*`) grants **all** actions for that resource.
+- Available permissions are **hardcoded** in the codebase to stay aligned with implemented features.
+- Default permissions are automatically attached to each role (e.g., `albums.view` at `student` level, `users.create` at `admin` level).
+- Admins bypass scope checks as super users.
+
+---
+
+## 2. Check-ins & Streaks
+
+### Dynamic Mode by Day Type
+
+The check-in feature adapts its label and schedule based on whether the current date is a weekday or a weekend/holiday:
+
+| Day Type              | Display Label | Opens At  | On-Time Window    | Late After    | Input Method                      |
+| --------------------- | ------------- | --------- | ----------------- | ------------- | --------------------------------- |
+| **Weekday**           | _Kehadiran_   | 06:00 WIB | 06:00 – 07:00 WIB | `> 07:00` WIB | App button _(future: ESP32 RFID)_ |
+| **Weekend / Holiday** | _Bangun Pagi_ | 00:00 WIB | 00:00 – 06:00 WIB | `> 06:00` WIB | App button                        |
+
+_Note: Checking in at exactly `07:00` (weekday) or `06:00` (weekend/holiday) counts as on time._
+
+### Holiday Management
+
+- Maintain a `holidays` table managed by `admin`.
+- Provide a **"Fetch Holiday"** action in the admin panel that fetches Indonesian national holidays from a public API and populates the table.
+- Admins can manually add, edit, or remove dates (e.g., school-specific holidays, _class meeting_).
+
+### Streaks & Streak Freeze
+
+- Daily streak increments on on-time check-in and resets if missed or late.
+- **Streak Freeze (Duolingo-style):** Users receive **2 Streak Freezes** per month via **monthly auto-refill**, and can earn extra freezes as **quest rewards** (cannot be purchased with XP).
+  - If a day is missed, 1 freeze is automatically consumed to protect the streak.
+  - If no freezes remain (or 2 consecutive days are missed without freezes), the streak resets to `0`.
+
+### Notifications
+
+- Mobile push notification **15 minutes before the late cutoff** (06:45 WIB on weekdays, 05:45 WIB on weekends/holidays) if the user has not checked in yet.
+
+---
+
+## 3. Daily Journals
+
+Two daily journal types are planned:
+
+1. **Habit Journal (_Jurnal Kebiasaan_)** — Active year-round.
+2. **Ramadan Journal (_Jurnal Ramadan_)** — Active only during Ramadan. _(Pending specification.)_
+
+### Habit Journal Rules
+
+- **Daily target milestone:** **100 points** (students may exceed 100 via bonus actions).
+- **Edit lock:** Yesterday's journal becomes **read-only at 03:00 WIB** the following morning (grace window for late sleepers).
+- **Reminder:** Mobile push notification around **21:00 WIB** if the day's journal is still empty.
+- **Recap & Export:** `teacher` and `admin` can view summaries across date ranges for all students and export recaps to **PDF** or **XLSX**.
+
+### Module 1: Attendance / Early Wake-Up (_Kehadiran / Bangun Pagi_)
+
+- Automatically pulled from the Check-in module.
+- **Max points:** `30` (on time).
+- **Late penalty:** `-1` point per started hour late, floored at `0` (`Math.max(0, 30 - hoursLate)`).
+  - Example (weekday): `07:01` → `29` pts, `08:10` → `28` pts.
+
+### Module 2: Voluntary Worship (_Ibadah Sunnah_)
+
+- **Ideal points:** `20`
+- **Core checklist:**
+  - _Salat Tahajud_: `+7`
+  - _Salat Dhuha_: `+5`
+  - _Salat Qobliyah Subuh_: `+4`
+  - _Salat Ba'diah Isya_: `+4`
+- **Bonus:** Students may log additional _ibadah sunnah_ entries (`+2` each).
+
+### Module 3: Exercise (_Olahraga_)
+
+- **Ideal points:** `25` | **Skipped points:** `3`
+- **Fields & Scoring:**
+  - Performed (`yes`/`no` checkbox): `yes` (`+3`) / `no` (`+1`).
+  - If `no`: show required textarea _Reason_ (`+2`).
+  - If `yes`:
+    - **Exercise Type** (categorized Strava-like dropdown grouped by intensity):
+      - `[Ringan]` (e.g., Walking, Stretching, Yoga): `+5`
+      - `[Sedang]` (e.g., Jogging, Cycling, Badminton, Aerobics): `+7`
+      - `[Berat]` (e.g., Futsal, Basketball, Swimming, HIIT, Gym): `+9`
+    - **Duration:**
+      - `< 10 min`: `+2`
+      - `10–19 min`: `+5`
+      - `20–39 min`: `+7`
+      - `40–59 min`: `+9`
+      - `≥ 60 min`: `+12`
+    - **Proof** (photo or video upload to RustFS): `+12`
+
+### Module 4: Study (_Belajar_)
+
+- **Ideal points:** `25` | **Skipped points:** `3`
+- **Fields & Scoring:**
+  - Performed (`yes`/`no` checkbox): `yes` (`+3`) / `no` (`+1`).
+  - If `no`: show required textarea _Reason_ (`+2`).
+  - If `yes`:
+    - **Topic** (text input): `+4`
+    - **Media / Resource** (rich input): `+2`
+    - **Duration:**
+      - `< 5 min`: `+1`
+      - `5–29 min`: `+2`
+      - `30–59 min`: `+4`
+      - `60–89 min`: `+6`
+      - `≥ 90 min`: `+8`
+    - **Start Proof** (photo or video): `+7`
+    - **Finish Proof** (photo or video): `+7`
+
+---
+
+## 4. Assignments
+
+- Similar to Google Classroom _Classwork_.
+- Contains: `title`, `description`, `deadline`, and `attachments`.
+- **Permissions:**
+  - `student` (default): View assignments and mark as done.
+  - `teacher` & users with `assignments.*` / `assignments.create`: Create, edit, and delete assignments.
+- **Google Classroom Sync (One-Way):**
+  - Syncs **Classroom → App** using each user's Google OAuth token (no teacher/admin Classroom API access required).
+  - Triggered automatically when the user opens the Assignments page, protected by a **5–10 minute cooldown cache** (`lastSyncedAt`) per user.
+  - Assignments that require file submission in Classroom show a redirect link to Google Classroom instead of direct upload.
+
+---
+
+## 5. Announcements
+
+- **Permissions:** `teacher` and users with the appropriate scope (`announcements.create`, `announcements.edit`, `announcements.delete`, or `announcements.*`) can manage announcements.
+- **Delivery:** Publishing a new announcement triggers both **mobile push notifications** and **email** to all students.
+- **Scheduled Reminders:** Announcements can include an optional reminder date (e.g., _"items to bring next week"_), sending a reminder notification the evening before the event.
+- **Interactive To-Do List:** Announcements can optionally include a checklist so students can personally track required items.
+- **Event RSVP (_"Ikut"_):** Announcements can optionally enable an **RSVP / "Ikut"** toggle so students can confirm attendance for optional/out-of-school class activities (e.g., _"Ngopi pagi di Pantai"_), with a visible attendee list/count.
+
+---
+
+## 6. Class Treasury (_Kas Kelas_)
+
+- Transparent ledger: all students can **view** income, expenses, and payment history.
+- Users with treasury permissions (e.g., `treasury.manage`) can record income, spending history, and update weekly dues.
+- **Default weekly fee:** `Rp5,000` (configurable by `admin` or authorized users).
+- **Recap & Export:** Filter by date range and export to **PDF** or **XLSX**.
+
+---
+
+## 7. Profile & Gamification
+
+### Profile (Discord-inspired)
+
+- Editable fields: `avatar`, `bio`, `username`, `profile_color`, `profile_decoration` (avatar frames, banners, accent colors, custom titles).
+- **Locked field:** `display_name` (stores the user's real name and cannot be edited by the user).
+- Decorations are unlocked via Achievements or level milestones.
+
+### Experience Points (XP)
+
+| Action                      | XP Reward                                           |
+| --------------------------- | --------------------------------------------------- |
+| On-time Check-in            | `+15 XP`                                            |
+| Late Check-in               | `+5 XP`                                             |
+| Habit Journal submission    | `+1 XP` per `2` journal points (`100 pts = +50 XP`) |
+| Complete Assignment         | `+25 XP` (bonus `+10 XP` if completed ≥ 24h early)  |
+| Pay weekly treasury on time | `+15 XP`                                            |
+| Daily Quest completed       | `+30 XP`                                            |
+| Weekly Quest completed      | `+100 XP`                                           |
+| Achievement unlocked        | `+50` to `+250 XP` (by rarity/tier)                 |
+
+### Badges (Cosmetic & Fun Status)
+
+Purely cosmetic identifiers displayed on the profile for unique moments, habits, or rankings:
+
+- **Deadlines:** _Detik-detik Terakhir_ (submit ≤ 1h before deadline), _Clutch Player_ (submit ≤ 5m before deadline), _Jalur Langit_ (check in at the final minute before late).
+- **Sleep & Habits:** _Burung Hantu_ (submit journal 01:00–02:59 WIB), _Kalong RPL_ (submit past midnight 5 days straight), _Early Bird_ (check in 06:00–06:10 WIB on 5 consecutive weekdays), _No Skip Day_ (no skip reasons for 1 week), _Pemalas_ (empty journal for 1 full month), _Atlet Rebahan_ (select "No Exercise" 7 days straight).
+- **Social & Treasury:** _Wong Jago_ (reach Top 1 XP Leaderboard), _Sultan Kelas_ (pre-pay treasury for 1 semester), _Bendahara Paling Sabar_ (log 20 treasury entries), _Anti Ketinggalan_ (complete 5 announcement checklists before H-0).
+- **Misc:** _Pejuang Bazar_ (recorded in Bazaar Orders), _Collector_ (unlock 10 badges).
+
+### Achievements (Cumulative & Rewarded)
+
+Tiered milestones (Bronze / Silver / Gold) rewarding **XP and profile decorations**:
+
+- **Check-ins & Streaks:** _Penjaga Pagi_ (10 / 30 / 100 on-time check-ins), _Unstoppable_ (7 / 14 / 30 / 60-day streak), _Comeback Kid_ (save streak with Streak Freeze 3 times).
+- **Habit Journal:** _Maraton Kebiasaan_ (500 / 1,500 / 3,000 total journal pts), _Hari Sempurna_ (hit ≥ 100 pts 5 / 15 / 30 times), _Ahli Ibadah_ (complete all 4 core sunnah prayers for 7 / 21 / 30 days), _Extra Mile_ (log 20 extra sunnah entries), _Atlet RPL_ (10 / 25 / 50 verified workouts), _Kutu Buku / Tukang Ngoding_ (10 / 25 / 50 total study hours).
+- **Assignments & Treasury:** _Penakluk Tugas_ (complete 10 / 25 / 50 assignments), _Proaktif_ (submit ≥ 24h early 5 / 15 times), _Warga Taat Kas_ (pay treasury on time 4 / 12 / 24 weeks straight).
+- **Quests & Profile:** _Pemburu Misi_ (complete 10 / 30 / 75 quests), _Rasa Punya Identitas_ (customize avatar, bio, color, and decoration).
+
+### Adaptive Quests (Daily & Weekly)
+
+Dynamically generated based on each student's real-time state, awarding XP and occasional cosmetics:
+
+- **Assignments & Announcements:** _Kejar Deadline_ (triggered when a task is due in ≤ 24h), _Cicil Lebih Awal_ (triggered when a new task is published: finish within 48h), _Anti Ketinggalan_ (complete an active announcement checklist before H-0).
+- **Journal & Check-in Behavior:** _Bangkit Lagi_ (if yesterday's journal was empty: finish all 4 modules today), _Balas Dendam Pagi_ (if yesterday's check-in was late: check in on time today), _Jangan Rebahan Terus_ (if no exercise in the last 3 days: exercise ≥ 15 min today), _Pemanasan Poin_ (if weekly journal average is below class average: hit 100 pts today), _Eksplorasi Sunnah_ (if core sunnahs are frequently maxed: add 1 extra sunnah today).
+- **Treasury & Events:** _Lunasi Kas_ (triggered Fri/Sat if weekly fee is unpaid), _Kejar Bonus Event_ (triggered when an Event multiplier is active: earn ≥ 100 journal pts).
+
+### Leaderboards
+
+Separated into 4 categories and **tracked per month** (a new board starts at `00:00 WIB` on the 1st of each month). Previous months are **archived and remain viewable by all students** rather than overwritten.
+
+Categories:
+
+1. By **Total XP**
+2. By **Assignment Completion Points**
+3. By **Habit Journal Points**
+4. By **Streaks**
+
+**Sorting & Tie-Breaker Order:**
+
+1. **Primary metric** (`DESC` — highest XP, points, or streak count first).
+2. **Timestamp / creation date** (`ASC` — earlier achievement/check-in timestamp wins).
+3. **`display_name`** (`ASC` — alphabetical A–Z).
+
+_Example (Streaks):_
+
+- Arya (`2` streaks, checked in at `06:50`) vs. Budi (`2` streaks, checked in at `06:30`) → **Budi**, then **Arya**.
+- Arya (`3` streaks, checked in at `06:40`) vs. Budi (`3` streaks, checked in at `06:40`) → **Arya**, then **Budi**.
+
+### Events
+
+- Admins can schedule time-bounded events with point multipliers (e.g., _November Special: `1.5x` Habit Journal points_).
+
+---
+
+## 8. Activities (_Kegiatan_)
+
+An extensible module for temporary or seasonal class events. Sub-features can be added as needed and locked to read-only once concluded.
+
+### Bazaar Orders (Archived / Read-Only)
+
+- Viewable by all students; editable only by users with the corresponding activity permission while active.
+- Fields: `buyer_name`, `seller_name`, `food_qty`, `food_variant`, `drink_qty`, `location`, and `notes`.
+
+---
+
+## 9. Albums
+
+A shared class gallery for storing photos and videos from class activities and memories.
+
+- **Permissions:**
+  - All users (`student`, `teacher`, `admin`) have `albums.view` by default to browse and view albums and their media.
+  - Managing albums and media uses granular permission scopes:
+    - `albums.create` — Create new albums.
+    - `albums.edit` — Edit album metadata (title, description, cover).
+    - `albums.delete` — Delete albums or remove media items.
+    - `albums.upload` — Upload photos or videos into an album.
+    - `albums.*` — Grants all album actions.
+  - Admins bypass scope checks as super users.
+- **Media & Storage:**
+  - Supports **photos and videos**, uploaded and stored in **RustFS**.
+  - Each album contains a `title`, optional `description`, optional `cover_image`, and a collection of media items with optional captions and upload metadata.
+
+---
+
+## 10. Schedules (_Jadwal Pelajaran & Jadwal Piket_)
+
+Publicly viewable class schedules (no authentication required to view).
+
+- **Class Schedule (_Jadwal Pelajaran_):** Weekly timetable of subjects, time slots, and teachers/rooms per day (`Monday`–`Friday` / `Saturday`).
+- **Duty Schedule (_Jadwal Piket_):** Daily list of students assigned to class cleaning/duty duties.
+- **Permissions:**
+  - **Viewing:** Public (no login required).
+  - **Editing:** Requires authentication and the matching permission scope (`schedules.edit`, or granular `schedules.lessons.edit` / `schedules.duty.edit`, or `schedules.*`). Admins bypass scope checks.

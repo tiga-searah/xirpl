@@ -4,6 +4,7 @@ import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
+import { isBonusMonth } from '@xirpl/shared';
 import { animatedImage } from '#lib/assets/images.ts';
 import api from '#lib/client/api.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -124,7 +125,9 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
           <p class="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed font-medium sm:text-base">
             Peringkat teman sekelas dari poin bulan terpilih: tiap modul yang
             selesai bernilai 25 poin per hari, jadi hari sempurna bernilai 100
-            poin
+            poin{isBonusMonth(fmtMonth(month))
+              ? ' November spesial: semua tanggal terbuka dan total poin dikali 1,5.'
+              : ''}
           </p>
         </div>
 

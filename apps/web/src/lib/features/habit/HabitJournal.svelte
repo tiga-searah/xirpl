@@ -1,8 +1,13 @@
 <script lang="ts">
 import ClockIcon from '@lucide/svelte/icons/clock';
 import LockIcon from '@lucide/svelte/icons/lock';
+import SparklesIcon from '@lucide/svelte/icons/sparkles';
 import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-import { getEditableJournalDates } from '@xirpl/shared';
+import {
+  getEditableJournalDates,
+  isBonusMonth,
+  isEditableJournalDate,
+} from '@xirpl/shared';
 import api, { API_URL } from '#lib/client/api.ts';
 import HabitScoreNotice from '#lib/components/shared/HabitScoreNotice.svelte';
 import {
@@ -60,6 +65,8 @@ let reduce = $state(false);
 const today = new Date();
 const todayStr = fmtDate(today);
 const defaultDate = (() => {
+  // Bonus month: open on today, and every past day of it stays fillable.
+  if (isBonusMonth(fmtDate(new Date()))) return fmtDate(new Date());
   const allowed = getEditableJournalDates(new Date());
   return allowed.length > 1 ? allowed[1]! : allowed[0]!;
 })();
@@ -72,12 +79,13 @@ const date = $derived(
   ),
 );
 const selected = $derived(parseDate(date) ?? today);
-const allowedDates = $derived.by(() => {
+const editable = $derived.by(() => {
   void holidaysVersion;
-  return getEditableJournalDates(now);
+  return isEditableJournalDate(date, now);
 });
-const editable = $derived(allowedDates.includes(date));
-const isGraceYesterday = $derived(editable && date !== todayStr);
+const isGraceYesterday = $derived(
+  editable && date !== todayStr && !isBonusMonth(date),
+);
 
 // Upload proof to S3 and return its filename; the server compresses.
 // XHR, not fetch: only XHR reports upload.onprogress for the percentage.
@@ -250,12 +258,11 @@ function setDate(d: Date) {
   });
 }
 
-const gate = $derived.by(() => {
-  void holidaysVersion;
-  return attendanceWindow(now);
-});
+const isToday = $derived(date === todayStr);
 const checkedAt = $derived(checkinAt(check));
-const waitingForOpen = $derived(editable && !checkedAt && gate === 'closed');
+const waitingForOpen = $derived(
+  isToday && editable && !checkedAt && attendanceWindow(now) === 'closed',
+);
 
 $effect(() => {
   if (!waitingForOpen) return;
@@ -318,6 +325,7 @@ async function pickPhoto(
 }
 
 // Check in today via the check-in endpoint, not through the journal.
+// Attendance measures that day only, so it never accepts a past date.
 async function checkIn() {
   const clicked = new Date();
   if (attendanceWindow(clicked) === 'closed') {
@@ -384,6 +392,14 @@ const visibleStreak = $derived.by(() => {
             >
               <TriangleAlertIcon class="mt-0.5 size-4 shrink-0" />
               {error}
+            </p>
+          {/if}
+
+          {#if isBonusMonth(date)}
+            <p class="mb-6 flex items-center gap-2 rounded-xl border border-violet-300/80 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-800 dark:border-violet-500/30 dark:bg-violet-950/40 dark:text-violet-200">
+              <SparklesIcon class="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+              Bulan spesial: semua tanggal November terbuka, dan total poin
+              bulan ini dihitung 1,5x.
             </p>
           {/if}
 

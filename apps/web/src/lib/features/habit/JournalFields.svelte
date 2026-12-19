@@ -20,6 +20,7 @@ import {
   attendanceWindow,
   type Check,
   checkinAt,
+  fmtDate,
   fmtTime,
   IBADAH,
   isLateCheck,
@@ -85,7 +86,9 @@ const formatBytes = (n: number) =>
 
 const copy = $derived(attendanceCopy(selected));
 const checkedAt = $derived(checkinAt(check));
-const gate = $derived(attendanceWindow(now));
+// Attendance is measured for the current day only, so it always follows the clock.
+const isToday = $derived(fmtDate(selected) === fmtDate(now));
+const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
 </script>
 
 {#snippet Tick(show: boolean)}
@@ -390,7 +393,7 @@ const gate = $derived(attendanceWindow(now));
     variant="special"
     size="lg"
     pointer
-    disabled={!editable || !!checkedAt || gate === 'closed' || busy}
+    disabled={!editable || !isToday || !!checkedAt || gate === 'closed' || busy}
     class="w-full border-(--brand-primary-deep) sm:w-auto sm:min-w-48"
     onclick={checkIn}
   >
@@ -398,6 +401,8 @@ const gate = $derived(attendanceWindow(now));
       <CheckIcon /> {copy.doneAction}
     {:else if !editable}
       Tidak tercatat
+    {:else if !isToday}
+      Hanya untuk hari ini
     {:else if gate === 'closed'}
       Absensi belum dibuka
     {:else}
@@ -405,7 +410,12 @@ const gate = $derived(attendanceWindow(now));
     {/if}
   </Button>
 
-  {#if !checkedAt && editable}
+  {#if !checkedAt && !isToday}
+    <p class="mt-2 text-xs text-muted-foreground">
+      {copy.title} hanya bisa dicatat pada hari itu sendiri.
+    </p>
+  {/if}
+  {#if !checkedAt && isToday && editable}
     <p class="mt-2 text-xs text-muted-foreground">
       {#if gate === 'closed'}
         Absensi dibuka pukul 06:00

@@ -1,6 +1,5 @@
 <script lang="ts">
 import CheckIcon from '@lucide/svelte/icons/check';
-import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 import ClockIcon from '@lucide/svelte/icons/clock';
 import MapPinIcon from '@lucide/svelte/icons/map-pin';
 import PencilIcon from '@lucide/svelte/icons/pencil';
@@ -9,18 +8,21 @@ import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 import SaveIcon from '@lucide/svelte/icons/save';
 import Trash2Icon from '@lucide/svelte/icons/trash-2';
 import UserIcon from '@lucide/svelte/icons/user';
+import { flip } from 'svelte/animate';
 import { cubicOut } from 'svelte/easing';
-import { fly, slide } from 'svelte/transition';
+import { fade, fly, slide } from 'svelte/transition';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { Input } from '#lib/components/ui/input/index.ts';
 import {
-  type Day,
-  type Lesson,
+  fridaySchedule,
+  mondaySchedule,
+  periodSpan,
   scheduleData,
+  timeSchedule,
 } from '#lib/constants/subject-schedule.ts';
+import type { Day, Lesson, TimeSlot } from '#lib/types/schedule.ts';
 import { cn } from '#lib/utils.ts';
 import ColorCirclePicker from './ColorCirclePicker.svelte';
-import Time24Input from './Time24Input.svelte';
 
 const COLOR_PRESETS = [
   {
@@ -101,14 +103,29 @@ const COLOR_PRESETS = [
 
 const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
-function cloneSchedule(source: readonly Day[]): Day[] {
+interface ManagedLesson extends Lesson {
+  uid: string;
+}
+
+interface ManagedDay {
+  name: string;
+  lessons: ManagedLesson[];
+}
+
+let uidCounter = 0;
+function nextUid() {
+  uidCounter += 1;
+  return `lesson-${uidCounter}`;
+}
+
+function cloneSchedule(source: readonly Day[]): ManagedDay[] {
   return source.map((d) => ({
     name: d.name,
-    lessons: d.lessons.map((l) => ({ ...l })),
+    lessons: d.lessons.map((l) => ({ ...l, uid: nextUid() })),
   }));
 }
 
-let days = $state<Day[]>(cloneSchedule(scheduleData));
+let days = $state<ManagedDay[]>(cloneSchedule(scheduleData));
 let selectedDayIndex = $state(0);
 let transitionDirection = $state(1);
 let tabButtons = $state<(HTMLButtonElement | undefined)[]>([]);
@@ -123,24 +140,91 @@ $effect(() => {
     ready: true,
   };
 });
+
+const DAY_PERIOD_BOUNDS: Record<string, { min: number; max: number }> = {
+  Senin: { min: 0, max: 10 },
+  Selasa: { min: 1, max: 11 },
+  Rabu: { min: 1, max: 11 },
+  Kamis: { min: 1, max: 11 },
+  Jumat: { min: 0, max: 7 },
+};
+
+function getPeriodBounds(dayName: string): { min: number; max: number } {
+  return DAY_PERIOD_BOUNDS[dayName] ?? { min: 1, max: 11 };
+}
+
+function getBellSlots(dayName: string): TimeSlot[] {
+  if (dayName === 'Senin') return mondaySchedule;
+  if (dayName === 'Jumat') return fridaySchedule;
+  return timeSchedule;
+}
+
+function findPeriodSlot(dayName: string, period: number): TimeSlot | undefined {
+  const prefix = `Jam ${period}`;
+  return getBellSlots(dayName).find(
+    (s) => s.period === prefix || s.period.startsWith(`${prefix}/`),
+  );
+}
+
+function formatPeriodLabel(start: number, end: number): string {
+  return start === end ? `Jam ${start}` : `Jam ${start}-${end}`;
+}
+
+function getPeriodTimeRange(
+  dayName: string,
+  start: number,
+  end: number,
+): { startTime: string; endTime: string } | null {
+  const startSlot = findPeriodSlot(dayName, start);
+  const endSlot = findPeriodSlot(dayName, end);
+  if (!startSlot || !endSlot) return null;
+  return { startTime: startSlot.start, endTime: endSlot.end };
+}
+
+function clampPeriod(value: number, bounds: { min: number; max: number }) {
+  return Math.min(bounds.max, Math.max(bounds.min, Math.trunc(value)));
+}
+
 let dirty = $state(false);
 let savedNotice = $state(false);
 
-// Form state: editingIndex === null means adding a new lesson when formOpen is true
+// Form state: editingUid === null means adding a new lesson when formOpen is true
 let formOpen = $state(false);
-let editingIndex = $state<number | null>(null);
+let editingUid = $state<string | null>(null);
 let formSubject = $state('');
 let formTeacher = $state('');
 let formRoom = $state('R 1');
-let formTime = $state('');
-let formStart = $state('07:00');
-let formEnd = $state('08:20');
+let formPeriodStart = $state<number>(1);
+let formPeriodEnd = $state<number>(1);
 let formHex = $state<string>(COLOR_PRESETS[0].hex);
 let formError = $state<string | null>(null);
 
 const currentDay = $derived(days[selectedDayIndex] ?? days[0]);
+const periodBounds = $derived(getPeriodBounds(currentDay.name));
+const formTimePreview = $derived.by(() => {
+  const s = Number(formPeriodStart);
+  const e = Number(formPeriodEnd);
+  if (
+    !Number.isInteger(s) ||
+    !Number.isInteger(e) ||
+    s < periodBounds.min ||
+    e > periodBounds.max ||
+    e < s
+  ) {
+    return null;
+  }
+  const range = getPeriodTimeRange(currentDay.name, s, e);
+  if (!range) return null;
+  return {
+    label: formatPeriodLabel(s, e),
+    ...range,
+  };
+});
 const totalLessons = $derived(
   days.reduce((sum, d) => sum + d.lessons.length, 0),
+);
+const maxLessonsPerDay = $derived(
+  Math.max(1, ...days.map((d) => d.lessons.length)),
 );
 
 function hexForLesson(lesson: Lesson): string {
@@ -151,6 +235,13 @@ function hexForLesson(lesson: Lesson): string {
   );
 }
 
+function dayTimeRange(day: ManagedDay): string {
+  const first = day.lessons[0];
+  const last = day.lessons[day.lessons.length - 1];
+  if (!first || !last) return 'Kosong';
+  return `${first.startTime}–${last.endTime}`;
+}
+
 function selectDay(index: number) {
   if (index === selectedDayIndex) return;
   transitionDirection = index > selectedDayIndex ? 1 : -1;
@@ -159,32 +250,35 @@ function selectDay(index: number) {
 }
 
 function openCreateForm() {
-  editingIndex = null;
+  if (formOpen && editingUid === null) {
+    closeForm();
+    return;
+  }
+  const bounds = getPeriodBounds(currentDay.name);
+  editingUid = null;
   formSubject = '';
   formTeacher = '';
   formRoom = 'R 1';
-  formTime = '';
-  formStart = '07:00';
-  formEnd = '08:20';
+  formPeriodStart = Math.max(bounds.min, 1);
+  formPeriodEnd = Math.max(bounds.min, 1);
   formHex = COLOR_PRESETS[0].hex;
   formError = null;
   formOpen = true;
 }
 
-function openEditForm(index: number) {
-  if (formOpen && editingIndex === index) {
+function openEditForm(lesson: ManagedLesson) {
+  if (formOpen && editingUid === lesson.uid) {
     closeForm();
     return;
   }
-  const lesson = currentDay.lessons[index];
-  if (!lesson) return;
-  editingIndex = index;
+  const bounds = getPeriodBounds(currentDay.name);
+  const [rawStart, rawEnd] = periodSpan(lesson.time);
+  editingUid = lesson.uid;
   formSubject = lesson.subject;
   formTeacher = lesson.teacher;
   formRoom = lesson.room ?? '';
-  formTime = lesson.time;
-  formStart = lesson.startTime;
-  formEnd = lesson.endTime;
+  formPeriodStart = clampPeriod(rawStart, bounds);
+  formPeriodEnd = clampPeriod(Math.max(rawStart, rawEnd), bounds);
   formHex = hexForLesson(lesson);
   formError = null;
   formOpen = true;
@@ -192,7 +286,7 @@ function openEditForm(index: number) {
 
 function closeForm() {
   formOpen = false;
-  editingIndex = null;
+  editingUid = null;
   formError = null;
 }
 
@@ -200,10 +294,34 @@ function submitLesson(e: SubmitEvent) {
   e.preventDefault();
   const subject = formSubject.trim();
   const teacher = formTeacher.trim();
-  const time = formTime.trim();
+  const start = Number(formPeriodStart);
+  const end = Number(formPeriodEnd);
 
-  if (!subject || !teacher || !time) {
-    formError = 'Mata pelajaran, guru pengampu, dan jam ke wajib diisi.';
+  if (!subject || !teacher) {
+    formError = 'Mata pelajaran dan guru pengampu wajib diisi.';
+    return;
+  }
+
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < periodBounds.min ||
+    end > periodBounds.max ||
+    start > periodBounds.max ||
+    end < periodBounds.min
+  ) {
+    formError = `Nomor jam untuk hari ${currentDay.name} harus di antara ${periodBounds.min} dan ${periodBounds.max}.`;
+    return;
+  }
+
+  if (end < start) {
+    formError = 'Jam selesai tidak boleh lebih kecil dari jam mulai.';
+    return;
+  }
+
+  const timeRange = getPeriodTimeRange(currentDay.name, start, end);
+  if (!timeRange) {
+    formError = `Rentang jam ${start}–${end} tidak ditemukan pada jadwal bel hari ${currentDay.name}.`;
     return;
   }
 
@@ -213,26 +331,31 @@ function submitLesson(e: SubmitEvent) {
   const preset = COLOR_PRESETS.find(
     (c) => c.hex.toLowerCase() === normalizedHex.toLowerCase(),
   );
-  const nextLesson: Lesson = {
+  const nextData: Lesson = {
     subject,
     teacher,
     room: formRoom.trim() || undefined,
-    time,
-    startTime: formStart.trim() || '07:00',
-    endTime: formEnd.trim() || '08:20',
+    time: formatPeriodLabel(start, end),
+    startTime: timeRange.startTime,
+    endTime: timeRange.endTime,
     color: preset ? preset.key : normalizedHex,
     bg: preset ? preset.bg : undefined,
   };
 
   days = days.map((d, i) => {
     if (i !== selectedDayIndex) return d;
-    const lessons = [...d.lessons];
-    if (editingIndex !== null && lessons[editingIndex]) {
-      lessons[editingIndex] = nextLesson;
-    } else {
-      lessons.push(nextLesson);
+    if (editingUid !== null) {
+      return {
+        ...d,
+        lessons: d.lessons.map((l) =>
+          l.uid === editingUid ? { ...nextData, uid: l.uid } : l,
+        ),
+      };
     }
-    return { ...d, lessons };
+    return {
+      ...d,
+      lessons: [...d.lessons, { ...nextData, uid: nextUid() }],
+    };
   });
 
   dirty = true;
@@ -240,15 +363,15 @@ function submitLesson(e: SubmitEvent) {
   closeForm();
 }
 
-function removeLesson(index: number) {
+function removeLesson(uid: string) {
   days = days.map((d, i) => {
     if (i !== selectedDayIndex) return d;
     return {
       ...d,
-      lessons: d.lessons.filter((_, idx) => idx !== index),
+      lessons: d.lessons.filter((l) => l.uid !== uid),
     };
   });
-  if (editingIndex === index) {
+  if (editingUid === uid) {
     closeForm();
   }
   dirty = true;
@@ -271,139 +394,174 @@ function handleReset() {
 {#snippet lessonForm()}
   <form onsubmit={submitLesson} class="space-y-4">
     {#if formError}
-      <p class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+      <p
+        role="alert"
+        class="rounded-lg border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
+      >
         {formError}
       </p>
     {/if}
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <label class="space-y-1.5 text-sm">
-        <span class="font-semibold text-foreground">Mata Pelajaran</span>
+        <span class="text-xs font-medium text-muted-foreground">Mata pelajaran</span>
         <Input
           bind:value={formSubject}
-          placeholder="Contoh: RPL-PWeb"
-          class="h-10 rounded-xl"
+          placeholder="RPL-PWeb"
+          class="h-10 rounded-lg border border-input shadow-none"
         />
       </label>
 
       <label class="space-y-1.5 text-sm">
-        <span class="font-semibold text-foreground">Guru Pengampu</span>
+        <span class="text-xs font-medium text-muted-foreground">Guru pengampu</span>
         <Input
           bind:value={formTeacher}
-          placeholder="Nama lengkap guru"
-          class="h-10 rounded-xl"
+          placeholder="Nama guru"
+          class="h-10 rounded-lg border border-input shadow-none"
         />
       </label>
 
       <label class="space-y-1.5 text-sm">
-        <span class="font-semibold text-foreground">Ruangan</span>
+        <span class="text-xs font-medium text-muted-foreground">Ruangan</span>
         <Input
           bind:value={formRoom}
-          placeholder="Contoh: Lab RPL"
-          class="h-10 rounded-xl"
+          placeholder="Lab RPL"
+          class="h-10 rounded-lg border border-input shadow-none"
         />
       </label>
 
-      <label class="space-y-1.5 text-sm">
-        <span class="font-semibold text-foreground">Jam Ke</span>
-        <Input
-          bind:value={formTime}
-          placeholder="Contoh: Jam 1-3"
-          class="h-10 rounded-xl"
-        />
-      </label>
-
-      <div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
-        <div class="space-y-1.5 text-sm">
-          <span class="block font-semibold text-foreground">Mulai (WIB)</span>
-          <Time24Input bind:value={formStart} label="Jam mulai" />
+      <div class="space-y-1.5 text-sm sm:col-span-2 xl:col-span-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-muted-foreground">
+            Jam ke ({currentDay.name}: {periodBounds.min}–{periodBounds.max})
+          </span>
+          {#if formTimePreview}
+            <span class="font-mono text-xs text-muted-foreground tabular-nums">
+              {formTimePreview.label} · {formTimePreview.startTime}–{formTimePreview.endTime} WIB
+            </span>
+          {/if}
         </div>
-        <div class="space-y-1.5 text-sm">
-          <span class="block font-semibold text-foreground">Selesai (WIB)</span>
-          <Time24Input bind:value={formEnd} label="Jam selesai" />
+        <div class="flex items-center gap-2">
+          <label class="flex flex-1 items-center gap-2">
+            <span class="sr-only">Jam mulai</span>
+            <Input
+              type="number"
+              inputmode="numeric"
+              min={periodBounds.min}
+              max={periodBounds.max}
+              step={1}
+              bind:value={formPeriodStart}
+              aria-label={`Jam mulai (${periodBounds.min}-${periodBounds.max})`}
+              class="h-10 rounded-lg border border-input font-mono tabular-nums shadow-none"
+            />
+          </label>
+          <span class="text-xs text-muted-foreground select-none">sampai</span>
+          <label class="flex flex-1 items-center gap-2">
+            <span class="sr-only">Jam selesai</span>
+            <Input
+              type="number"
+              inputmode="numeric"
+              min={periodBounds.min}
+              max={periodBounds.max}
+              step={1}
+              bind:value={formPeriodEnd}
+              aria-label={`Jam selesai (${periodBounds.min}-${periodBounds.max})`}
+              class="h-10 rounded-lg border border-input font-mono tabular-nums shadow-none"
+            />
+          </label>
         </div>
       </div>
 
-      <div class="space-y-1.5 text-sm sm:col-span-2 lg:col-span-1">
-        <span class="block font-semibold text-foreground">Warna Label</span>
+      <div class="space-y-1.5 text-sm sm:col-span-2 xl:col-span-1">
+        <span class="block text-xs font-medium text-muted-foreground">Warna penanda</span>
         <ColorCirclePicker bind:value={formHex} />
       </div>
     </div>
 
-    <div class="flex flex-col-reverse gap-2 pt-2 pb-1.5 pr-0.5 sm:flex-row sm:justify-end">
+    <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         pointer
-        class="h-10 w-full rounded-xl sm:w-auto"
+        class="h-9 w-full rounded-lg px-4 font-medium normal-case tracking-normal sm:w-auto"
         onclick={closeForm}
       >
         Batal
       </Button>
-      <Button type="submit" pointer class="h-10 w-full rounded-xl sm:w-auto">
-        {editingIndex !== null ? 'Perbarui Sesi' : 'Tambahkan Sesi'}
+      <Button
+        type="submit"
+        pointer
+        class="h-9 w-full rounded-lg px-4 font-medium normal-case tracking-normal sm:w-auto"
+      >
+        {editingUid !== null ? 'Perbarui sesi' : 'Tambahkan sesi'}
       </Button>
     </div>
   </form>
 {/snippet}
 
-<div class="bg-background min-h-screen transition-colors duration-300">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-    <header class="mb-6 space-y-4 border-b border-border/70 pb-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-white">
-            Jadwal Pelajaran
-          </h1>
-          <p class="mt-1 text-sm font-medium tabular-nums text-muted-foreground">
-            {days.length} hari aktif · {totalLessons} sesi mata pelajaran
-          </p>
-        </div>
-
-        <div class="flex w-full items-center gap-2.5 sm:w-auto">
-          <Button
-            variant="outline"
-            pointer
-            class="h-10 flex-1 rounded-xl sm:flex-initial"
-            onclick={handleReset}
-            disabled={!dirty}
-          >
-            <RotateCcwIcon class="size-4" />
-            Reset
-          </Button>
-          <Button
-            pointer
-            class="h-10 flex-1 rounded-xl sm:flex-initial"
-            onclick={handleSave}
-            disabled={!dirty}
-          >
-            <SaveIcon class="size-4" />
-            Simpan Perubahan
-          </Button>
-        </div>
+<div class="bg-background min-h-screen">
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <!-- Quiet header -->
+    <header class="stagger-item mb-8 flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between" style:--i={0}>
+      <div class="space-y-1">
+        <p class="text-xs font-medium text-muted-foreground">
+          Pengelolaan kelas · XI RPL
+        </p>
+        <h1 class="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          Kelola jadwal pelajaran
+        </h1>
+        <p class="text-sm text-muted-foreground tabular-nums">
+          {days.length} hari aktif · {totalLessons} sesi per minggu
+        </p>
       </div>
 
-      {#if savedNotice}
-        <div
-          role="status"
-          class="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+      <div class="flex w-full items-center gap-2 sm:w-auto">
+        <Button
+          variant="ghost"
+          pointer
+          class="h-9 flex-1 rounded-lg px-3.5 font-medium normal-case tracking-normal text-muted-foreground hover:text-foreground sm:flex-initial"
+          onclick={handleReset}
+          disabled={!dirty}
         >
-          <CheckIcon class="size-4 shrink-0" />
-          <span>Perubahan jadwal pelajaran berhasil disimpan.</span>
-        </div>
-      {/if}
+          <RotateCcwIcon class="size-4" />
+          Reset
+        </Button>
+        <Button
+          pointer
+          class="h-9 flex-1 rounded-lg px-4 font-medium normal-case tracking-normal sm:flex-initial"
+          onclick={handleSave}
+          disabled={!dirty}
+        >
+          <SaveIcon class="size-4" />
+          Simpan perubahan
+        </Button>
+      </div>
     </header>
 
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    {#if savedNotice}
+      <div
+        role="status"
+        transition:slide={{ duration: 200, easing: cubicOut }}
+        class="mb-6 flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
+      >
+        <CheckIcon class="size-4 shrink-0" />
+        <span>Perubahan jadwal pelajaran disimpan</span>
+      </div>
+    {/if}
+
+    <!-- Asymmetric workbench: day rail (desktop) / tab strip (mobile) + schedule sheet -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-8">
+      <!-- Mobile day tablist -->
       <div
         role="tablist"
         aria-label="Pilih hari"
-        class="relative flex w-full items-center gap-1 overflow-x-auto rounded-xl border-2 border-border bg-card p-1 sm:w-auto"
+        class="stagger-item relative flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 lg:hidden"
+        style:--i={1}
       >
         {#if indicator.ready}
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 w-px origin-left rounded-lg bg-primary shadow-xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            class="pointer-events-none absolute top-1 bottom-1 left-0 z-0 w-px origin-left rounded-lg bg-primary transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style:transform={`translateX(${indicator.left}px) scaleX(${indicator.width})`}
           ></span>
         {/if}
@@ -416,19 +574,17 @@ function handleReset() {
             aria-selected={active}
             onclick={() => selectDay(i)}
             class={cn(
-              'relative z-10 flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200',
+              'relative z-10 flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150',
               active
                 ? 'text-primary-foreground'
-                : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground',
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             <span>{d.name}</span>
             <span
               class={cn(
-                'rounded-md px-1.5 py-0.5 text-xs tabular-nums',
-                active
-                  ? 'bg-primary-foreground/20 text-primary-foreground'
-                  : 'bg-secondary text-muted-foreground',
+                'font-mono text-xs tabular-nums',
+                active ? 'text-primary-foreground/80' : 'text-muted-foreground',
               )}
             >
               {d.lessons.length}
@@ -437,144 +593,230 @@ function handleReset() {
         {/each}
       </div>
 
-      <Button
-        variant="outline"
-        pointer
-        class="h-10 w-full rounded-xl sm:w-auto"
-        onclick={openCreateForm}
-      >
-        <PlusIcon class="size-4" />
-        Tambah Mapel
-      </Button>
-    </div>
+      <!-- Desktop day navigation rail -->
+      <aside class="stagger-item hidden lg:block" style:--i={1}>
+        <p class="mb-2 px-3 text-xs font-medium text-muted-foreground">
+          Hari aktif
+        </p>
+        <nav aria-label="Pilih hari" class="space-y-1">
+          {#each days as d, i (d.name)}
+            {@const active = i === selectedDayIndex}
+            {@const loadPct = Math.round((d.lessons.length / maxLessonsPerDay) * 100)}
+            <button
+              type="button"
+              onclick={() => selectDay(i)}
+              aria-current={active ? 'page' : undefined}
+              class={cn(
+                'group flex w-full cursor-pointer flex-col gap-2 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150',
+                active
+                  ? 'border-border bg-card text-foreground shadow-xs'
+                  : 'border-transparent bg-transparent text-muted-foreground hover:bg-card/60 hover:text-foreground',
+              )}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium">{d.name}</span>
+                <span
+                  class={cn(
+                    'font-mono text-xs tabular-nums',
+                    active ? 'text-primary' : 'text-muted-foreground',
+                  )}
+                >
+                  {d.lessons.length} sesi
+                </span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    class={cn(
+                      'h-full rounded-full transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-left',
+                      active ? 'bg-primary' : 'bg-muted-foreground/30 group-hover:bg-muted-foreground/50',
+                    )}
+                    style:transform={`scaleX(${Math.max(0.06, loadPct / 100)})`}
+                  ></div>
+                </div>
+                <span class="font-mono text-[11px] tabular-nums text-muted-foreground">
+                  {dayTimeRange(d)}
+                </span>
+              </div>
+            </button>
+          {/each}
+        </nav>
+      </aside>
 
-    {#if formOpen && editingIndex === null}
-      <section
-        transition:slide={{ duration: 220, easing: cubicOut }}
-        class="mb-6 overflow-hidden border-b border-border/70 pb-6"
-      >
-        <div class="mb-4">
-          <h2 class="font-display text-lg font-semibold text-foreground">
-            Tambah Mata Pelajaran ({currentDay.name})
-          </h2>
-        </div>
+      <!-- Main schedule sheet -->
+      <main class="stagger-item min-w-0" style:--i={2}>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-medium text-foreground">
+              {currentDay.name}
+            </h2>
+            <p class="text-xs text-muted-foreground tabular-nums">
+              {currentDay.lessons.length} sesi · Jam {periodBounds.min}–{periodBounds.max} · {dayTimeRange(currentDay)} WIB
+            </p>
+          </div>
 
-        {@render lessonForm()}
-      </section>
-    {/if}
-
-    <div class="grid overflow-hidden">
-      {#key selectedDayIndex}
-        <section
-          class="[grid-area:1/1]"
-          in:fly={{ x: transitionDirection * 40, duration: 240, easing: cubicOut }}
-          out:fly={{ x: transitionDirection * -40, duration: 200, easing: cubicOut }}
-        >
-          <div class="flex items-center justify-between border-b border-border/70 pb-3">
-        <div>
-          <h2 class="font-display text-base font-semibold text-foreground">
-            Hari {currentDay.name}
-          </h2>
-          <p class="text-xs tabular-nums text-muted-foreground">
-            {currentDay.lessons.length} sesi · WIB
-          </p>
-        </div>
-      </div>
-
-      {#if !currentDay.lessons.length}
-        <div class="flex flex-col items-center gap-3 px-4 py-12 text-center">
-          <p class="text-sm text-muted-foreground">
-            Belum ada jadwal pelajaran di hari {currentDay.name}
-          </p>
           <Button
-            variant="outline"
+            variant={formOpen && editingUid === null ? 'secondary' : 'outline'}
             pointer
-            class="h-10 rounded-xl"
+            class="h-9 rounded-lg border px-3.5 font-medium normal-case tracking-normal shadow-none"
             onclick={openCreateForm}
           >
             <PlusIcon class="size-4" />
-            Tambah Mapel
+            Tambah mapel
           </Button>
         </div>
-      {:else}
-        <ul class="divide-y divide-border/60">
-          {#each currentDay.lessons as lesson, idx (`${lesson.time}-${lesson.subject}-${idx}`)}
-            {@const isEditingRow = formOpen && editingIndex === idx}
-            <li class="py-4 transition-colors hover:bg-muted/20">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex min-w-0 items-start gap-3.5">
-                  <span
-                    class="mt-1.5 size-3 shrink-0 rounded-full"
-                    style:background-color={hexForLesson(lesson)}
-                    aria-hidden="true"
-                  ></span>
-                  <div class="min-w-0 space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-display text-base font-semibold text-foreground">
-                        {lesson.subject}
-                      </span>
-                      <span class="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary-foreground">
-                        {lesson.time}
-                      </span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span class="inline-flex items-center gap-1.5">
-                        <UserIcon class="size-3.5" />
-                        {lesson.teacher}
-                      </span>
-                      <span class="inline-flex items-center gap-1.5 tabular-nums">
-                        <ClockIcon class="size-3.5" />
-                        {lesson.startTime} - {lesson.endTime} WIB
-                      </span>
-                      {#if lesson.room}
-                        <span class="inline-flex items-center gap-1.5">
-                          <MapPinIcon class="size-3.5" />
-                          {lesson.room}
-                        </span>
-                      {/if}
-                    </div>
-                  </div>
-                </div>
 
-                <div class="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
-                  <Button
-                    variant={isEditingRow ? 'secondary' : 'outline'}
-                    size="icon"
-                    pointer
-                    aria-label={`Edit ${lesson.subject}`}
-                    aria-expanded={isEditingRow}
-                    class="size-9 rounded-xl"
-                    onclick={() => openEditForm(idx)}
-                  >
-                    <PencilIcon class="size-4" />
-                  </Button>
+        {#if formOpen && editingUid === null}
+          <section
+            transition:slide={{ duration: 240, easing: cubicOut }}
+            class="mb-4 overflow-hidden rounded-2xl border border-border bg-card p-5"
+          >
+            <div class="mb-4">
+              <h3 class="text-sm font-medium text-foreground">
+                Sesi baru · {currentDay.name}
+              </h3>
+            </div>
+            {@render lessonForm()}
+          </section>
+        {/if}
+
+        <div class="grid overflow-hidden rounded-2xl border border-border bg-card">
+          {#key selectedDayIndex}
+            <section
+              class="[grid-area:1/1]"
+              in:fly={{ x: transitionDirection * 24, duration: 260, easing: cubicOut }}
+              out:fade={{ duration: 140 }}
+            >
+              {#if !currentDay.lessons.length}
+                <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
+                  <p class="text-sm text-muted-foreground">
+                    Belum ada jadwal pelajaran pada hari {currentDay.name}
+                  </p>
                   <Button
                     variant="outline"
-                    size="icon"
                     pointer
-                    aria-label={`Hapus ${lesson.subject}`}
-                    class="size-9 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onclick={() => removeLesson(idx)}
+                    class="h-9 rounded-lg border px-4 font-medium normal-case tracking-normal shadow-none"
+                    onclick={openCreateForm}
                   >
-                    <Trash2Icon class="size-4" />
+                    <PlusIcon class="size-4" />
+                    Tambah mapel
                   </Button>
                 </div>
-              </div>
+              {:else}
+                <ul class="divide-y divide-border/70">
+                  {#each currentDay.lessons as lesson, idx (lesson.uid)}
+                    {@const isEditingRow = formOpen && editingUid === lesson.uid}
+                    <li
+                      animate:flip={{ duration: 280, easing: cubicOut }}
+                      class="row-enter transition-colors duration-150 hover:bg-muted/30"
+                      style:--i={Math.min(idx, 6)}
+                    >
+                      <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+                        <!-- Fixed time column -->
+                        <div class="flex shrink-0 items-center gap-3 sm:w-28 sm:flex-col sm:items-start sm:gap-0.5">
+                          <span class="font-mono text-xs font-medium text-foreground tabular-nums">
+                            {lesson.startTime}–{lesson.endTime}
+                          </span>
+                          <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {lesson.time}
+                          </span>
+                        </div>
 
-              {#if isEditingRow}
-                <div
-                  transition:slide={{ duration: 220, easing: cubicOut }}
-                  class="mt-4 border-t border-border/60 pt-4 sm:pl-6"
-                >
-                  {@render lessonForm()}
-                </div>
+                        <!-- Lesson accent bar + content -->
+                        <div class="flex min-w-0 flex-1 items-start gap-3">
+                          <span
+                            class="mt-0.5 h-10 w-1 shrink-0 rounded-full"
+                            style:background-color={hexForLesson(lesson)}
+                            aria-hidden="true"
+                          ></span>
+                          <div class="min-w-0 flex-1 space-y-1">
+                            <p class="truncate text-sm font-medium text-foreground sm:text-[15px]">
+                              {lesson.subject}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                              <span class="inline-flex items-center gap-1.5">
+                                <UserIcon class="size-3.5 shrink-0" />
+                                {lesson.teacher}
+                              </span>
+                              {#if lesson.room}
+                                <span class="inline-flex items-center gap-1.5">
+                                  <MapPinIcon class="size-3.5 shrink-0" />
+                                  {lesson.room}
+                                </span>
+                              {/if}
+                              <span class="inline-flex items-center gap-1.5 sm:hidden tabular-nums">
+                                <ClockIcon class="size-3.5 shrink-0" />
+                                {lesson.startTime}–{lesson.endTime} WIB
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Quiet actions -->
+                        <div class="flex shrink-0 items-center gap-1 self-end sm:self-center">
+                          <Button
+                            variant={isEditingRow ? 'secondary' : 'ghost'}
+                            size="icon"
+                            pointer
+                            aria-label={`Edit ${lesson.subject}`}
+                            aria-expanded={isEditingRow}
+                            class="size-8 rounded-lg text-muted-foreground hover:text-foreground"
+                            onclick={() => openEditForm(lesson)}
+                          >
+                            <PencilIcon class="size-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            pointer
+                            aria-label={`Hapus ${lesson.subject}`}
+                            class="size-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                            onclick={() => removeLesson(lesson.uid)}
+                          >
+                            <Trash2Icon class="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {#if isEditingRow}
+                        <div
+                          transition:slide={{ duration: 220, easing: cubicOut }}
+                          class="border-t border-border/70 bg-muted/20 px-4 py-4 sm:px-5"
+                        >
+                          {@render lessonForm()}
+                        </div>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
               {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-        </section>
-      {/key}
+            </section>
+          {/key}
+        </div>
+      </main>
     </div>
   </div>
 </div>
+
+<style>
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  animation: fade-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.row-enter {
+  animation: fade-rise 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+</style>

@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { AnySchema, UnwrapSchema } from 'elysia';
 import { TZ_OFFSET } from './constants';
 
@@ -11,7 +10,9 @@ export const Token = {
    * @returns
    */
   generate() {
-    return crypto.randomBytes(64).toString('base64url');
+    const bytes = new Uint8Array(64);
+    crypto.getRandomValues(bytes);
+    return Buffer.from(bytes).toString('base64url');
   },
   /**
    * Hash a token using HMAC SHA256.
@@ -19,8 +20,7 @@ export const Token = {
    * @returns
    */
   hash(token: string) {
-    return crypto
-      .createHmac('sha256', process.env.HASH_SECRET!)
+    return new Bun.CryptoHasher('sha256', process.env.HASH_SECRET!)
       .update(token)
       .digest('hex');
   },

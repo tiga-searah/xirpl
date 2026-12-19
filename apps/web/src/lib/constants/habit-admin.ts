@@ -1,31 +1,26 @@
 import type { CheckinsModel } from '@be/modules/checkins/model';
 import type { JournalModel } from '@be/modules/journal/model';
-import type { UserModel } from '@be/modules/user/model';
-
-type Student = UserModel['Student'];
-
 import api, { API_URL, authFetch } from '#lib/client/api.ts';
+import type {
+  AdminRole,
+  Check,
+  ClassSummary,
+  Journal,
+  Member,
+  MemberDay,
+  MemberDetail,
+  MemberRow,
+  ModuleKey,
+  SidebarAdminRole,
+} from '#lib/types/habit.ts';
 import {
-  type Check,
   dailySeries,
   EMPTY_MODULE_AVERAGES,
   fmtMonth,
-  type Journal,
   levelsByDay,
-  type ModuleKey,
   moduleStats,
   totalScore,
 } from './habit-data.ts';
-
-export type Member = Student;
-export type AdminRole = Extract<
-  Member['role'],
-  'developer' | 'teacher' | 'homeroom_teacher'
->;
-export type SidebarAdminRole = Extract<
-  Member['role'],
-  'developer' | 'teacher' | 'homeroom_teacher' | 'leader' | 'vice_leader'
->;
 
 /** Same as `ADMIN_ROLES` on the server; decides dashboard menu access. */
 export const ADMIN_ROLES = [
@@ -138,7 +133,7 @@ export function downloadRecapXlsx(month: Date) {
 }
 
 /** Class recap: summary cards, daily trend, score distribution. */
-export async function fetchClassSummary(month: Date) {
+export async function fetchClassSummary(month: Date): Promise<ClassSummary> {
   const { data } = await api.journals.stats.get({
     query: { month: fmtMonth(month) },
   });
@@ -162,20 +157,6 @@ export async function fetchClassSummary(month: Date) {
     })),
   };
 }
-
-export type ClassSummary = Awaited<ReturnType<typeof fetchClassSummary>>;
-
-export type MemberRow = {
-  member: Member;
-  score: number;
-  totalScore: number;
-  modules: Record<ModuleKey, number>;
-  moduleTotals?: Record<ModuleKey, number>;
-  elapsedDays?: number;
-  late: number;
-  absent: number;
-  present: number;
-};
 
 /**
  * One row per member. Two endpoints at once: module scores from the journal, late
@@ -223,7 +204,10 @@ export async function fetchMemberRows(
 }
 
 /** One member's detail page: monthly recap, check-in recap, and streak. */
-export async function fetchMemberDetail(id: string, month: Date) {
+export async function fetchMemberDetail(
+  id: string,
+  month: Date,
+): Promise<MemberDetail> {
   const query = { month: fmtMonth(month) };
   const [journal, checkin, streak] = await Promise.all([
     api.users({ id }).journals.recap.get({ query }),
@@ -254,10 +238,11 @@ export async function fetchMemberDetail(id: string, month: Date) {
   };
 }
 
-export type MemberDetail = Awaited<ReturnType<typeof fetchMemberDetail>>;
-
 /** One member's record on one date, for the day-detail card. */
-export async function fetchMemberDay(id: string, date: string) {
+export async function fetchMemberDay(
+  id: string,
+  date: string,
+): Promise<MemberDay> {
   const [journal, checkin] = await Promise.all([
     api.users({ id }).journals({ date }).get(),
     api.users({ id }).checkins({ date }).get(),
@@ -268,5 +253,3 @@ export async function fetchMemberDay(id: string, date: string) {
     check: (checkin.data?.data ?? null) as Check | null,
   };
 }
-
-export type MemberDay = Awaited<ReturnType<typeof fetchMemberDay>>;

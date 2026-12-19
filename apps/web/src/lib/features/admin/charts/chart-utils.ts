@@ -1,5 +1,6 @@
 import { MODULE_HEX } from '#lib/constants/habit-admin.ts';
-import { MODULES, type ModuleKey } from '#lib/constants/habit-data.ts';
+import { MODULES } from '#lib/constants/habit-data.ts';
+import type { ModuleKey } from '#lib/types/habit.ts';
 
 export const BUCKET_HEX = [
   '#f43f5e',

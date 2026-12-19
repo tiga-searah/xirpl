@@ -1,6 +1,3 @@
-import type { CheckinsModel } from '@be/modules/checkins/model';
-import type { JournalModel } from '@be/modules/journal/model';
-import type { LeaderboardModel } from '@be/modules/leaderboard/model';
 import {
   computeCheckinScore,
   computeDayScore,
@@ -9,6 +6,17 @@ import {
   computeStudyScore,
   MODULE_UI_MAX,
 } from '@xirpl/shared';
+import type {
+  AttendanceWindow,
+  Check,
+  CheckinType,
+  DayScore,
+  Journal,
+  JournalBody,
+  ModuleAverages,
+  ModuleKey,
+  StreakData,
+} from '#lib/types/habit.ts';
 
 export {
   computeCheckinScore,
@@ -18,24 +26,6 @@ export {
   computeStudyScore,
   MODULE_UI_MAX,
 };
-
-export type Journal = JournalModel['Journal'];
-export type JournalBody = JournalModel['upsertBody'];
-
-/** The three module answer states: yes, no, unanswered. */
-export type Answer = Journal['did_sport'];
-export type JournalRecap = JournalModel['recapResponse']['data'];
-export type JournalStats = JournalModel['statsResponse']['data'];
-export type ModuleAverages = JournalRecap['average_score_each'];
-export type DayScore = JournalRecap['scores'][number];
-
-export type Check = CheckinsModel['Check'];
-export type CheckinType = CheckinsModel['checkInBody']['type'];
-export type CheckinRecap = CheckinsModel['recapResponse']['data'];
-export type StreakData = CheckinsModel['streakResponse']['data'];
-
-export type LeaderboardEntry =
-  LeaderboardModel['response']['data']['entries'][number];
 
 /** Prayer columns, in display order. `field` points to the journal column on the server. */
 export const IBADAH = [
@@ -189,8 +179,6 @@ export const streakForCheckStatus = (
   return { streak: count, since: lastOnTime };
 };
 
-export type AttendanceWindow = 'closed' | 'open' | 'late';
-
 // Current attendance window status, used to lock the button.
 // Weekend opens at 00:00 and stays open; school opens 06:00, late from 07:01.
 export const attendanceWindow = (d: Date): AttendanceWindow =>
@@ -272,8 +260,6 @@ export const MODULES = [
   dot: string;
   text: string;
 }[];
-
-export type ModuleKey = (typeof MODULES)[number]['key'];
 
 /** Monday first, matching the calendar grid. Full names so keys are unique. */
 export const WEEKDAYS = [

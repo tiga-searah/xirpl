@@ -58,7 +58,6 @@ export function createApiClient(
 ) {
   const fetcher = createAuthFetch(baseUrl, customFetch);
 
-  // @ts-expect-error Eden App type inference depth
   return treaty<App>(baseUrl, {
     fetch: { credentials: 'include' },
     fetcher,

@@ -1,3 +1,5 @@
+import type { SortKey, StudentSortKey } from '#lib/types/bazzar-orders.ts';
+
 export const BAZZAR_LOCKED = true;
 
 export const FLAVORS = ['pedas', 'balado', 'manis'] as const;
@@ -19,26 +21,6 @@ export const FLAVOR_STYLE: Record<string, string> = {
   Original:
     'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
 };
-
-export type GroupBy = 'none' | 'students' | 'item';
-export type SortKey =
-  | 'created_at'
-  | 'customer_name'
-  | 'seller'
-  | 'food_quantity'
-  | 'food_flavors'
-  | 'drink_quantity'
-  | 'price'
-  | 'note'
-  | 'done';
-export type SortDir = 'asc' | 'desc';
-export type StudentSortKey =
-  | 'orders'
-  | 'revenue'
-  | 'name'
-  | 'nis'
-  | 'food'
-  | 'drink';
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'created_at', label: 'Waktu' },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { Member, MemberRow } from '#lib/constants/habit-admin.ts';
+import type { Member, MemberRow } from '#lib/types/habit.ts';
 import { levelsByDay, scoreLevel } from '#lib/constants/habit-data.ts';
 import {
   buildMemberUrl,

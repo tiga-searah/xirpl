@@ -1,4 +1,5 @@
-import { type Album, albums } from '#lib/constants/albums.ts';
+import { albums } from '#lib/constants/albums.ts';
+import type { Album } from '#lib/types/albums.ts';
 
 // The combined album keeps the same album/photo order as the main source.
 // When video media is added, this collection becomes where it aggregates too.

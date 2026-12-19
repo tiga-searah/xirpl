@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Album } from '#lib/constants/albums.ts';
+import type { Album } from '#lib/types/albums.ts';
 
 let {
   album,

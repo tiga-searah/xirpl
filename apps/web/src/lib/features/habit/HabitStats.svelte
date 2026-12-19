@@ -14,15 +14,14 @@ import {
   averageScore,
   dailySeries,
   EMPTY_MODULE_AVERAGES,
-  type JournalRecap,
   MODULES,
   MONTHS,
   moduleStats,
-  type StreakData,
   sameDay,
   toLocalDate,
   totalScore,
 } from '#lib/constants/habit-data.ts';
+import type { JournalRecap, StreakData } from '#lib/types/habit.ts';
 import { cn } from '#lib/utils.ts';
 
 let {

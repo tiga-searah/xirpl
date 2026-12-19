@@ -1,26 +1,9 @@
-export interface TimeSlot {
-  period: string;
-  start: string;
-  end: string;
-  type?: 'class' | 'break' | 'event';
-}
-
-export interface Lesson {
-  time: string;
-  subject: string;
-  teacher: string;
-  room?: string;
-  color: string;
-  /** Cell content for the timetable grid (optional; the timeline only uses `color`). */
-  bg?: string;
-  startTime: string;
-  endTime: string;
-}
-
-export interface Day {
-  name: string;
-  lessons: Lesson[];
-}
+import type {
+  Day,
+  Lesson,
+  TimeSlot,
+  TimetableCell,
+} from '#lib/types/schedule.ts';
 
 /** Period count in the timetable grid (Period 0 shows as an event in the timeline). */
 export const TIMETABLE_PERIODS = 11;
@@ -33,16 +16,10 @@ export const WEEKDAY_NAMES = [
   'Jumat',
 ] as const;
 
-export interface TimetableCell {
-  period: number;
-  span: number;
-  lesson: Lesson | null;
-}
-
-/** Period ranges: 'Jam 6-10' -> [6, 10]; 'Jam 5' -> [5, 5]. */
+/** Period ranges: 'Jam 6-10' -> [6, 10]; 'Jam 5' -> [5, 5]; 'Jam 0-2' -> [0, 2]. */
 export function periodSpan(time: string): [number, number] {
   const [start, end] = (time.match(/\d+/g) ?? []).map(Number);
-  return start ? [start, end ?? start] : [0, 0];
+  return start !== undefined ? [start, end ?? start] : [0, 0];
 }
 
 /** One table row: lesson cells with colSpan, interspersed with empty cells. */

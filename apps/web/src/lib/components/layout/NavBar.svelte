@@ -22,7 +22,8 @@ import {
   DropdownMenuTrigger,
 } from '#lib/components/ui/dropdown-menu/index.ts';
 import { useSidebar } from '#lib/components/ui/sidebar/index.ts';
-import { fmtDate, type StreakData } from '#lib/constants/habit-data.ts';
+import { fmtDate } from '#lib/constants/habit-data.ts';
+import type { StreakData } from '#lib/types/habit.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { mode, toggleThemeWithReveal } from '#lib/theme.svelte.ts';
 import { cn } from '#lib/utils.ts';

@@ -1,11 +1,9 @@
 import {
-  type Day,
   fridaySchedule,
-  type Lesson,
   mondaySchedule,
-  type TimeSlot,
   timeSchedule,
 } from '#lib/constants/subject-schedule.ts';
+import type { Day, Lesson, TimeSlot } from '#lib/types/schedule.ts';
 
 export type TimelineItem =
   | {

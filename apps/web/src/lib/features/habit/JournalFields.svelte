@@ -18,18 +18,16 @@ import { Input } from '#lib/components/ui/input/index.ts';
 import {
   attendanceCopy,
   attendanceWindow,
-  type Check,
   checkinAt,
   fmtDate,
   fmtTime,
   IBADAH,
   isLateCheck,
   isWakeDay,
-  type Journal,
   lateLabel,
-  type ModuleKey,
   SPORT_TYPES,
 } from '#lib/constants/habit-data.ts';
+import type { Check, Journal, ModuleKey } from '#lib/types/habit.ts';
 import { cn } from '#lib/utils.ts';
 import type { UploadProgress } from './types.ts';
 

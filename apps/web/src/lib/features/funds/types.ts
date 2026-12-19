@@ -17,6 +17,18 @@ export interface KasPayment {
   updatedAt: string;
 }
 
+export type KasTransactionType = 'income' | 'expense';
+
+export interface KasTransaction {
+  id: string;
+  type: KasTransactionType;
+  title: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  recordedBy: string;
+  createdAt: string;
+}
+
 export interface KasWeekColumn {
   week: number;
   label: string;

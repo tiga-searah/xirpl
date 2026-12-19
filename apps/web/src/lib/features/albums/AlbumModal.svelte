@@ -3,7 +3,7 @@ import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 import ChevronRight from '@lucide/svelte/icons/chevron-right';
 import X from '@lucide/svelte/icons/x';
 import { fade } from 'svelte/transition';
-import type { Album } from '#lib/constants/albums.ts';
+import type { Album } from '#lib/types/albums.ts';
 import { cn } from '#lib/utils.ts';
 
 export interface AlbumModalProps {

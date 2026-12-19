@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import {
   CreateBucketCommand,
@@ -114,7 +113,7 @@ export const Storage = {
       buffer = new Uint8Array(await file.arrayBuffer());
     }
 
-    const filename = `${randomUUID()}${extname(file.name)}`;
+    const filename = `${crypto.randomUUID()}${extname(file.name)}`;
     await s3.send(
       new PutObjectCommand({
         Bucket: bucket,

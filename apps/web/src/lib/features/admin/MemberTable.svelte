@@ -1,7 +1,7 @@
 <script lang="ts">
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
-import type { MemberRow } from '#lib/constants/habit-admin.ts';
+import type { MemberRow } from '#lib/types/habit.ts';
 import { cn } from '#lib/utils.ts';
 import { scoreBarClass } from './admin-utils.ts';
 import { computeModuleProgress } from './charts/chart-utils.ts';

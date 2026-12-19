@@ -3,7 +3,7 @@ import Check from '@lucide/svelte/icons/check';
 import Clock from '@lucide/svelte/icons/clock';
 import MapPin from '@lucide/svelte/icons/map-pin';
 import Users from '@lucide/svelte/icons/users';
-import type { Lesson, TimeSlot } from '#lib/constants/subject-schedule.ts';
+import type { Lesson, TimeSlot } from '#lib/types/schedule.ts';
 import type { TimelineItem } from '#lib/features/schedules/timeline.ts';
 import { cn } from '#lib/utils.ts';
 

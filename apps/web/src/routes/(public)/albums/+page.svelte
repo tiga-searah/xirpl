@@ -4,7 +4,8 @@ import { SITE_NAME } from '@xirpl/shared';
 import type { Component } from 'svelte';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
-import { type Album, albums } from '#lib/constants/albums.ts';
+import { albums } from '#lib/constants/albums.ts';
+import type { Album } from '#lib/types/albums.ts';
 import type { AlbumModalProps } from '#lib/features/albums/AlbumModal.svelte';
 import {
   buildAlbumCards,

@@ -128,6 +128,7 @@ const layerStyle = (
 <section
   bind:this={sectionEl}
   id="banner"
+  aria-label="Banner utama XI RPL"
   onpointermove={handlePointerMove}
   onpointerleave={handlePointerLeave}
   class="relative mb-8 w-full overflow-hidden border-b-4 border-(--banner-border) bg-(--banner-bg) py-12 transition-colors duration-300 sm:mb-12 sm:py-16 md:py-20 lg:py-24"

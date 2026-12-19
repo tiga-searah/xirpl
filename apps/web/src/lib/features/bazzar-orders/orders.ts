@@ -3,25 +3,26 @@ export {
   FLAVOR_LABEL,
   FLAVOR_STYLE,
   FLAVORS,
-  type GroupBy,
   SORT_LABELS,
   SORT_OPTIONS,
-  type SortDir,
-  type SortKey,
   STUDENT_SORT_OPTIONS,
-  type StudentSortKey,
 } from '#lib/constants/bazzar-orders.ts';
+export type {
+  GroupBy,
+  SortDir,
+  SortKey,
+  StudentSortKey,
+} from '#lib/types/bazzar-orders.ts';
 
 import type { BazzarOrder } from '@be/modules/bazzar-orders/model';
 import type { UserModel } from '@be/modules/user/model';
-import {
-  FLAVOR_LABEL,
-  FLAVORS,
-  type GroupBy,
-  type SortDir,
-  type SortKey,
-  type StudentSortKey,
-} from '#lib/constants/bazzar-orders.ts';
+import { FLAVOR_LABEL, FLAVORS } from '#lib/constants/bazzar-orders.ts';
+import type {
+  GroupBy,
+  SortDir,
+  SortKey,
+  StudentSortKey,
+} from '#lib/types/bazzar-orders.ts';
 
 type Student = UserModel['Student'];
 

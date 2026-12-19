@@ -9,31 +9,12 @@ import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
 import WalletIcon from '@lucide/svelte/icons/wallet';
-import {
-  canManageSchedules,
-  canViewHabitRecap,
-} from './habit-admin.ts';
-
-export type SidebarNavChild = {
-  id: string;
-  name: string;
-  path: string;
-  icon: typeof HomeIcon;
-};
-
-export type SidebarNavItem = {
-  id: string;
-  name: string;
-  icon: typeof HomeIcon;
-  path?: string;
-  matchPrefix?: string;
-  children?: readonly SidebarNavChild[];
-};
-
-export type SidebarNavGroup = {
-  title: string;
-  items: readonly SidebarNavItem[];
-};
+import type {
+  SidebarNavChild,
+  SidebarNavGroup,
+  SidebarNavItem,
+} from '#lib/types/navigation.ts';
+import { canManageSchedules, canViewHabitRecap } from './habit-admin.ts';
 
 export function getSidebarGroups(
   user?: { role?: string | null } | null,

@@ -4,7 +4,7 @@ import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
 import MoonStarIcon from '@lucide/svelte/icons/moon-star';
 import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
-import type { MemberDay } from '#lib/constants/habit-admin.ts';
+import type { MemberDay } from '#lib/types/habit.ts';
 import {
   attendanceCopy,
   checkinAt,

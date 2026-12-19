@@ -4,7 +4,7 @@ import FlameIcon from '@lucide/svelte/icons/flame';
 import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 import TrophyIcon from '@lucide/svelte/icons/trophy';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
-import type { JournalRecap, StreakData } from '#lib/constants/habit-data.ts';
+import type { JournalRecap, StreakData } from '#lib/types/habit.ts';
 
 let {
   loading,

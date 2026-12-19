@@ -10,27 +10,30 @@ import {
 } from '@xirpl/shared';
 import api, { API_URL } from '#lib/client/api.ts';
 import HabitScoreNotice from '#lib/components/shared/HabitScoreNotice.svelte';
+import PageHero from '#lib/components/shared/PageHero.svelte';
 import {
   attendanceWindow,
-  type Check,
-  type CheckinRecap,
   checkinAt,
   checkinType,
   emptyJournal,
   fmtDate,
   fmtMonth,
-  type Journal,
-  type JournalRecap,
   level,
   levelsByDay,
   moduleStatus,
   PROOF_FIELDS,
   parseDate,
-  type StreakData,
   setHolidays,
   streakForCheckStatus,
   toJournalBody,
 } from '#lib/constants/habit-data.ts';
+import type {
+  Check,
+  CheckinRecap,
+  Journal,
+  JournalRecap,
+  StreakData,
+} from '#lib/types/habit.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
@@ -355,6 +358,14 @@ async function checkIn() {
 }
 
 const status = $derived(moduleStatus(data, check));
+const dateLabel = $derived(
+  `${selected.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })}${!editable ? ' · hanya bisa dibaca' : ''}`,
+);
 const visibleStreak = $derived.by(() => {
   void holidaysVersion;
   return streakForCheckStatus(streak, streakChecks, today);
@@ -365,23 +376,16 @@ const visibleStreak = $derived.by(() => {
   <HabitJournalSkeleton />
 {:else}
   <div class="bg-background min-h-screen transition-colors duration-300">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header class="habit-header-enter mb-10">
-        <h1 class="font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl dark:text-white">
-          Jurnal Kebiasaan
-        </h1>
-        <p class="mt-1.5 text-base text-muted-foreground">
-          {selected.toLocaleDateString('id-ID', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-          {!editable ? ' · hanya bisa dibaca' : ''}
-        </p>
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="habit-header-enter">
+        <PageHero
+          pill="Habit"
+          title="Jurnal Kebiasaan"
+          desc={dateLabel}
+        />
+      </div>
 
-        <HabitScoreNotice />
-      </header>
+      <HabitScoreNotice class="-mt-4 mb-8" />
 
       <div class="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[1fr_360px]">
         <div>

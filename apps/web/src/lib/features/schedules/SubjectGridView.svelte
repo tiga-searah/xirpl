@@ -1,10 +1,10 @@
 <script lang="ts">
 import MapPin from '@lucide/svelte/icons/map-pin';
 import {
-  type Day,
   TIMETABLE_PERIODS,
   timetableCells,
 } from '#lib/constants/subject-schedule.ts';
+import type { Day } from '#lib/types/schedule.ts';
 import { cn } from '#lib/utils.ts';
 
 let { scheduleData }: { scheduleData: Day[] } = $props();

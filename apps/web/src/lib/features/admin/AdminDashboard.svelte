@@ -34,17 +34,15 @@ import {
 } from '#lib/components/ui/dropdown-menu/index.ts';
 import { Input } from '#lib/components/ui/input/index.ts';
 import {
-  type ClassSummary,
   downloadRecapPdf,
   downloadRecapXlsx,
   fetchClassSummary,
   fetchMemberRows,
   fetchMembers,
   isAdminRole,
-  type Member,
-  type MemberRow,
 } from '#lib/constants/habit-admin.ts';
 import { MONTHS, setHolidays } from '#lib/constants/habit-data.ts';
+import type { ClassSummary, Member, MemberRow } from '#lib/types/habit.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';

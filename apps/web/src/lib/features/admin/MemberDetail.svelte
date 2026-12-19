@@ -13,13 +13,12 @@ import {
   CardHeader,
   CardTitle,
 } from '#lib/components/ui/card/index.ts';
-import {
-  fetchMemberDay,
-  fetchMemberDetail,
-  type Member,
-  type MemberDay,
-  type MemberDetail as MemberDetailData,
-} from '#lib/constants/habit-admin.ts';
+import { fetchMemberDay, fetchMemberDetail } from '#lib/constants/habit-admin.ts';
+import type {
+  Member,
+  MemberDay,
+  MemberDetail as MemberDetailData,
+} from '#lib/types/habit.ts';
 import {
   fmtDate,
   MODULES,

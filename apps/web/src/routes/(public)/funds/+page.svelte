@@ -1,7 +1,5 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
-import { cubicOut } from 'svelte/easing';
-import { fly } from 'svelte/transition';
 import KasSpreadsheet from '#lib/features/kas/KasSpreadsheet.svelte';
 
 let { data } = $props();
@@ -15,12 +13,12 @@ let { data } = $props();
   />
 </svelte:head>
 
-<div in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
-  <KasSpreadsheet
-    user={data.user}
-    students={data.students}
-    payments={data.payments}
-    kasDay={data.kasDay}
-    studentsError={data.studentsError}
-  />
-</div>
+<KasSpreadsheet
+  user={data.user}
+  students={data.students}
+  payments={data.payments}
+  transactions={data.transactions}
+  kasDay={data.kasDay}
+  kasAmount={data.kasAmount}
+  studentsError={data.studentsError}
+/>

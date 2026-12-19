@@ -1,4 +1,5 @@
-import { type Day, scheduleData } from '#lib/constants/subject-schedule.ts';
+import { scheduleData } from '#lib/constants/subject-schedule.ts';
+import type { Day } from '#lib/types/schedule.ts';
 
 export interface TodayScheduleState {
   day: number;

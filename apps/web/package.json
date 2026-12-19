@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun vite dev --port 3600",
-    "build": "bun --bun vite build",
+    "dev": "vite dev --port 3600",
+    "build": "vite build",
     "start": "PORT=${PORT:-3610} bun build/index.js",
-    "preview": "bun --bun vite preview --port 3610",
-    "typecheck": "bun --bun svelte-kit sync && bun --bun svelte-check --tsconfig ./tsconfig.json",
+    "preview": "vite preview --port 3610",
+    "typecheck": "svelte-kit sync && svelte-check-native --tsconfig ./tsconfig.json",
     "test:unit": "bun test tests/unit tests/integration",
     "test:e2e": "bunx playwright test"
   },
@@ -32,14 +32,15 @@
     "@sveltejs/adapter-bun": "^1.0.3",
     "@sveltejs/enhanced-img": "^1.0.1",
     "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/ts-content-mapper": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "^1.4.5",
     "elysia": "^1.4.29",
     "svelte": "^5.61.1",
-    "svelte-check": "^4.8.1",
+    "svelte-check-native": "^2.0.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1",
     "vite": "^8.4.4"
   },
   "ignoreScripts": [

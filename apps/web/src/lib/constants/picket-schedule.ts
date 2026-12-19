@@ -1,16 +1,4 @@
-import type { MascotPose, MascotTool } from '#lib/types/mascot.ts';
-
-export interface PicketDay {
-  day: string;
-  members: string[];
-  color: string;
-  lightColor: string;
-  borderColor: string;
-  iconColor: string;
-  /** Mascot on the card: a different mood and tool per day. */
-  pose: MascotPose;
-  tool: MascotTool;
-}
+import type { PicketDay } from '#lib/types/schedule.ts';
 
 export const picketSchedule: PicketDay[] = [
   {

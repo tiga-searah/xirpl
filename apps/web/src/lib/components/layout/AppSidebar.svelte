@@ -2,8 +2,6 @@
 import AlignRightIcon from '@lucide/svelte/icons/align-right';
 import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 import LockIcon from '@lucide/svelte/icons/lock';
-import SearchIcon from '@lucide/svelte/icons/search';
-import XIcon from '@lucide/svelte/icons/x';
 import { SITE_NAME } from '@xirpl/shared';
 import { untrack } from 'svelte';
 import { slide } from 'svelte/transition';
@@ -16,7 +14,6 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInput,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -25,12 +22,8 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '#lib/components/ui/sidebar/index.ts';
-import {
-  getSidebarGroups,
-  type SidebarNavChild,
-  type SidebarNavGroup,
-  type SidebarNavItem,
-} from '#lib/constants/navigation.ts';
+import { getSidebarGroups } from '#lib/constants/navigation.ts';
+import type { SidebarNavChild, SidebarNavItem } from '#lib/types/navigation.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { cn } from '#lib/utils.ts';
 import { page } from '$app/state';
@@ -51,39 +44,9 @@ const currentPath = $derived(page.url.pathname);
 const currentFullUrl = $derived(`${page.url.pathname}${page.url.search}`);
 const groups = $derived(getSidebarGroups(user));
 
-let searchQuery = $state('');
 let expandedIds = $state<Record<string, boolean>>({});
 let contentEl = $state<HTMLDivElement | null>(null);
 let pillVisible = $state(false);
-
-const filteredGroups = $derived.by<SidebarNavGroup[]>(() => {
-  const q = searchQuery.trim().toLowerCase();
-  if (!q) return groups;
-
-  const result: SidebarNavGroup[] = [];
-  for (const group of groups) {
-    const items: SidebarNavItem[] = [];
-    for (const item of group.items) {
-      const parentMatch = item.name.toLowerCase().includes(q);
-      if (item.children?.length) {
-        const matchingChildren = item.children.filter((c) =>
-          c.name.toLowerCase().includes(q),
-        );
-        if (parentMatch) {
-          items.push(item);
-        } else if (matchingChildren.length > 0) {
-          items.push({ ...item, children: matchingChildren });
-        }
-      } else if (parentMatch) {
-        items.push(item);
-      }
-    }
-    if (items.length > 0) {
-      result.push({ ...group, items });
-    }
-  }
-  return result;
-});
 
 function isChildActive(child: SidebarNavChild): boolean {
   const [childPath, childQuery] = child.path.split('?');
@@ -106,7 +69,6 @@ function isItemActive(item: SidebarNavItem): boolean {
 }
 
 function isParentExpanded(item: SidebarNavItem): boolean {
-  if (searchQuery.trim().length > 0) return true;
   if (expandedIds[item.id] !== undefined) return expandedIds[item.id]!;
   return item.children?.some((c) => isChildActive(c)) ?? false;
 }
@@ -156,35 +118,6 @@ $effect(() => {
         <AlignRightIcon class="size-4" />
       </Button>
     </div>
-
-    <div class="relative px-2">
-      <SearchIcon
-        class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-3.5 -translate-y-1/2"
-      />
-      <SidebarInput
-        bind:value={searchQuery}
-        type="text"
-        inputmode="search"
-        placeholder="Cari menu"
-        aria-label="Cari menu sidebar"
-        class="h-11 rounded-xl pr-11 pl-9 text-xs font-medium sm:h-10 sm:pr-10"
-        onkeydown={(e) => {
-          if (e.key === 'Escape' && searchQuery) {
-            searchQuery = '';
-          }
-        }}
-      />
-      {#if searchQuery}
-        <button
-          type="button"
-          onclick={() => (searchQuery = '')}
-          aria-label="Hapus pencarian"
-          class="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg sm:size-9"
-        >
-          <XIcon class="size-4 sm:size-3.5" />
-        </button>
-      {/if}
-    </div>
   </SidebarHeader>
 
   <SidebarContent
@@ -193,17 +126,12 @@ $effect(() => {
   >
     <SidebarActiveIndicator
       container={contentEl}
-      activeKey={`${currentFullUrl}:${Boolean(user)}:${searchQuery}:${JSON.stringify(expandedIds)}`}
+      activeKey={`${currentFullUrl}:${Boolean(user)}:${JSON.stringify(expandedIds)}`}
       bind:visible={pillVisible}
       class="bg-pastel-blue border-brand-blue/50 shadow-[0_3px_0_0_var(--duo-shade)]"
     />
 
-    {#if filteredGroups.length === 0}
-      <div class="text-muted-foreground px-4 py-8 text-center text-xs font-medium">
-        Menu "{searchQuery}" tidak ditemukan
-      </div>
-    {:else}
-      {#each filteredGroups as group (group.title)}
+    {#each groups as group (group.title)}
         <SidebarGroup class="py-1.5">
           <SidebarGroupLabel class="text-xs font-medium">
             {group.title}
@@ -332,7 +260,6 @@ $effect(() => {
           </SidebarGroupContent>
         </SidebarGroup>
       {/each}
-    {/if}
   </SidebarContent>
 
   <SidebarFooter>

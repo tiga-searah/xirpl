@@ -9,12 +9,8 @@ import Users from '@lucide/svelte/icons/users';
 import { SITE_NAME } from '@xirpl/shared';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import { canManageSchedules } from '#lib/constants/habit-admin.ts';
-import {
-  type Lesson,
-  scheduleData,
-  type TimeSlot,
-  WEEKDAY_NAMES,
-} from '#lib/constants/subject-schedule.ts';
+import { scheduleData, WEEKDAY_NAMES } from '#lib/constants/subject-schedule.ts';
+import type { Lesson, TimeSlot } from '#lib/types/schedule.ts';
 import AdminSchedules from '#lib/features/admin/AdminSchedules.svelte';
 import StatCard from '#lib/features/schedules/StatCard.svelte';
 import SubjectGridView from '#lib/features/schedules/SubjectGridView.svelte';

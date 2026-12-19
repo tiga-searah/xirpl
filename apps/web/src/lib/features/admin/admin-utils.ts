@@ -1,4 +1,4 @@
-import type { Member, MemberRow } from '#lib/constants/habit-admin.ts';
+import type { Member, MemberRow } from '#lib/types/habit.ts';
 
 export type SortKey = 'score' | 'name' | 'late' | 'absent';
 

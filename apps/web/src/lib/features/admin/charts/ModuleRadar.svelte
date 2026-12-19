@@ -1,6 +1,6 @@
 <script lang="ts">
 import { clientToSvgPoint } from '#lib/components/shared/svg-pointer.ts';
-import type { ModuleKey } from '#lib/constants/habit-data.ts';
+import type { ModuleKey } from '#lib/types/habit.ts';
 import {
   computeModuleProgress,
   computeRadarLayout,

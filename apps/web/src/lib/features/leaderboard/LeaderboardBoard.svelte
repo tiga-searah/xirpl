@@ -10,11 +10,8 @@ import api from '#lib/client/api.ts';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
-import {
-  fmtMonth,
-  type LeaderboardEntry,
-  MONTHS,
-} from '#lib/constants/habit-data.ts';
+import { fmtMonth, MONTHS } from '#lib/constants/habit-data.ts';
+import type { LeaderboardEntry } from '#lib/types/habit.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 import type { SessionUser } from '#lib/server/auth/session.ts';
 import { cn } from '#lib/utils.ts';

@@ -9,7 +9,6 @@ import {
   attendanceCopy,
   attendanceWindow,
   averageScore,
-  type Check,
   checkinType,
   dailySeries,
   dayOf,
@@ -30,6 +29,7 @@ import {
   toJournalBody,
   totalScore,
 } from '#lib/constants/habit-data.ts';
+import type { Check } from '#lib/types/habit.ts';
 
 afterEach(() => {
   setHolidays([]);

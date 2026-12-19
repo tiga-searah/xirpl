@@ -1,11 +1,8 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
 import api from '#lib/client/api.ts';
-import {
-  fmtMonth,
-  type JournalRecap,
-  type StreakData,
-} from '#lib/constants/habit-data.ts';
+import { fmtMonth } from '#lib/constants/habit-data.ts';
+import type { JournalRecap, StreakData } from '#lib/types/habit.ts';
 import ProfileHeader from '#lib/features/profile/ProfileHeader.svelte';
 import ProfileMedals from '#lib/features/profile/ProfileMedals.svelte';
 import ProfileSettings from '#lib/features/profile/ProfileSettings.svelte';

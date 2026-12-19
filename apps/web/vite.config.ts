@@ -5,7 +5,8 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { createLogger, defineConfig, type Plugin } from 'vite';
+import { createLogger, type Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 function readSidebarVersion(path: string): string | undefined {
   try {
@@ -112,5 +113,8 @@ export default defineConfig(({ command }) => ({
       'tailwind-merge',
       'tailwind-variants',
     ],
+  },
+  test: {
+    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
   },
 }));

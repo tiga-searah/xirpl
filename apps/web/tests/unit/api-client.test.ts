@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   API_URL,
   authFetch,
@@ -117,12 +117,8 @@ describe('api client', () => {
 });
 
 describe('authFetch and downloadRecapPdf', () => {
-  const originalFetch = globalThis.fetch;
-  const originalDocument = globalThis.document;
-
   afterEach(() => {
-    globalThis.fetch = originalFetch;
-    globalThis.document = originalDocument;
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -168,10 +164,10 @@ describe('authFetch and downloadRecapPdf', () => {
 
     const click = vi.fn();
     const anchor = { href: '', download: '', click };
-    globalThis.fetch = mockFetch as unknown as typeof fetch;
-    globalThis.document = {
+    vi.stubGlobal('fetch', mockFetch);
+    vi.stubGlobal('document', {
       createElement: vi.fn(() => anchor),
-    } as unknown as Document;
+    });
     const createObjectURL = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:recap');
@@ -201,10 +197,10 @@ describe('authFetch and downloadRecapPdf', () => {
 
     const click = vi.fn();
     const anchor = { href: '', download: '', click };
-    globalThis.fetch = mockFetch as unknown as typeof fetch;
-    globalThis.document = {
+    vi.stubGlobal('fetch', mockFetch);
+    vi.stubGlobal('document', {
       createElement: vi.fn(() => anchor),
-    } as unknown as Document;
+    });
     const createObjectURL = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:xlsx');

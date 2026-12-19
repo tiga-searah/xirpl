@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'bun:test';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { AuthModel } from '@be/modules/auth/model';
 import { SITE_NAME } from '@xirpl/shared';
+import { describe, expect, it } from 'vitest';
 
 const WEB_ROOT = resolve(import.meta.dirname, '../..');
 
@@ -19,27 +20,23 @@ describe('SvelteKit 3 workspace foundation', () => {
     expect(locals.isAdmin).toBe(false);
   });
 
-  it('configures SvelteKit 3 plugin, #lib subpath imports, and @fe/@be aliases', async () => {
-    const viteConfig = await Bun.file(
-      resolve(WEB_ROOT, 'vite.config.ts'),
-    ).text();
+  it('configures SvelteKit 3 plugin, #lib subpath imports, and @fe/@be aliases', () => {
+    const viteConfig = readFileSync(resolve(WEB_ROOT, 'vite.config.ts'), 'utf8');
     expect(viteConfig).toContain("'@fe':");
     expect(viteConfig).toContain("'@be':");
     expect(viteConfig).toContain('adapter()');
 
-    const pkg = await Bun.file(resolve(WEB_ROOT, 'package.json')).json();
+    const pkg = JSON.parse(
+      readFileSync(resolve(WEB_ROOT, 'package.json'), 'utf8'),
+    );
     expect(pkg.imports?.['#lib/*']).toBe('./src/lib/*');
   });
 
-  it('preserves static assets and app.html FOUC/analytics setup', async () => {
-    expect(
-      await Bun.file(resolve(WEB_ROOT, 'static/favicon.ico')).exists(),
-    ).toBe(true);
-    expect(await Bun.file(resolve(WEB_ROOT, 'static/sw.js')).exists()).toBe(
-      true,
-    );
+  it('preserves static assets and app.html FOUC/analytics setup', () => {
+    expect(existsSync(resolve(WEB_ROOT, 'static/favicon.ico'))).toBe(true);
+    expect(existsSync(resolve(WEB_ROOT, 'static/sw.js'))).toBe(true);
 
-    const appHtml = await Bun.file(resolve(WEB_ROOT, 'src/app.html')).text();
+    const appHtml = readFileSync(resolve(WEB_ROOT, 'src/app.html'), 'utf8');
     expect(appHtml).toContain('<html lang="id"');
     expect(appHtml).toContain('mode-watcher-mode');
     expect(appHtml).toContain('dataset.dayTheme');

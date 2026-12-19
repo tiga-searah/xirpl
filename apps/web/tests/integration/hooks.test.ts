@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type FetchLike,
   isAdminRole,

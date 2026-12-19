@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
 import { DAY_THEME_INIT_SCRIPT, getDayTheme } from '#lib/day-theme.ts';
 
 describe('day-theme', () => {
@@ -44,10 +45,11 @@ describe('day-theme', () => {
     expect(DAY_THEME_INIT_SCRIPT).toContain('day===5');
   });
 
-  it('scopes admin palette overrides without leaking web dark/day brand tokens', async () => {
-    const css = await Bun.file(
+  it('scopes admin palette overrides without leaking web dark/day brand tokens', () => {
+    const css = readFileSync(
       resolve(import.meta.dirname, '../../src/app.css'),
-    ).text();
+      'utf8',
+    );
     const adminBlocks = [
       {
         selector:

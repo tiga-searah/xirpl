@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'vitest';
 import { safeTarget } from '#lib/features/auth/redirect.ts';
 
 describe('safeTarget callback redirect sanitizer', () => {

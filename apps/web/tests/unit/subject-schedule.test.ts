@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'vitest';
 import { albums } from '#lib/constants/albums.ts';
 import { photoSizes } from '#lib/constants/photo-sizes.ts';
 import { picketSchedule } from '#lib/constants/picket-schedule.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import type { MemberRow } from '#lib/types/habit.ts';
 import { cn } from '#lib/utils.ts';
@@ -122,7 +122,7 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
               {r.absent}
             </td>
             <td class="px-2 py-3 text-muted-foreground">
-              <ChevronRightIcon class="size-4 opacity-50 transition-transform group-hover:translate-x-0.5" />
+              <IconChevronRight class="size-5 opacity-50 transition-transform group-hover:translate-x-0.5" />
             </td>
           </tr>
         {/each}

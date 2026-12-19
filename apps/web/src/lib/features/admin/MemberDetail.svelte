@@ -1,9 +1,9 @@
 <script lang="ts">
-import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import FlameIcon from '@lucide/svelte/icons/flame';
-import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
+import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
+import IconCalendarEvent from '@tabler/icons-svelte-runes/icons/calendar-event';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconFlame from '@tabler/icons-svelte-runes/icons/flame';
+import IconShieldExclamation from '@tabler/icons-svelte-runes/icons/shield-exclamation';
 import { fly } from 'svelte/transition';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
 import TrendArea from '#lib/components/shared/TrendArea.svelte';
@@ -130,7 +130,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
           onclick={onBack}
           class="mb-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeftIcon class="size-4" /> Semua anggota
+          <IconArrowLeft class="size-5" /> Semua anggota
         </button>
         <h2 class="font-display text-2xl font-semibold tracking-tight text-foreground dark:text-white">
           {member.name}
@@ -159,7 +159,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
 
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <Stat
-        icon={FlameIcon}
+        icon={IconFlame}
         label="Streak berjalan"
         value={`${row.streak}`}
         hint={row.since
@@ -169,7 +169,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         info="Rentetan hari berturut-turut anggota ini punya catatan absen, dihitung mundur dari absen terakhir lintas bulan. Satu hari terlewat memutusnya."
       />
       <Stat
-        icon={CalendarDaysIcon}
+        icon={IconCalendarEvent}
         label="Hari penuh"
         value={`${row.perfect}`}
         hint={`dari ${row.tracked} hari`}
@@ -177,7 +177,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         info="Jumlah hari di bulan ini yang keempat modulnya selesai semua. Hari yang cuma sebagian terisi tidak dihitung."
       />
       <Stat
-        icon={ClockIcon}
+        icon={IconClock}
         label="Terlambat"
         value={`${row.late}`}
         hint="absen lewat batas"
@@ -185,7 +185,7 @@ const moduleDotByKey = Object.fromEntries(MODULES.map((m) => [m.key, m.dot]));
         info="Berapa kali anggota ini absen lewat batas bulan ini. Batasnya 07:01 pada hari sekolah, dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu (kesiangan, kesorean setelah 15:00, kemalaman setelah 18:00). Tetap tercatat hadir."
       />
       <Stat
-        icon={ShieldAlertIcon}
+        icon={IconShieldExclamation}
         label="Tanpa absen"
         value={`${row.absent}`}
         hint="tidak tercatat hadir"

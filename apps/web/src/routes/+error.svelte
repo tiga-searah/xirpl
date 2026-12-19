@@ -1,5 +1,5 @@
 <script lang="ts">
-import HomeIcon from '@lucide/svelte/icons/home';
+import IconHome from '@tabler/icons-svelte-runes/icons/home';
 import { SITE_NAME } from '@xirpl/shared';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Button } from '#lib/components/ui/button/index.ts';
@@ -35,6 +35,6 @@ const isNotFound = $derived(page.status === 404);
       : (page.error?.message ?? 'Something went wrong.')}
   </p>
   <Button variant="special" class="mt-2" href="/">
-    <HomeIcon /> Back to Homepage
+    <IconHome /> Back to Homepage
   </Button>
 </div>

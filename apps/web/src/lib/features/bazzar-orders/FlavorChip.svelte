@@ -1,5 +1,5 @@
 <script lang="ts">
-import SplitIcon from '@lucide/svelte/icons/split';
+import IconArrowsSplit2 from '@tabler/icons-svelte-runes/icons/arrows-split-2';
 import { cn } from '#lib/utils.ts';
 import { FLAVOR_LABEL, FLAVOR_STYLE, flavorLabel } from './orders.ts';
 
@@ -21,7 +21,7 @@ const chipClass = $derived(
   )}
 >
   {#if isMix}
-    <SplitIcon class="size-3" />
+    <IconArrowsSplit2 class="size-3.5" />
   {/if}
   {flavorLabel(entry)}
 </span>

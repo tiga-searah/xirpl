@@ -1,5 +1,5 @@
 <script lang="ts">
-import XIcon from '@lucide/svelte/icons/x';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { slide } from 'svelte/transition';
 import { cn } from '#lib/utils.ts';
 import HabitScoreModal from './HabitScoreModal.svelte';
@@ -91,7 +91,7 @@ function dismissNotice() {
         aria-label="Tutup pemberitahuan"
         class="-mr-1 ml-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-black/5 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
       >
-        <XIcon class="size-4" />
+        <IconX class="size-5" />
       </button>
     </aside>
   </div>

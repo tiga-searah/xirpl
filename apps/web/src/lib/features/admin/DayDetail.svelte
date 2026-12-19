@@ -1,8 +1,8 @@
 <script lang="ts">
-import ClockIcon from '@lucide/svelte/icons/clock';
-import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
-import MoonStarIcon from '@lucide/svelte/icons/moon-star';
-import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconBarbell from '@tabler/icons-svelte-runes/icons/barbell';
+import IconMoonStars from '@tabler/icons-svelte-runes/icons/moon-stars';
+import IconNotebook from '@tabler/icons-svelte-runes/icons/notebook';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import type { MemberDay } from '#lib/types/habit.ts';
 import {
@@ -107,7 +107,7 @@ const attendanceStatusText = $derived.by(() => {
   {@const journal = day.journal}
   {@const check = day.check}
   <div class="grid gap-4 sm:grid-cols-2">
-    <DetailBlock icon={MoonStarIcon} title="Ibadah" tone="text-violet-500">
+    <DetailBlock icon={IconMoonStars} title="Ibadah" tone="text-violet-500">
       <ul class="space-y-1.5">
         {#each IBADAH as item (item.field)}
           <li class="flex items-center justify-between gap-2">
@@ -123,7 +123,7 @@ const attendanceStatusText = $derived.by(() => {
     </DetailBlock>
 
     <DetailBlock
-      icon={ClockIcon}
+      icon={IconClock}
       title={copy.title}
       tone="text-sky-500"
       info={copy.title === 'Bangun Pagi'
@@ -149,7 +149,7 @@ const attendanceStatusText = $derived.by(() => {
       {/if}
     </DetailBlock>
 
-    <DetailBlock icon={DumbbellIcon} title="Olahraga" tone="text-emerald-500">
+    <DetailBlock icon={IconBarbell} title="Olahraga" tone="text-emerald-500">
       {#if journal?.did_sport === true}
         <dl class="space-y-1 text-sm tabular-nums text-muted-foreground dark:text-foreground">
           <Row label="Jenis" value={journal.sport_type || '-'} />
@@ -175,7 +175,7 @@ const attendanceStatusText = $derived.by(() => {
     </DetailBlock>
 
     <DetailBlock
-      icon={NotebookPenIcon}
+      icon={IconNotebook}
       title="Gemar Belajar"
       tone="text-amber-500"
     >

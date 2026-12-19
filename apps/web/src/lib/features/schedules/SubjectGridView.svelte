@@ -1,5 +1,5 @@
 <script lang="ts">
-import MapPin from '@lucide/svelte/icons/map-pin';
+import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 import {
   TIMETABLE_PERIODS,
   timetableCells,
@@ -75,7 +75,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
                   <p
                     class="mt-2 flex items-center gap-1 text-xs font-medium text-black"
                   >
-                    <MapPin class="size-2.5 shrink-0" />
+                    <IconMapPin class="size-3 shrink-0" />
                     {cell.lesson.room}
                   </p>
                 {/if}
@@ -142,7 +142,7 @@ const PERIODS = Array.from({ length: TIMETABLE_PERIODS }, (_, i) => i + 1);
               <span
                 class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-medium"
               >
-                <MapPin class="size-3.5" /> {lesson.room}
+                <IconMapPin class="size-4" /> {lesson.room}
               </span>
             {/if}
           </div>

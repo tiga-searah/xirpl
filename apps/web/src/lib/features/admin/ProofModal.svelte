@@ -1,5 +1,5 @@
 <script lang="ts">
-import XIcon from '@lucide/svelte/icons/x';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { fileUrl } from '#lib/client/api.ts';
 
 let {
@@ -53,7 +53,7 @@ $effect(() => {
           onclick={onClose}
           class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground dark:hover:bg-secondary dark:hover:text-foreground"
         >
-          <XIcon class="size-5" />
+          <IconX class="size-6" />
         </button>
       </div>
       <div class="flex max-h-[calc(90vh-4rem)] flex-col items-center gap-2 overflow-auto bg-secondary p-3 dark:bg-card">

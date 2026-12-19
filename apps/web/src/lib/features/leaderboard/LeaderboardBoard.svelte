@@ -1,9 +1,9 @@
 <script lang="ts">
 import type { UserModel } from '@be/modules/user/model';
-import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-import TrophyIcon from '@lucide/svelte/icons/trophy';
+import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconRotate2 from '@tabler/icons-svelte-runes/icons/rotate-2';
+import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 import { isBonusMonth } from '@xirpl/shared';
 import { animatedImage } from '#lib/assets/images.ts';
 import api from '#lib/client/api.ts';
@@ -159,7 +159,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             pointer
             onclick={() => step(-1)}
           >
-            <ChevronLeftIcon />
+            <IconChevronLeft />
           </Button>
           {#key fmtMonth(month)}
             <span
@@ -178,7 +178,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             pointer
             onclick={() => step(1)}
           >
-            <ChevronRightIcon />
+            <IconChevronRight />
           </Button>
         </div>
       </div>
@@ -187,7 +187,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
     <div class="mx-auto max-w-3xl">
       {#if failed}
         <div class="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border px-6 py-14 text-center">
-          <TrophyIcon
+          <IconTrophy
             class="size-9 text-muted-foreground/50"
             aria-hidden="true"
           />
@@ -203,7 +203,7 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
             pointer
             onclick={() => (attempt += 1)}
           >
-            <RotateCcwIcon /> Coba Lagi
+            <IconRotate2 /> Coba Lagi
           </Button>
         </div>
       {:else if list.length === 0}

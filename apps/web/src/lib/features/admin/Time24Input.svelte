@@ -1,5 +1,5 @@
 <script lang="ts">
-import ClockIcon from '@lucide/svelte/icons/clock';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -151,7 +151,7 @@ function stepMinute(delta: number) {
           aria-label={`Pilih ${label} cepat`}
           class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ClockIcon class="size-3.5" />
+          <IconClock class="size-4" />
         </button>
       {/snippet}
     </DropdownMenuTrigger>

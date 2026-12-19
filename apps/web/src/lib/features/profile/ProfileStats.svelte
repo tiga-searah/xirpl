@@ -1,8 +1,8 @@
 <script lang="ts">
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-import FlameIcon from '@lucide/svelte/icons/flame';
-import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
-import TrophyIcon from '@lucide/svelte/icons/trophy';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconFlame from '@tabler/icons-svelte-runes/icons/flame';
+import IconTrendingUp from '@tabler/icons-svelte-runes/icons/trending-up';
+import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 import type { JournalRecap, StreakData } from '#lib/types/habit.ts';
 
@@ -41,7 +41,7 @@ const streakCount = $derived(streakOverride ?? streak?.streak ?? 0);
       class="inline-flex items-center gap-0.5 text-xs font-medium text-(--brand-ink) hover:underline"
     >
       Lihat Leaderboard
-      <ChevronRightIcon class="size-3.5" aria-hidden="true" />
+      <IconChevronRight class="size-4" aria-hidden="true" />
     </a>
   </div>
 
@@ -53,7 +53,7 @@ const streakCount = $derived(streakOverride ?? streak?.streak ?? 0);
     >
       <div class="p-4">
         <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <TrophyIcon class="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <IconTrophy class="size-4 text-muted-foreground" aria-hidden="true" />
           Posisi Leaderboard
         </p>
         <p class="mt-1.5 font-display text-2xl font-semibold tabular-nums text-foreground">
@@ -69,7 +69,7 @@ const streakCount = $derived(streakOverride ?? streak?.streak ?? 0);
 
       <div class="p-4">
         <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <FlameIcon class="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <IconFlame class="size-4 text-muted-foreground" aria-hidden="true" />
           Streak Aktif
         </p>
         <p class="mt-1.5 font-display text-2xl font-semibold tabular-nums text-foreground">
@@ -81,7 +81,7 @@ const streakCount = $derived(streakOverride ?? streak?.streak ?? 0);
       <div class="p-4">
         {#if journalRecap}
           <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <TrendingUpIcon class="size-3.5 text-muted-foreground" aria-hidden="true" />
+            <IconTrendingUp class="size-4 text-muted-foreground" aria-hidden="true" />
             Rata-rata Habit
           </p>
           <p class="mt-1.5 font-display text-2xl font-semibold tabular-nums text-foreground">
@@ -92,7 +92,7 @@ const streakCount = $derived(streakOverride ?? streak?.streak ?? 0);
           </p>
         {:else}
           <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <TrendingUpIcon class="size-3.5 text-muted-foreground" aria-hidden="true" />
+            <IconTrendingUp class="size-4 text-muted-foreground" aria-hidden="true" />
             Total Poin
           </p>
           <p class="mt-1.5 font-display text-2xl font-semibold tabular-nums text-foreground">

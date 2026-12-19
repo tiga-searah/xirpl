@@ -1,5 +1,5 @@
 <script lang="ts">
-import XIcon from '@lucide/svelte/icons/x';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { Dialog as SheetPrimitive } from 'bits-ui';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { cn } from '#lib/utils.ts';
@@ -41,7 +41,7 @@ let {
             class="absolute top-3 right-3"
             size="icon-sm"
           >
-            <XIcon />
+            <IconX />
             <span class="sr-only">Close</span>
           </Button>
         {/snippet}

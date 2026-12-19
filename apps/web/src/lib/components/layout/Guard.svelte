@@ -1,5 +1,5 @@
 <script lang="ts">
-import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
+import IconShieldExclamation from '@tabler/icons-svelte-runes/icons/shield-exclamation';
 import type { Snippet } from 'svelte';
 import { Card, CardContent } from '#lib/components/ui/card/index.ts';
 
@@ -18,7 +18,7 @@ let {
   <Card class="max-w-md text-center">
     <CardContent class="flex flex-col items-center gap-3 py-6">
       <span class="flex size-12 items-center justify-center rounded-2xl bg-rose-500 text-white">
-        <ShieldAlertIcon class="size-6" />
+        <IconShieldExclamation class="size-7" />
       </span>
       <h1 class="text-xl font-bold text-foreground dark:text-white">
         {title}

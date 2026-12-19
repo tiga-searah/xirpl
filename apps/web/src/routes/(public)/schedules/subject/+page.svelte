@@ -1,11 +1,11 @@
 <script lang="ts">
-import BookOpen from '@lucide/svelte/icons/book-open';
-import Calendar from '@lucide/svelte/icons/calendar';
-import Clock from '@lucide/svelte/icons/clock';
-import GraduationCap from '@lucide/svelte/icons/graduation-cap';
-import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
-import LayoutList from '@lucide/svelte/icons/layout-list';
-import Users from '@lucide/svelte/icons/users';
+import IconBook from '@tabler/icons-svelte-runes/icons/book';
+import IconCalendar from '@tabler/icons-svelte-runes/icons/calendar';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconSchool from '@tabler/icons-svelte-runes/icons/school';
+import IconGridDots from '@tabler/icons-svelte-runes/icons/grid-dots';
+import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
+import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 import { SITE_NAME } from '@xirpl/shared';
 import PageHero from '#lib/components/shared/PageHero.svelte';
 import { canManageSchedules } from '#lib/constants/habit-admin.ts';
@@ -106,13 +106,13 @@ const timelineItems = $derived(
 );
 
 const gridTabs = [
-  { label: 'Timeline', icon: LayoutList, grid: false },
-  { label: 'Semua Hari', icon: Grid3x3, grid: true },
+  { label: 'Timeline', icon: IconLayoutList, grid: false },
+  { label: 'Semua Hari', icon: IconGridDots, grid: true },
 ] as const;
 
 const timelineTabs = [
-  { label: 'Hari Ini', icon: LayoutList, grid: false },
-  { label: 'Grid', icon: Grid3x3, grid: true },
+  { label: 'Hari Ini', icon: IconLayoutList, grid: false },
+  { label: 'Grid', icon: IconGridDots, grid: true },
 ] as const;
 </script>
 
@@ -181,19 +181,19 @@ const timelineTabs = [
 
       <div class="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
-          icon={Users}
+          icon={IconUsers}
           label="Wali Kelas"
           value="Satria Nur Karim A, S.Pd"
           color="blue"
         />
         <StatCard
-          icon={Clock}
+          icon={IconClock}
           label="Jam Pelajaran"
           value={stats.range}
           color="indigo"
         />
         <StatCard
-          icon={BookOpen}
+          icon={IconBook}
           label="Total Pelajaran"
           value={`${stats.count} Mata Pelajaran`}
           color="purple"
@@ -261,7 +261,7 @@ const timelineTabs = [
           class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
           style="--delay: 60ms"
         >
-          <Calendar class="text-muted-foreground h-4 w-4" />
+          <IconCalendar class="text-muted-foreground h-5 w-5" />
           <span class="text-sm font-medium">
             {isWeekend ? dayWeekend : dayName}
           </span>
@@ -270,7 +270,7 @@ const timelineTabs = [
           class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
           style="--delay: 120ms"
         >
-          <Clock class="text-muted-foreground h-4 w-4" />
+          <IconClock class="text-muted-foreground h-5 w-5" />
           <span class="text-sm font-medium whitespace-nowrap tabular-nums">
             {currentTimeString} WIB
           </span>
@@ -280,7 +280,7 @@ const timelineTabs = [
             class="pill-enter bg-card text-foreground border-border flex items-center gap-2 rounded-2xl border-2 px-4 py-2"
             style="--delay: 180ms"
           >
-            <GraduationCap class="text-muted-foreground h-4 w-4" />
+            <IconSchool class="text-muted-foreground h-5 w-5" />
             <span class="text-sm font-medium tabular-nums">
               {todaySchedule?.lessons.length || 0} Mapel
             </span>

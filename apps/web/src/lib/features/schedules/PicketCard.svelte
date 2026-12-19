@@ -1,6 +1,6 @@
 <script lang="ts">
-import CalendarDays from '@lucide/svelte/icons/calendar-days';
-import Users2Icon from '@lucide/svelte/icons/users-2';
+import IconCalendarEvent from '@tabler/icons-svelte-runes/icons/calendar-event';
+import IconUsersGroup from '@tabler/icons-svelte-runes/icons/users-group';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Card, CardContent } from '#lib/components/ui/card/index.ts';
 import type { PicketDay } from '#lib/types/schedule.ts';
@@ -36,8 +36,8 @@ let { item }: { item: PicketDay } = $props();
             item.lightColor,
           )}
         >
-          <CalendarDays
-            class={cn('size-5', item.iconColor)}
+          <IconCalendarEvent
+            class={cn('size-6', item.iconColor)}
             aria-hidden="true"
           />
         </div>
@@ -53,7 +53,7 @@ let { item }: { item: PicketDay } = $props();
           item.iconColor,
         )}
       >
-        <Users2Icon class="size-4" aria-hidden="true" />
+        <IconUsersGroup class="size-5" aria-hidden="true" />
         {item.members.length}
       </span>
     </div>

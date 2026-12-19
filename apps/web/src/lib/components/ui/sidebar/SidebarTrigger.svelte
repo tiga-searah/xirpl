@@ -1,5 +1,5 @@
 <script lang="ts">
-import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
+import IconLayoutSidebar from '@tabler/icons-svelte-runes/icons/layout-sidebar';
 import { Button, type ButtonProps } from '#lib/components/ui/button/index.ts';
 import { cn } from '#lib/utils.ts';
 import { useSidebar } from './context.svelte.ts';
@@ -21,6 +21,6 @@ const sidebar = useSidebar();
   }}
   {...restProps}
 >
-  <PanelLeftIcon />
+  <IconLayoutSidebar />
   <span class="sr-only">Toggle Sidebar</span>
 </Button>

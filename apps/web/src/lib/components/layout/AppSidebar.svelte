@@ -1,7 +1,7 @@
 <script lang="ts">
-import AlignRightIcon from '@lucide/svelte/icons/align-right';
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-import LockIcon from '@lucide/svelte/icons/lock';
+import IconAlignRight from '@tabler/icons-svelte-runes/icons/align-right';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconLock from '@tabler/icons-svelte-runes/icons/lock';
 import { SITE_NAME } from '@xirpl/shared';
 import { untrack } from 'svelte';
 import { slide } from 'svelte/transition';
@@ -115,7 +115,7 @@ $effect(() => {
         onclick={sb.toggleSidebar}
         pointer
       >
-        <AlignRightIcon class="size-4" />
+        <IconAlignRight class="size-5" />
       </Button>
     </div>
   </SidebarHeader>
@@ -143,6 +143,10 @@ $effect(() => {
                   {@const open = isParentExpanded(item)}
                   {@const parentActive =
                     !open && item.children.some((c) => isChildActive(c))}
+                  {@const ParentIcon =
+                    parentActive && item.iconFilled
+                      ? item.iconFilled
+                      : item.icon}
                   <SidebarMenuItem class="relative">
                     <SidebarMenuButton
                       isActive={parentActive}
@@ -156,12 +160,12 @@ $effect(() => {
                       )}
                     >
                       <span class="flex items-center gap-2">
-                        <item.icon class="size-4" />
+                        <ParentIcon class="size-4" />
                         <span>{item.name}</span>
                       </span>
-                      <ChevronRightIcon
+                      <IconChevronRight
                         class={cn(
-                          'text-muted-foreground size-4 transition-transform duration-200',
+                          'text-muted-foreground size-5 transition-transform duration-200',
                           open && 'rotate-90',
                         )}
                       />
@@ -172,6 +176,10 @@ $effect(() => {
                         <SidebarMenuSub class="mt-1 gap-1">
                           {#each item.children as sub (sub.id)}
                             {@const active = isChildActive(sub)}
+                            {@const SubIcon =
+                              active && sub.iconFilled
+                                ? sub.iconFilled
+                                : sub.icon}
                             <SidebarMenuSubItem class="relative">
                               <SidebarMenuSubButton
                                 isActive={active}
@@ -202,7 +210,7 @@ $effect(() => {
                                       }
                                     }}
                                   >
-                                    <sub.icon class="size-3.5" />
+                                    <SubIcon class="size-3.5" />
                                     <span>{sub.name}</span>
                                   </a>
                                 {/snippet}
@@ -215,6 +223,8 @@ $effect(() => {
                   </SidebarMenuItem>
                 {:else}
                   {@const isActive = isItemActive(item)}
+                  {@const ItemIcon =
+                    isActive && item.iconFilled ? item.iconFilled : item.icon}
                   <SidebarMenuItem class="relative">
                     <SidebarMenuButton
                       {isActive}
@@ -245,10 +255,10 @@ $effect(() => {
                             }
                           }}
                         >
-                          <item.icon class="size-4" />
+                          <ItemIcon class="size-4" />
                           <span>{item.name}</span>
                           {#if item.id === 'bazzar-orders'}
-                            <LockIcon class="text-muted-foreground ml-auto size-3.5" />
+                            <IconLock class="text-muted-foreground ml-auto size-4" />
                           {/if}
                         </a>
                       {/snippet}

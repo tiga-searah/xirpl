@@ -1,5 +1,5 @@
 <script lang="ts">
-import CheckIcon from '@lucide/svelte/icons/check';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 import { Checkbox as CheckboxPrimitive } from 'bits-ui';
 import { cn } from '#lib/utils.ts';
 
@@ -29,7 +29,7 @@ let {
       class="flex items-center justify-center text-current transition-none"
     >
       {#if isChecked}
-        <CheckIcon class="size-4" strokeWidth={3} />
+        <IconCheck class="size-5" stroke={3} />
       {/if}
     </span>
   {/snippet}

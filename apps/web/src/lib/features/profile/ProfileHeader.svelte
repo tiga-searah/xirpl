@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { UserModel } from '@be/modules/user/model';
-import CameraIcon from '@lucide/svelte/icons/camera';
-import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
-import PencilIcon from '@lucide/svelte/icons/pencil';
-import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-import UserRoundIcon from '@lucide/svelte/icons/user-round';
+import IconCamera from '@tabler/icons-svelte-runes/icons/camera';
+import IconSelector from '@tabler/icons-svelte-runes/icons/selector';
+import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+import IconRotate2 from '@tabler/icons-svelte-runes/icons/rotate-2';
+import IconUserCircle from '@tabler/icons-svelte-runes/icons/user-circle';
 import { cubicOut } from 'svelte/easing';
 import { fade, scale, slide } from 'svelte/transition';
 import { fileUrl } from '#lib/client/api.ts';
@@ -222,7 +222,7 @@ function savePreview(e: SubmitEvent) {
         {#if initial}
           {initial}
         {:else}
-          <UserRoundIcon class="size-7" aria-hidden="true" />
+          <IconUserCircle class="size-8" aria-hidden="true" />
         {/if}
       </AvatarFallback>
     </Avatar>
@@ -242,7 +242,7 @@ function savePreview(e: SubmitEvent) {
         aria-label="Ganti foto profil"
         class="absolute -right-1 -bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-2 border-background bg-brand-blue text-white shadow-sm transition-colors hover:bg-brand-blue/90"
       >
-        <CameraIcon class="size-4" aria-hidden="true" />
+        <IconCamera class="size-5" aria-hidden="true" />
       </button>
     {/if}
   </div>
@@ -271,7 +271,7 @@ function savePreview(e: SubmitEvent) {
             class="rounded-xl text-xs font-medium"
             onclick={startEdit}
           >
-            <PencilIcon class="size-3.5" aria-hidden="true" />
+            <IconPencil class="size-4" aria-hidden="true" />
             Edit Profil
           </Button>
         </div>
@@ -308,7 +308,7 @@ function savePreview(e: SubmitEvent) {
                 class="flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border border-input bg-background px-3 text-sm text-foreground transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span>{draftOrgLabel}</span>
-                <ChevronsUpDownIcon class="size-4 text-muted-foreground" aria-hidden="true" />
+                <IconSelector class="size-5 text-muted-foreground" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent class="w-52 rounded-xl" align="start">
                 <DropdownMenuRadioGroup bind:value={draftOrg}>
@@ -345,7 +345,7 @@ function savePreview(e: SubmitEvent) {
                 onclick={resetAvatar}
                 class="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
               >
-                <RotateCcwIcon class="size-3" aria-hidden="true" />
+                <IconRotate2 class="size-3.5" aria-hidden="true" />
                 Reset foto
               </button>
             {/if}

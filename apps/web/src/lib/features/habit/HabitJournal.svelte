@@ -1,8 +1,8 @@
 <script lang="ts">
-import ClockIcon from '@lucide/svelte/icons/clock';
-import LockIcon from '@lucide/svelte/icons/lock';
-import SparklesIcon from '@lucide/svelte/icons/sparkles';
-import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconLock from '@tabler/icons-svelte-runes/icons/lock';
+import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
 import {
   getEditableJournalDates,
   isBonusMonth,
@@ -394,14 +394,14 @@ const visibleStreak = $derived.by(() => {
               role="alert"
               class="mb-6 flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
             >
-              <TriangleAlertIcon class="mt-0.5 size-4 shrink-0" />
+              <IconAlertTriangle class="mt-0.5 size-5 shrink-0" />
               {error}
             </p>
           {/if}
 
           {#if isBonusMonth(date)}
             <p class="mb-6 flex items-center gap-2 rounded-xl border border-violet-300/80 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-800 dark:border-violet-500/30 dark:bg-violet-950/40 dark:text-violet-200">
-              <SparklesIcon class="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+              <IconSparkles class="size-5 shrink-0 text-violet-600 dark:text-violet-400" />
               Bulan spesial: semua tanggal November terbuka, dan total poin
               bulan ini dihitung 1,5x.
             </p>
@@ -409,7 +409,7 @@ const visibleStreak = $derived.by(() => {
 
           {#if !editable}
             <p class="mb-6 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-              <LockIcon class="size-4 shrink-0" />
+              <IconLock class="size-5 shrink-0" />
               Catatan tanggal ini terkunci
               <button
                 type="button"
@@ -423,7 +423,7 @@ const visibleStreak = $derived.by(() => {
 
           {#if isGraceYesterday}
             <p class="mb-6 flex items-center gap-2 rounded-xl border border-sky-300/80 bg-pastel-blue/40 px-4 py-3 text-sm font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-200">
-              <ClockIcon class="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+              <IconClock class="size-5 shrink-0 text-sky-600 dark:text-sky-400" />
               Masa tenggang aktif: kamu masih bisa mengisi catatan kemarin
               hingga pukul 03:00 WIB
               <button

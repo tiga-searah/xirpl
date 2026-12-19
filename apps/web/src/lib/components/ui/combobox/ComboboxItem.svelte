@@ -1,5 +1,5 @@
 <script lang="ts">
-import CheckIcon from '@lucide/svelte/icons/check';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';
@@ -26,7 +26,7 @@ $effect(() => {
   bind:ref
   data-slot="combobox-item"
   class={cn(
-    "relative flex w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "relative flex w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
     className,
   )}
   {...restProps}
@@ -37,7 +37,7 @@ $effect(() => {
       <span
         class="pointer-events-none absolute right-2 flex size-4 items-center justify-center"
       >
-        <CheckIcon class="pointer-events-none size-4" />
+        <IconCheck class="pointer-events-none size-5" />
       </span>
     {/if}
   {/snippet}

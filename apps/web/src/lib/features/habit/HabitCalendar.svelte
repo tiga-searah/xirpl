@@ -1,6 +1,6 @@
 <script lang="ts">
-import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
 import {
   Card,
@@ -70,7 +70,7 @@ function step(delta: number) {
         onclick={() => step(-1)}
         class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground dark:hover:bg-secondary dark:hover:text-foreground"
       >
-        <ChevronLeftIcon class="size-4" />
+        <IconChevronLeft class="size-5" />
       </button>
       <button
         type="button"
@@ -78,7 +78,7 @@ function step(delta: number) {
         onclick={() => step(1)}
         class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground dark:hover:bg-secondary dark:hover:text-foreground"
       >
-        <ChevronRightIcon class="size-4" />
+        <IconChevronRight class="size-5" />
       </button>
     </div>
   </CardHeader>

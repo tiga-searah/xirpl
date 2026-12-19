@@ -1,25 +1,25 @@
 <script lang="ts">
 import type { BazzarOrder } from '@be/modules/bazzar-orders/model';
 import type { UserModel } from '@be/modules/user/model';
-import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
-import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
-import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
-import BanIcon from '@lucide/svelte/icons/ban';
-import BoxesIcon from '@lucide/svelte/icons/boxes';
-import CheckIcon from '@lucide/svelte/icons/check';
-import ChefHatIcon from '@lucide/svelte/icons/chef-hat';
-import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-import CoffeeIcon from '@lucide/svelte/icons/coffee';
-import LayoutListIcon from '@lucide/svelte/icons/layout-list';
-import LockIcon from '@lucide/svelte/icons/lock';
-import PencilIcon from '@lucide/svelte/icons/pencil';
-import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
-import SplitIcon from '@lucide/svelte/icons/split';
-import Table2Icon from '@lucide/svelte/icons/table-2';
-import Trash2Icon from '@lucide/svelte/icons/trash-2';
-import UsersIcon from '@lucide/svelte/icons/users';
-import UtensilsCrossedIcon from '@lucide/svelte/icons/utensils-crossed';
-import WalletIcon from '@lucide/svelte/icons/wallet';
+import IconArrowDown from '@tabler/icons-svelte-runes/icons/arrow-down';
+import IconArrowUp from '@tabler/icons-svelte-runes/icons/arrow-up';
+import IconArrowsSort from '@tabler/icons-svelte-runes/icons/arrows-sort';
+import IconBan from '@tabler/icons-svelte-runes/icons/ban';
+import IconBoxMultiple from '@tabler/icons-svelte-runes/icons/box-multiple';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconChefHat from '@tabler/icons-svelte-runes/icons/chef-hat';
+import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
+import IconCoffee from '@tabler/icons-svelte-runes/icons/coffee';
+import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
+import IconLock from '@tabler/icons-svelte-runes/icons/lock';
+import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
+import IconArrowsSplit2 from '@tabler/icons-svelte-runes/icons/arrows-split-2';
+import IconTable from '@tabler/icons-svelte-runes/icons/table';
+import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+import IconUsers from '@tabler/icons-svelte-runes/icons/users';
+import IconToolsKitchen2 from '@tabler/icons-svelte-runes/icons/tools-kitchen-2';
+import IconWallet from '@tabler/icons-svelte-runes/icons/wallet';
 import type { Snippet } from 'svelte';
 import api from '#lib/client/api.ts';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
@@ -387,7 +387,7 @@ async function deleteOrder(id: string) {
           {order.customer_name}
         </h3>
         <p class="text-muted-foreground flex items-center gap-1 text-sm font-medium">
-          <UsersIcon class="size-3.5" />
+          <IconUsers class="size-4" />
           Penjual: {order.seller}
         </p>
       </div>
@@ -397,7 +397,7 @@ async function deleteOrder(id: string) {
         </strong>
         {#if order.done}
           <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
-            <CheckIcon class="size-3" /> Selesai
+            <IconCheck class="size-3.5" /> Selesai
           </span>
         {/if}
       </div>
@@ -454,7 +454,7 @@ async function deleteOrder(id: string) {
           onclick={() => void toggleDone(order)}
           aria-label={`${order.done ? 'Batalkan selesai' : 'Tandai selesai'} pesanan ${order.customer_name}`}
         >
-          <CheckIcon />
+          <IconCheck />
           {order.done ? 'Batal selesai' : 'Pesanan selesai'}
         </Button>
         <Button
@@ -465,7 +465,7 @@ async function deleteOrder(id: string) {
           onclick={() => void editOrder(order.id)}
           aria-label={`Ubah pesanan ${order.customer_name}`}
         >
-          <PencilIcon /> Ubah
+          <IconPencil /> Ubah
         </Button>
         <Button
           type="button"
@@ -479,7 +479,7 @@ async function deleteOrder(id: string) {
             })}
           aria-label={`Hapus pesanan ${order.customer_name}`}
         >
-          <Trash2Icon /> Hapus
+          <IconTrash /> Hapus
         </Button>
       </div>
     {/if}
@@ -508,13 +508,13 @@ async function deleteOrder(id: string) {
                   <span>{col.label}</span>
                   {#if isSorted}
                     {#if sortDir === 'asc'}
-                      <ArrowUpIcon class="size-3.5 text-primary" />
+                      <IconArrowUp class="size-4 text-primary" />
                     {:else}
-                      <ArrowDownIcon class="size-3.5 text-primary" />
+                      <IconArrowDown class="size-4 text-primary" />
                     {/if}
                   {:else}
-                    <ArrowUpDownIcon
-                      class="size-3 opacity-30 transition-opacity group-hover/th:opacity-100"
+                    <IconArrowsSort
+                      class="size-3.5 opacity-30 transition-opacity group-hover/th:opacity-100"
                     />
                   {/if}
                 </div>
@@ -538,8 +538,8 @@ async function deleteOrder(id: string) {
               <td class="px-3 py-2 font-semibold">
                 <span class="flex items-center gap-1.5">
                   {#if order.done}
-                    <CheckIcon
-                      class="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-300"
+                    <IconCheck
+                      class="size-4 shrink-0 text-emerald-700 dark:text-emerald-300"
                     />
                   {/if}
                   {order.customer_name}
@@ -582,7 +582,7 @@ async function deleteOrder(id: string) {
                       onclick={() => void toggleDone(order)}
                       aria-label={`${order.done ? 'Batalkan selesai' : 'Tandai selesai'} pesanan ${order.customer_name}`}
                     >
-                      <CheckIcon />
+                      <IconCheck />
                       {order.done ? 'Batal' : 'Selesai'}
                     </Button>
                     <Button
@@ -593,7 +593,7 @@ async function deleteOrder(id: string) {
                       onclick={() => void editOrder(order.id)}
                       aria-label={`Ubah pesanan ${order.customer_name}`}
                     >
-                      <PencilIcon />
+                      <IconPencil />
                     </Button>
                     <Button
                       type="button"
@@ -607,7 +607,7 @@ async function deleteOrder(id: string) {
                         })}
                       aria-label={`Hapus pesanan ${order.customer_name}`}
                     >
-                      <Trash2Icon />
+                      <IconTrash />
                     </Button>
                   </span>
                 </td>
@@ -641,7 +641,7 @@ async function deleteOrder(id: string) {
         role="status"
         class="border-brand-yellow bg-pastel-yellow/70 text-brand-navy flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-medium dark:bg-amber-400/15 dark:text-amber-200"
       >
-        <LockIcon class="size-4 shrink-0" />
+        <IconLock class="size-5 shrink-0" />
         <span>
           Halaman bazzar telah dikunci (hanya lihat). Pesanan tidak dapat
           ditambah, diubah, atau dihapus.
@@ -665,7 +665,7 @@ async function deleteOrder(id: string) {
       >
         <div class="mb-5 flex items-center gap-3">
           <span class="border-brand-blue/40 bg-pastel-blue text-brand-navy dark:text-accent-foreground grid size-10 shrink-0 place-items-center rounded-2xl border-2">
-            <ChefHatIcon class="size-5" />
+            <IconChefHat class="size-6" />
           </span>
           <div>
             <h2 class="font-display text-xl font-semibold">
@@ -774,7 +774,7 @@ async function deleteOrder(id: string) {
                     </div>
                     {#if row.picked.length > 1}
                       <span class="border-border bg-secondary text-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium max-sm:order-2">
-                        <SplitIcon class="size-3" />
+                        <IconArrowsSplit2 class="size-3.5" />
                         {flavorLabel(toPayloadFlavor(row.picked))} · mix
                       </span>
                     {/if}
@@ -861,7 +861,7 @@ async function deleteOrder(id: string) {
             Daftar pesanan
           </h2>
           <p class="text-muted-foreground flex items-center gap-1.5 text-sm font-medium">
-            <RefreshCwIcon class={cn('size-3.5', loading && 'animate-spin')} />
+            <IconRefresh class={cn('size-4', loading && 'animate-spin')} />
             {syncedAt ? 'Diperbarui otomatis setiap 5 detik' : 'Memuat'}
           </p>
         </div>
@@ -878,17 +878,17 @@ async function deleteOrder(id: string) {
                 <span class="inline-flex items-center gap-1">
                   <span>{STUDENT_SORT_LABELS[studentSortKey]}</span>
                   {#if studentSortDir === 'asc'}
-                    <ArrowUpIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowUp class="size-3.5 text-primary shrink-0" />
                   {:else}
-                    <ArrowDownIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowDown class="size-3.5 text-primary shrink-0" />
                   {/if}
                 </span>
                 <span class="inline-flex items-center gap-1">
                   <span>{SORT_LABELS[sortKey]}</span>
                   {#if sortDir === 'asc'}
-                    <ArrowUpIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowUp class="size-3.5 text-primary shrink-0" />
                   {:else}
-                    <ArrowDownIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowDown class="size-3.5 text-primary shrink-0" />
                   {/if}
                 </span>
               </div>
@@ -896,9 +896,9 @@ async function deleteOrder(id: string) {
               <span class="inline-flex items-center gap-1 text-xs opacity-90">
                 <span>{SORT_LABELS[sortKey]}</span>
                 {#if sortDir === 'asc'}
-                  <ArrowUpIcon class="size-3 text-primary shrink-0" />
+                  <IconArrowUp class="size-3.5 text-primary shrink-0" />
                 {:else}
-                  <ArrowDownIcon class="size-3 text-primary shrink-0" />
+                  <IconArrowDown class="size-3.5 text-primary shrink-0" />
                 {/if}
               </span>
             {/if}
@@ -916,7 +916,7 @@ async function deleteOrder(id: string) {
                           aria-label="Urutkan pesanan"
                           class="flex items-center justify-center rounded-lg p-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
-                          <ArrowUpDownIcon class="size-4" />
+                          <IconArrowsSort class="size-5" />
                         </button>
                       {/snippet}
                     </DropdownMenuTrigger>
@@ -1053,7 +1053,7 @@ async function deleteOrder(id: string) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <BanIcon class="size-4" />
+                <IconBan class="size-5" />
               </button>
             {/snippet}
             {@render ActionTooltip({
@@ -1077,7 +1077,7 @@ async function deleteOrder(id: string) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <UsersIcon class="size-4" />
+                <IconUsers class="size-5" />
               </button>
             {/snippet}
             {@render ActionTooltip({
@@ -1099,7 +1099,7 @@ async function deleteOrder(id: string) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <BoxesIcon class="size-4" />
+                <IconBoxMultiple class="size-5" />
               </button>
             {/snippet}
             {@render ActionTooltip({
@@ -1124,7 +1124,7 @@ async function deleteOrder(id: string) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <LayoutListIcon class="size-4" />
+                <IconLayoutList class="size-5" />
               </button>
             {/snippet}
             {@render ActionTooltip({
@@ -1146,7 +1146,7 @@ async function deleteOrder(id: string) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <Table2Icon class="size-4" />
+                <IconTable class="size-5" />
               </button>
             {/snippet}
             {@render ActionTooltip({
@@ -1171,7 +1171,7 @@ async function deleteOrder(id: string) {
         >
           <div class="duo-card rounded-2xl border-2 p-3 border-brand-blue/40 bg-pastel-blue/70 text-brand-navy dark:text-accent-foreground">
             <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
-              <UsersIcon class="size-3.5" /> Pesanan
+              <IconUsers class="size-4" /> Pesanan
             </p>
             <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {orders.length}
@@ -1183,7 +1183,7 @@ async function deleteOrder(id: string) {
 
           <div class="duo-card rounded-2xl border-2 p-3 border-orange-300 bg-orange-100/80 text-orange-900">
             <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
-              <UtensilsCrossedIcon class="size-3.5" /> Pangsit Sitt
+              <IconToolsKitchen2 class="size-4" /> Pangsit Sitt
             </p>
             <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {totals.foodCount}
@@ -1193,7 +1193,7 @@ async function deleteOrder(id: string) {
 
           <div class="duo-card rounded-2xl border-2 p-3 border-emerald-300 bg-pastel-green/80 text-emerald-900">
             <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
-              <CoffeeIcon class="size-3.5" /> Es Lemon Tea Mager
+              <IconCoffee class="size-4" /> Es Lemon Tea Mager
             </p>
             <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {totals.drinkCount}
@@ -1203,7 +1203,7 @@ async function deleteOrder(id: string) {
 
           <div class="duo-card rounded-2xl border-2 p-3 border-brand-yellow/70 bg-pastel-yellow/80 text-brand-navy">
             <p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
-              <WalletIcon class="size-3.5" /> Total penjualan
+              <IconWallet class="size-4" /> Total penjualan
             </p>
             <p class="font-display mt-1 text-2xl font-semibold tabular-nums">
               {rupiah.format(totals.totalPrice)}
@@ -1233,9 +1233,9 @@ async function deleteOrder(id: string) {
                     Urutan murid: {STUDENT_SORT_LABELS[studentSortKey]}
                   </span>
                   {#if studentSortDir === 'asc'}
-                    <ArrowUpIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowUp class="size-3.5 text-primary shrink-0" />
                   {:else}
-                    <ArrowDownIcon class="size-3 text-primary shrink-0" />
+                    <IconArrowDown class="size-3.5 text-primary shrink-0" />
                   {/if}
                 </span>
               </div>
@@ -1249,11 +1249,11 @@ async function deleteOrder(id: string) {
                   <div class="flex items-center gap-3">
                     <span class="grid size-9 shrink-0 place-items-center rounded-xl border-2 bg-pastel-blue/60 border-brand-blue/30 text-brand-navy dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300">
                       {#if group.icon === 'food'}
-                        <UtensilsCrossedIcon class="size-4" />
+                        <IconToolsKitchen2 class="size-5" />
                       {:else if group.icon === 'drink'}
-                        <CoffeeIcon class="size-4" />
+                        <IconCoffee class="size-5" />
                       {:else}
-                        <UsersIcon class="size-4" />
+                        <IconUsers class="size-5" />
                       {/if}
                     </span>
                     <div>
@@ -1291,8 +1291,8 @@ async function deleteOrder(id: string) {
                         </span>
                       {/if}
                     </div>
-                    <ChevronDownIcon
-                      class="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    <IconChevronDown
+                      class="size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
                     />
                   </div>
                 </summary>
@@ -1364,7 +1364,7 @@ async function deleteOrder(id: string) {
                     pendingDelete = null;
                   }}
                 >
-                  <Trash2Icon /> Hapus
+                  <IconTrash /> Hapus
                 </Button>
               {/snippet}
             </AlertDialogAction>

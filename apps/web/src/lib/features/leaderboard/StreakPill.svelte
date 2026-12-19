@@ -1,5 +1,5 @@
 <script lang="ts">
-import FlameIcon from '@lucide/svelte/icons/flame';
+import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 import { cn } from '#lib/utils.ts';
 
 let {
@@ -17,7 +17,7 @@ let {
     className,
   )}
 >
-  <FlameIcon class="size-3.5 text-amber-500" aria-hidden="true" />
+  <StreakIcon state={value > 0 ? 'active' : 'dead'} class="size-5" />
   {value}
   <span class="sr-only">hari streak</span>
 </span>

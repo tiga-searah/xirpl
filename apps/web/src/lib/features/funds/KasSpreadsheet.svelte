@@ -1,17 +1,17 @@
 <script lang="ts">
-import ArrowDownLeftIcon from '@lucide/svelte/icons/arrow-down-left';
-import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
-import CalendarIcon from '@lucide/svelte/icons/calendar';
-import CheckIcon from '@lucide/svelte/icons/check';
-import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-import CoinsIcon from '@lucide/svelte/icons/coins';
-import PencilIcon from '@lucide/svelte/icons/pencil';
-import PlusIcon from '@lucide/svelte/icons/plus';
-import SearchIcon from '@lucide/svelte/icons/search';
-import Trash2Icon from '@lucide/svelte/icons/trash-2';
-import XIcon from '@lucide/svelte/icons/x';
+import IconArrowDownLeft from '@tabler/icons-svelte-runes/icons/arrow-down-left';
+import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
+import IconCalendar from '@tabler/icons-svelte-runes/icons/calendar';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
+import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconCoins from '@tabler/icons-svelte-runes/icons/coins';
+import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+import IconSearch from '@tabler/icons-svelte-runes/icons/search';
+import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { flip } from 'svelte/animate';
 import { cubicOut } from 'svelte/easing';
 import PageHero from '#lib/components/shared/PageHero.svelte';
@@ -405,7 +405,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               aria-label="Bulan sebelumnya"
               onclick={prevMonth}
             >
-              <ChevronLeftIcon class="size-4" />
+              <IconChevronLeft class="size-5" />
             </Button>
 
             <DropdownMenu>
@@ -417,7 +417,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                     class="h-8 gap-1.5 rounded-lg px-2.5 text-sm font-medium"
                   >
                     <span>{MONTH_NAMES_ID[selectedMonth - 1]}</span>
-                    <ChevronDownIcon class="size-3.5 text-muted-foreground" />
+                    <IconChevronDown class="size-4 text-muted-foreground" />
                   </Button>
                 {/snippet}
               </DropdownMenuTrigger>
@@ -451,7 +451,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                     class="h-8 gap-1 rounded-lg px-2.5 font-mono text-sm font-medium tabular-nums"
                   >
                     <span>{selectedYear}</span>
-                    <ChevronDownIcon class="size-3.5 text-muted-foreground" />
+                    <IconChevronDown class="size-4 text-muted-foreground" />
                   </Button>
                 {/snippet}
               </DropdownMenuTrigger>
@@ -483,7 +483,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               aria-label="Bulan berikutnya"
               onclick={nextMonth}
             >
-              <ChevronRightIcon class="size-4" />
+              <IconChevronRight class="size-5" />
             </Button>
           </div>
 
@@ -507,9 +507,9 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                     disabled={savingKasDay}
                     class="h-10 gap-2 rounded-xl px-3.5 text-xs font-medium normal-case tracking-normal"
                   >
-                    <CalendarIcon class="size-3.5 text-muted-foreground" />
+                    <IconCalendar class="size-4 text-muted-foreground" />
                     <span>Hari kas: {kasDayLabel}</span>
-                    <ChevronDownIcon class="size-3.5 text-muted-foreground" />
+                    <IconChevronDown class="size-4 text-muted-foreground" />
                   </Button>
                 {/snippet}
               </DropdownMenuTrigger>
@@ -537,7 +537,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               onclick={openAmountDialog}
               class="h-10 gap-2 rounded-xl px-3.5 font-mono text-xs font-medium tabular-nums normal-case tracking-normal"
             >
-              <CoinsIcon class="size-3.5 text-muted-foreground" />
+              <IconCoins class="size-4 text-muted-foreground" />
               <span>{formatRupiah(localKasAmount)}</span>
             </Button>
           {/if}
@@ -563,8 +563,8 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
             </div>
 
             <div class="relative w-full sm:w-52">
-              <SearchIcon
-                class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              <IconSearch
+                class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 type="search"
@@ -581,7 +581,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                   class="absolute top-1/2 right-1 size-8 -translate-y-1/2 rounded-lg text-muted-foreground hover:text-foreground"
                   aria-label="Hapus pencarian"
                 >
-                  <XIcon class="size-3.5" />
+                  <IconX class="size-4" />
                 </Button>
               {/if}
             </div>
@@ -681,11 +681,11 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                             </span>
                             <span class="inline-flex items-center gap-1 font-mono text-[11px] opacity-75 tabular-nums">
                               {formatShortDateId(payment.paidAt)}
-                              <PencilIcon class="size-2.5 opacity-0 transition-opacity duration-150 group-hover:opacity-70" />
+                              <IconPencil class="size-3 opacity-0 transition-opacity duration-150 group-hover:opacity-70" />
                             </span>
                           {:else}
                             <span class="inline-flex items-center gap-1 text-xs">
-                              <PlusIcon class="size-3 opacity-60" />
+                              <IconPlus class="size-3.5 opacity-60" />
                               <span>Catat</span>
                             </span>
                           {/if}
@@ -732,7 +732,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               onclick={openTxDialog}
               class="h-9 rounded-xl px-3.5 text-xs font-medium normal-case tracking-normal"
             >
-              <PlusIcon class="size-3.5" />
+              <IconPlus class="size-4" />
               Tambah catatan
             </Button>
           {/if}
@@ -761,9 +761,9 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                       aria-hidden="true"
                     >
                       {#if tx.type === 'income'}
-                        <ArrowDownLeftIcon class="size-4" />
+                        <IconArrowDownLeft class="size-5" />
                       {:else}
-                        <ArrowUpRightIcon class="size-4" />
+                        <IconArrowUpRight class="size-5" />
                       {/if}
                     </span>
                     <div class="min-w-0">
@@ -812,7 +812,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
                           aria-label={`Hapus ${tx.title}`}
                           class="size-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
-                          <Trash2Icon class="size-3.5" />
+                          <IconTrash class="size-4" />
                         </Button>
                       </form>
                     {/if}
@@ -967,7 +967,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           disabled={txSubmitting}
           class="h-9 rounded-xl px-4 font-medium normal-case tracking-normal"
         >
-          <CheckIcon class="size-4" />
+          <IconCheck class="size-5" />
           {txSubmitting ? 'Menyimpan' : 'Simpan'}
         </Button>
       </AlertDialogFooter>
@@ -1052,7 +1052,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
           disabled={savingKasAmount}
           class="h-9 rounded-xl px-4 font-medium normal-case tracking-normal"
         >
-          <CheckIcon class="size-4" />
+          <IconCheck class="size-5" />
           {savingKasAmount ? 'Menyimpan' : 'Simpan'}
         </Button>
       </AlertDialogFooter>
@@ -1167,7 +1167,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               disabled={submitting}
               class="h-9 rounded-xl px-3.5 font-medium normal-case tracking-normal"
             >
-              <Trash2Icon class="size-4" />
+              <IconTrash class="size-5" />
               Hapus
             </Button>
           {:else}
@@ -1187,7 +1187,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
               disabled={submitting}
               class="h-9 rounded-xl px-4 font-medium normal-case tracking-normal"
             >
-              <CheckIcon class="size-4" />
+              <IconCheck class="size-5" />
               {submitting ? 'Menyimpan' : 'Simpan'}
             </Button>
           </div>

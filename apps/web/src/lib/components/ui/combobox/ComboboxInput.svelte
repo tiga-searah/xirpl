@@ -1,6 +1,6 @@
 <script lang="ts">
-import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-import XIcon from '@lucide/svelte/icons/x';
+import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { Combobox as ComboboxPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils.ts';
@@ -92,7 +92,7 @@ function handleClear() {
         onclick={handleClear}
         class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
       >
-        <XIcon class="size-3.5" />
+        <IconX class="size-4" />
       </button>
     {/if}
     {#if showTrigger}
@@ -101,7 +101,7 @@ function handleClear() {
         data-slot="combobox-trigger"
         class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
       >
-        <ChevronDownIcon class="size-4" />
+        <IconChevronDown class="size-5" />
       </ComboboxPrimitive.Trigger>
     {/if}
   </div>

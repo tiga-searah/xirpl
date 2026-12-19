@@ -1,17 +1,17 @@
 <script lang="ts">
-import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
-import CalendarIcon from '@lucide/svelte/icons/calendar';
-import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import DownloadIcon from '@lucide/svelte/icons/download';
-import FlameIcon from '@lucide/svelte/icons/flame';
-import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-import SearchIcon from '@lucide/svelte/icons/search';
-import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
-import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
-import XIcon from '@lucide/svelte/icons/x';
+import IconArrowsSort from '@tabler/icons-svelte-runes/icons/arrows-sort';
+import IconCalendar from '@tabler/icons-svelte-runes/icons/calendar';
+import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
+import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconDownload from '@tabler/icons-svelte-runes/icons/download';
+import IconFlame from '@tabler/icons-svelte-runes/icons/flame';
+import IconRotate2 from '@tabler/icons-svelte-runes/icons/rotate-2';
+import IconSearch from '@tabler/icons-svelte-runes/icons/search';
+import IconShieldExclamation from '@tabler/icons-svelte-runes/icons/shield-exclamation';
+import IconTrendingUp from '@tabler/icons-svelte-runes/icons/trending-up';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import api from '#lib/client/api.ts';
 import HabitScoreNotice from '#lib/components/shared/HabitScoreNotice.svelte';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
@@ -278,7 +278,7 @@ function stepMonth(delta: number) {
                   onclick={() => exportRecap('pdf')}
                   disabled={exporting !== null || !monthFinished}
                 >
-                  <DownloadIcon class="size-4" />
+                  <IconDownload class="size-5" />
                   {exporting === 'pdf' ? 'Menyiapkan' : 'Export PDF'}
                 </Button>
                 <Button
@@ -288,7 +288,7 @@ function stepMonth(delta: number) {
                   onclick={() => exportRecap('xlsx')}
                   disabled={exporting !== null || !monthFinished}
                 >
-                  <DownloadIcon class="size-4" />
+                  <IconDownload class="size-5" />
                   {exporting === 'xlsx' ? 'Menyiapkan' : 'Export XLSX'}
                   <span class="text-xs font-medium text-primary">
                     New
@@ -303,7 +303,7 @@ function stepMonth(delta: number) {
                 onclick={() => stepMonth(-1)}
                 class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <ChevronLeftIcon class="size-4" />
+                <IconChevronLeft class="size-5" />
               </button>
               <DropdownMenu>
                 <DropdownMenuTrigger>
@@ -314,9 +314,9 @@ function stepMonth(delta: number) {
                       aria-label="Pilih bulan"
                       class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
-                      <CalendarIcon class="size-3.5 text-muted-foreground" />
+                      <IconCalendar class="size-4 text-muted-foreground" />
                       <span>{currentMonthLabel}</span>
-                      <ChevronDownIcon class="size-3.5 text-muted-foreground" />
+                      <IconChevronDown class="size-4 text-muted-foreground" />
                     </button>
                   {/snippet}
                 </DropdownMenuTrigger>
@@ -348,7 +348,7 @@ function stepMonth(delta: number) {
                 onclick={() => stepMonth(1)}
                 class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <ChevronRightIcon class="size-4" />
+                <IconChevronRight class="size-5" />
               </button>
             </div>
           </div>
@@ -366,7 +366,7 @@ function stepMonth(delta: number) {
               onclick={() => (exportError = null)}
               class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-destructive/15"
             >
-              <XIcon class="size-4" />
+              <IconX class="size-5" />
             </button>
           </div>
         {/if}
@@ -382,7 +382,7 @@ function stepMonth(delta: number) {
             </p>
             <p class="text-sm text-muted-foreground">{loadError}</p>
             <Button variant="outline" pointer onclick={retryLoad}>
-              <RotateCcwIcon class="size-4" />
+              <IconRotate2 class="size-5" />
               Coba lagi
             </Button>
           </CardContent>
@@ -399,7 +399,7 @@ function stepMonth(delta: number) {
       {:else}
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat
-            icon={TrendingUpIcon}
+            icon={IconTrendingUp}
             label="Rata-rata kelas"
             value={`${klass.score}%`}
             hint={`${klass.perfect} hari penuh`}
@@ -407,7 +407,7 @@ function stepMonth(delta: number) {
             info="Rata-rata keterisian jurnal seluruh anggota bulan ini. Hari sempurna bernilai 100% (100 poin)."
           />
           <Stat
-            icon={FlameIcon}
+            icon={IconFlame}
             label="Sedang streak"
             value={`${klass.streaking}`}
             hint="anggota ≥ 3 hari beruntun"
@@ -415,7 +415,7 @@ function stepMonth(delta: number) {
             info="Berapa anggota yang sedang punya rentetan minimal 3 hari berturut-turut hadir tepat waktu. Dihitung mundur dari hari ini, jadi tidak ikut berubah saat kamu ganti bulan."
           />
           <Stat
-            icon={ClockIcon}
+            icon={IconClock}
             label="Keterlambatan"
             value={`${klass.late}`}
             hint="absen lewat batas bulan ini"
@@ -423,7 +423,7 @@ function stepMonth(delta: number) {
             info="Total kejadian absen lewat batas bulan ini. Batasnya 07:01 pada hari sekolah, dan 06:01 untuk Bangun Pagi di Sabtu dan Minggu."
           />
           <Stat
-            icon={ShieldAlertIcon}
+            icon={IconShieldExclamation}
             label="Perlu perhatian"
             value={`${klass.atRisk}`}
             hint="di bawah 50%"
@@ -515,7 +515,7 @@ function stepMonth(delta: number) {
             </CardTitle>
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <div class="relative flex-1 sm:flex-initial">
-                <SearchIcon class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <IconSearch class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   bind:value={query}
                   placeholder="Cari nama atau NIS"
@@ -532,10 +532,10 @@ function stepMonth(delta: number) {
                       class="h-10 w-full justify-between gap-2 rounded-xl sm:w-auto"
                     >
                       <span class="flex items-center gap-2">
-                        <ArrowUpDownIcon class="size-4 text-muted-foreground" />
+                        <IconArrowsSort class="size-5 text-muted-foreground" />
                         <span>{currentSortLabel}</span>
                       </span>
-                      <ChevronDownIcon class="size-4 text-muted-foreground" />
+                      <IconChevronDown class="size-5 text-muted-foreground" />
                     </Button>
                   {/snippet}
                 </DropdownMenuTrigger>

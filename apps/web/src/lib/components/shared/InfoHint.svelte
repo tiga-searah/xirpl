@@ -1,5 +1,5 @@
 <script lang="ts">
-import InfoIcon from '@lucide/svelte/icons/info';
+import IconInfoCircle from '@tabler/icons-svelte-runes/icons/info-circle';
 import {
   Tooltip,
   TooltipContent,
@@ -30,7 +30,7 @@ let open = $state(false);
         }}
         class="inline-flex shrink-0 cursor-pointer items-center justify-center self-center leading-none text-muted-foreground transition-colors hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none dark:hover:text-foreground"
       >
-        <InfoIcon class="size-4" />
+        <IconInfoCircle class="size-5" />
       </button>
     {/snippet}
   </TooltipTrigger>

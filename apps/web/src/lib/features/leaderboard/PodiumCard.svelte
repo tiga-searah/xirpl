@@ -1,5 +1,5 @@
 <script lang="ts">
-import CrownIcon from '@lucide/svelte/icons/crown';
+import IconCrown from '@tabler/icons-svelte-runes/icons/crown';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import type { LeaderboardEntry } from '#lib/types/habit.ts';
 import { cn } from '#lib/utils.ts';
@@ -67,7 +67,7 @@ const me = $derived(entry.user_id === selfId);
 >
   {#if place === 0}
     <div class="absolute -top-5 left-1/2 -translate-x-1/2 -rotate-8">
-      <CrownIcon
+      <IconCrown
         class="size-9 fill-amber-400 text-amber-600"
         aria-hidden="true"
       />

@@ -1,7 +1,6 @@
 <script lang="ts">
-import FlameIcon from '@lucide/svelte/icons/flame';
-import SnowflakeIcon from '@lucide/svelte/icons/snowflake';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
+import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 import TrendArea from '#lib/components/shared/TrendArea.svelte';
 import {
   Card,
@@ -50,6 +49,9 @@ const count = $derived(streak?.streak ?? 0);
 const since = $derived(streak?.since ? toLocalDate(streak.since) : null);
 const todayDone = $derived(!!since && sameDay(since, new Date()));
 const atRisk = $derived(!todayDone && count > 0);
+const streakState = $derived(
+  todayDone && count > 0 ? 'active' : atRisk ? 'frozen' : 'dead',
+);
 </script>
 
 <Card>
@@ -113,27 +115,25 @@ const atRisk = $derived(!todayDone && count > 0);
       <div
         class={cn(
           'relative flex items-center justify-between gap-3 overflow-hidden rounded-xl p-3',
-          count > 0
+          streakState === 'active'
             ? 'bg-linear-to-r from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/30'
-            : 'bg-secondary dark:bg-secondary/40',
+            : streakState === 'frozen'
+              ? 'bg-linear-to-r from-sky-50 to-cyan-50 dark:from-sky-950/40 dark:to-cyan-950/30'
+              : 'bg-secondary dark:bg-secondary/40',
         )}
       >
         <div class="relative flex min-w-0 items-center gap-3">
           <div
             class={cn(
-              'relative flex size-9 shrink-0 items-center justify-center rounded-xl',
-              count > 0
-                ? 'bg-orange-500 text-white'
-                : 'bg-secondary text-muted-foreground dark:bg-secondary',
+              'relative flex size-12 shrink-0 items-center justify-center rounded-xl',
+              streakState === 'active'
+                ? 'bg-amber-100/80 dark:bg-orange-500/20'
+                : streakState === 'frozen'
+                  ? 'bg-sky-100/80 dark:bg-sky-500/20'
+                  : 'bg-secondary dark:bg-secondary',
             )}
           >
-            <FlameIcon class="size-5" />
-            {#if !todayDone}
-              <SnowflakeIcon
-                aria-hidden="true"
-                class="absolute -top-1 -right-1 size-3.5 text-sky-400 dark:text-sky-300"
-              />
-            {/if}
+            <StreakIcon state={streakState} class="size-9" />
           </div>
           <div class="min-w-0">
             <p class="flex items-center gap-2 text-2xl leading-none font-semibold tabular-nums text-foreground dark:text-foreground">

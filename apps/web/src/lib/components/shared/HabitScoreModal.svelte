@@ -1,10 +1,10 @@
 <script lang="ts">
-import BookOpenIcon from '@lucide/svelte/icons/book-open';
-import CheckIcon from '@lucide/svelte/icons/check';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
-import MoonStarIcon from '@lucide/svelte/icons/moon-star';
-import XIcon from '@lucide/svelte/icons/x';
+import IconBook from '@tabler/icons-svelte-runes/icons/book';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconBarbell from '@tabler/icons-svelte-runes/icons/barbell';
+import IconMoonStars from '@tabler/icons-svelte-runes/icons/moon-stars';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { fade, scale } from 'svelte/transition';
 import { Button } from '#lib/components/ui/button/index.ts';
 import { cn } from '#lib/utils.ts';
@@ -110,7 +110,7 @@ $effect(() => {
             onclick={onClose}
             class="-mt-2 -mr-2 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-black/5 hover:text-slate-800 sm:hidden dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
           >
-            <XIcon class="size-5" />
+            <IconX class="size-6" />
           </button>
         </div>
       </div>
@@ -130,7 +130,7 @@ $effect(() => {
                   <span
                     class="flex size-7 items-center justify-center rounded-lg border border-border bg-card text-foreground"
                   >
-                    <ClockIcon class="size-4" />
+                    <IconClock class="size-5" />
                   </span>
                   <h4
                     class="text-sm font-semibold text-foreground dark:text-foreground"
@@ -188,7 +188,7 @@ $effect(() => {
                   <span
                     class="flex size-7 items-center justify-center rounded-lg border border-border bg-card text-foreground"
                   >
-                    <MoonStarIcon class="size-4" />
+                    <IconMoonStars class="size-5" />
                   </span>
                   <h4
                     class="text-sm font-semibold text-foreground dark:text-foreground"
@@ -252,7 +252,7 @@ $effect(() => {
                   <span
                     class="flex size-7 items-center justify-center rounded-lg border border-border bg-card text-foreground"
                   >
-                    <DumbbellIcon class="size-4" />
+                    <IconBarbell class="size-5" />
                   </span>
                   <h4
                     class="text-sm font-semibold text-foreground dark:text-foreground"
@@ -313,7 +313,7 @@ $effect(() => {
                   <span
                     class="flex size-7 items-center justify-center rounded-lg border border-border bg-card text-foreground"
                   >
-                    <BookOpenIcon class="size-4" />
+                    <IconBook class="size-5" />
                   </span>
                   <h4
                     class="text-sm font-semibold text-foreground dark:text-foreground"
@@ -404,7 +404,7 @@ $effect(() => {
                 'border-transparent bg-emerald-600 text-white hover:bg-emerald-700',
             )}
           >
-            <CheckIcon class="size-4" />
+            <IconCheck class="size-5" />
             Mengerti
           </Button>
         </div>

@@ -1,12 +1,12 @@
 <script lang="ts">
-import ArrowRightLeftIcon from '@lucide/svelte/icons/arrow-right-left';
-import CheckIcon from '@lucide/svelte/icons/check';
-import PencilIcon from '@lucide/svelte/icons/pencil';
-import PlusIcon from '@lucide/svelte/icons/plus';
-import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-import SaveIcon from '@lucide/svelte/icons/save';
-import Trash2Icon from '@lucide/svelte/icons/trash-2';
-import XIcon from '@lucide/svelte/icons/x';
+import IconArrowsLeftRight from '@tabler/icons-svelte-runes/icons/arrows-left-right';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+import IconRotate2 from '@tabler/icons-svelte-runes/icons/rotate-2';
+import IconDeviceFloppy from '@tabler/icons-svelte-runes/icons/device-floppy';
+import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { flip } from 'svelte/animate';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly, slide } from 'svelte/transition';
@@ -206,7 +206,7 @@ function handleReset() {
           onclick={handleReset}
           disabled={!dirty}
         >
-          <RotateCcwIcon class="size-4" />
+          <IconRotate2 class="size-5" />
           Reset
         </Button>
         <Button
@@ -215,7 +215,7 @@ function handleReset() {
           onclick={handleSave}
           disabled={!dirty}
         >
-          <SaveIcon class="size-4" />
+          <IconDeviceFloppy class="size-5" />
           Simpan perubahan
         </Button>
       </div>
@@ -227,7 +227,7 @@ function handleReset() {
         transition:slide={{ duration: 200, easing: cubicOut }}
         class="mb-6 flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
       >
-        <CheckIcon class="size-4 shrink-0" />
+        <IconCheck class="size-5 shrink-0" />
         <span>Perubahan jadwal piket disimpan</span>
       </div>
     {/if}
@@ -353,7 +353,7 @@ function handleReset() {
               class="h-9 shrink-0 rounded-lg border px-3.5 font-medium normal-case tracking-normal shadow-none"
               disabled={!draftName.trim()}
             >
-              <PlusIcon class="size-4" />
+              <IconPlus class="size-5" />
               Tambah
             </Button>
           </form>
@@ -404,7 +404,7 @@ function handleReset() {
                             aria-label="Simpan nama"
                             class="size-8 shrink-0 rounded-lg"
                           >
-                            <CheckIcon class="size-4" />
+                            <IconCheck class="size-5" />
                           </Button>
                           <Button
                             type="button"
@@ -415,7 +415,7 @@ function handleReset() {
                             class="size-8 shrink-0 rounded-lg text-muted-foreground hover:text-foreground"
                             onclick={cancelEdit}
                           >
-                            <XIcon class="size-4" />
+                            <IconX class="size-5" />
                           </Button>
                         </form>
                       {:else}
@@ -437,7 +437,7 @@ function handleReset() {
                             class="size-8 rounded-lg text-muted-foreground hover:text-foreground"
                             onclick={() => startEdit(member)}
                           >
-                            <PencilIcon class="size-3.5" />
+                            <IconPencil class="size-4" />
                           </Button>
 
                           <DropdownMenu>
@@ -451,7 +451,7 @@ function handleReset() {
                                   aria-label={`Pindahkan ${member.name} ke hari lain`}
                                   class="size-8 rounded-lg text-muted-foreground hover:text-foreground"
                                 >
-                                  <ArrowRightLeftIcon class="size-3.5" />
+                                  <IconArrowsLeftRight class="size-4" />
                                 </Button>
                               {/snippet}
                             </DropdownMenuTrigger>
@@ -481,7 +481,7 @@ function handleReset() {
                             class="size-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                             onclick={() => removeMember(member.uid)}
                           >
-                            <Trash2Icon class="size-3.5" />
+                            <IconTrash class="size-4" />
                           </Button>
                         </div>
                       {/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-import Code2Icon from '@lucide/svelte/icons/code-2';
+import IconCode from '@tabler/icons-svelte-runes/icons/code';
 import { animatedImage } from '#lib/assets/images.ts';
 import { getDayTheme } from '#lib/day-theme.ts';
 
@@ -61,7 +61,7 @@ $effect(() => {
     aria-label="Dokumentasi API XI RPL"
     class="text-muted-foreground hover:bg-secondary hover:text-foreground flex size-9 items-center justify-center rounded-xl border-2 border-transparent transition-colors"
   >
-    <Code2Icon class="size-4" />
+    <IconCode class="size-5" />
   </a>
 </div>
 <p class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums">

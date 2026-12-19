@@ -1,13 +1,12 @@
 <script lang="ts">
-import AlignLeftIcon from '@lucide/svelte/icons/align-left';
-import FlameIcon from '@lucide/svelte/icons/flame';
-import LogOutIcon from '@lucide/svelte/icons/log-out';
-import MoonIcon from '@lucide/svelte/icons/moon';
-import SnowflakeIcon from '@lucide/svelte/icons/snowflake';
-import SunIcon from '@lucide/svelte/icons/sun';
-import UserRoundIcon from '@lucide/svelte/icons/user-round';
+import IconAlignLeft from '@tabler/icons-svelte-runes/icons/align-left';
+import IconLogout from '@tabler/icons-svelte-runes/icons/logout';
+import IconMoon from '@tabler/icons-svelte-runes/icons/moon';
+import IconSun from '@tabler/icons-svelte-runes/icons/sun';
+import IconUserCircle from '@tabler/icons-svelte-runes/icons/user-circle';
 import { SITE_NAME } from '@xirpl/shared';
 import api, { fileUrl } from '#lib/client/api.ts';
+import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 import {
   Avatar,
   AvatarFallback,
@@ -62,6 +61,13 @@ $effect(() => {
 const isActiveStreak = $derived(
   !!streak && streak.streak > 0 && streak.since === fmtDate(new Date()),
 );
+const streakState = $derived(
+  isActiveStreak
+    ? 'active'
+    : streak && streak.streak > 0
+      ? 'frozen'
+      : 'dead',
+);
 const loginHref = $derived(
   `/login?r=${encodeURIComponent(page.url.pathname + page.url.search)}`,
 );
@@ -112,7 +118,7 @@ function handleThemeSelect(e: Event) {
         pointer
         onclick={sb.toggleSidebar}
       >
-        <AlignLeftIcon class="size-5" />
+        <IconAlignLeft class="size-6" />
       </Button>
       <a href="/" class="flex items-center gap-2 rounded-2xl px-1 py-1.5">
         <img
@@ -137,25 +143,14 @@ function handleThemeSelect(e: Event) {
             : `Streak ${streak.streak} hari (belum dinyalakan hari ini)`}
           class={cn(
             'duo-card duo-press relative flex h-11 items-center gap-1.5 overflow-hidden rounded-full px-3 font-semibold tabular-nums [--duo-depth:3px] sm:px-3.5',
-            isActiveStreak
+            streakState === 'active'
               ? 'border-brand-yellow bg-pastel-yellow text-brand-navy [--duo-shade:#e0a800] dark:bg-amber-400/20 dark:text-amber-200'
-              : 'border-muted-foreground/30 bg-muted-foreground/15 text-muted-foreground [--duo-shade:color-mix(in_srgb,var(--muted-foreground)_35%,transparent)]',
+              : streakState === 'frozen'
+                ? 'border-sky-300 bg-sky-50 text-sky-700 [--duo-shade:#38bdf8] dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200'
+                : 'border-muted-foreground/30 bg-muted-foreground/15 text-muted-foreground [--duo-shade:color-mix(in_srgb,var(--muted-foreground)_35%,transparent)]',
           )}
         >
-          <span class="relative inline-flex items-center justify-center">
-            <FlameIcon
-              class={cn(
-                'size-4',
-                isActiveStreak && 'text-amber-600',
-              )}
-            />
-            {#if !isActiveStreak}
-              <SnowflakeIcon
-                aria-hidden="true"
-                class="absolute -top-1 -right-1.5 size-3 text-sky-400 dark:text-sky-300"
-              />
-            {/if}
-          </span>
+          <StreakIcon state={streakState} class="size-6" />
           <span class="relative text-base tabular-nums">{streak.streak}</span>
           <span class="sr-only">hari streak</span>
         </a>
@@ -175,7 +170,7 @@ function handleThemeSelect(e: Event) {
               {#if triggerInitial}
                 {triggerInitial}
               {:else}
-                <UserRoundIcon class="size-5" aria-hidden="true" />
+                <IconUserCircle class="size-6" aria-hidden="true" />
               {/if}
             </AvatarFallback>
           </Avatar>
@@ -198,7 +193,7 @@ function handleThemeSelect(e: Event) {
                     {#if menuInitial}
                       {menuInitial}
                     {:else}
-                      <UserRoundIcon aria-hidden="true" />
+                      <IconUserCircle aria-hidden="true" />
                     {/if}
                   </AvatarFallback>
                 </Avatar>
@@ -219,7 +214,7 @@ function handleThemeSelect(e: Event) {
               class="min-h-11 cursor-pointer justify-center rounded-none font-medium"
               onSelect={handleLogout}
             >
-              <LogOutIcon aria-hidden="true" /> Log Out
+              <IconLogout aria-hidden="true" /> Log Out
             </DropdownMenuItem>
           {/if}
           <DropdownMenuSeparator class="m-0" />
@@ -230,10 +225,10 @@ function handleThemeSelect(e: Event) {
               onSelect={handleThemeSelect}
             >
               {#if mode.current === 'dark'}
-                <MoonIcon />
+                <IconMoon />
                 Mode Terang
               {:else}
-                <SunIcon />
+                <IconSun />
                 Mode Gelap
               {/if}
             </DropdownMenuItem>

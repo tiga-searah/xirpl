@@ -1,7 +1,7 @@
 <script lang="ts">
-import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-import ChevronRight from '@lucide/svelte/icons/chevron-right';
-import X from '@lucide/svelte/icons/x';
+import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import { fade } from 'svelte/transition';
 import type { Album } from '#lib/types/albums.ts';
 import { cn } from '#lib/utils.ts';
@@ -94,7 +94,7 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
             type="button"
             aria-label="Tutup"
           >
-            <X class="h-6 w-6" />
+            <IconX class="h-7 w-7" />
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
         type="button"
         aria-label="Foto sebelumnya"
       >
-        <ChevronLeft class="h-8 w-8" />
+        <IconChevronLeft class="h-9 w-9" />
       </button>
 
       <!-- Image Container -->
@@ -151,7 +151,7 @@ function nonPassiveWheel(node: HTMLElement, handler: (e: WheelEvent) => void) {
         type="button"
         aria-label="Foto berikutnya"
       >
-        <ChevronRight class="h-8 w-8" />
+        <IconChevronRight class="h-9 w-9" />
       </button>
     </div>
 

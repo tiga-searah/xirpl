@@ -1,5 +1,5 @@
 <script lang="ts">
-import LogOutIcon from '@lucide/svelte/icons/log-out';
+import IconLogout from '@tabler/icons-svelte-runes/icons/logout';
 import api from '#lib/client/api.ts';
 import HabitNotifications from '#lib/components/shared/HabitNotifications.svelte';
 import InfoHint from '#lib/components/shared/InfoHint.svelte';
@@ -111,7 +111,7 @@ async function handleLogout() {
         disabled={loggingOut}
         onclick={handleLogout}
       >
-        <LogOutIcon class="size-4" aria-hidden="true" />
+        <IconLogout class="size-5" aria-hidden="true" />
         {loggingOut ? 'Keluar' : 'Log Out'}
       </Button>
     </div>

@@ -1,13 +1,13 @@
 <script lang="ts">
-import CheckIcon from '@lucide/svelte/icons/check';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import MapPinIcon from '@lucide/svelte/icons/map-pin';
-import PencilIcon from '@lucide/svelte/icons/pencil';
-import PlusIcon from '@lucide/svelte/icons/plus';
-import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-import SaveIcon from '@lucide/svelte/icons/save';
-import Trash2Icon from '@lucide/svelte/icons/trash-2';
-import UserIcon from '@lucide/svelte/icons/user';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
+import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+import IconRotate2 from '@tabler/icons-svelte-runes/icons/rotate-2';
+import IconDeviceFloppy from '@tabler/icons-svelte-runes/icons/device-floppy';
+import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+import IconUser from '@tabler/icons-svelte-runes/icons/user';
 import { flip } from 'svelte/animate';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly, slide } from 'svelte/transition';
@@ -523,7 +523,7 @@ function handleReset() {
           onclick={handleReset}
           disabled={!dirty}
         >
-          <RotateCcwIcon class="size-4" />
+          <IconRotate2 class="size-5" />
           Reset
         </Button>
         <Button
@@ -532,7 +532,7 @@ function handleReset() {
           onclick={handleSave}
           disabled={!dirty}
         >
-          <SaveIcon class="size-4" />
+          <IconDeviceFloppy class="size-5" />
           Simpan perubahan
         </Button>
       </div>
@@ -544,7 +544,7 @@ function handleReset() {
         transition:slide={{ duration: 200, easing: cubicOut }}
         class="mb-6 flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
       >
-        <CheckIcon class="size-4 shrink-0" />
+        <IconCheck class="size-5 shrink-0" />
         <span>Perubahan jadwal pelajaran disimpan</span>
       </div>
     {/if}
@@ -661,7 +661,7 @@ function handleReset() {
             class="h-9 rounded-lg border px-3.5 font-medium normal-case tracking-normal shadow-none"
             onclick={openCreateForm}
           >
-            <PlusIcon class="size-4" />
+            <IconPlus class="size-5" />
             Tambah mapel
           </Button>
         </div>
@@ -698,7 +698,7 @@ function handleReset() {
                     class="h-9 rounded-lg border px-4 font-medium normal-case tracking-normal shadow-none"
                     onclick={openCreateForm}
                   >
-                    <PlusIcon class="size-4" />
+                    <IconPlus class="size-5" />
                     Tambah mapel
                   </Button>
                 </div>
@@ -735,17 +735,17 @@ function handleReset() {
                             </p>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                               <span class="inline-flex items-center gap-1.5">
-                                <UserIcon class="size-3.5 shrink-0" />
+                                <IconUser class="size-4 shrink-0" />
                                 {lesson.teacher}
                               </span>
                               {#if lesson.room}
                                 <span class="inline-flex items-center gap-1.5">
-                                  <MapPinIcon class="size-3.5 shrink-0" />
+                                  <IconMapPin class="size-4 shrink-0" />
                                   {lesson.room}
                                 </span>
                               {/if}
                               <span class="inline-flex items-center gap-1.5 sm:hidden tabular-nums">
-                                <ClockIcon class="size-3.5 shrink-0" />
+                                <IconClock class="size-4 shrink-0" />
                                 {lesson.startTime}–{lesson.endTime} WIB
                               </span>
                             </div>
@@ -763,7 +763,7 @@ function handleReset() {
                             class="size-8 rounded-lg text-muted-foreground hover:text-foreground"
                             onclick={() => openEditForm(lesson)}
                           >
-                            <PencilIcon class="size-4" />
+                            <IconPencil class="size-5" />
                           </Button>
                           <Button
                             variant="ghost"
@@ -773,7 +773,7 @@ function handleReset() {
                             class="size-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                             onclick={() => removeLesson(lesson.uid)}
                           >
-                            <Trash2Icon class="size-4" />
+                            <IconTrash class="size-5" />
                           </Button>
                         </div>
                       </div>

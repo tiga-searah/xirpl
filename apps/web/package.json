@@ -17,7 +17,7 @@
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource/funnel-display": "^5.3.1",
     "@fontsource/lexend": "^5.3.1",
-    "@lucide/svelte": "^1.94.0",
+    "@tabler/icons-svelte-runes": "^3.60.0",
     "@xirpl/api": "workspace:*",
     "@xirpl/shared": "workspace:*",
     "bits-ui": "^2.24.1",

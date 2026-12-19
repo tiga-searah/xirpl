@@ -1,13 +1,13 @@
 <script lang="ts">
-import CheckIcon from '@lucide/svelte/icons/check';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import DumbbellIcon from '@lucide/svelte/icons/dumbbell';
-import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
-import LockIcon from '@lucide/svelte/icons/lock';
-import MoonStarIcon from '@lucide/svelte/icons/moon-star';
-import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
-import UploadIcon from '@lucide/svelte/icons/upload';
-import XIcon from '@lucide/svelte/icons/x';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconBarbell from '@tabler/icons-svelte-runes/icons/barbell';
+import IconLoader2 from '@tabler/icons-svelte-runes/icons/loader-2';
+import IconLock from '@tabler/icons-svelte-runes/icons/lock';
+import IconMoonStars from '@tabler/icons-svelte-runes/icons/moon-stars';
+import IconNotebook from '@tabler/icons-svelte-runes/icons/notebook';
+import IconUpload from '@tabler/icons-svelte-runes/icons/upload';
+import IconX from '@tabler/icons-svelte-runes/icons/x';
 import type { Snippet } from 'svelte';
 import { scale, slide } from 'svelte/transition';
 import { fileUrl } from '#lib/client/api.ts';
@@ -95,7 +95,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
       transition:scale={{ duration: reduce ? 0 : 180, start: 0.4 }}
       class="inline-flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white"
     >
-      <CheckIcon class="size-3" strokeWidth={3} />
+      <IconCheck class="size-3.5" stroke={3} />
     </span>
   {/if}
 {/snippet}
@@ -144,7 +144,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
           aria-label={`Hapus ${label.toLowerCase()}`}
           class="absolute top-2 right-2 z-10 grid size-8 cursor-pointer place-items-center rounded-full bg-brand-navy/70 text-white transition-colors hover:bg-brand-navy/90 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
         >
-          <XIcon class="size-4" />
+          <IconX class="size-5" />
         </button>
       {/if}
       <label
@@ -175,7 +175,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
             class="absolute inset-0 size-full object-contain"
           />
         {:else if photoUploading}
-          <LoaderCircleIcon class="mb-2 size-6 animate-spin text-muted-foreground" />
+          <IconLoader2 class="mb-2 size-7 animate-spin text-muted-foreground" />
           <p class="mb-1.5 text-sm font-semibold tabular-nums text-muted-foreground">
             {pct}%
           </p>
@@ -195,9 +195,9 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
           {/if}
         {:else}
           {#if lockedHint}
-            <LockIcon class="mb-2 size-6 text-muted-foreground" />
+            <IconLock class="mb-2 size-7 text-muted-foreground" />
           {:else}
-            <UploadIcon class="mb-2 size-6 text-muted-foreground" />
+            <IconUpload class="mb-2 size-7 text-muted-foreground" />
           {/if}
           <p class="text-sm text-muted-foreground">
             {lockedHint ?? 'Klik untuk upload'}
@@ -301,7 +301,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
   style="--sec-delay: 0ms"
 >
   <h2 class="mb-5 flex items-center gap-2.5">
-    <MoonStarIcon class={cn('size-5', TONES.ibadah)} />
+    <IconMoonStars class={cn('size-6', TONES.ibadah)} />
     <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Ibadah
     </span>
@@ -356,7 +356,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
   style="--sec-delay: 70ms"
 >
   <h2 class="mb-5 flex items-center gap-2.5">
-    <ClockIcon class={cn('size-5', TONES.hadir)} />
+    <IconClock class={cn('size-6', TONES.hadir)} />
     <span class="text-xl font-semibold text-foreground dark:text-foreground">
       {copy.title}
     </span>
@@ -396,7 +396,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
     onclick={checkIn}
   >
     {#if checkedAt}
-      <CheckIcon /> {copy.doneAction}
+      <IconCheck /> {copy.doneAction}
     {:else if !editable}
       Tidak tercatat
     {:else if !isToday}
@@ -437,7 +437,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
   style="--sec-delay: 140ms"
 >
   <h2 class="mb-5 flex items-center gap-2.5">
-    <DumbbellIcon class={cn('size-5', TONES.olahraga)} />
+    <IconBarbell class={cn('size-6', TONES.olahraga)} />
     <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Olahraga
     </span>
@@ -577,7 +577,7 @@ const gate = $derived(editable && isToday ? attendanceWindow(now) : 'closed');
   style="--sec-delay: 210ms"
 >
   <h2 class="mb-5 flex items-center gap-2.5">
-    <NotebookPenIcon class={cn('size-5', TONES.belajar)} />
+    <IconNotebook class={cn('size-6', TONES.belajar)} />
     <span class="text-xl font-semibold text-foreground dark:text-foreground">
       Gemar Belajar
     </span>

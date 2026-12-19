@@ -1,5 +1,5 @@
 <script lang="ts">
-import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 import { cn } from '#lib/utils.ts';
 
@@ -19,11 +19,11 @@ let {
   data-slot="dropdown-menu-sub-trigger"
   data-inset={inset ? '' : undefined}
   class={cn(
-    "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground not-data-[variant=destructive]:data-[highlighted]:**:text-accent-foreground data-inset:pl-7 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground not-data-[variant=destructive]:data-[highlighted]:**:text-accent-foreground data-inset:pl-7 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
     className,
   )}
   {...restProps}
 >
   {@render children?.()}
-  <ChevronRightIcon class="ml-auto" />
+  <IconChevronRight class="ml-auto" />
 </DropdownMenuPrimitive.SubTrigger>

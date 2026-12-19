@@ -1,7 +1,7 @@
 <script lang="ts">
-import CheckIcon from '@lucide/svelte/icons/check';
-import ClockIcon from '@lucide/svelte/icons/clock';
-import MapPinIcon from '@lucide/svelte/icons/map-pin';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
@@ -96,14 +96,14 @@ const clock = $derived(schedule?.clock ?? null);
                 <span
                   class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-medium"
                 >
-                  <MapPinIcon class="size-3.5" /> {l.room}
+                  <IconMapPin class="size-4" /> {l.room}
                 </span>
               {/if}
               {#if active}
                 <span
                   class="bg-brand-blue duo-card flex shrink-0 items-center gap-1 rounded-full border-transparent px-3 py-1 text-xs font-medium text-(--brand-primary-fg) [--duo-depth:3px] [--duo-shade:var(--brand-primary-shadow)]"
                 >
-                  <ClockIcon class="size-3.5" /> Sekarang
+                  <IconClock class="size-4" /> Sekarang
                 </span>
               {/if}
               {#if done}
@@ -111,7 +111,7 @@ const clock = $derived(schedule?.clock ?? null);
                   title="Sudah selesai"
                   class="bg-pastel-green flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-emerald-500 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                 >
-                  <CheckIcon class="size-4" strokeWidth={3} />
+                  <IconCheck class="size-5" stroke={3} />
                   <span class="sr-only">Sudah selesai</span>
                 </span>
               {/if}

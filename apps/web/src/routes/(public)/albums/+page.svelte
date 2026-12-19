@@ -1,5 +1,5 @@
 <script lang="ts">
-import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 import { SITE_NAME } from '@xirpl/shared';
 import type { Component } from 'svelte';
 import PageHero from '#lib/components/shared/PageHero.svelte';
@@ -161,7 +161,7 @@ $effect(() => {
         onclick={() => (activeAlbum = null)}
         class="text-muted-foreground hover:text-foreground focus-visible:ring-ring mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
-        <ArrowLeftIcon class="size-4" /> Semua album
+        <IconArrowLeft class="size-5" /> Semua album
       </button>
       <div class="mb-6">
         <h2

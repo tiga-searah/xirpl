@@ -1,8 +1,8 @@
 <script lang="ts">
-import Check from '@lucide/svelte/icons/check';
-import Clock from '@lucide/svelte/icons/clock';
-import MapPin from '@lucide/svelte/icons/map-pin';
-import Users from '@lucide/svelte/icons/users';
+import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
+import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 import type { Lesson, TimeSlot } from '#lib/types/schedule.ts';
 import type { TimelineItem } from '#lib/features/schedules/timeline.ts';
 import { cn } from '#lib/utils.ts';
@@ -52,7 +52,7 @@ const cardState = $derived(
     <!-- Status Node -->
     <div class={cn(NODE, nodeState)}>
       {#if isPassed}
-        <Check class="h-5 w-5" strokeWidth={3} />
+        <IconCheck class="h-6 w-6" stroke={3} />
       {:else}
         <div class="bg-muted-foreground h-2 w-2 rounded-full opacity-60"></div>
       {/if}
@@ -122,9 +122,9 @@ const cardState = $derived(
     <!-- Status Node -->
     <div class={cn(NODE, nodeState)}>
       {#if isPassed}
-        <Check class="h-5 w-5" strokeWidth={3} />
+        <IconCheck class="h-6 w-6" stroke={3} />
       {:else if isActive}
-        <Clock class="h-5 w-5" strokeWidth={3} />
+        <IconClock class="h-6 w-6" stroke={3} />
       {:else}
         <div class="bg-muted-foreground h-2 w-2 rounded-full opacity-60"></div>
       {/if}
@@ -142,7 +142,7 @@ const cardState = $derived(
             {eventItem.period}
           </h3>
           <p class="text-muted-foreground flex items-center gap-2 font-medium">
-            <Users class="h-4 w-4" />
+            <IconUsers class="h-5 w-5" />
             Guru Pengampu Jam Ke-1
           </p>
         </div>
@@ -166,9 +166,9 @@ const cardState = $derived(
     <!-- Status Node -->
     <div class={cn(NODE, nodeState)}>
       {#if isPassed}
-        <Check class="h-5 w-5" strokeWidth={3} />
+        <IconCheck class="h-6 w-6" stroke={3} />
       {:else if isActive}
-        <Clock class="h-5 w-5" strokeWidth={3} />
+        <IconClock class="h-6 w-6" stroke={3} />
       {:else}
         <div class="bg-muted-foreground h-2 w-2 rounded-full opacity-60"></div>
       {/if}
@@ -186,7 +186,7 @@ const cardState = $derived(
             {lesson.subject}
           </h3>
           <p class="text-muted-foreground flex items-center gap-2 font-medium">
-            <Users class="h-4 w-4" />
+            <IconUsers class="h-5 w-5" />
             {lesson.teacher}
           </p>
         </div>
@@ -213,7 +213,7 @@ const cardState = $derived(
           <div
             class="bg-pastel-blue text-brand-blue border-brand-blue/30 flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-medium dark:bg-blue-500/20 dark:text-blue-200"
           >
-            <MapPin class="h-3.5 w-3.5" />
+            <IconMapPin class="h-4 w-4" />
             {lesson.room}
           </div>
         {/if}

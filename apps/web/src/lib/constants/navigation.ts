@@ -99,7 +99,7 @@ export function getSidebarGroups(
       matchPrefix: '/schedules',
       children: scheduleChildren,
     },
-    { id: 'kas', name: 'Kas Kelas', icon: WalletIcon, path: '/kas' },
+    { id: 'funds', name: 'Kas Kelas', icon: WalletIcon, path: '/funds' },
     { id: 'albums', name: 'Album', icon: AlbumIcon, path: '/albums' },
   ];
 

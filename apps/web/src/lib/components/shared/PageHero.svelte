@@ -46,6 +46,16 @@ const nailongSrc = $derived(
 <header
   class="border-brand-blue/25 bg-pastel-blue/50 relative mb-8 overflow-hidden rounded-2xl border-2 p-6 sm:p-8 dark:bg-pastel-blue/40"
 >
+  <svg
+    class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/60 dark:text-white/10"
+    viewBox="0 0 600 600"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="300" cy="300" r="270" stroke="currentColor" stroke-width="36" />
+    <circle cx="300" cy="300" r="170" stroke="currentColor" stroke-width="36" />
+  </svg>
+
   {#if isYellow && !children}
     <div
       class="pointer-events-none absolute right-4 bottom-0 hidden w-24 sm:block sm:w-28"

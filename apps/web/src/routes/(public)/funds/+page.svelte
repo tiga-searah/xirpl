@@ -1,6 +1,6 @@
 <script lang="ts">
 import { SITE_NAME } from '@xirpl/shared';
-import KasSpreadsheet from '#lib/features/kas/KasSpreadsheet.svelte';
+import KasSpreadsheet from '#lib/features/funds/KasSpreadsheet.svelte';
 
 let { data } = $props();
 </script>

@@ -98,6 +98,28 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
   <div class="mx-auto max-w-360 px-4 py-8 pb-16 sm:px-6">
     <!-- Colored greeting with a yellow pill, like the main banner -->
     <header class="board-header-enter relative mb-8 overflow-hidden rounded-2xl border-2 border-brand-blue/25 bg-pastel-blue/50 p-6 sm:p-8 dark:bg-pastel-blue/40">
+      <svg
+        class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/60 dark:text-white/10"
+        viewBox="0 0 600 600"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="300"
+          cy="300"
+          r="270"
+          stroke="currentColor"
+          stroke-width="36"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="170"
+          stroke="currentColor"
+          stroke-width="36"
+        />
+      </svg>
+
       <div class="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         {#if isYellow}
           <img
@@ -110,10 +132,10 @@ const remaining = $derived(list.filter((entry) => entry.rank > 3));
           />
         {/if}
         <div>
-          <span class="inline-flex items-center gap-2 rounded-full border border-brand-navy/20 bg-brand-yellow px-3 py-1 text-xs font-semibold text-brand-navy">
-            <span class="font-mono" aria-hidden="true">
-              &gt;_
-            </span>
+          <span
+            class="border-brand-navy bg-brand-yellow text-brand-navy inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-1 text-xs font-medium shadow-[0_3px_0_0_#0a2540]"
+          >
+            <span class="font-mono" aria-hidden="true">&gt;_</span>
             Leaderboard
           </span>
           <h1 class="font-display mt-3 text-4xl font-semibold tracking-tight text-brand-navy sm:text-5xl dark:text-white">

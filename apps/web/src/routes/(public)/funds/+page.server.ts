@@ -6,7 +6,7 @@ import {
   type KasPayment,
   type KasStudent,
   type KasTransaction,
-} from '#lib/features/kas/types.ts';
+} from '#lib/features/funds/types.ts';
 import { API_URL } from '$app/env/private';
 import { PUBLIC_API_URL } from '$app/env/public';
 import type { Actions, PageServerLoad } from './$types';

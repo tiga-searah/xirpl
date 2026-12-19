@@ -42,12 +42,15 @@ function measureEl(target: HTMLElement, el: HTMLElement): PillRect | null {
   };
 }
 
+const ACTIVE_SELECTOR =
+  '[data-sidebar="menu-button"][data-active], [data-sidebar="menu-sub-button"][data-active]';
+const ITEM_SELECTOR =
+  '[data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]';
+
 function measureAll(
   target: HTMLElement,
 ): { el: HTMLElement; rect: PillRect }[] {
-  const nodes = target.querySelectorAll<HTMLElement>(
-    '[data-sidebar="menu-button"]',
-  );
+  const nodes = target.querySelectorAll<HTMLElement>(ITEM_SELECTOR);
   const items: { el: HTMLElement; rect: PillRect }[] = [];
   for (const el of nodes) {
     const r = measureEl(target, el);
@@ -80,14 +83,38 @@ $effect(() => {
   }
 
   let cancelled = false;
+  let settleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const snapToActive = () => {
+    if (cancelled) return;
+    const activeEl = target.querySelector<HTMLElement>(ACTIVE_SELECTOR);
+    const next = activeEl ? measureEl(target, activeEl) : null;
+    if (!next) {
+      clearStepTimer();
+      stepping = false;
+      prevTop = null;
+      rect = null;
+      visible = false;
+      return;
+    }
+    clearStepTimer();
+    stepping = false;
+    prevTop = next.top;
+    rect = next;
+    visible = true;
+  };
 
   const sync = async () => {
     await tick();
     if (cancelled) return;
 
     clearStepTimer();
+    if (settleTimer !== null) {
+      clearTimeout(settleTimer);
+      settleTimer = null;
+    }
 
-    const activeEl = target.querySelector<HTMLElement>('[data-active]');
+    const activeEl = target.querySelector<HTMLElement>(ACTIVE_SELECTOR);
     const next = activeEl ? measureEl(target, activeEl) : null;
     if (!activeEl || !next) {
       rect = null;
@@ -120,6 +147,9 @@ $effect(() => {
         rafId = requestAnimationFrame(() => {
           if (!cancelled) animate = true;
         });
+      }
+      if (!reducedMotion) {
+        settleTimer = setTimeout(snapToActive, 200);
       }
       return;
     }
@@ -156,6 +186,7 @@ $effect(() => {
       prevTop = next.top;
       rect = next;
       visible = true;
+      settleTimer = setTimeout(snapToActive, 200);
       return;
     }
 
@@ -179,16 +210,17 @@ $effect(() => {
         return;
       }
 
-      const current = queue[stepIndex];
       const isLast = stepIndex === queue.length - 1;
+      if (isLast) {
+        snapToActive();
+        settleTimer = setTimeout(snapToActive, 200);
+        return;
+      }
+
+      const current = queue[stepIndex];
       prevTop = current.top;
       rect = current;
       stepIndex += 1;
-
-      if (isLast) {
-        stepping = false;
-        return;
-      }
 
       stepTimer = setTimeout(advance, stepDelay);
     };
@@ -200,27 +232,22 @@ $effect(() => {
 
   const observer = new ResizeObserver(() => {
     if (cancelled) return;
-    const activeEl = target.querySelector<HTMLElement>('[data-active]');
-    const next = activeEl ? measureEl(target, activeEl) : null;
-    if (!next) {
-      clearStepTimer();
-      stepping = false;
-      prevTop = null;
-      rect = null;
-      visible = false;
-      return;
-    }
-    clearStepTimer();
-    stepping = false;
-    prevTop = next.top;
-    rect = next;
-    visible = true;
+    snapToActive();
   });
   observer.observe(target);
+  for (const child of target.children) {
+    if (child instanceof HTMLElement && child.dataset.slot !== 'sidebar-active-indicator') {
+      observer.observe(child);
+    }
+  }
 
   return () => {
     cancelled = true;
     clearStepTimer();
+    if (settleTimer !== null) {
+      clearTimeout(settleTimer);
+      settleTimer = null;
+    }
     observer.disconnect();
     if (rafId !== null) {
       cancelAnimationFrame(rafId);

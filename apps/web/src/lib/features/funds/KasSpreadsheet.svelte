@@ -56,7 +56,7 @@ import {
   type KasTransactionType,
   MONTH_NAMES_ID,
   paymentKey,
-} from '#lib/features/kas/types.ts';
+} from '#lib/features/funds/types.ts';
 import { cn } from '#lib/utils.ts';
 import { enhance } from '$app/forms';
 import { invalidateAll } from '$app/navigation';

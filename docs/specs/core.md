@@ -80,7 +80,8 @@ Two daily journal types are planned:
 - **Daily target milestone:** **100 points** (students may exceed 100 via bonus actions).
 - **Edit lock:** Yesterday's journal becomes **read-only at 03:00 WIB** the following morning (grace window for late sleepers).
 - **Reminder:** Mobile push notification around **21:00 WIB** if the day's journal is still empty.
-- **Recap & Export:** `teacher` and `admin` can view summaries across date ranges for all students and export recaps to **PDF** or **XLSX**.
+- **Recap & Export:** `teacher` and `admin` can view summaries across date ranges (max 93 days) for all students. Backend generates **XLSX** exports directly (zero-dependency OOXML workbook with charts); **PDF** recaps are rendered and printed on the frontend from `GET /api/journals/recap`.
+- **XP Sync:** Journal submissions award `Math.floor(total_points / 2)` XP via signed delta entries in `xp_logs` so edits/downgrades keep `users.xp` exact without double-awarding. Check-in points sync into the journal when fetched or updated.
 
 ### Module 1: Attendance / Early Wake-Up (_Kehadiran / Bangun Pagi_)
 

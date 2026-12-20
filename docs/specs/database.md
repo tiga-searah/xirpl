@@ -182,7 +182,7 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 - `checkin_points` `integer NOT NULL DEFAULT 0`
 - `total_points` `integer NOT NULL DEFAULT 0`
 - `xp_earned` `integer NOT NULL DEFAULT 0`
-- `multiplier` `numeric(4,2) NOT NULL DEFAULT 1.00`
+- `multiplier` `numeric(4,2) NOT NULL DEFAULT 1.00` _(defaults to `1.00` until Events API is implemented)_
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
 - **Unique:** `(user_id, date, type)`

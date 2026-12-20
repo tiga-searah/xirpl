@@ -159,15 +159,15 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Daily Journals (`/api/journals`)
 
-| Method | Endpoint                       | Access                          | Description                                                              |
-| ------ | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------ |
-| `GET`  | `/api/journals/today`          | `permission: 'journals.view'`   | Fetch or initialize today's habit journal                                |
-| `GET`  | `/api/journals/:date`          | `permission: 'journals.view'`   | Fetch journal for a specific date (read-only after `03:00 WIB` next day) |
-| `PUT`  | `/api/journals/:date/worship`  | `permission: 'journals.submit'` | Update core & extra _ibadah sunnah_ entries                              |
-| `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Submit/update exercise module (references private storage `object_key`)  |
-| `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Submit/update study module (references private storage `object_key`)     |
-| `GET`  | `/api/journals/recap`          | `permission: 'journals.recap'`  | View journal recap across all students for a date range                  |
-| `GET`  | `/api/journals/recap/export`   | `permission: 'journals.recap'`  | Export journal recap (`?format=pdf                                       | xlsx`) |
+| Method | Endpoint                       | Access                          | Description                                                                                                                                      |
+| ------ | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/api/journals/today`          | `permission: 'journals.view'`   | Fetch or initialize today's WIB habit journal with core worship defaults and synced check-in points                                              |
+| `GET`  | `/api/journals/:date`          | `permission: 'journals.view'`   | Fetch journal for a specific WIB date (read-only after `03:00 WIB` next day; uninitialized dates return synthesized payload without DB writes)   |
+| `PUT`  | `/api/journals/:date/worship`  | `permission: 'journals.submit'` | Replace core & extra _ibadah sunnah_ entries (`+2` each), recompute total points, and delta-log XP to `xp_logs`                                  |
+| `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Upsert exercise module (clears opposite branch; stores private storage `object_key` as-is), recompute totals, and delta-log XP                   |
+| `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Upsert study module (clears opposite branch; stores private storage `object_key` proofs as-is), recompute totals, and delta-log XP               |
+| `GET`  | `/api/journals/recap`          | `permission: 'journals.recap'`  | View class-wide journal recap (`?from=YYYY-MM-DD&to=YYYY-MM-DD&userId=`, max 93 days; supplies full data for frontend PDF rendering)             |
+| `GET`  | `/api/journals/recap/export`   | `permission: 'journals.recap'`  | Export date-range journal recap as `.xlsx` (`?format=xlsx`, optional default; backend renders XLSX only, `422` on `pdf`)                         |
 
 ### Assignments (`/api/assignments`)
 

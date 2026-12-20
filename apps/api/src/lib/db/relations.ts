@@ -1,4 +1,5 @@
 import { defineRelations } from 'drizzle-orm';
+import { albumMedia, albums } from './schema/albums';
 import {
 	announcementRsvps,
 	announcements,
@@ -62,6 +63,8 @@ export const relations = defineRelations(
 		treasurySettings,
 		treasuryTransactions,
 		treasuryDues,
+		albums,
+		albumMedia,
 	},
 	(r) => ({
 		users: {
@@ -148,6 +151,14 @@ export const relations = defineRelations(
 			notifications: r.many.notifications({
 				from: r.users.id,
 				to: r.notifications.userId,
+			}),
+			createdAlbums: r.many.albums({
+				from: r.users.id,
+				to: r.albums.createdBy,
+			}),
+			uploadedAlbumMedia: r.many.albumMedia({
+				from: r.users.id,
+				to: r.albumMedia.uploadedBy,
 			}),
 			recordedTreasuryTransactions: r.many.treasuryTransactions({
 				from: r.users.id,
@@ -384,6 +395,26 @@ export const relations = defineRelations(
 			transaction: r.one.treasuryTransactions({
 				from: r.treasuryDues.transactionId,
 				to: r.treasuryTransactions.id,
+			}),
+		},
+		albums: {
+			creator: r.one.users({
+				from: r.albums.createdBy,
+				to: r.users.id,
+			}),
+			media: r.many.albumMedia({
+				from: r.albums.id,
+				to: r.albumMedia.albumId,
+			}),
+		},
+		albumMedia: {
+			album: r.one.albums({
+				from: r.albumMedia.albumId,
+				to: r.albums.id,
+			}),
+			uploader: r.one.users({
+				from: r.albumMedia.uploadedBy,
+				to: r.users.id,
 			}),
 		},
 	}),

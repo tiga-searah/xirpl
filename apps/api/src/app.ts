@@ -3,6 +3,7 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { albums } from './routes/albums';
 import { announcements } from './routes/announcements';
 import { assignments } from './routes/assignments';
 import { auth } from './routes/auth';
@@ -102,6 +103,11 @@ export const app = new Elysia({ prefix: '/api' })
 							'Time-bounded multiplier events with non-blocking overlap warnings.',
 					},
 					{
+						name: 'Albums',
+						description:
+							'Shared class gallery albums and public RustFS photo/video media.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -147,6 +153,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(gamification)
 	.use(leaderboards)
 	.use(events)
+	.use(albums)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

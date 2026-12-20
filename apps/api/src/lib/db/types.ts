@@ -1,4 +1,5 @@
 import { createSelectSchema } from 'drizzle-orm/typebox';
+import { albumMedia, albums } from './schema/albums';
 import {
 	announcementRsvps,
 	announcements,
@@ -76,6 +77,8 @@ export const treasurySettingsSelectSchema =
 export const treasuryTransactionSelectSchema =
 	createSelectSchema(treasuryTransactions);
 export const treasuryDueSelectSchema = createSelectSchema(treasuryDues);
+export const albumSelectSchema = createSelectSchema(albums);
+export const albumMediaSelectSchema = createSelectSchema(albumMedia);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -104,4 +107,6 @@ export type NotificationRow = typeof notifications.$inferSelect;
 export type TreasurySettings = typeof treasurySettings.$inferSelect;
 export type TreasuryTransaction = typeof treasuryTransactions.$inferSelect;
 export type TreasuryDue = typeof treasuryDues.$inferSelect;
+export type Album = typeof albums.$inferSelect;
+export type AlbumMedia = typeof albumMedia.$inferSelect;
 export type { AssignmentAttachment };

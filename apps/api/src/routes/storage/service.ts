@@ -9,7 +9,9 @@ import { evaluatePermission } from '../../lib/utils/permissions';
 import {
 	buildObjectKey,
 	decodeObjectKey,
+	isValidAlbumObjectKey,
 	parseObjectKey,
+	resolvePublicObjectUrl,
 	validateUploadSpec,
 } from '../../lib/utils/storage';
 import type { PrivatePresignInput, PublicPresignInput } from './model';
@@ -54,14 +56,13 @@ export const Storage = {
 			type: spec.contentType,
 			expiresIn: STORAGE_PRESIGN_UPLOAD_TTL_SECONDS,
 		});
-		const publicBaseUrl = (
-			process.env.S3_PUBLIC_URL || `${endpoint}/${bucketName}`
-		).replace(/\/$/, '');
 
 		return {
 			objectKey,
 			uploadUrl,
-			publicUrl: `${publicBaseUrl}/${objectKey}`,
+			publicUrl:
+				resolvePublicObjectUrl(objectKey) ??
+				`${endpoint}/${bucketName}/${objectKey}`,
 			expiresIn: STORAGE_PRESIGN_UPLOAD_TTL_SECONDS,
 			method: 'PUT' as const,
 			contentType: spec.contentType,
@@ -173,6 +174,44 @@ export const Storage = {
 			objectKey: key,
 			deleted: true as const,
 		};
+	},
+
+	/**
+	 * Best-effort deletes public album objects after a DB delete commits.
+	 * Never throws when object storage is unconfigured or a delete call fails.
+	 * @param keys Candidate public-bucket object keys.
+	 * @returns Counts of deleted and failed object deletions.
+	 */
+	async deletePublicObjectsBestEffort(keys: string[]) {
+		const uniqueKeys = [...new Set(keys)].filter((key) =>
+			isValidAlbumObjectKey(key),
+		);
+		if (
+			uniqueKeys.length === 0 ||
+			!process.env.S3_ENDPOINT ||
+			!process.env.S3_ACCESS_KEY_ID ||
+			!process.env.S3_SECRET_ACCESS_KEY
+		) {
+			return { deletedObjects: 0, failedObjects: 0 };
+		}
+
+		const { client } = this.getClient('public');
+		const results = await Promise.allSettled(
+			uniqueKeys.map((key) => client.delete(key)),
+		);
+
+		let deletedObjects = 0;
+		let failedObjects = 0;
+		for (const result of results) {
+			if (result.status === 'fulfilled') {
+				deletedObjects += 1;
+			} else {
+				failedObjects += 1;
+				console.error('Best-effort album object delete failed:', result.reason);
+			}
+		}
+
+		return { deletedObjects, failedObjects };
 	},
 
 	/**

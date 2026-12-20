@@ -6,9 +6,12 @@ import {
 import {
 	buildObjectKey,
 	decodeObjectKey,
+	inferMediaTypeFromKey,
 	isSafeObjectKey,
+	isValidAlbumObjectKey,
 	isValidJournalProofKey,
 	parseObjectKey,
+	resolvePublicObjectUrl,
 	validateUploadSpec,
 } from './storage';
 
@@ -110,5 +113,61 @@ describe('validateUploadSpec', () => {
 		expect(
 			validateUploadSpec('album', 'video/mp4', STORAGE_MAX_VIDEO_BYTES + 1).ok,
 		).toBe(false);
+	});
+});
+
+describe('album storage helpers', () => {
+	test('validates album object keys and rejects wrong purposes or traversal', () => {
+		expect(isValidAlbumObjectKey(`album/${OWNER_ID}/photo.jpg`)).toBe(true);
+		expect(isValidAlbumObjectKey(`album/${OTHER_ID}/clip.mp4`)).toBe(true);
+		expect(isValidAlbumObjectKey(`journal_proof/${OWNER_ID}/photo.jpg`)).toBe(
+			false,
+		);
+		expect(isValidAlbumObjectKey('album/not-a-uuid/photo.jpg')).toBe(false);
+		expect(isValidAlbumObjectKey(`album/${OWNER_ID}/../secret.jpg`)).toBe(
+			false,
+		);
+		expect(isValidAlbumObjectKey(`album/${OWNER_ID}/`)).toBe(false);
+	});
+
+	test('infers media type from file extension', () => {
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/a.JPG`)).toBe('image');
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/a.webp`)).toBe('image');
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/a.mp4`)).toBe('video');
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/a.MOV`)).toBe('video');
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/doc.pdf`)).toBeNull();
+		expect(inferMediaTypeFromKey(`album/${OWNER_ID}/noext`)).toBeNull();
+	});
+
+	test('resolves public object URLs with env override, endpoint fallback, or null', () => {
+		const origPublicUrl = process.env.S3_PUBLIC_URL;
+		const origEndpoint = process.env.S3_ENDPOINT;
+		const origBucket = process.env.S3_PUBLIC_BUCKET;
+		const key = `album/${OWNER_ID}/pic.png`;
+
+		try {
+			process.env.S3_PUBLIC_URL = 'https://cdn.example.com/public/';
+			process.env.S3_ENDPOINT = 'http://localhost:9000';
+			expect(resolvePublicObjectUrl(key)).toBe(
+				`https://cdn.example.com/public/${key}`,
+			);
+
+			delete process.env.S3_PUBLIC_URL;
+			process.env.S3_PUBLIC_BUCKET = 'media';
+			expect(resolvePublicObjectUrl(key)).toBe(
+				`http://localhost:9000/media/${key}`,
+			);
+
+			delete process.env.S3_ENDPOINT;
+			delete process.env.S3_PUBLIC_BUCKET;
+			expect(resolvePublicObjectUrl(key)).toBeNull();
+		} finally {
+			if (origPublicUrl === undefined) delete process.env.S3_PUBLIC_URL;
+			else process.env.S3_PUBLIC_URL = origPublicUrl;
+			if (origEndpoint === undefined) delete process.env.S3_ENDPOINT;
+			else process.env.S3_ENDPOINT = origEndpoint;
+			if (origBucket === undefined) delete process.env.S3_PUBLIC_BUCKET;
+			else process.env.S3_PUBLIC_BUCKET = origBucket;
+		}
 	});
 });

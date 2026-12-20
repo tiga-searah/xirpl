@@ -55,3 +55,4 @@ export const notificationTypeEnum = pgEnum('notification_type', [
 	'journal_reminder',
 	'badge_awarded',
 ]);
+export const mediaTypeEnum = pgEnum('media_type', ['image', 'video']);

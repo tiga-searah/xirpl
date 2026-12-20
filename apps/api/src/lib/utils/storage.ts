@@ -8,6 +8,16 @@ import {
 import { isUuid } from './crypto';
 
 const MAX_OBJECT_KEY_LENGTH = 500;
+const ALBUM_MEDIA_TYPE_BY_EXT: Record<string, 'image' | 'video'> = {
+	jpg: 'image',
+	jpeg: 'image',
+	png: 'image',
+	webp: 'image',
+	gif: 'image',
+	mp4: 'video',
+	webm: 'video',
+	mov: 'video',
+};
 
 /**
  * Safely decodes a percent-encoded object key parameter.
@@ -174,6 +184,50 @@ export function buildObjectKey(
 	extension: string,
 ) {
 	return `${purpose}/${userId}/${crypto.randomUUID()}.${extension}`;
+}
+
+/**
+ * Verifies that an object key is structurally safe and lives under `album/<ownerUuid>/`.
+ * @param key Candidate object key stored on an album or album media row.
+ * @returns True when the key matches the album storage namespace.
+ */
+export function isValidAlbumObjectKey(key: string) {
+	const parsed = parseObjectKey(key);
+	return parsed !== null && parsed.purpose === 'album';
+}
+
+/**
+ * Infers `'image'` or `'video'` from an object key's lowercase file extension.
+ * @param key Object key or filename.
+ * @returns Inferred media type, or null for unsupported extensions.
+ */
+export function inferMediaTypeFromKey(key: string): 'image' | 'video' | null {
+	const lastDot = key.lastIndexOf('.');
+	if (lastDot < 0 || lastDot === key.length - 1) {
+		return null;
+	}
+
+	return ALBUM_MEDIA_TYPE_BY_EXT[key.slice(lastDot + 1).toLowerCase()] ?? null;
+}
+
+/**
+ * Resolves a public-bucket object key to its full public HTTP URL using runtime S3 env vars.
+ * @param objectKey Public-bucket object key.
+ * @returns Full public URL, or null when neither `S3_PUBLIC_URL` nor `S3_ENDPOINT` is configured.
+ */
+export function resolvePublicObjectUrl(objectKey: string) {
+	const explicitBase = process.env.S3_PUBLIC_URL?.trim().replace(/\/$/, '');
+	if (explicitBase) {
+		return `${explicitBase}/${objectKey}`;
+	}
+
+	const endpoint = process.env.S3_ENDPOINT?.trim().replace(/\/$/, '');
+	if (!endpoint) {
+		return null;
+	}
+
+	const bucketName = process.env.S3_PUBLIC_BUCKET?.trim() || 'public';
+	return `${endpoint}/${bucketName}/${objectKey}`;
 }
 
 type StoragePurpose =

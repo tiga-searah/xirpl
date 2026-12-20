@@ -67,6 +67,8 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(authGuard())
 	.use(auth)
 	.use(users)
+
+	// GET /api/health - Check service status and uptime
 	.get(
 		'/health',
 		{

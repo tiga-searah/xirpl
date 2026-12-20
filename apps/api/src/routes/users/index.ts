@@ -5,6 +5,8 @@ import { Users } from './service';
 
 export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.use(authGuard())
+
+	// GET /api/users/me - Get current user profile, decorations, and permissions
 	.get(
 		'/me',
 		{
@@ -26,6 +28,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			data: await Users.getMe(context.authUser.id),
 		}),
 	)
+
+	// PATCH /api/users/me - Update editable profile fields for current user
 	.patch(
 		'/me',
 		{
@@ -51,6 +55,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			data: await Users.updateMe(context.authUser.id, context.body),
 		}),
 	)
+
+	// GET /api/users/:username - Get public profile for an active user
 	.get(
 		'/:username',
 		{
@@ -74,6 +80,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			data: await Users.getByUsername(context.params.username),
 		}),
 	)
+
+	// GET /api/users - List users with pagination and filters
 	.get(
 		'/',
 		{
@@ -97,6 +105,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			...(await Users.list(context.query)),
 		}),
 	)
+
+	// POST /api/users - Provision a new user account
 	.post(
 		'/',
 		{
@@ -126,6 +136,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			};
 		},
 	)
+
+	// PATCH /api/users/:id - Update user account fields or soft-delete status
 	.patch(
 		'/:id',
 		{
@@ -157,6 +169,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			),
 		}),
 	)
+
+	// DELETE /api/users/:id - Soft-delete or permanently delete a user
 	.delete(
 		'/:id',
 		{
@@ -187,6 +201,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			),
 		}),
 	)
+
+	// GET /api/users/:id/permissions - List user role, overrides, and effective scopes
 	.get(
 		'/:id/permissions',
 		{
@@ -211,6 +227,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			data: await Users.getPermissions(context.params.id),
 		}),
 	)
+
+	// PUT /api/users/:id/permissions/:scope - Create or update a permission override
 	.put(
 		'/:id/permissions/:scope',
 		{
@@ -241,6 +259,8 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			),
 		}),
 	)
+
+	// DELETE /api/users/:id/permissions/:scope - Reset a permission override
 	.delete(
 		'/:id/permissions/:scope',
 		{

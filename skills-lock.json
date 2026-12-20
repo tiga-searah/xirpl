@@ -118,15 +118,15 @@
       "sourceType": "local"
     },
     "drizzle-style": {
-      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
-      "computedHash": "e0c0c6deb4007b7480edf437a7b4176ca5140cb6e5c2d87bde03459fdf83dbd1",
+      "commit": "895dd63e9a7704464a70b99a60d5c4780001b63e",
+      "computedHash": "9d058fd62e54b0535bebbd6bbdfd92e036e70fd4eabab3980aae3e983c1a4d06",
       "skillPath": "skills/drizzle-style/SKILL.md",
       "source": "aryareal1/personal-skills",
       "sourceType": "github"
     },
     "elysia-v2-style": {
-      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
-      "computedHash": "2dc47b71b510451cdc2e819a785957faeafa60b419428fb116a05f61f38b9cfd",
+      "commit": "895dd63e9a7704464a70b99a60d5c4780001b63e",
+      "computedHash": "d7128479880a46a616aff0083a641ec5491458a931f497d83b09f14d1c1f92f3",
       "skillPath": "skills/elysia-v2-style/SKILL.md",
       "source": "aryareal1/personal-skills",
       "sourceType": "github"

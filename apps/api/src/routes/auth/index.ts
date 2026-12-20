@@ -14,6 +14,8 @@ import { Auth } from './service';
 
 export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 	.use(authGuard())
+
+	// POST /api/auth/login - Authenticate with email or username and password
 	.post(
 		'/login',
 		{
@@ -61,6 +63,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			};
 		},
 	)
+
+	// GET /api/auth/google - Start Google OAuth flow with PKCE
 	.get(
 		'/google',
 		{
@@ -85,6 +89,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			return context.redirect(result.url);
 		},
 	)
+
+	// GET /api/auth/google/callback - Handle Google OAuth callback and issue session
 	.get(
 		'/google/callback',
 		{
@@ -136,6 +142,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			return context.redirect(result.redirectUrl);
 		},
 	)
+
+	// POST /api/auth/refresh - Rotate access and refresh tokens
 	.post(
 		'/refresh',
 		{
@@ -182,6 +190,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			};
 		},
 	)
+
+	// POST /api/auth/logout - Revoke current session and clear cookies
 	.post(
 		'/logout',
 		{
@@ -214,6 +224,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			};
 		},
 	)
+
+	// GET /api/auth/sessions - List active sessions for the current user
 	.get(
 		'/sessions',
 		{
@@ -237,6 +249,8 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			),
 		}),
 	)
+
+	// DELETE /api/auth/sessions/:id - Revoke a specific owned session
 	.delete(
 		'/sessions/:id',
 		{

@@ -1,7 +1,6 @@
 import { and, asc, count, eq, ilike, isNull, or } from 'drizzle-orm';
 import { db } from '../../lib/db';
 import { sessions, userPermissions, users } from '../../lib/db/schema/auth';
-import { userDecorations } from '../../lib/db/schema/gamification';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import {
 	computeEffectivePermissions,
@@ -15,64 +14,90 @@ import type {
 } from './model';
 
 export const Users = {
+	/**
+	 * Fetches the authenticated user's profile with equipped decorations and effective permissions.
+	 * @param userId Authenticated user ID.
+	 * @returns User profile, equipped decorations, and computed permission scopes.
+	 */
 	async getMe(userId: string) {
-		const [[user], equippedDecorations, overrides] = await Promise.all([
-			db
-				.select({
-					id: users.id,
-					email: users.email,
-					username: users.username,
-					displayName: users.displayName,
-					role: users.role,
-					avatarUrl: users.avatarUrl,
-					bio: users.bio,
-					profileColor: users.profileColor,
-					xp: users.xp,
-					streakCount: users.streakCount,
-					streakUpdatedAt: users.streakUpdatedAt,
-					streakFreezes: users.streakFreezes,
-					lastClassroomSyncAt: users.lastClassroomSyncAt,
-					lastSeenAt: users.lastSeenAt,
-					lastSignedInAt: users.lastSignedInAt,
-					createdAt: users.createdAt,
-					updatedAt: users.updatedAt,
-				})
-				.from(users)
-				.where(and(eq(users.id, userId), isNull(users.deletedAt)))
-				.limit(1),
-			db
-				.select({
-					decorationSlug: userDecorations.decorationSlug,
-					decorationType: userDecorations.decorationType,
-					unlockedAt: userDecorations.unlockedAt,
-				})
-				.from(userDecorations)
-				.where(
-					and(
-						eq(userDecorations.userId, userId),
-						eq(userDecorations.isEquipped, true),
-					),
-				),
-			db
-				.select({
-					scope: userPermissions.scope,
-					allowed: userPermissions.allowed,
-				})
-				.from(userPermissions)
-				.where(eq(userPermissions.userId, userId)),
-		]);
+		const user = await db.query.users.findFirst({
+			where: {
+				id: userId,
+				deletedAt: { isNull: true },
+			},
+			columns: {
+				id: true,
+				email: true,
+				username: true,
+				displayName: true,
+				role: true,
+				avatarUrl: true,
+				bio: true,
+				profileColor: true,
+				xp: true,
+				streakCount: true,
+				streakUpdatedAt: true,
+				streakFreezes: true,
+				lastClassroomSyncAt: true,
+				lastSeenAt: true,
+				lastSignedInAt: true,
+				createdAt: true,
+				updatedAt: true,
+			},
+			with: {
+				decorations: {
+					where: { isEquipped: true },
+					columns: {
+						decorationSlug: true,
+						decorationType: true,
+						unlockedAt: true,
+					},
+				},
+				permissions: {
+					columns: {
+						scope: true,
+						allowed: true,
+					},
+				},
+			},
+		});
 
 		if (!user) {
 			throw new AppError('NOT_FOUND', 'User not found.');
 		}
 
 		return {
-			...user,
-			equippedDecorations,
-			effectivePermissions: computeEffectivePermissions(user.role, overrides),
+			id: user.id,
+			email: user.email,
+			username: user.username,
+			displayName: user.displayName,
+			role: user.role,
+			avatarUrl: user.avatarUrl,
+			bio: user.bio,
+			profileColor: user.profileColor,
+			xp: user.xp,
+			streakCount: user.streakCount,
+			streakUpdatedAt: user.streakUpdatedAt,
+			streakFreezes: user.streakFreezes,
+			lastClassroomSyncAt: user.lastClassroomSyncAt,
+			lastSeenAt: user.lastSeenAt,
+			lastSignedInAt: user.lastSignedInAt,
+			createdAt: user.createdAt,
+			updatedAt: user.updatedAt,
+			equippedDecorations: user.decorations,
+			effectivePermissions: computeEffectivePermissions(
+				user.role,
+				user.permissions,
+			),
 		};
 	},
 
+	/**
+	 * Updates editable self-service profile fields for the authenticated user.
+	 * @param userId Authenticated user ID.
+	 * @param input Validated editable profile payload.
+	 * @returns Refreshed user profile with decorations and effective permissions.
+	 */
 	async updateMe(userId: string, input: UpdateMeInput) {
 		const updates: {
 			username?: string;
@@ -121,52 +146,63 @@ export const Users = {
 		return this.getMe(userId);
 	},
 
+	/**
+	 * Fetches a public profile and equipped decorations for an active user by username.
+	 * @param username Target username (case-insensitive).
+	 * @returns Public profile fields and equipped decorations.
+	 */
 	async getByUsername(username: string) {
-		const [user] = await db
-			.select({
-				id: users.id,
-				username: users.username,
-				displayName: users.displayName,
-				role: users.role,
-				avatarUrl: users.avatarUrl,
-				bio: users.bio,
-				profileColor: users.profileColor,
-				xp: users.xp,
-				streakCount: users.streakCount,
-			})
-			.from(users)
-			.where(
-				and(
-					eq(users.username, username.trim().toLowerCase()),
-					isNull(users.deletedAt),
-				),
-			)
-			.limit(1);
+		const user = await db.query.users.findFirst({
+			where: {
+				username: username.trim().toLowerCase(),
+				deletedAt: { isNull: true },
+			},
+			columns: {
+				id: true,
+				username: true,
+				displayName: true,
+				role: true,
+				avatarUrl: true,
+				bio: true,
+				profileColor: true,
+				xp: true,
+				streakCount: true,
+			},
+			with: {
+				decorations: {
+					where: { isEquipped: true },
+					columns: {
+						decorationSlug: true,
+						decorationType: true,
+						unlockedAt: true,
+					},
+				},
+			},
+		});
 
 		if (!user) {
 			throw new AppError('NOT_FOUND', 'User not found.');
 		}
 
-		const equippedDecorations = await db
-			.select({
-				decorationSlug: userDecorations.decorationSlug,
-				decorationType: userDecorations.decorationType,
-				unlockedAt: userDecorations.unlockedAt,
-			})
-			.from(userDecorations)
-			.where(
-				and(
-					eq(userDecorations.userId, user.id),
-					eq(userDecorations.isEquipped, true),
-				),
-			);
-
 		return {
-			...user,
-			equippedDecorations,
+			id: user.id,
+			username: user.username,
+			displayName: user.displayName,
+			role: user.role,
+			avatarUrl: user.avatarUrl,
+			bio: user.bio,
+			profileColor: user.profileColor,
+			xp: user.xp,
+			streakCount: user.streakCount,
+			equippedDecorations: user.decorations,
 		};
 	},
 
+	/**
+	 * Lists users with pagination, search, role, and soft-delete filters.
+	 * @param query Pagination and filter parameters.
+	 * @returns Matching users (without passwordHash) and pagination metadata.
+	 */
 	async list(query: ListUsersQuery) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
@@ -234,6 +270,11 @@ export const Users = {
 		};
 	},
 
+	/**
+	 * Provisions a new user account with optional password hashing for OAuth-only users.
+	 * @param input Validated user creation payload.
+	 * @returns Created user record without passwordHash.
+	 */
 	async create(input: CreateUserInput) {
 		const username = input.username.trim().toLowerCase();
 		if (username === 'me') {
@@ -296,6 +337,13 @@ export const Users = {
 		}
 	},
 
+	/**
+	 * Updates user account fields and revokes active sessions when soft-deactivating.
+	 * @param actorId Authenticated admin performing the update.
+	 * @param userId Target user ID.
+	 * @param input Partial user update payload.
+	 * @returns Updated user record without passwordHash.
+	 */
 	async update(actorId: string, userId: string, input: UpdateUserInput) {
 		const updates: {
 			email?: string;
@@ -439,6 +487,13 @@ export const Users = {
 		}
 	},
 
+	/**
+	 * Soft-deletes a user (and revokes active sessions) or permanently deletes the row.
+	 * @param actorId Authenticated admin performing the deletion.
+	 * @param userId Target user ID.
+	 * @param hard When true, executes a cascading hard delete.
+	 * @returns Deletion outcome summary.
+	 */
 	async remove(actorId: string, userId: string, hard: boolean) {
 		if (userId === actorId) {
 			throw new AppError('BAD_REQUEST', 'You cannot delete your own account.');
@@ -486,24 +541,32 @@ export const Users = {
 		});
 	},
 
+	/**
+	 * Returns a user's base role, explicit permission overrides, and effective scopes.
+	 * @param userId Target user ID.
+	 * @returns Role info, override rows, and computed effective permission scopes.
+	 */
 	async getPermissions(userId: string) {
-		const [[user], overrides] = await Promise.all([
-			db
-				.select({ id: users.id, role: users.role })
-				.from(users)
-				.where(eq(users.id, userId))
-				.limit(1),
-			db
-				.select({
-					id: userPermissions.id,
-					scope: userPermissions.scope,
-					allowed: userPermissions.allowed,
-					createdAt: userPermissions.createdAt,
-				})
-				.from(userPermissions)
-				.where(eq(userPermissions.userId, userId))
-				.orderBy(asc(userPermissions.scope)),
-		]);
+		const user = await db.query.users.findFirst({
+			where: { id: userId },
+			columns: {
+				id: true,
+				role: true,
+			},
+			with: {
+				permissions: {
+					columns: {
+						id: true,
+						scope: true,
+						allowed: true,
+						createdAt: true,
+					},
+					orderBy: {
+						scope: 'asc',
+					},
+				},
+			},
+		});
 
 		if (!user) {
 			throw new AppError('NOT_FOUND', 'User not found.');
@@ -513,11 +576,21 @@ export const Users = {
 			userId: user.id,
 			role: user.role,
 			isAdmin: user.role === 'admin',
-			overrides,
-			effectivePermissions: computeEffectivePermissions(user.role, overrides),
+			overrides: user.permissions,
+			effectivePermissions: computeEffectivePermissions(
+				user.role,
+				user.permissions,
+			),
 		};
 	},
 
+	/**
+	 * Upserts a per-user permission override for an exact or wildcard scope.
+	 * @param userId Target user ID.
+	 * @param rawScope Raw URL-encoded scope path parameter.
+	 * @param allowed Whether the scope override grants or denies access.
+	 * @returns Saved override and recomputed effective permissions.
+	 */
 	async setPermission(userId: string, rawScope: string, allowed: boolean) {
 		let scope: string;
 		try {
@@ -572,6 +645,12 @@ export const Users = {
 		};
 	},
 
+	/**
+	 * Removes a per-user permission override so evaluation falls back to wildcards or role defaults.
+	 * @param userId Target user ID.
+	 * @param rawScope Raw URL-encoded scope path parameter.
+	 * @returns Deleted scope confirmation and recomputed effective permissions.
+	 */
 	async deletePermission(userId: string, rawScope: string) {
 		let scope: string;
 		try {

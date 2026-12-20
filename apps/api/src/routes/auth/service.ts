@@ -9,12 +9,7 @@ import {
 	REFRESH_TOKEN_TTL_SECONDS,
 } from '../../lib/constants';
 import { db } from '../../lib/db';
-import {
-	oauthAccounts,
-	sessions,
-	userPermissions,
-	users,
-} from '../../lib/db/schema/auth';
+import { oauthAccounts, sessions, users } from '../../lib/db/schema/auth';
 import type { AuthTokenPayload, EffectiveUser } from '../../lib/types';
 import {
 	createPkcePair,
@@ -30,6 +25,11 @@ const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';
 const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
 
 export const Auth = {
+	/**
+	 * Authenticates a user with email or username and password and issues a session.
+	 * @param input Credentials, client metadata, and access-token signer.
+	 * @returns Issued session tokens and sanitized user summary.
+	 */
 	async login(input: LoginServiceInput) {
 		const identifier = input.identifier.trim();
 		const [user] = await db
@@ -84,6 +84,11 @@ export const Auth = {
 		};
 	},
 
+	/**
+	 * Builds the Google OAuth consent URL with PKCE S256 and CSRF state cookie payload.
+	 * @param redirectTo Optional frontend path to redirect to after authentication.
+	 * @returns Google authorization URL and serialized oauth_state cookie value.
+	 */
 	buildGoogleAuthUrl(redirectTo?: string) {
 		const clientId = process.env.GOOGLE_CLIENT_ID;
 		const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -115,6 +120,11 @@ export const Auth = {
 		};
 	},
 
+	/**
+	 * Validates the OAuth callback, exchanges the code, persists encrypted tokens, and issues a session.
+	 * @param input Callback query params, state cookie, client metadata, and access-token signer.
+	 * @returns Redirect target plus issued tokens on success.
+	 */
 	async handleGoogleCallback(input: GoogleCallbackInput) {
 		const failedRedirect = {
 			ok: false as const,
@@ -254,6 +264,11 @@ export const Auth = {
 		};
 	},
 
+	/**
+	 * Creates a new persisted session, signs an access token, and updates sign-in timestamps.
+	 * @param input Target user ID, client metadata, and access-token signer.
+	 * @returns Session ID, access token JWT, and opaque refresh token.
+	 */
 	async issueSession(input: IssueSessionInput) {
 		const now = new Date();
 		const refreshToken = generateOpaqueToken();
@@ -296,6 +311,11 @@ export const Auth = {
 		};
 	},
 
+	/**
+	 * Atomically rotates a refresh token, slides session expiry, and issues a new access token.
+	 * @param input Existing refresh token and access-token signer.
+	 * @returns Rotated session ID, access token JWT, and new refresh token.
+	 */
 	async refresh(input: RefreshInput) {
 		if (!input.refreshToken) {
 			throw new AppError('UNAUTHORIZED', 'Missing refresh token.');
@@ -361,6 +381,11 @@ export const Auth = {
 		};
 	},
 
+	/**
+	 * Verifies an access token, loads the active session with user and permission overrides, and throttles lastSeenAt updates.
+	 * @param input Access token string and verifier callback.
+	 * @returns Active session metadata, effective user, and permission overrides.
+	 */
 	async resolveSession(input: ResolveSessionInput) {
 		const payload = await input.verifyAccessToken(input.token);
 		if (
@@ -372,77 +397,83 @@ export const Auth = {
 		}
 
 		const now = new Date();
-		const [row] = await db
-			.select({
-				sessionId: sessions.id,
-				sessionExpiresAt: sessions.expiresAt,
-				userId: users.id,
-				email: users.email,
-				username: users.username,
-				displayName: users.displayName,
-				role: users.role,
-				avatarUrl: users.avatarUrl,
-				deletedAt: users.deletedAt,
-			})
-			.from(sessions)
-			.innerJoin(users, eq(sessions.userId, users.id))
-			.where(
-				and(
-					eq(sessions.id, payload.sid),
-					eq(sessions.userId, payload.sub),
-					isNull(sessions.revokedAt),
-					gt(sessions.expiresAt, now),
-				),
-			)
-			.limit(1);
+		const session = await db.query.sessions.findFirst({
+			where: {
+				id: payload.sid,
+				userId: payload.sub,
+				revokedAt: { isNull: true },
+				expiresAt: { gt: now },
+			},
+			columns: {
+				id: true,
+				expiresAt: true,
+			},
+			with: {
+				user: {
+					columns: {
+						id: true,
+						email: true,
+						username: true,
+						displayName: true,
+						role: true,
+						avatarUrl: true,
+						deletedAt: true,
+					},
+					with: {
+						permissions: {
+							columns: {
+								scope: true,
+								allowed: true,
+							},
+						},
+					},
+				},
+			},
+		});
 
-		if (!row || row.deletedAt !== null) {
+		if (!session?.user || session.user.deletedAt !== null) {
 			throw new AppError('UNAUTHORIZED', 'Invalid or expired session.');
 		}
 
-		const [permissions] = await Promise.all([
-			db
-				.select({
-					scope: userPermissions.scope,
-					allowed: userPermissions.allowed,
-				})
-				.from(userPermissions)
-				.where(eq(userPermissions.userId, row.userId)),
-			db
-				.update(users)
-				.set({ lastSeenAt: now })
-				.where(
-					and(
-						eq(users.id, row.userId),
-						or(
-							isNull(users.lastSeenAt),
-							lt(
-								users.lastSeenAt,
-								new Date(now.getTime() - LAST_SEEN_THROTTLE_SECONDS * 1000),
-							),
+		await db
+			.update(users)
+			.set({ lastSeenAt: now })
+			.where(
+				and(
+					eq(users.id, session.user.id),
+					or(
+						isNull(users.lastSeenAt),
+						lt(
+							users.lastSeenAt,
+							new Date(now.getTime() - LAST_SEEN_THROTTLE_SECONDS * 1000),
 						),
 					),
 				),
-		]);
+			);
 
 		return {
 			session: {
-				id: row.sessionId,
-				expiresAt: row.sessionExpiresAt,
+				id: session.id,
+				expiresAt: session.expiresAt,
 			},
 			user: {
-				id: row.userId,
-				email: row.email,
-				username: row.username,
-				displayName: row.displayName,
-				role: row.role,
-				avatarUrl: row.avatarUrl,
-				deletedAt: row.deletedAt,
+				id: session.user.id,
+				email: session.user.email,
+				username: session.user.username,
+				displayName: session.user.displayName,
+				role: session.user.role,
+				avatarUrl: session.user.avatarUrl,
+				deletedAt: session.user.deletedAt,
 			} satisfies EffectiveUser,
-			permissions,
+			permissions: session.user.permissions,
 		};
 	},
 
+	/**
+	 * Revokes the given session if still active.
+	 * @param sessionId Session identifier to revoke.
+	 * @returns Confirmation object indicating revocation.
+	 */
 	async logout(sessionId: string) {
 		await db
 			.update(sessions)
@@ -452,6 +483,12 @@ export const Auth = {
 		return { revoked: true };
 	},
 
+	/**
+	 * Lists active, non-revoked sessions for a user and marks the current session.
+	 * @param userId Owner user ID.
+	 * @param currentSessionId Session ID making the request.
+	 * @returns Active session records with isCurrent flag.
+	 */
 	async listSessions(userId: string, currentSessionId: string) {
 		const rows = await db
 			.select({
@@ -479,6 +516,12 @@ export const Auth = {
 		}));
 	},
 
+	/**
+	 * Revokes a specific active session owned by the given user.
+	 * @param userId Owner user ID.
+	 * @param sessionId Target session identifier.
+	 * @returns Revoked session ID.
+	 */
 	async revokeSession(userId: string, sessionId: string) {
 		const [revoked] = await db
 			.update(sessions)

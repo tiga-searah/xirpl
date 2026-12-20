@@ -4,6 +4,8 @@ import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
 import { auth } from './routes/auth';
+import { checkins } from './routes/checkins';
+import { holidays } from './routes/holidays';
 import { users } from './routes/users';
 
 const version = (await Bun.file('package.json').json()).version;
@@ -42,6 +44,16 @@ export const app = new Elysia({ prefix: '/api' })
 						description:
 							'User profiles, administration, and granular permission management.',
 					},
+					{
+						name: 'Check-ins',
+						description:
+							'Daily attendance / early wake-up check-ins, RFID taps, streaks, and history.',
+					},
+					{
+						name: 'Holidays',
+						description:
+							'Holiday calendar management and Indonesian national holiday syncing.',
+					},
 				],
 				components: {
 					securitySchemes: {
@@ -58,6 +70,12 @@ export const app = new Elysia({ prefix: '/api' })
 							name: 'access_token',
 							description: 'HttpOnly access_token cookie set by login/OAuth.',
 						},
+						apiKeyAuth: {
+							type: 'apiKey',
+							in: 'header',
+							name: 'x-api-key',
+							description: 'ESP32 RFID device API key (RFID_API_KEY).',
+						},
 					},
 				},
 			},
@@ -67,6 +85,8 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(authGuard())
 	.use(auth)
 	.use(users)
+	.use(checkins)
+	.use(holidays)
 
 	// GET /api/health - Check service status and uptime
 	.get(

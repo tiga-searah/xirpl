@@ -7,6 +7,27 @@ export const ACCESS_TOKEN_COOKIE = 'access_token';
 export const REFRESH_TOKEN_COOKIE = 'refresh_token';
 export const OAUTH_STATE_COOKIE = 'oauth_state';
 
+// -- Check-ins & Holidays ------------
+export const WIB_OFFSET_MINUTES = 420;
+export const HOLIDAYS_API_URL = 'https://api-hari-libur.vercel.app/api';
+export const CHECKIN_MAX_POINTS = 30;
+export const CHECKIN_XP_ON_TIME = 15;
+export const CHECKIN_XP_LATE = 5;
+export const CHECKIN_WINDOWS = {
+	attendance: {
+		mode: 'attendance',
+		label: 'Kehadiran',
+		openMinute: 360,
+		cutoffMinute: 420,
+	},
+	early_wake: {
+		mode: 'early_wake',
+		label: 'Bangun Pagi',
+		openMinute: 0,
+		cutoffMinute: 360,
+	},
+} as const;
+
 // -- Google OAuth --------------------
 export const GOOGLE_OAUTH_AUTH_URL =
 	'https://accounts.google.com/o/oauth2/v2/auth';

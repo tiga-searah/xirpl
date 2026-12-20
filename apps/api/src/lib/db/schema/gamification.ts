@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
 	boolean,
+	index,
+	integer,
 	snakeCase as pg,
 	text,
 	timestamp,
@@ -28,5 +30,23 @@ export const userDecorations = pg.table(
 		uniqueIndex('user_decorations_one_equipped_idx')
 			.on(table.userId, table.decorationType)
 			.where(sql`${table.isEquipped} = true`),
+	],
+);
+
+export const xpLogs = pg.table(
+	'xp_logs',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		userId: uuid()
+			.references(() => users.id, { onDelete: 'cascade' })
+			.notNull(),
+		sourceType: text().notNull(),
+		sourceId: uuid(),
+		amount: integer().notNull(),
+		description: text(),
+		createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		index('xp_logs_user_created_at_idx').on(table.userId, table.createdAt),
 	],
 );

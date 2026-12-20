@@ -11,3 +11,9 @@ export const decorationTypeEnum = pgEnum('decoration_type', [
 	'title',
 	'color',
 ]);
+export const holidaySourceEnum = pgEnum('holiday_source', ['api', 'manual']);
+export const checkinModeEnum = pgEnum('checkin_mode', [
+	'attendance',
+	'early_wake',
+]);
+export const checkinMethodEnum = pgEnum('checkin_method', ['app', 'rfid']);

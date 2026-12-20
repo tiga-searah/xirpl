@@ -1,0 +1,71 @@
+import { t, type UnwrapSchema } from 'elysia';
+import { checkinSelectSchema } from '../../lib/db/types';
+
+export const CheckinsModel = {
+	rfidBody: t.Object({
+		rfidUid: t.String({
+			minLength: 1,
+			description: 'RFID card UID registered to an active user.',
+		}),
+	}),
+	historyQuery: t.Object({
+		page: t.Optional(t.Numeric({ minimum: 1 })),
+		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+		month: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}$',
+				description: 'Optional month filter in YYYY-MM format.',
+			}),
+		),
+	}),
+	todayResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			date: t.String(),
+			mode: t.Union([t.Literal('attendance'), t.Literal('early_wake')]),
+			label: t.String(),
+			isHoliday: t.Boolean(),
+			holidayName: t.Nullable(t.String()),
+			isOpen: t.Boolean(),
+			opensAt: t.String(),
+			lateAfter: t.String(),
+			checkin: t.Nullable(checkinSelectSchema),
+		}),
+	}),
+	checkinResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			checkin: checkinSelectSchema,
+			streakCount: t.Number(),
+			streakFreezes: t.Number(),
+			xp: t.Number(),
+		}),
+	}),
+	historyResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			streakCount: t.Number(),
+			streakFreezes: t.Number(),
+			streakUpdatedAt: t.Nullable(t.Date()),
+			xp: t.Number(),
+			items: t.Array(checkinSelectSchema),
+		}),
+		meta: t.Object({
+			page: t.Number(),
+			limit: t.Number(),
+			total: t.Number(),
+		}),
+	}),
+	errorResponse: t.Object({
+		success: t.Literal(false),
+		error: t.Object({
+			code: t.String(),
+			message: t.String(),
+			details: t.Unknown(),
+		}),
+	}),
+};
+
+export type CheckinHistoryQuery = UnwrapSchema<
+	typeof CheckinsModel.historyQuery
+>;

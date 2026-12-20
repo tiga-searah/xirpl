@@ -257,6 +257,7 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 - `title` `text NOT NULL`
 - `content` `text NOT NULL`
 - `reminder_at` `timestamptz NULL`
+- `reminded_at` `timestamptz NULL` _(claimed atomically by `19:00 WIB` cron to prevent duplicate reminders)_
 - `rsvp_enabled` `boolean NOT NULL DEFAULT false`
 - `created_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`

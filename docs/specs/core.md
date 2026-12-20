@@ -157,8 +157,8 @@ Two daily journal types are planned:
 ## 5. Announcements
 
 - **Permissions:** `teacher` and users with the appropriate scope (`announcements.create`, `announcements.edit`, `announcements.delete`, or `announcements.*`) can manage announcements.
-- **Delivery:** Publishing a new announcement triggers both **mobile push notifications** and **email** to all students.
-- **Scheduled Reminders:** Announcements can include an optional reminder date (e.g., _"items to bring next week"_), sending a reminder notification the evening before the event.
+- **Delivery:** Publishing a new announcement dispatches best-effort **mobile push notifications** (FCM HTTP v1, auto-pruning stale tokens) and **email** (Resend batch API, HTML-escaped) to all active students, returning a delivery summary without failing announcement creation if dispatch is unconfigured or errors.
+- **Scheduled Reminders:** Announcements can include an optional `reminder_at` timestamp; a daily `19:00 WIB` `Bun.cron` job sends push + email reminders the evening before (claiming `reminded_at` atomically so restarts never send duplicates).
 - **Interactive To-Do List:** Announcements can optionally include a checklist so students can personally track required items.
 - **Event RSVP (_"Ikut"_):** Announcements can optionally enable an **RSVP / "Ikut"** toggle so students can confirm attendance for optional/out-of-school class activities (e.g., _"Ngopi pagi di Pantai"_), with a visible attendee list/count.
 

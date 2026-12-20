@@ -184,15 +184,15 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Announcements (`/api/announcements`)
 
-| Method   | Endpoint                               | Access                               | Description                                                      |
-| -------- | -------------------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
-| `GET`    | `/api/announcements`                   | `permission: 'announcements.view'`   | List announcements with user's todo & RSVP status                |
-| `GET`    | `/api/announcements/:id`               | `permission: 'announcements.view'`   | Get announcement details and _"Ikut"_ attendee list              |
-| `POST`   | `/api/announcements`                   | `permission: 'announcements.create'` | Create announcement & dispatch email + mobile push notifications |
-| `PATCH`  | `/api/announcements/:id`               | `permission: 'announcements.edit'`   | Update announcement                                              |
-| `DELETE` | `/api/announcements/:id`               | `permission: 'announcements.delete'` | Delete announcement                                              |
-| `PATCH`  | `/api/announcements/:id/todos/:todoId` | `permission: 'announcements.view'`   | Toggle personal checklist item                                   |
-| `POST`   | `/api/announcements/:id/rsvp`          | `permission: 'announcements.rsvp'`   | Toggle _"Ikut"_ attendance confirmation                          |
+| Method   | Endpoint                               | Access                               | Description                                                                                                                                                            |
+| -------- | -------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/announcements`                   | `permission: 'announcements.view'`   | Paginated announcements with personal todo check states, `rsvpCount`, and `myRsvp`                                                                                     |
+| `GET`    | `/api/announcements/:id`               | `permission: 'announcements.view'`   | Announcement details with todos, `rsvpCount`, `myRsvp`, and ordered `attendees`                                                                                        |
+| `POST`   | `/api/announcements`                   | `permission: 'announcements.create'` | Create announcement (`201`) + optional `todos`; stores `reminderAt`; best-effort Resend email & FCM HTTP v1 push dispatch returning delivery summary (`notifications`) |
+| `PATCH`  | `/api/announcements/:id`               | `permission: 'announcements.edit'`   | Update fields and reconcile `todos` (retains check states for kept `id`s, inserts new, removes omitted; foreign `todoId` → `400`)                                      |
+| `DELETE` | `/api/announcements/:id`               | `permission: 'announcements.delete'` | Delete announcement (cascades todos, checks, RSVPs)                                                                                                                    |
+| `PATCH`  | `/api/announcements/:id/todos/:todoId` | `permission: 'announcements.view'`   | Toggle personal checklist item or set explicit `{ checked }` boolean                                                                                                   |
+| `POST`   | `/api/announcements/:id/rsvp`          | `permission: 'announcements.rsvp'`   | Toggle _"Ikut"_ RSVP (`400` when `rsvpEnabled = false`); returns `{ announcementId, rsvped, rsvpCount }`                                                               |
 
 ### Class Treasury (`/api/treasury`)
 
@@ -259,10 +259,12 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Notifications (`/api/notifications`)
 
-| Method   | Endpoint                    | Access                                 | Description                                     |
-| -------- | --------------------------- | -------------------------------------- | ----------------------------------------------- |
-| `POST`   | `/api/notifications/tokens` | `permission: 'notifications.register'` | Register Flutter push token (`android` / `ios`) |
-| `DELETE` | `/api/notifications/tokens` | `permission: 'notifications.register'` | Remove push token on logout                     |
+Email dispatches via **Resend batch HTTP API** (`RESEND_API_KEY`, `EMAIL_FROM`, HTML-escaped body) and mobile push via **FCM HTTP v1 API** (`FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`, cached RS256 OAuth2 token, automatic pruning of `UNREGISTERED`/`404` stale tokens). Both degrade gracefully (`skipped_unconfigured`) when env vars are unset.
+
+| Method   | Endpoint                    | Access                                 | Description                                                                                              |
+| -------- | --------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `POST`   | `/api/notifications/tokens` | `permission: 'notifications.register'` | Register or reassign FCM push token (`android` / `ios`) to the authenticated user                        |
+| `DELETE` | `/api/notifications/tokens` | `permission: 'notifications.register'` | Owner-scoped idempotent push token removal on logout (returns `{ token, deleted }`)                      |
 
 ### Object Storage — RustFS (`/api/storage`)
 
@@ -284,10 +286,12 @@ The backend generates object key prefixes based on `purpose` (e.g., `album`, `av
 
 ## 4. Background Jobs / Cron (WIB `UTC+7`)
 
-| Schedule (WIB)               | Job                                                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `05:45` (Weekend/Holiday)    | Push notification check-in reminder (15 min before `06:00` late cutoff)                                                 |
-| `06:45` (Weekday)            | Push notification check-in reminder (15 min before `07:00` late cutoff)                                                 |
-| `21:00` (Daily)              | Push notification reminder if today's Habit Journal is still empty                                                      |
-| Evening before `reminder_at` | Push/email reminder for announcements with scheduled reminders                                                          |
-| `00:00` (1st of every month) | Archive `leaderboard_snapshots`, award monthly badges (including bottom-rank badge), and refill `streak_freezes` to `2` |
+Scheduled via native `Bun.cron` in `apps/api/src/lib/cron.ts`, started only from `apps/api/src/index.ts` (stopped on `SIGINT`/`SIGTERM`).
+
+| Schedule (WIB)               | Status      | Job                                                                                                                     |
+| ---------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `05:45` (Weekend/Holiday)    | Implemented | Push check-in reminder to active students without today's check-in (15 min before `06:00` late cutoff)                  |
+| `06:45` (Weekday)            | Implemented | Push check-in reminder to active students without today's check-in (15 min before `07:00` late cutoff)                  |
+| `19:00` (Day before `reminder_at`) | Implemented | Push + email reminder for announcements whose `reminder_at` falls tomorrow WIB; atomically claims `reminded_at` to avoid duplicates |
+| `21:00` (Daily)              | Implemented | Push reminder to active students with no habit journal row or zero saved module entries for today                       |
+| `00:00` (1st of every month) | Pending (Gamification) | Archive `leaderboard_snapshots`, award monthly badges (including bottom-rank badge), and refill `streak_freezes` to `2` |

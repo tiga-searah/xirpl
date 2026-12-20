@@ -130,16 +130,18 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Users & Profile (`/api/users`)
 
-| Method   | Endpoint                     | Access                                 | Description                                                                   |
-| -------- | ---------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
-| `GET`    | `/api/users/me`              | `{ auth: true }`                       | Get current user profile, equipped decorations, and effective permissions     |
-| `PATCH`  | `/api/users/me`              | `{ auth: true }`                       | Edit `avatarUrl`, `bio`, `username`, `profileColor` (`displayName` is locked) |
-| `GET`    | `/api/users/:username`       | `permission: 'users.view'`             | View public profile details                                                   |
-| `GET`    | `/api/users`                 | `permission: 'users.list'`             | List all users (admin/authorized staff)                                       |
-| `POST`   | `/api/users`                 | `permission: 'users.create'`           | Provision a new user                                                          |
-| `PATCH`  | `/api/users/:id`             | `permission: 'users.edit'`             | Update user data, role, `rfidUid`, or `isActive`                              |
-| `DELETE` | `/api/users/:id`             | `permission: 'users.delete'`           | Deactivate or delete a user                                                   |
-| `PUT`    | `/api/users/:id/permissions` | `permission: 'users.permissions.edit'` | Set `user_permissions` overrides (`scope`, `allowed: boolean`)                |
+| Method   | Endpoint                             | Access                                 | Description                                                                                                                   |
+| -------- | ------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/users/me`                      | `{ auth: true }`                       | Get current user profile, equipped decorations, and effective permissions                                                     |
+| `PATCH`  | `/api/users/me`                      | `{ auth: true }`                       | Edit `avatarUrl`, `bio`, `username`, `profileColor` (`displayName`, `role`, `rfidUid`, `deletedAt` are locked)                |
+| `GET`    | `/api/users/:username`               | `permission: 'users.view'`             | View public profile details and equipped decorations for an active user (omits private fields)                                |
+| `GET`    | `/api/users`                         | `permission: 'users.list'`             | List users with pagination (`page`, `limit`), `search`, `role`, and `includeDeleted` filters                                  |
+| `POST`   | `/api/users`                         | `permission: 'users.create'`           | Provision a new user (`201`, password optional for OAuth-only accounts, `409` on duplicate email/username/`rfidUid`)          |
+| `PATCH`  | `/api/users/:id`                     | `permission: 'users.edit'`             | Update user data, role, password, `rfidUid`, or `deletedAt` (ISO timestamp soft-deactivates + revokes sessions; `null` restores) |
+| `DELETE` | `/api/users/:id`                     | `permission: 'users.delete'`           | Soft-delete by default (sets `deletedAt`, revokes sessions; blocks self-delete); `?hard=true` permanently deletes (`CASCADE`) |
+| `GET`    | `/api/users/:id/permissions`         | `permission: 'users.permissions.edit'` | List user role, explicit `user_permissions` overrides, and computed effective permissions                                     |
+| `PUT`    | `/api/users/:id/permissions/:scope`  | `permission: 'users.permissions.edit'` | Upsert a permission override (`{ allowed: boolean }`) for an exact scope or `<resource>.*` wildcard (`400` if unknown)        |
+| `DELETE` | `/api/users/:id/permissions/:scope`  | `permission: 'users.permissions.edit'` | Delete a permission override to fall back to wildcard overrides or role defaults (`404` if missing)                           |
 
 ### Check-ins & Holidays (`/api/checkins`, `/api/holidays`)
 

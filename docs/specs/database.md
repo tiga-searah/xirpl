@@ -95,7 +95,7 @@ Core user account, profile, and aggregate gamification stats.
 - `last_seen_at` `timestamptz NULL` _(updated on sign-in, refresh, and throttled `60s` on authenticated requests)_
 - `last_signed_in_at` `timestamptz NULL` _(updated on password or Google OAuth sign-in)_
 - `rfid_uid` `text UNIQUE NULL` _(reserved for ESP32 RFID check-in)_
-- `is_active` `boolean NOT NULL DEFAULT true` _(when `false`, blocks sign-in, OAuth, refresh, and session resolution)_
+- `deleted_at` `timestamptz NULL` _(when non-null, soft-deletes user and blocks sign-in, OAuth, refresh, and session resolution; `null` = active)_
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
 

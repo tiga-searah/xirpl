@@ -19,7 +19,7 @@ There are 3 primary user roles:
 - **Login only** (no public self-registration). Users are provisioned by `admin` via the User Management page.
 - **Primary method:** Google OAuth with PKCE (`S256`), requesting `openid`, `email`, `profile`, and Google Classroom read-only scopes (`classroom.courses.readonly`, `classroom.coursework.me.readonly`). OAuth tokens are encrypted at rest (AES-256-GCM).
 - **Fallback method:** Email or username + password.
-- **Inactive accounts:** Setting `is_active = false` blocks login, Google OAuth callback, refresh rotation, and active session access.
+- **Soft-deleted / inactive accounts:** Setting `deleted_at` (non-null timestamp) blocks login, Google OAuth callback, refresh rotation, and active session access, and revokes active sessions. Clearing `deleted_at` (`null`) restores the account.
 - **Session management:** Transported via `HttpOnly` cookies (`SameSite=Lax`, `Secure` in production) or `Authorization: Bearer <access_token>` header; `/login` and `/refresh` also return tokens in JSON:
   - `access_token` — JWT, expires in **1 hour** (silently refreshed while the app is active).
   - `refresh_token` — opaque token, **30-day sliding TTL** reset on each refresh, atomically rotated via `/api/auth/refresh`.

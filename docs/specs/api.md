@@ -17,12 +17,19 @@
   {
     "success": true,
     "data": {},
-    "meta": { "page": 1, "limit": 20, "total": 100 }
+    "meta": { "page": 1, "limit": 20, "total": 100 },
+    "gamification": {
+      "xpGained": 50,
+      "quests": [],
+      "achievements": [],
+      "badges": [],
+      "decorations": []
+    }
   }
 
   ```
 
-  _(Omit `meta` when pagination or extra metadata is not applicable.)_
+  _(Omit `meta` when pagination or extra metadata is not applicable. Omit `gamification` when no quests progressed/completed and no achievements, badges, or decorations were unlocked on that request.)_
 
 - **Error:**
 
@@ -147,7 +154,7 @@ Given a requested `permission` of `<resource>.<action>`:
 
 | Method   | Endpoint                | Access                          | Description                                                                                                                        |
 | -------- | ----------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's WIB check-in status, mode (`attendance` / `early_wake`), label, holiday info, window bounds, and record                |
+| `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's WIB check-in status, mode (`attendance` / `early_wake`), label, holiday info, window bounds, record, and read-only `streakAlert` (`none` / `frozen` / `lost`) |
 | `POST`   | `/api/checkins`         | `permission: 'checkins.create'` | Submit daily check-in (`201`, logs `xp_logs` + increments `users.xp`, updates streak/freezes; `400` before open, `409` duplicate)  |
 | `POST`   | `/api/checkins/rfid`    | `x-api-key` (`RFID_API_KEY`)    | Submit weekday check-in from ESP32 RFID (`rfidUid`, `201`; `400` on weekends/holidays or before `06:00 WIB`, `401` bad key, `404` unknown UID) |
 | `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`   | View paginated check-in history (`page`, `limit`, optional `month=YYYY-MM`), `streakCount`, `streakFreezes`, and total `xp`        |
@@ -210,21 +217,25 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Gamification, Leaderboards, & Events
 
-| Method   | Endpoint                                    | Access                            | Description                                             |
-| -------- | ------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
-| `GET`    | `/api/gamification/decorations`             | `permission: 'gamification.view'` | List catalog & user-owned decorations                   |
-| `PATCH`  | `/api/gamification/decorations/:slug/equip` | `permission: 'gamification.view'` | Equip/unequip decoration (`isEquipped`; max 1 per type) |
-| `GET`    | `/api/gamification/badges`                  | `permission: 'gamification.view'` | List badges & user awards                               |
-| `GET`    | `/api/gamification/achievements`            | `permission: 'gamification.view'` | List achievements & user progress                       |
-| `GET`    | `/api/gamification/quests`                  | `permission: 'gamification.view'` | List active daily/weekly adaptive quests                |
-| `GET`    | `/api/gamification/xp-logs`                 | `permission: 'gamification.view'` | List user XP audit history                              |
-| `GET`    | `/api/leaderboards`                         | `permission: 'leaderboards.view'` | Active monthly leaderboard (`?category=xp               | assignments | journal | streaks`) |
-| `GET`    | `/api/leaderboards/months`                  | `permission: 'leaderboards.view'` | List available archived months                          |
-| `GET`    | `/api/leaderboards/:month`                  | `permission: 'leaderboards.view'` | View archived monthly snapshot (`YYYY-MM`)              |
-| `GET`    | `/api/events`                               | `permission: 'events.view'`       | List active & upcoming multiplier events                |
-| `POST`   | `/api/events`                               | `permission: 'events.create'`     | Create a multiplier event                               |
-| `PATCH`  | `/api/events/:id`                           | `permission: 'events.edit'`       | Update an event                                         |
-| `DELETE` | `/api/events/:id`                           | `permission: 'events.delete'`     | Delete an event                                         |
+Inline evaluations run synchronously inside relevant mutations via `apps/api/src/lib/gamification/engine.ts` using trigger-indexed hardcoded catalogs (`catalog/*`), incremental `user_stats` counters, a 30s multiplier cache invalidated on event writes, and a single batch `db.transaction`. Mutation responses attach top-level `gamification` (`GamificationModel.payloadSchema`, omitted when empty) for global web/mobile popup queues. Cron-awarded items persist with `seen_at = null` and are fetched/acknowledged via `/unseen`.
+
+| Method   | Endpoint                                    | Access                            | Description                                                                                                       |
+| -------- | ------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/gamification/decorations`             | `permission: 'gamification.view'` | List catalog & user-owned decorations                                                                             |
+| `PATCH`  | `/api/gamification/decorations/:slug/equip` | `permission: 'gamification.view'` | Equip/unequip decoration (`isEquipped`; max 1 per type); returns top-level `gamification` on profile unlocks      |
+| `GET`    | `/api/gamification/unseen`                  | `permission: 'gamification.view'` | List unseen badges, achievements, and decorations (`seen_at IS NULL`, e.g., monthly cron awards)                  |
+| `POST`   | `/api/gamification/unseen/ack`              | `permission: 'gamification.view'` | Mark all unseen badges, achievements, and decorations as seen (`seen_at = now()`)                                 |
+| `GET`    | `/api/gamification/badges`                  | `permission: 'gamification.view'` | List badges & user awards                                                                                         |
+| `GET`    | `/api/gamification/achievements`            | `permission: 'gamification.view'` | List achievements & user progress                                                                                 |
+| `GET`    | `/api/gamification/quests`                  | `permission: 'gamification.view'` | List active daily/weekly adaptive quests (evaluates/assigns eligible quests on view)                              |
+| `GET`    | `/api/gamification/xp-logs`                 | `permission: 'gamification.view'` | List paginated user XP audit history (optional `sourceType`)                                                      |
+| `GET`    | `/api/leaderboards`                         | `permission: 'leaderboards.view'` | Active monthly leaderboard (`?category=xp \| assignments \| journal \| streaks`)                                  |
+| `GET`    | `/api/leaderboards/months`                  | `permission: 'leaderboards.view'` | List available archived months                                                                                    |
+| `GET`    | `/api/leaderboards/:month`                  | `permission: 'leaderboards.view'` | View archived monthly snapshot (`YYYY-MM`, optional `category`)                                                   |
+| `GET`    | `/api/events`                               | `permission: 'events.view'`       | List active & upcoming multiplier events (optional `includePast`, `targetModule`)                                 |
+| `POST`   | `/api/events`                               | `permission: 'events.create'`     | Create a multiplier event (`201`; returns `{ event, warnings }` for overlaps; invalidates multiplier cache)       |
+| `PATCH`  | `/api/events/:id`                           | `permission: 'events.edit'`       | Update an event (returns `{ event, warnings }`; invalidates multiplier cache)                                     |
+| `DELETE` | `/api/events/:id`                           | `permission: 'events.delete'`     | Delete an event (invalidates multiplier cache)                                                                    |
 
 ### Albums (`/api/albums`)
 
@@ -259,12 +270,15 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Notifications (`/api/notifications`)
 
-Email dispatches via **Resend batch HTTP API** (`RESEND_API_KEY`, `EMAIL_FROM`, HTML-escaped body) and mobile push via **FCM HTTP v1 API** (`FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`, cached RS256 OAuth2 token, automatic pruning of `UNREGISTERED`/`404` stale tokens). Both degrade gracefully (`skipped_unconfigured`) when env vars are unset.
+Email dispatches via **Resend batch HTTP API** (`RESEND_API_KEY`, `EMAIL_FROM`, HTML-escaped body) and mobile push via **FCM HTTP v1 API** (`FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`, cached RS256 OAuth2 token, automatic pruning of `UNREGISTERED`/`404` stale tokens). Both degrade gracefully (`skipped_unconfigured`) when env vars are unset. Announcements, check-in reminders, journal reminders, and cron-awarded badges also persist rows in the unified `notifications` inbox table.
 
-| Method   | Endpoint                    | Access                                 | Description                                                                                              |
-| -------- | --------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `POST`   | `/api/notifications/tokens` | `permission: 'notifications.register'` | Register or reassign FCM push token (`android` / `ios`) to the authenticated user                        |
-| `DELETE` | `/api/notifications/tokens` | `permission: 'notifications.register'` | Owner-scoped idempotent push token removal on logout (returns `{ token, deleted }`)                      |
+| Method   | Endpoint                          | Access                                 | Description                                                                                              |
+| -------- | --------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/notifications`              | `{ auth: true }`                       | List paginated inbox notifications for the current user (`unreadOnly`, `items`, `unreadCount`)           |
+| `PATCH`  | `/api/notifications/:id/read`     | `{ auth: true }`                       | Mark one owned notification as read (`404` if missing or owned by another user)                          |
+| `POST`   | `/api/notifications/read-all`     | `{ auth: true }`                       | Mark all unread notifications for the current user as read (returns `{ updatedCount }`)                  |
+| `POST`   | `/api/notifications/tokens`       | `permission: 'notifications.register'` | Register or reassign FCM push token (`android` / `ios`) to the authenticated user                        |
+| `DELETE` | `/api/notifications/tokens`       | `permission: 'notifications.register'` | Owner-scoped idempotent push token removal on logout (returns `{ token, deleted }`)                      |
 
 ### Object Storage — RustFS (`/api/storage`)
 
@@ -294,4 +308,4 @@ Scheduled via native `Bun.cron` in `apps/api/src/lib/cron.ts`, started only from
 | `06:45` (Weekday)            | Implemented | Push check-in reminder to active students without today's check-in (15 min before `07:00` late cutoff)                  |
 | `19:00` (Day before `reminder_at`) | Implemented | Push + email reminder for announcements whose `reminder_at` falls tomorrow WIB; atomically claims `reminded_at` to avoid duplicates |
 | `21:00` (Daily)              | Implemented | Push reminder to active students with no habit journal row or zero saved module entries for today                       |
-| `00:00` (1st of every month) | Pending (Gamification) | Archive `leaderboard_snapshots`, award monthly badges (including bottom-rank badge), and refill `streak_freezes` to `2` |
+| `00:00` (1st of every month) | Implemented | Archive previous month `leaderboard_snapshots`, award `wong-jago` (rank #1 XP) & `pemalas` (0 journal pts) with `seen_at = null` + inbox/push alert, and refill `streak_freezes` to `GREATEST(streak_freezes, 2)` |

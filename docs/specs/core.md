@@ -201,13 +201,13 @@ Purely cosmetic identifiers displayed on the profile for unique moments, habits,
 - **Deadlines:** _Detik-detik Terakhir_ (submit ≤ 1h before deadline), _Clutch Player_ (submit ≤ 5m before deadline), _Jalur Langit_ (check in at the final minute before late).
 - **Sleep & Habits:** _Burung Hantu_ (submit journal 01:00–02:59 WIB), _Kalong RPL_ (submit past midnight 5 days straight), _Early Bird_ (check in 06:00–06:10 WIB on 5 consecutive weekdays), _No Skip Day_ (no skip reasons for 1 week), _Pemalas_ (empty journal for 1 full month), _Atlet Rebahan_ (select "No Exercise" 7 days straight).
 - **Social & Treasury:** _Wong Jago_ (reach Top 1 XP Leaderboard), _Sultan Kelas_ (pre-pay treasury for 1 semester), _Bendahara Paling Sabar_ (log 20 treasury entries), _Anti Ketinggalan_ (complete 5 announcement checklists before H-0).
-- **Misc:** _Pejuang Bazar_ (recorded in Bazaar Orders), _Collector_ (unlock 10 badges).
+- **Misc:** _Pejuang Bazar_ (recorded in Bazaar Orders — deferred until Activities/Bazaar module is implemented), _Collector_ (unlock 10 badges).
 
 ### Achievements (Cumulative & Rewarded)
 
 Tiered milestones (Bronze / Silver / Gold) rewarding **XP and profile decorations**:
 
-- **Check-ins & Streaks:** _Penjaga Pagi_ (10 / 30 / 100 on-time check-ins), _Unstoppable_ (7 / 14 / 30 / 60-day streak), _Comeback Kid_ (save streak with Streak Freeze 3 times).
+- **Check-ins & Streaks:** _Penjaga Pagi_ (10 / 30 / 100 on-time check-ins), _Unstoppable_ (7 / 14 / 30-day streak), _Comeback Kid_ (save streak with Streak Freeze 3 times).
 - **Habit Journal:** _Maraton Kebiasaan_ (500 / 1,500 / 3,000 total journal pts), _Hari Sempurna_ (hit ≥ 100 pts 5 / 15 / 30 times), _Ahli Ibadah_ (complete all 4 core sunnah prayers for 7 / 21 / 30 days), _Extra Mile_ (log 20 extra sunnah entries), _Atlet RPL_ (10 / 25 / 50 verified workouts), _Kutu Buku / Tukang Ngoding_ (10 / 25 / 50 total study hours).
 - **Assignments & Treasury:** _Penakluk Tugas_ (complete 10 / 25 / 50 assignments), _Proaktif_ (submit ≥ 24h early 5 / 15 times), _Warga Taat Kas_ (pay treasury on time 4 / 12 / 24 weeks straight).
 - **Quests & Profile:** _Pemburu Misi_ (complete 10 / 30 / 75 quests), _Rasa Punya Identitas_ (customize avatar, bio, color, and decoration).
@@ -242,9 +242,17 @@ _Example (Streaks):_
 - Arya (`2` streaks, checked in at `06:50`) vs. Budi (`2` streaks, checked in at `06:30`) → **Budi**, then **Arya**.
 - Arya (`3` streaks, checked in at `06:40`) vs. Budi (`3` streaks, checked in at `06:40`) → **Arya**, then **Budi**.
 
+### Gamification Delivery & Unseen Awards
+
+- **Hardcoded Catalogs + Trigger Engine:** Badges, achievements, quests, and decorations live in TypeScript catalogs (`apps/api/src/lib/gamification/catalog/*`) alongside their subscribed `triggers` and pure evaluation rules; the database stores only user state and incremental `user_stats` counters.
+- **Inline Popups:** Relevant mutations flush updates in one batch transaction (decorations included atomically with achievement unlocks) and attach an optional top-level `gamification` payload (`xpGained`, progressed/completed `quests`, unlocked `achievements`, `badges`, `decorations`) consumed globally by web and mobile popup queues.
+- **Out-of-Request Awards:** Monthly cron badges (`wong-jago`, `pemalas`) persist with `seen_at = null`, create a `badge_awarded` notification inbox entry + push notification, and are surfaced via `GET /api/gamification/unseen` + `POST /api/gamification/unseen/ack`.
+
 ### Events
 
-- Admins can schedule time-bounded events with point multipliers (e.g., _November Special: `1.5x` Habit Journal points_).
+- Admins can schedule time-bounded events with point multipliers (`journal`, `checkin`, `assignment`, or `all`; e.g., _November Special: `1.5x` Habit Journal points_).
+- Highest active multiplier applies (`max`), cached in memory for 30s and invalidated immediately on event create/update/delete; overlapping schedules return non-blocking `warnings`.
+- Applies to live base XP in journals (stored in `journals.multiplier`), check-ins, and assignments — not quest or achievement rewards.
 
 ---
 

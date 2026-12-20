@@ -64,6 +64,7 @@ export const users = pg.table('users', {
 - `leaderboard_category`: `'xp' | 'assignments' | 'journal' | 'streaks'`
 - `activity_status`: `'active' | 'archived'`
 - `push_platform`: `'android' | 'ios'`
+- `notification_type`: `'announcement' | 'announcement_reminder' | 'checkin_reminder' | 'journal_reminder' | 'badge_awarded'`
 - `media_type`: `'image' | 'video'`
 - `day_of_week`: `'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'`
 - `schedule_slot_type`: `'lesson' | 'break' | 'activity'`
@@ -339,6 +340,7 @@ Tracks owned and currently equipped decorations (supports equipping multiple typ
 - `decoration_type` `decoration_type NOT NULL`
 - `is_equipped` `boolean NOT NULL DEFAULT false`
 - `unlocked_at` `timestamptz NOT NULL DEFAULT now()`
+- `seen_at` `timestamptz NULL` _(set immediately for inline HTTP unlocks; `NULL` until acked for out-of-request awards)_
 - **Unique:** `(user_id, decoration_slug)`
 - **Partial Unique Index:** `(user_id, decoration_type) WHERE is_equipped = true` _(max 1 active decoration per type)_
 
@@ -349,6 +351,9 @@ Tracks owned and currently equipped decorations (supports equipping multiple typ
 - `badge_slug` `text NOT NULL`
 - `period_month` `text NULL` _(e.g. `'2026-12'` for monthly leaderboard badges)_
 - `awarded_at` `timestamptz NOT NULL DEFAULT now()`
+- `seen_at` `timestamptz NULL` _(set immediately for inline HTTP unlocks; `NULL` until acked for monthly cron awards)_
+- **Partial Unique Index:** `(user_id, badge_slug) WHERE period_month IS NULL` _(permanent badges)_
+- **Partial Unique Index:** `(user_id, badge_slug, period_month) WHERE period_month IS NOT NULL` _(monthly badges)_
 
 #### `user_achievements`
 
@@ -357,6 +362,7 @@ Tracks owned and currently equipped decorations (supports equipping multiple typ
 - `achievement_slug` `text NOT NULL`
 - `progress` `integer NOT NULL DEFAULT 0`
 - `unlocked_at` `timestamptz NULL`
+- `seen_at` `timestamptz NULL` _(set immediately for inline HTTP unlocks; `NULL` until acked for out-of-request awards)_
 - **Unique:** `(user_id, achievement_slug)`
 
 #### `user_quests`
@@ -369,6 +375,29 @@ Tracks owned and currently equipped decorations (supports equipping multiple typ
 - `progress` `integer NOT NULL DEFAULT 0`
 - `status` `quest_status NOT NULL DEFAULT 'active'`
 - `completed_at` `timestamptz NULL`
+- **Unique:** `(user_id, quest_slug, assigned_date)`
+
+#### `user_stats`
+
+Incremental per-user cumulative counters maintained by the gamification engine and reversal helpers (`GREATEST(0, ...)` clamped).
+
+- `user_id` `uuid PK FK -> users.id (CASCADE)`
+- `on_time_checkins` `integer NOT NULL DEFAULT 0`
+- `freeze_used_count` `integer NOT NULL DEFAULT 0`
+- `total_journal_points` `integer NOT NULL DEFAULT 0`
+- `perfect_journal_days` `integer NOT NULL DEFAULT 0`
+- `full_core_worship_days` `integer NOT NULL DEFAULT 0`
+- `extra_sunnah_count` `integer NOT NULL DEFAULT 0`
+- `verified_workouts` `integer NOT NULL DEFAULT 0`
+- `total_study_minutes` `integer NOT NULL DEFAULT 0`
+- `completed_assignments` `integer NOT NULL DEFAULT 0`
+- `early_assignments` `integer NOT NULL DEFAULT 0`
+- `paid_dues_count` `integer NOT NULL DEFAULT 0`
+- `on_time_dues_count` `integer NOT NULL DEFAULT 0`
+- `recorded_tx_count` `integer NOT NULL DEFAULT 0`
+- `completed_checklists_before_h0` `integer NOT NULL DEFAULT 0`
+- `completed_quests_count` `integer NOT NULL DEFAULT 0`
+- `updated_at` `timestamptz NOT NULL DEFAULT now()`
 
 #### `events`
 
@@ -410,6 +439,7 @@ Archived monthly standings viewable by all students.
 - `rank` `integer NOT NULL`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - **Unique:** `(period_month, category, user_id)`
+- **Index:** `leaderboard_snapshots_month_cat_rank_idx` on `(period_month, category, rank)`
 
 ---
 
@@ -469,6 +499,21 @@ Archived monthly standings viewable by all students.
 - `token` `text UNIQUE NOT NULL`
 - `platform` `push_platform NOT NULL`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
+
+#### `notifications`
+
+Unified per-user notification inbox populated by announcements, check-in/journal reminders, and cron-awarded badges.
+
+- `id` `uuid PK`
+- `user_id` `uuid NOT NULL FK -> users.id (CASCADE)`
+- `type` `notification_type NOT NULL`
+- `title` `text NOT NULL`
+- `body` `text NOT NULL`
+- `data` `jsonb NOT NULL DEFAULT '{}'`
+- `read_at` `timestamptz NULL`
+- `created_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `notifications_user_created_at_idx` on `(user_id, created_at)`
+- **Index:** `notifications_user_read_at_idx` on `(user_id, read_at)`
 
 ---
 

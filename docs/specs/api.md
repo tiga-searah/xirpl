@@ -164,8 +164,8 @@ Given a requested `permission` of `<resource>.<action>`:
 | `GET`  | `/api/journals/today`          | `permission: 'journals.view'`   | Fetch or initialize today's WIB habit journal with core worship defaults and synced check-in points                                              |
 | `GET`  | `/api/journals/:date`          | `permission: 'journals.view'`   | Fetch journal for a specific WIB date (read-only after `03:00 WIB` next day; uninitialized dates return synthesized payload without DB writes)   |
 | `PUT`  | `/api/journals/:date/worship`  | `permission: 'journals.submit'` | Replace core & extra _ibadah sunnah_ entries (`+2` each), recompute total points, and delta-log XP to `xp_logs`                                  |
-| `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Upsert exercise module (clears opposite branch; stores private storage `object_key` as-is), recompute totals, and delta-log XP                   |
-| `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Upsert study module (clears opposite branch; stores private storage `object_key` proofs as-is), recompute totals, and delta-log XP               |
+| `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Upsert exercise module (clears opposite branch; enforces `journal_proof/<userId>/` key prefix), recompute totals, and delta-log XP               |
+| `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Upsert study module (clears opposite branch; enforces `journal_proof/<userId>/` key prefix), recompute totals, and delta-log XP                  |
 | `GET`  | `/api/journals/recap`          | `permission: 'journals.recap'`  | View class-wide journal recap (`?from=YYYY-MM-DD&to=YYYY-MM-DD&userId=`, max 93 days; supplies full data for frontend PDF rendering)             |
 | `GET`  | `/api/journals/recap/export`   | `permission: 'journals.recap'`  | Export date-range journal recap as `.xlsx` (`?format=xlsx`, optional default; backend renders XLSX only, `422` on `pdf`)                         |
 
@@ -273,12 +273,12 @@ Two buckets are configured in **RustFS**:
 
 The backend generates object key prefixes based on `purpose` (e.g., `album`, `avatar`, `journal_proof`) so clients cannot overwrite arbitrary paths.
 
-| Method   | Endpoint                       | Access                                 | Description                                                                                                  |
-| -------- | ------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `POST`   | `/api/storage/public/presign`  | `permission: 'storage.public.upload'`  | Generate presigned `PUT` URL for the `public` bucket                                                         |
-| `POST`   | `/api/storage/private/presign` | `permission: 'storage.private.upload'` | Generate presigned `PUT` URL for the `private` bucket                                                        |
-| `GET`    | `/api/storage/private/:key`    | `permission: 'storage.private.read'`   | Verify ownership (or `journals.recap` / `admin`), then redirect to a short-lived presigned `GET` URL (5 min) |
-| `DELETE` | `/api/storage/:bucket/:key`    | `permission: 'storage.delete'`         | Delete object (enforces ownership for `private` files)                                                       |
+| Method   | Endpoint                       | Access                                                | Description                                                                                                                                             |
+| -------- | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST`   | `/api/storage/public/presign`  | `{ auth: true }` (`avatar`); else `storage.public.upload` | Generate 5-min presigned `PUT` URL (`avatar`/`banner` image ≤10 MB, `album` image/video ≤50 MB, `attachment` image/video/PDF) via Bun native `S3Client` |
+| `POST`   | `/api/storage/private/presign` | `permission: 'storage.private.upload'`                | Generate 5-min presigned `PUT` URL for `journal_proof/<userId>/<uuid>.<ext>` (image ≤10 MB, video ≤50 MB)                                               |
+| `GET`    | `/api/storage/private/*`       | `permission: 'storage.private.read'`                  | Accept raw or URL-encoded key; verify ownership (or `journals.recap` / `admin`), redirect `302` to 5-min presigned `GET` (`Cache-Control: private, no-store`) |
+| `DELETE` | `/api/storage/:bucket/*`       | `permission: 'storage.delete'`                        | Delete object (`public` or `private`, raw or URL-encoded key; enforces owner or `admin` for `private`)                                                  |
 
 ---
 

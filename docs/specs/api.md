@@ -196,17 +196,17 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Class Treasury (`/api/treasury`)
 
-| Method   | Endpoint                         | Access                          | Description                                               |
-| -------- | -------------------------------- | ------------------------------- | --------------------------------------------------------- |
-| `GET`    | `/api/treasury/summary`          | `permission: 'treasury.view'`   | Get balance, total income, and total expenses             |
-| `GET`    | `/api/treasury/transactions`     | `permission: 'treasury.view'`   | List transparent transaction history                      |
-| `POST`   | `/api/treasury/transactions`     | `permission: 'treasury.create'` | Record new income or expense                              |
-| `PATCH`  | `/api/treasury/transactions/:id` | `permission: 'treasury.edit'`   | Edit a transaction                                        |
-| `DELETE` | `/api/treasury/transactions/:id` | `permission: 'treasury.delete'` | Delete a transaction                                      |
-| `GET`    | `/api/treasury/dues`             | `permission: 'treasury.view'`   | View weekly dues status                                   |
-| `POST`   | `/api/treasury/dues/:id/pay`     | `permission: 'treasury.manage'` | Mark student dues as paid, record transaction, & award XP |
-| `PATCH`  | `/api/treasury/settings`         | `permission: 'treasury.manage'` | Update weekly fee amount (`weeklyFee`)                    |
-| `GET`    | `/api/treasury/export`           | `permission: 'treasury.view'`   | Export treasury recap (`?format=pdf                       | xlsx`) |
+| Method   | Endpoint                         | Access                          | Description                                                                                                                                           |
+| -------- | -------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/treasury/summary`          | `permission: 'treasury.view'`   | Get `balance`, `totalIncome`, `totalExpenses`, and `weeklyFee` (optional `from`/`to`)                                                                 |
+| `GET`    | `/api/treasury/transactions`     | `permission: 'treasury.view'`   | Paginated transparent ledger history (`type`, `category`, `userId`, `from`, `to`)                                                                     |
+| `POST`   | `/api/treasury/transactions`     | `permission: 'treasury.create'` | Record income (including outside sources with `userId: null`) or custom expense (`201`)                                                               |
+| `PATCH`  | `/api/treasury/transactions/:id` | `permission: 'treasury.edit'`   | Edit a transaction                                                                                                                                    |
+| `DELETE` | `/api/treasury/transactions/:id` | `permission: 'treasury.delete'` | Delete transaction; if linked to a paid weekly due, reverts due to `unpaid` and reverses its `xpEarned` in `xp_logs`                                  |
+| `GET`    | `/api/treasury/dues`             | `permission: 'treasury.view'`   | List weekly dues for ISO `year`/`week` (defaults to current WIB week; lazily provisions missing rows for active students)                             |
+| `POST`   | `/api/treasury/dues/:id/pay`     | `permission: 'treasury.manage'` | Atomically mark due paid (`409` on dup), create `Kas Mingguan` income entry, & award `+15 XP` (through Sunday `23:59 WIB`) or `+5 XP` (overdue)       |
+| `PATCH`  | `/api/treasury/settings`         | `permission: 'treasury.manage'` | Upsert singleton weekly fee amount (`weeklyFee`, integer ≥ 0)                                                                                         |
+| `GET`    | `/api/treasury/export`           | `permission: 'treasury.view'`   | Export treasury recap (`?format=xlsx` only; zero-dep `Summary` + `Transactions` workbook; `format=pdf` returns `422`, printed on frontend from JSON)  |
 
 ### Gamification, Leaderboards, & Events
 

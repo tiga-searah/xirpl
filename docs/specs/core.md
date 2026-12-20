@@ -169,7 +169,7 @@ Two daily journal types are planned:
 - Transparent ledger: all students can **view** income, expenses, and payment history.
 - Users with treasury permissions (e.g., `treasury.manage`) can record income, spending history, and update weekly dues.
 - **Default weekly fee:** `Rp5,000` (configurable by `admin` or authorized users).
-- **Recap & Export:** Filter by date range and export to **PDF** or **XLSX**.
+- **Recap & Export:** Filter by date range; backend exports zero-dependency **XLSX** (`Summary` + `Transactions` sheets), while **PDF** recaps are rendered and printed on the frontend from the JSON summary/transactions endpoints.
 
 ---
 
@@ -189,7 +189,7 @@ Two daily journal types are planned:
 | Late Check-in               | `+5 XP`                                             |
 | Habit Journal submission    | `+1 XP` per `2` journal points (`100 pts = +50 XP`) |
 | Complete Assignment         | `+25 XP` (bonus `+10 XP` if completed ≥ 24h early)  |
-| Pay weekly treasury on time | `+15 XP`                                            |
+| Pay weekly treasury dues    | `+15 XP` on time (through Sunday `23:59 WIB`) / `+5 XP` overdue |
 | Daily Quest completed       | `+30 XP`                                            |
 | Weekly Quest completed      | `+100 XP`                                           |
 | Achievement unlocked        | `+50` to `+250 XP` (by rarity/tier)                 |

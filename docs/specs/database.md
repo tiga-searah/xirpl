@@ -307,7 +307,7 @@ Singleton row (`id = 1`).
 - `amount` `integer NOT NULL`
 - `category` `text NOT NULL`
 - `description` `text NULL`
-- `user_id` `uuid NULL FK -> users.id (SET NULL)` _(linked student if dues payment)_
+- `user_id` `uuid NULL FK -> users.id (SET NULL)` _(auto-linked on dues payment; nullable for outside income or custom expenses)_
 - `transaction_date` `date NOT NULL`
 - `recorded_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
@@ -322,7 +322,7 @@ Singleton row (`id = 1`).
 - `status` `due_status NOT NULL DEFAULT 'unpaid'`
 - `paid_at` `timestamptz NULL`
 - `transaction_id` `uuid NULL FK -> treasury_transactions.id (SET NULL)`
-- `xp_earned` `integer NOT NULL DEFAULT 0`
+- `xp_earned` `integer NOT NULL DEFAULT 0` _(`+15` on time through Sunday `23:59 WIB`, `+5` overdue; reversed on linked transaction deletion)_
 - **Unique:** `(user_id, period_year, period_week)`
 
 ---

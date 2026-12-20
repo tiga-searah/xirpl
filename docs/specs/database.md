@@ -6,6 +6,7 @@
 
 - **Database:** PostgreSQL
 - **ORM:** Drizzle ORM (`drizzle-kit` via `bun db <command>`)
+- **Style Skills:** Follow `drizzle-style` (targeting `drizzle-orm@rc`, `snakeCase.table`, inline single-column constraints, `defineRelations`, `drizzle-orm/typebox`) paired with `ts-style`.
 - **Timezone:** Store all timestamps as `timestamptz` (UTC internally). All business-day calculations, deadlines, lock windows (`03:00 WIB`), and monthly resets evaluate in **WIB (`UTC+7`)**.
 - **Primary Keys:** `uuid` with `defaultRandom()` (except singleton config tables such as `treasury_settings`).
 - **Hardcoded Catalogs:** Permissions, badges, achievements, quests, and profile decorations are **hardcoded in TypeScript** alongside their trigger logic. The database stores only **user state and progress** referenced by `slug` / `scope`.
@@ -42,7 +43,7 @@ export const users = pg.table('users', {
 ```
 
 - **Constraints:** Prefer **inline column modifiers** for single-column constraints (e.g., `userId: uuid().unique().notNull()`). Use table-level callbacks only for **composite** keys/uniques (e.g., `(userId, date)`) or **partial unique indexes** (e.g., `WHERE is_equipped = true`).
-- **Validation Reuse:** Export TypeBox schemas from `types.ts` using `drizzle-orm/typebox` so Elysia routes reuse database schemas instead of redefining them manually.
+- **Validation Reuse:** Export TypeBox schemas from `types.ts` using `drizzle-orm/typebox` so Elysia routes reuse database schemas instead of redefining them manually. Follow `elysia-v2-style` when consuming them in `apps/api/src/routes/<feature>/model.ts`.
 
 ---
 

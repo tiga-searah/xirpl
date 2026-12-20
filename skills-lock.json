@@ -1,5 +1,12 @@
 {
   "skills": {
+    "commit-style": {
+      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "computedHash": "9af252b2d967d5a98be117a21637b5c5b0ddc4620a9bdbb3c15afe42baab1439",
+      "skillPath": "skills/commit-style/SKILL.md",
+      "source": "aryareal1/personal-skills",
+      "sourceType": "github"
+    },
     "dart-add-unit-test": {
       "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
       "computedHash": "3679f62a634142d81a9f5754eae20356d5fc471e5957e35e18239801bf7a471c",
@@ -110,6 +117,20 @@
       "source": "../../.bun/install/cache/.bunx-1000/drizzle-kit@rc/node_modules/drizzle-kit/skills",
       "sourceType": "local"
     },
+    "drizzle-style": {
+      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "computedHash": "e0c0c6deb4007b7480edf437a7b4176ca5140cb6e5c2d87bde03459fdf83dbd1",
+      "skillPath": "skills/drizzle-style/SKILL.md",
+      "source": "aryareal1/personal-skills",
+      "sourceType": "github"
+    },
+    "elysia-v2-style": {
+      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "computedHash": "2dc47b71b510451cdc2e819a785957faeafa60b419428fb116a05f61f38b9cfd",
+      "skillPath": "skills/elysia-v2-style/SKILL.md",
+      "source": "aryareal1/personal-skills",
+      "sourceType": "github"
+    },
     "elysiajs": {
       "commit": "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
       "computedHash": "a6c0405d2b902e2fe6227d612812d376f5ebb568ea55ec28634f92abf16485c4",
@@ -199,6 +220,13 @@
       "computedHash": "32070b91f54f92dba3f6e1739d82bf944c14e7a4a75cfe609a59bf1117c34338",
       "skillPath": "tools/skills/svelte-core-bestpractices/SKILL.md",
       "source": "sveltejs/ai-tools",
+      "sourceType": "github"
+    },
+    "ts-style": {
+      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "computedHash": "5d4d48b2888c8b6017765026bd6d7e2f9bbed8b2dbf7e556fcdedce5ccc2247d",
+      "skillPath": "skills/ts-style/SKILL.md",
+      "source": "aryareal1/personal-skills",
       "sourceType": "github"
     },
     "unslop": {

@@ -51,6 +51,15 @@ Always refer to the relevant spec file before designing, writing, refactoring, o
 - **Mobile App:** `@docs/specs/mobile.md`
 - **Database & ORM:** `@docs/specs/database.md`
 
+## Style & Convention Skills
+
+Always follow and load the matching project skill before editing, reviewing, or drafting commits:
+
+- **`ts-style`** — TypeScript (`.ts`) file layout, naming, typing, constants, and syntax conventions.
+- **`elysia-v2-style`** — ElysiaJS v2 backend (`apps/api`) feature-based structure (`route`/`model`/`service`/`repository`/`plugin`) and v2 API rules.
+- **`drizzle-style`** — Drizzle ORM RC PostgreSQL (`apps/api/src/lib/db/`) folder layout, `snakeCase.table`, inline constraints, `defineRelations`, and `drizzle-orm/typebox` reuse.
+- **`commit-style`** — Git commit messages using lowercase Conventional Commits.
+
 ## Useful Scripts
 
 - `bun run build` — Build all apps and packages.

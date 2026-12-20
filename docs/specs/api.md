@@ -7,6 +7,7 @@
 - **Timezone:** All date boundaries, deadlines, check-in windows, journal lock windows (`03:00 WIB`), and monthly resets evaluate in **WIB (`UTC+7`)**.
 - **End-to-End Type Safety:** Export `export type App = typeof app` from the API entry point so `apps/web` consumes routes via **Eden Treaty**.
 - **Validation:** Use **TypeBox** (`t.*`). Reuse generated schemas from `apps/api/src/lib/db/types.ts` (`drizzle-orm/typebox`) wherever possible to avoid duplicating table schemas.
+- **Style Skills:** Follow `elysia-v2-style` (feature-based `route`/`model`/`service`/`repository`/`plugin` layout, Elysia v2 APIs, no `create*()` wrappers) and `ts-style` for all `apps/api` code.
 
 ### Response Format
 
@@ -37,7 +38,7 @@
 
   ```
 
-### Global Error Handling (`onError`)
+### Global Error Handling (`error`)
 
 - `400 BAD_REQUEST` — Malformed request or domain rule violation.
 - `401 UNAUTHORIZED` — Missing, invalid, or expired session/token.
@@ -74,15 +75,15 @@ Authentication and authorization are controlled via two Elysia macro options:
 app.get('/albums', handler);
 
 // Authenticated-only (no specific permission required)
-app.get('/users/me', handler, {
+app.get('/users/me', {
 	auth: true,
-});
+}, handler);
 
 // Permission-gated (authentication is automatically implied)
-app.post('/assignments', handler, {
+app.post('/assignments', {
 	permission: 'assignments.create',
 	body: CreateAssignmentBody,
-});
+}, handler);
 ```
 
 ### Permission Evaluation Order

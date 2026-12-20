@@ -965,18 +965,46 @@ export const Assignments = {
 	},
 
 	/**
-	 * Fetches active Google Classroom courses, published coursework, and the current
-	 * user's own student submission states.
+	 * Fetches the configured `GOOGLE_CLASSROOM_COURSE_ID` course (or all active
+	 * enrolled student courses when unset), its published coursework, and the
+	 * current user's own student submission states.
 	 * @param accessToken Valid Google OAuth bearer token.
 	 */
 	async fetchClassroomSnapshot(
 		accessToken: string,
 	): Promise<ClassroomSnapshotItem[]> {
-		const courses = await this.fetchClassroomPages<ClassroomCourse>(
-			accessToken,
-			`${CLASSROOM_API_BASE_URL}/courses?courseStates=ACTIVE&studentId=me&pageSize=50`,
-			'courses',
-		);
+		const configuredCourseId = process.env.GOOGLE_CLASSROOM_COURSE_ID?.trim();
+		let courses: ClassroomCourse[];
+
+		if (configuredCourseId) {
+			const response = await fetch(
+				`${CLASSROOM_API_BASE_URL}/courses/${encodeURIComponent(configuredCourseId)}`,
+				{
+					headers: {
+						Authorization: `Bearer ${accessToken}`,
+					},
+				},
+			);
+
+			if (response.status === 403) {
+				throw new AppError('FORBIDDEN', 'Google Classroom access denied.');
+			}
+
+			if (!response.ok) {
+				throw new AppError(
+					'BAD_REQUEST',
+					`Google Classroom API request failed (HTTP ${response.status}).`,
+				);
+			}
+
+			courses = [(await response.json()) as ClassroomCourse];
+		} else {
+			courses = await this.fetchClassroomPages<ClassroomCourse>(
+				accessToken,
+				`${CLASSROOM_API_BASE_URL}/courses?courseStates=ACTIVE&studentId=me&pageSize=50`,
+				'courses',
+			);
+		}
 
 		const results: ClassroomSnapshotItem[] = [];
 

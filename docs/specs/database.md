@@ -163,9 +163,10 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 - `is_late` `boolean NOT NULL DEFAULT false`
 - `points` `integer NOT NULL DEFAULT 0`
 - `xp_earned` `integer NOT NULL DEFAULT 0`
-- `freeze_used` `boolean NOT NULL DEFAULT false`
+- `freeze_used` `boolean NOT NULL DEFAULT false` _(true when lazy reconciliation consumed freezes covering missed days before this check-in)_
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - **Unique:** `(user_id, date)`
+- _(Check-in only — no `checked_out_at` column.)_
 
 ---
 
@@ -392,6 +393,7 @@ Immutable audit log used to compute monthly XP leaderboards without resetting `u
 - `amount` `integer NOT NULL`
 - `description` `text NULL`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `xp_logs_user_created_at_idx` on `(user_id, created_at)`
 
 #### `leaderboard_snapshots`
 

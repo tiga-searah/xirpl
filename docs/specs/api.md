@@ -145,17 +145,17 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Check-ins & Holidays (`/api/checkins`, `/api/holidays`)
 
-| Method   | Endpoint                | Access                          | Description                                                                 |
-| -------- | ----------------------- | ------------------------------- | --------------------------------------------------------------------------- |
-| `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's check-in status, mode (_Kehadiran_ / _Bangun Pagi_), and window |
-| `POST`   | `/api/checkins`         | `permission: 'checkins.create'` | Submit daily check-in via app button                                        |
-| `POST`   | `/api/checkins/rfid`    | `x-api-key` header              | Submit weekday check-in from ESP32 RFID (`rfidUid`)                         |
-| `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`   | View check-in history, streak, and remaining `streakFreezes`                |
-| `GET`    | `/api/holidays`         | `permission: 'holidays.view'`   | List configured holidays                                                    |
-| `POST`   | `/api/holidays`         | `permission: 'holidays.create'` | Manually add a holiday                                                      |
-| `POST`   | `/api/holidays/fetch`   | `permission: 'holidays.create'` | Fetch Indonesian national holidays from public API into DB                  |
-| `PATCH`  | `/api/holidays/:id`     | `permission: 'holidays.edit'`   | Update a holiday                                                            |
-| `DELETE` | `/api/holidays/:id`     | `permission: 'holidays.delete'` | Delete a holiday                                                            |
+| Method   | Endpoint                | Access                          | Description                                                                                                                        |
+| -------- | ----------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's WIB check-in status, mode (`attendance` / `early_wake`), label, holiday info, window bounds, and record                |
+| `POST`   | `/api/checkins`         | `permission: 'checkins.create'` | Submit daily check-in (`201`, logs `xp_logs` + increments `users.xp`, updates streak/freezes; `400` before open, `409` duplicate)  |
+| `POST`   | `/api/checkins/rfid`    | `x-api-key` (`RFID_API_KEY`)    | Submit weekday check-in from ESP32 RFID (`rfidUid`, `201`; `400` on weekends/holidays or before `06:00 WIB`, `401` bad key, `404` unknown UID) |
+| `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`   | View paginated check-in history (`page`, `limit`, optional `month=YYYY-MM`), `streakCount`, `streakFreezes`, and total `xp`        |
+| `GET`    | `/api/holidays`         | `permission: 'holidays.view'`   | List configured holidays ordered by date (optional `year` and `source` filters)                                                    |
+| `POST`   | `/api/holidays`         | `permission: 'holidays.create'` | Manually add a holiday (`201`, `source = 'manual'`; `409` duplicate date)                                                          |
+| `POST`   | `/api/holidays/fetch`   | `permission: 'holidays.create'` | Sync Indonesian national holidays from `api-hari-libur.vercel.app` (updates `api` names, preserves `manual` entries)               |
+| `PATCH`  | `/api/holidays/:id`     | `permission: 'holidays.edit'`   | Update a holiday's `date` or `name` (`404` missing, `409` duplicate date)                                                          |
+| `DELETE` | `/api/holidays/:id`     | `permission: 'holidays.delete'` | Delete a holiday by UUID (`404` missing)                                                                                           |
 
 ### Daily Journals (`/api/journals`)
 

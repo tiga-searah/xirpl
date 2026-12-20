@@ -52,15 +52,15 @@ _Note: Checking in at exactly `07:00` (weekday) or `06:00` (weekend/holiday) cou
 ### Holiday Management
 
 - Maintain a `holidays` table managed by `admin`.
-- Provide a **"Fetch Holiday"** action in the admin panel that fetches Indonesian national holidays from a public API and populates the table.
+- Provide a **"Fetch Holiday"** action in the admin panel that fetches Indonesian national holidays from `https://api-hari-libur.vercel.app/api?year=YYYY`, inserts new dates (`source = 'api'`), updates names on existing `api` entries, and leaves `manual` entries untouched.
 - Admins can manually add, edit, or remove dates (e.g., school-specific holidays, _class meeting_).
 
 ### Streaks & Streak Freeze
 
 - Daily streak increments on on-time check-in and resets if missed or late.
-- **Streak Freeze (Duolingo-style):** Users receive **2 Streak Freezes** per month via **monthly auto-refill**, and can earn extra freezes as **quest rewards** (cannot be purchased with XP).
-  - If a day is missed, 1 freeze is automatically consumed to protect the streak.
-  - If no freezes remain (or 2 consecutive days are missed without freezes), the streak resets to `0`.
+- **Streak Freeze (Duolingo-style):** Users receive **2 Streak Freezes** per month via **monthly auto-refill** _(cron not yet scheduled)_, and can earn extra freezes as **quest rewards** (cannot be purchased with XP).
+  - Missed days are lazily reconciled on the next on-time check-in: if enough freezes cover all missed days since the previous on-time check-in, those freezes are consumed (`freeze_used = true`) and the streak continues.
+  - If insufficient freezes remain (or the check-in is late), the streak resets (`1` on an on-time check-in after a gap, `0` on a late check-in).
 
 ### Notifications
 

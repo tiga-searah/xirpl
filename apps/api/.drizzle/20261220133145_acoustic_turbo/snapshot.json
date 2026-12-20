@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "44c4a6db-9026-49f1-936b-630bf6b239df",
+  "prevIds": [
+    "050b9a48-c466-4a96-9914-e5e773dc8c79"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "announcements",
+        "reminded_at"
+      ],
+      "writes": [
+        "s|col|public.announcements.reminded_at",
+        "n|col|public.announcements.reminded_at",
+        "e|col|public.announcements.reminded_at"
+      ],
+      "reads": [
+        "n|tbl|public.announcements",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "reminded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

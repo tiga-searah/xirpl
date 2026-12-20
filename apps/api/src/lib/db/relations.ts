@@ -1,4 +1,10 @@
 import { defineRelations } from 'drizzle-orm';
+import {
+	announcementRsvps,
+	announcements,
+	announcementTodoChecks,
+	announcementTodos,
+} from './schema/announcements';
 import { assignmentSubmissions, assignments } from './schema/assignments';
 import { oauthAccounts, sessions, userPermissions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
@@ -9,6 +15,7 @@ import {
 	journals,
 	journalWorshipEntries,
 } from './schema/journals';
+import { pushTokens } from './schema/notifications';
 
 export const relations = defineRelations(
 	{
@@ -26,6 +33,11 @@ export const relations = defineRelations(
 		journalStudyEntries,
 		assignments,
 		assignmentSubmissions,
+		announcements,
+		announcementTodos,
+		announcementTodoChecks,
+		announcementRsvps,
+		pushTokens,
 	},
 	(r) => ({
 		users: {
@@ -68,6 +80,22 @@ export const relations = defineRelations(
 			assignmentSubmissions: r.many.assignmentSubmissions({
 				from: r.users.id,
 				to: r.assignmentSubmissions.userId,
+			}),
+			createdAnnouncements: r.many.announcements({
+				from: r.users.id,
+				to: r.announcements.createdBy,
+			}),
+			announcementTodoChecks: r.many.announcementTodoChecks({
+				from: r.users.id,
+				to: r.announcementTodoChecks.userId,
+			}),
+			announcementRsvps: r.many.announcementRsvps({
+				from: r.users.id,
+				to: r.announcementRsvps.userId,
+			}),
+			pushTokens: r.many.pushTokens({
+				from: r.users.id,
+				to: r.pushTokens.userId,
 			}),
 		},
 		userPermissions: {
@@ -169,6 +197,56 @@ export const relations = defineRelations(
 			}),
 			user: r.one.users({
 				from: r.assignmentSubmissions.userId,
+				to: r.users.id,
+			}),
+		},
+		announcements: {
+			creator: r.one.users({
+				from: r.announcements.createdBy,
+				to: r.users.id,
+			}),
+			todos: r.many.announcementTodos({
+				from: r.announcements.id,
+				to: r.announcementTodos.announcementId,
+			}),
+			rsvps: r.many.announcementRsvps({
+				from: r.announcements.id,
+				to: r.announcementRsvps.announcementId,
+			}),
+		},
+		announcementTodos: {
+			announcement: r.one.announcements({
+				from: r.announcementTodos.announcementId,
+				to: r.announcements.id,
+			}),
+			checks: r.many.announcementTodoChecks({
+				from: r.announcementTodos.id,
+				to: r.announcementTodoChecks.todoId,
+			}),
+		},
+		announcementTodoChecks: {
+			todo: r.one.announcementTodos({
+				from: r.announcementTodoChecks.todoId,
+				to: r.announcementTodos.id,
+			}),
+			user: r.one.users({
+				from: r.announcementTodoChecks.userId,
+				to: r.users.id,
+			}),
+		},
+		announcementRsvps: {
+			announcement: r.one.announcements({
+				from: r.announcementRsvps.announcementId,
+				to: r.announcements.id,
+			}),
+			user: r.one.users({
+				from: r.announcementRsvps.userId,
+				to: r.users.id,
+			}),
+		},
+		pushTokens: {
+			user: r.one.users({
+				from: r.pushTokens.userId,
 				to: r.users.id,
 			}),
 		},

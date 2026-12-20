@@ -1,5 +1,11 @@
 import { createSelectSchema } from 'drizzle-orm/typebox';
 import {
+	announcementRsvps,
+	announcements,
+	announcementTodoChecks,
+	announcementTodos,
+} from './schema/announcements';
+import {
 	type AssignmentAttachment,
 	assignmentSubmissions,
 	assignments,
@@ -13,6 +19,7 @@ import {
 	journals,
 	journalWorshipEntries,
 } from './schema/journals';
+import { pushTokens } from './schema/notifications';
 
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
@@ -33,6 +40,15 @@ export const assignmentSelectSchema = createSelectSchema(assignments);
 export const assignmentSubmissionSelectSchema = createSelectSchema(
 	assignmentSubmissions,
 );
+export const announcementSelectSchema = createSelectSchema(announcements);
+export const announcementTodoSelectSchema =
+	createSelectSchema(announcementTodos);
+export const announcementTodoCheckSelectSchema = createSelectSchema(
+	announcementTodoChecks,
+);
+export const announcementRsvpSelectSchema =
+	createSelectSchema(announcementRsvps);
+export const pushTokenSelectSchema = createSelectSchema(pushTokens);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -46,4 +62,9 @@ export type JournalExerciseEntry = typeof journalExerciseEntries.$inferSelect;
 export type JournalStudyEntry = typeof journalStudyEntries.$inferSelect;
 export type Assignment = typeof assignments.$inferSelect;
 export type AssignmentSubmission = typeof assignmentSubmissions.$inferSelect;
+export type Announcement = typeof announcements.$inferSelect;
+export type AnnouncementTodo = typeof announcementTodos.$inferSelect;
+export type AnnouncementTodoCheck = typeof announcementTodoChecks.$inferSelect;
+export type AnnouncementRsvp = typeof announcementRsvps.$inferSelect;
+export type PushToken = typeof pushTokens.$inferSelect;
 export type { AssignmentAttachment };

@@ -1,0 +1,950 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "050b9a48-c466-4a96-9914-e5e773dc8c79",
+  "prevIds": [
+    "060c4920-ff14-4a26-aa30-7829e74fc622"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "push_platform"
+      ],
+      "writes": [
+        "s|enum|public.push_platform",
+        "n|enum|public.push_platform",
+        "e|enum|public.push_platform",
+        "n|type|public.push_platform"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_rsvps"
+      ],
+      "writes": [
+        "s|tbl|public.announcement_rsvps",
+        "n|tbl|public.announcement_rsvps",
+        "e|tbl|public.announcement_rsvps",
+        "n|rel|public.announcement_rsvps",
+        "n|type|public.announcement_rsvps",
+        "n|rel|public.announcement_rsvps_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_todo_checks"
+      ],
+      "writes": [
+        "s|tbl|public.announcement_todo_checks",
+        "n|tbl|public.announcement_todo_checks",
+        "e|tbl|public.announcement_todo_checks",
+        "n|rel|public.announcement_todo_checks",
+        "n|type|public.announcement_todo_checks",
+        "n|rel|public.announcement_todo_checks_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_todos"
+      ],
+      "writes": [
+        "s|tbl|public.announcement_todos",
+        "n|tbl|public.announcement_todos",
+        "e|tbl|public.announcement_todos",
+        "n|rel|public.announcement_todos",
+        "n|type|public.announcement_todos",
+        "n|rel|public.announcement_todos_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcements"
+      ],
+      "writes": [
+        "s|tbl|public.announcements",
+        "n|tbl|public.announcements",
+        "e|tbl|public.announcements",
+        "n|rel|public.announcements",
+        "n|type|public.announcements",
+        "n|rel|public.announcements_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "push_tokens"
+      ],
+      "writes": [
+        "s|tbl|public.push_tokens",
+        "n|tbl|public.push_tokens",
+        "e|tbl|public.push_tokens",
+        "n|rel|public.push_tokens",
+        "n|type|public.push_tokens",
+        "n|rel|public.push_tokens_pkey",
+        "n|rel|public.push_tokens_token_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.push_platform"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_rsvps"
+      ],
+      "writes": [
+        "s|fk|public.announcement_rsvps.announcement_rsvps_announcement_id_announcements_id_fkey",
+        "n|fk|public.announcement_rsvps.announcement_rsvps_announcement_id_announcements_id_fkey",
+        "e|fk|public.announcement_rsvps.announcement_rsvps_announcement_id_announcements_id_fkey",
+        "n|con|public.announcement_rsvps.announcement_rsvps_announcement_id_announcements_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_rsvps",
+        "n|sch|public",
+        "n|tbl|public.announcements",
+        "n|sch|public",
+        "n|col|public.announcement_rsvps.announcement_id",
+        "n|col|public.announcements.id",
+        "e|uniqueness|public.announcements.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_rsvps"
+      ],
+      "writes": [
+        "s|fk|public.announcement_rsvps.announcement_rsvps_user_id_users_id_fkey",
+        "n|fk|public.announcement_rsvps.announcement_rsvps_user_id_users_id_fkey",
+        "e|fk|public.announcement_rsvps.announcement_rsvps_user_id_users_id_fkey",
+        "n|con|public.announcement_rsvps.announcement_rsvps_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_rsvps",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.announcement_rsvps.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_todo_checks"
+      ],
+      "writes": [
+        "s|fk|public.announcement_todo_checks.announcement_todo_checks_todo_id_announcement_todos_id_fkey",
+        "n|fk|public.announcement_todo_checks.announcement_todo_checks_todo_id_announcement_todos_id_fkey",
+        "e|fk|public.announcement_todo_checks.announcement_todo_checks_todo_id_announcement_todos_id_fkey",
+        "n|con|public.announcement_todo_checks.announcement_todo_checks_todo_id_announcement_todos_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_todo_checks",
+        "n|sch|public",
+        "n|tbl|public.announcement_todos",
+        "n|sch|public",
+        "n|col|public.announcement_todo_checks.todo_id",
+        "n|col|public.announcement_todos.id",
+        "e|uniqueness|public.announcement_todos.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_todo_checks"
+      ],
+      "writes": [
+        "s|fk|public.announcement_todo_checks.announcement_todo_checks_user_id_users_id_fkey",
+        "n|fk|public.announcement_todo_checks.announcement_todo_checks_user_id_users_id_fkey",
+        "e|fk|public.announcement_todo_checks.announcement_todo_checks_user_id_users_id_fkey",
+        "n|con|public.announcement_todo_checks.announcement_todo_checks_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_todo_checks",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.announcement_todo_checks.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_todos"
+      ],
+      "writes": [
+        "s|fk|public.announcement_todos.announcement_todos_announcement_id_announcements_id_fkey",
+        "n|fk|public.announcement_todos.announcement_todos_announcement_id_announcements_id_fkey",
+        "e|fk|public.announcement_todos.announcement_todos_announcement_id_announcements_id_fkey",
+        "n|con|public.announcement_todos.announcement_todos_announcement_id_announcements_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_todos",
+        "n|sch|public",
+        "n|tbl|public.announcements",
+        "n|sch|public",
+        "n|col|public.announcement_todos.announcement_id",
+        "n|col|public.announcements.id",
+        "e|uniqueness|public.announcements.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcements"
+      ],
+      "writes": [
+        "s|fk|public.announcements.announcements_created_by_users_id_fkey",
+        "n|fk|public.announcements.announcements_created_by_users_id_fkey",
+        "e|fk|public.announcements.announcements_created_by_users_id_fkey",
+        "n|con|public.announcements.announcements_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.announcements",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.announcements.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "push_tokens"
+      ],
+      "writes": [
+        "s|fk|public.push_tokens.push_tokens_user_id_users_id_fkey",
+        "n|fk|public.push_tokens.push_tokens_user_id_users_id_fkey",
+        "e|fk|public.push_tokens.push_tokens_user_id_users_id_fkey",
+        "n|con|public.push_tokens.push_tokens_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.push_tokens",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.push_tokens.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "announcement_rsvps",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "announcement_todo_checks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "announcement_todos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "announcements",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "push_tokens",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "push_platform",
+        "values": [
+          "android",
+          "ios"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "announcement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "todo_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "checked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "announcement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "sort_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "reminder_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "rsvp_enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "platform",
+        "type": "push_platform",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "announcement_rsvps_announcement_id_announcements_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "announcement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "announcements",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "announcement_rsvps_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "announcement_todo_checks_todo_id_announcement_todos_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "todo_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "announcement_todos",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "announcement_todo_checks_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "announcement_todos_announcement_id_announcements_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "announcement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "announcements",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "announcements_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "push_tokens_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_rsvps",
+        "name": "announcement_rsvps_pkey",
+        "columns": [
+          "announcement_id",
+          "user_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todo_checks",
+        "name": "announcement_todo_checks_pkey",
+        "columns": [
+          "todo_id",
+          "user_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_todos",
+        "name": "announcement_todos_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcements",
+        "name": "announcements_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "push_tokens_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "push_tokens_token_key",
+        "nameExplicit": false,
+        "columns": [
+          "token"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

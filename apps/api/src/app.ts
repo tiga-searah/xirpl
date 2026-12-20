@@ -3,11 +3,13 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { announcements } from './routes/announcements';
 import { assignments } from './routes/assignments';
 import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
 import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
+import { notifications } from './routes/notifications';
 import { storage } from './routes/storage';
 import { users } from './routes/users';
 
@@ -68,6 +70,16 @@ export const app = new Elysia({ prefix: '/api' })
 							'Classwork management, internal completions with XP, and one-way Google Classroom sync.',
 					},
 					{
+						name: 'Announcements',
+						description:
+							'Class announcements, personal checklists, "Ikut" RSVPs, and dispatch summaries.',
+					},
+					{
+						name: 'Notifications',
+						description:
+							'Flutter FCM push token registration and removal.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -107,6 +119,8 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(holidays)
 	.use(journals)
 	.use(assignments)
+	.use(announcements)
+	.use(notifications)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

@@ -31,3 +31,4 @@ export const submissionStatusEnum = pgEnum('submission_status', [
 	'pending',
 	'done',
 ]);
+export const pushPlatformEnum = pgEnum('push_platform', ['android', 'ios']);

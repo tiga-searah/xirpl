@@ -251,14 +251,14 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 
 ### Schedules (`/api/schedules`)
 
-| Method | Endpoint                 | Access                                 | Description                                                |
-| ------ | ------------------------ | -------------------------------------- | ---------------------------------------------------------- |
-| `GET`  | `/api/schedules/slots`   | Public                                 | Get daily bell/time slot templates (`schedule_slots`)      |
-| `PUT`  | `/api/schedules/slots`   | `permission: 'schedules.lessons.edit'` | Replace/update daily bell/time slot templates              |
-| `GET`  | `/api/schedules/lessons` | Public                                 | Get weekly lesson schedule joined with `schedule_slots`    |
-| `PUT`  | `/api/schedules/lessons` | `permission: 'schedules.lessons.edit'` | Replace/update lesson mappings (`startPeriod`–`endPeriod`) |
-| `GET`  | `/api/schedules/duty`    | Public                                 | Get weekly duty roster (_Jadwal Piket_)                    |
-| `PUT`  | `/api/schedules/duty`    | `permission: 'schedules.duty.edit'`    | Replace/update duty roster                                 |
+| Method | Endpoint                 | Access                                 | Description                                                                                                                                                     |
+| ------ | ------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/schedules/slots`   | Public                                 | Get daily bell/time slot templates (`?day=` optional; ordered by day and `sortOrder`)                                                                           |
+| `PUT`  | `/api/schedules/slots`   | `permission: 'schedules.lessons.edit'` | Replace slots for one `day` or the full week in one tx (validates `HH:mm`, `startTime < endTime`, `periodNumber` only on `'lesson'`, unique `sortOrder`/period) |
+| `GET`  | `/api/schedules/lessons` | Public                                 | Get weekly lesson schedule joined with matching `'lesson'` slots (`?day=` optional; resolves `startTime`, `endTime`, `slots`, or `null`/`[]` if orphaned)        |
+| `PUT`  | `/api/schedules/lessons` | `permission: 'schedules.lessons.edit'` | Replace lesson mappings for one `day` or the full week in one tx (validates existing `'lesson'` slot periods and rejects overlapping ranges)                     |
+| `GET`  | `/api/schedules/duty`    | Public                                 | Get weekly duty roster (_Jadwal Piket_) with user summaries (`?day=` optional)                                                                                  |
+| `PUT`  | `/api/schedules/duty`    | `permission: 'schedules.duty.edit'`    | Replace duty roster for one `day` or the full week in one tx (rejects duplicate `(day, userId)` and unknown/soft-deleted users)                                 |
 
 ### Activities (`/api/activities`)
 

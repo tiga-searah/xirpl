@@ -551,6 +551,7 @@ Maps subjects to ranges of lesson periods (`period_number`) rather than raw `HH:
 - `room` `text NULL`
 - `updated_by` `uuid NULL FK -> users.id (SET NULL)`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `lesson_schedules_day_period_idx` on `(day, start_period)`
 
 #### `duty_schedules`
 
@@ -576,3 +577,4 @@ Daily class cleaning/duty assignments (_Jadwal Piket_).
 - `user_decorations(user_id, decoration_type) WHERE is_equipped = true` — partial unique index enforcing 1 active decoration per slot.
 - `leaderboard_snapshots(period_month, category, rank)` — archived monthly leaderboard reads.
 - `album_media(album_id, created_at)` — fast gallery rendering and chronological sorting inside an album.
+- `lesson_schedules(day, start_period)` — fast ordered weekly timetable reads.

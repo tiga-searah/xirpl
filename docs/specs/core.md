@@ -294,6 +294,10 @@ Publicly viewable class schedules (no authentication required to view).
 
 - **Class Schedule (_Jadwal Pelajaran_):** Weekly timetable of subjects, time slots, and teachers/rooms per day (`Monday`–`Friday` / `Saturday`).
 - **Duty Schedule (_Jadwal Piket_):** Daily list of students assigned to class cleaning/duty duties.
+- **Replace Semantics & Validation:**
+  - All `PUT` endpoints run inside a single transaction and accept an optional `day` field to replace just one day (omitting `day` replaces the full week).
+  - `PUT /slots` allows updating slot templates freely even when existing lessons reference older periods; orphaned lessons degrade gracefully to `startTime: null`, `endTime: null`, `slots: []` on read.
+  - `PUT /lessons` validates all referenced periods against existing `'lesson'` slots and rejects overlapping ranges; `PUT /duty` validates active (non-deleted) users.
 - **Permissions:**
   - **Viewing:** Public (no login required).
-  - **Editing:** Requires authentication and the matching permission scope (`schedules.edit`, or granular `schedules.lessons.edit` / `schedules.duty.edit`, or `schedules.*`). Admins bypass scope checks.
+  - **Editing:** Requires authentication and the matching permission scope (`schedules.lessons.edit` / `schedules.duty.edit`, or wildcard `schedules.*`). Admins bypass scope checks.

@@ -91,7 +91,7 @@ Core user account, profile, and aggregate gamification stats.
 - `streak_count` `integer NOT NULL DEFAULT 0`
 - `streak_updated_at` `timestamptz NULL` _(tie-breaker for Streaks leaderboard)_
 - `streak_freezes` `integer NOT NULL DEFAULT 2` _(monthly refill + quest rewards)_
-- `last_classroom_sync_at` `timestamptz NULL` _(5–10 min per-user cooldown)_
+- `last_classroom_sync_at` `timestamptz NULL` _(1 min per-user cooldown)_
 - `last_seen_at` `timestamptz NULL` _(updated on sign-in, refresh, and throttled `60s` on authenticated requests)_
 - `last_signed_in_at` `timestamptz NULL` _(updated on password or Google OAuth sign-in)_
 - `rfid_uid` `text UNIQUE NULL` _(reserved for ESP32 RFID check-in)_
@@ -235,10 +235,11 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 - `classroom_course_id` `text NULL`
 - `classroom_item_id` `text NULL`
 - `classroom_url` `text NULL`
-- `attachments` `jsonb NOT NULL DEFAULT '[]'`
+- `attachments` `jsonb NOT NULL DEFAULT '[]'` _(`{ title, url, type?: 'link' | 'file' | 'drive' | 'youtube' | 'form' }[]`)_
 - `created_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
+- **Partial Unique Index:** `assignments_classroom_item_unique_idx` on `(classroom_course_id, classroom_item_id)` `WHERE classroom_course_id IS NOT NULL AND classroom_item_id IS NOT NULL`
 
 #### `assignment_submissions`
 

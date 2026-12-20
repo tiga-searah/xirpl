@@ -171,16 +171,16 @@ Given a requested `permission` of `<resource>.<action>`:
 
 ### Assignments (`/api/assignments`)
 
-| Method   | Endpoint                          | Access                             | Description                                                           |
-| -------- | --------------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| `GET`    | `/api/assignments`                | `permission: 'assignments.view'`   | List assignments; triggers one-way Classroom sync (5–10 min cooldown) |
-| `GET`    | `/api/assignments/:id`            | `permission: 'assignments.view'`   | Get assignment details                                                |
-| `POST`   | `/api/assignments`                | `permission: 'assignments.create'` | Create a new internal assignment                                      |
-| `PATCH`  | `/api/assignments/:id`            | `permission: 'assignments.edit'`   | Update an assignment                                                  |
-| `DELETE` | `/api/assignments/:id`            | `permission: 'assignments.delete'` | Delete an assignment                                                  |
-| `POST`   | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Mark assignment as done                                               |
-| `DELETE` | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Undo mark-as-done status                                              |
-| `POST`   | `/api/assignments/sync-classroom` | `permission: 'assignments.view'`   | Trigger manual Classroom sync (respects cooldown; `429` if too soon)  |
+| Method   | Endpoint                          | Access                             | Description                                                                                                                                                                       |
+| -------- | --------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/assignments`                | `permission: 'assignments.view'`   | List DB assignments (`items`), unimported Classroom work (`externalClassroom`), and `sync` summary; triggers best-effort one-way Classroom sync (`1m` per-user cooldown)          |
+| `POST`   | `/api/assignments/sync-classroom` | `permission: 'assignments.view'`   | Trigger manual one-way Classroom sync (`429` with `retryAfterSeconds` on `1m` cooldown; `400` without Google OAuth); updates imported statuses/XP and refreshes cached external work |
+| `GET`    | `/api/assignments/:id`            | `permission: 'assignments.view'`   | Get single assignment details with caller's `mySubmission` state                                                                                                                  |
+| `POST`   | `/api/assignments`                | `permission: 'assignments.create'` | Create internal assignment or import external Classroom work (`source: 'classroom'` requires `classroomCourseId`, `classroomItemId`, `classroomUrl`; `409` on duplicate)           |
+| `PATCH`  | `/api/assignments/:id`            | `permission: 'assignments.edit'`   | Update mutable fields (`title`, `description`, `deadline`, `classroomUrl`, `attachments`)                                                                                         |
+| `DELETE` | `/api/assignments/:id`            | `permission: 'assignments.delete'` | Permanently delete an assignment and cascade its submissions                                                                                                                      |
+| `POST`   | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Mark internal assignment as done (`+25 XP`, `+10 XP` bonus if ≥24h early; idempotent); rejects `source: 'classroom'` with `400`                                                   |
+| `DELETE` | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Undo mark-as-done on internal assignment and reverse awarded XP in `xp_logs`; rejects `source: 'classroom'` with `400`                                                            |
 
 ### Announcements (`/api/announcements`)
 

@@ -147,9 +147,10 @@ Two daily journal types are planned:
   - `student` (default): View assignments and mark as done.
   - `teacher` & users with `assignments.*` / `assignments.create`: Create, edit, and delete assignments.
 - **Google Classroom Sync (One-Way):**
-  - Syncs **Classroom → App** using each user's Google OAuth token (no teacher/admin Classroom API access required).
-  - Triggered automatically when the user opens the Assignments page, protected by a **5–10 minute cooldown cache** (`lastSyncedAt`) per user.
-  - Assignments that require file submission in Classroom show a redirect link to Google Classroom instead of direct upload.
+  - Syncs **Classroom → App** read-only using each user's Google OAuth token (no teacher/admin Classroom API access required; refreshes expired access tokens automatically).
+  - Triggered automatically on `GET /api/assignments` (best-effort, non-blocking) or manually via `POST /api/assignments/sync-classroom`, protected by a **1-minute cooldown** (`last_classroom_sync_at`) per user.
+  - **External (unimported) Classroom work:** Coursework not yet added to `assignments` is **not** auto-inserted into the database; it is returned under `externalClassroom` (cached in memory during the `1m` cooldown) so users with `assignments.create` get an **"Add"** action to import it.
+  - **Submission & status sync:** Any Classroom-sourced item (`source = 'classroom'` or external) redirects students to `classroom_url` instead of local upload or manual mark-as-done (`400` on `POST/DELETE /:id/done`). Completion status (`TURNED_IN`/`RETURNED` vs reclaimed) and XP (`+25` / `+35` early bonus or negative reversal) for imported Classroom assignments update automatically during sync.
 
 ---
 

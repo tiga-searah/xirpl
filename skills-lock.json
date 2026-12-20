@@ -125,8 +125,8 @@
       "sourceType": "github"
     },
     "elysia-v2-style": {
-      "commit": "895dd63e9a7704464a70b99a60d5c4780001b63e",
-      "computedHash": "d7128479880a46a616aff0083a641ec5491458a931f497d83b09f14d1c1f92f3",
+      "commit": "3eb61fddc1b0679e00d28c9e261da6e38a3d463e",
+      "computedHash": "cde7db262dc006d5912956306abbfa0837bec0f4a4b9983b5425a57c4d8d9a4b",
       "skillPath": "skills/elysia-v2-style/SKILL.md",
       "source": "aryareal1/personal-skills",
       "sourceType": "github"

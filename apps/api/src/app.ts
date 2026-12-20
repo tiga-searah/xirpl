@@ -14,6 +14,7 @@ import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
 import { leaderboards } from './routes/leaderboards';
 import { notifications } from './routes/notifications';
+import { schedules } from './routes/schedules';
 import { storage } from './routes/storage';
 import { treasury } from './routes/treasury';
 import { users } from './routes/users';
@@ -108,6 +109,11 @@ export const app = new Elysia({ prefix: '/api' })
 							'Shared class gallery albums and public RustFS photo/video media.',
 					},
 					{
+						name: 'Schedules',
+						description:
+							'Public weekly bell slots, lesson timetables, and duty rosters.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -154,6 +160,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(leaderboards)
 	.use(events)
 	.use(albums)
+	.use(schedules)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

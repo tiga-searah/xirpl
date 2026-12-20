@@ -27,6 +27,11 @@ import {
 } from './schema/journals';
 import { notifications, pushTokens } from './schema/notifications';
 import {
+	dutySchedules,
+	lessonSchedules,
+	scheduleSlots,
+} from './schema/schedules';
+import {
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
@@ -65,6 +70,9 @@ export const relations = defineRelations(
 		treasuryDues,
 		albums,
 		albumMedia,
+		scheduleSlots,
+		lessonSchedules,
+		dutySchedules,
 	},
 	(r) => ({
 		users: {
@@ -159,6 +167,10 @@ export const relations = defineRelations(
 			uploadedAlbumMedia: r.many.albumMedia({
 				from: r.users.id,
 				to: r.albumMedia.uploadedBy,
+			}),
+			dutySchedules: r.many.dutySchedules({
+				from: r.users.id,
+				to: r.dutySchedules.userId,
 			}),
 			recordedTreasuryTransactions: r.many.treasuryTransactions({
 				from: r.users.id,
@@ -414,6 +426,28 @@ export const relations = defineRelations(
 			}),
 			uploader: r.one.users({
 				from: r.albumMedia.uploadedBy,
+				to: r.users.id,
+			}),
+		},
+		scheduleSlots: {
+			updater: r.one.users({
+				from: r.scheduleSlots.updatedBy,
+				to: r.users.id,
+			}),
+		},
+		lessonSchedules: {
+			updater: r.one.users({
+				from: r.lessonSchedules.updatedBy,
+				to: r.users.id,
+			}),
+		},
+		dutySchedules: {
+			user: r.one.users({
+				from: r.dutySchedules.userId,
+				to: r.users.id,
+			}),
+			updater: r.one.users({
+				from: r.dutySchedules.updatedBy,
 				to: r.users.id,
 			}),
 		},

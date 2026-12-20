@@ -56,3 +56,17 @@ export const notificationTypeEnum = pgEnum('notification_type', [
 	'badge_awarded',
 ]);
 export const mediaTypeEnum = pgEnum('media_type', ['image', 'video']);
+export const dayOfWeekEnum = pgEnum('day_of_week', [
+	'monday',
+	'tuesday',
+	'wednesday',
+	'thursday',
+	'friday',
+	'saturday',
+	'sunday',
+]);
+export const scheduleSlotTypeEnum = pgEnum('schedule_slot_type', [
+	'lesson',
+	'break',
+	'activity',
+]);

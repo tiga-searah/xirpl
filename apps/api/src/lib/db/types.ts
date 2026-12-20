@@ -31,6 +31,11 @@ import {
 } from './schema/journals';
 import { notifications, pushTokens } from './schema/notifications';
 import {
+	dutySchedules,
+	lessonSchedules,
+	scheduleSlots,
+} from './schema/schedules';
+import {
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
@@ -79,6 +84,9 @@ export const treasuryTransactionSelectSchema =
 export const treasuryDueSelectSchema = createSelectSchema(treasuryDues);
 export const albumSelectSchema = createSelectSchema(albums);
 export const albumMediaSelectSchema = createSelectSchema(albumMedia);
+export const scheduleSlotSelectSchema = createSelectSchema(scheduleSlots);
+export const lessonScheduleSelectSchema = createSelectSchema(lessonSchedules);
+export const dutyScheduleSelectSchema = createSelectSchema(dutySchedules);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -109,4 +117,7 @@ export type TreasuryTransaction = typeof treasuryTransactions.$inferSelect;
 export type TreasuryDue = typeof treasuryDues.$inferSelect;
 export type Album = typeof albums.$inferSelect;
 export type AlbumMedia = typeof albumMedia.$inferSelect;
+export type ScheduleSlot = typeof scheduleSlots.$inferSelect;
+export type LessonSchedule = typeof lessonSchedules.$inferSelect;
+export type DutySchedule = typeof dutySchedules.$inferSelect;
 export type { AssignmentAttachment };

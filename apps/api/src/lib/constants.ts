@@ -130,6 +130,27 @@ export const LEADERBOARD_CATEGORIES = [
 	'streaks',
 ] as const;
 
+// -- Schedules -----------------------
+export const DAYS_OF_WEEK = [
+	'monday',
+	'tuesday',
+	'wednesday',
+	'thursday',
+	'friday',
+	'saturday',
+	'sunday',
+] as const;
+export const DAY_ORDER: Record<(typeof DAYS_OF_WEEK)[number], number> = {
+	monday: 0,
+	tuesday: 1,
+	wednesday: 2,
+	thursday: 3,
+	friday: 4,
+	saturday: 5,
+	sunday: 6,
+};
+export const SCHEDULE_SLOT_TYPES = ['lesson', 'break', 'activity'] as const;
+
 // -- Cron Jobs -----------------------
 export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;
 export const CHECKIN_REMINDER_WEEKDAY_WIB = { hour: 6, minute: 45 } as const;

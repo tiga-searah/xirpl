@@ -70,7 +70,6 @@ Always refer to the relevant spec file before designing, writing, refactoring, o
 - Run `bun typecheck` and `bun lint` after making significant changes.
 - Keep Flutter/Dart code inside `apps/mobile` separate from Biome/TypeScript tooling.
 - Follow existing conventions in each workspace before introducing new dependencies or patterns.
-- Always apply the `code-like-arya` skills when working with codes.
 
 ## Web Frontend (`apps/web`)
 

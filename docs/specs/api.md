@@ -1,9 +1,5 @@
 # API Specification (`api.md`)
 
-> Refer to the `code-like-arya` coding style and structure guide for internal module organization and implementation conventions.
-
----
-
 ## 1. Core Architecture & Conventions
 
 - **Framework:** ElysiaJS running on **Bun** (`apps/api`).

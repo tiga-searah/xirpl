@@ -4,6 +4,7 @@ import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
 import { auth } from './routes/auth';
+import { users } from './routes/users';
 
 const version = (await Bun.file('package.json').json()).version;
 const startTime = Date.now();
@@ -36,6 +37,11 @@ export const app = new Elysia({ prefix: '/api' })
 						description:
 							'Authentication, Google OAuth, token rotation, and session management.',
 					},
+					{
+						name: 'Users',
+						description:
+							'User profiles, administration, and granular permission management.',
+					},
 				],
 				components: {
 					securitySchemes: {
@@ -60,6 +66,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(errorHandler())
 	.use(authGuard())
 	.use(auth)
+	.use(users)
 	.get(
 		'/health',
 		{

@@ -1,5 +1,9 @@
-import { DEFAULT_ROLE_PERMISSIONS } from '../constants';
-import type { UserPermissionOverride, UserRole } from '../types';
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_SCOPES } from '../constants';
+import type {
+	PermissionScope,
+	UserPermissionOverride,
+	UserRole,
+} from '../types';
 
 /**
  * Evaluates whether a user holds a requested `<resource>.<action>` scope.
@@ -35,4 +39,42 @@ export function evaluatePermission(
 
 	const defaults: readonly string[] = DEFAULT_ROLE_PERMISSIONS[role];
 	return defaults.includes(requestedScope) || defaults.includes(wildcardScope);
+}
+
+/**
+ * Checks whether a scope string is a registered permission or a valid `<resource>.*` wildcard.
+ * @param scope Candidate permission scope string.
+ * @returns True when the scope matches `PERMISSION_SCOPES` or wildcards a known resource prefix.
+ */
+export function isValidPermissionScope(scope: string) {
+	if (
+		(PERMISSION_SCOPES as readonly string[]).includes(scope as PermissionScope)
+	) {
+		return true;
+	}
+
+	if (!scope.endsWith('.*')) {
+		return false;
+	}
+
+	const resource = scope.slice(0, -2);
+	return (
+		resource.length > 0 &&
+		PERMISSION_SCOPES.some((entry) => entry.split('.')[0] === resource)
+	);
+}
+
+/**
+ * Computes all registered scopes effectively granted to a user.
+ * @param role User role.
+ * @param overrides Per-user permission override records.
+ * @returns Canonical array of granted permission scopes.
+ */
+export function computeEffectivePermissions(
+	role: UserRole,
+	overrides: UserPermissionOverride[],
+) {
+	return PERMISSION_SCOPES.filter((scope) =>
+		evaluatePermission(role, overrides, scope),
+	);
 }

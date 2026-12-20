@@ -28,7 +28,7 @@ export const users = pg.table('users', {
 	lastSeenAt: timestamp({ withTimezone: true }),
 	lastSignedInAt: timestamp({ withTimezone: true }),
 	rfidUid: text().unique(),
-	isActive: boolean().default(true).notNull(),
+	deletedAt: timestamp({ withTimezone: true }),
 	createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 	updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });

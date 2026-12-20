@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { PERMISSION_SCOPES } from '../constants';
 import {
 	createPkcePair,
 	decryptSecret,
@@ -8,8 +9,13 @@ import {
 	hashToken,
 	safeEqual,
 } from './crypto';
+import { isUniqueViolation } from './errors';
 import { extractBearerToken, sanitizeRedirectPath } from './http';
-import { evaluatePermission } from './permissions';
+import {
+	computeEffectivePermissions,
+	evaluatePermission,
+	isValidPermissionScope,
+} from './permissions';
 
 beforeAll(() => {
 	process.env.HASH_SECRET = 'test-hash-secret-value';
@@ -72,6 +78,40 @@ describe('evaluatePermission', () => {
 		expect(evaluatePermission('student', [], 'assignments.create')).toBe(false);
 		expect(evaluatePermission('teacher', [], 'assignments.create')).toBe(true);
 		expect(evaluatePermission('teacher', [], 'users.delete')).toBe(false);
+	});
+});
+
+describe('permission and error helpers', () => {
+	test('isValidPermissionScope validates exact and known wildcard scopes', () => {
+		expect(isValidPermissionScope('assignments.create')).toBe(true);
+		expect(isValidPermissionScope('users.permissions.edit')).toBe(true);
+		expect(isValidPermissionScope('assignments.*')).toBe(true);
+		expect(isValidPermissionScope('foo.*')).toBe(false);
+		expect(isValidPermissionScope('a.b.*')).toBe(false);
+		expect(isValidPermissionScope('*')).toBe(false);
+		expect(isValidPermissionScope('unknown.scope')).toBe(false);
+	});
+
+	test('computeEffectivePermissions returns full scope list for admin and honors overrides', () => {
+		expect(computeEffectivePermissions('admin', [])).toEqual([
+			...PERMISSION_SCOPES,
+		]);
+
+		const studentEffective = computeEffectivePermissions('student', [
+			{ scope: 'assignments.view', allowed: false },
+			{ scope: 'assignments.create', allowed: true },
+		]);
+		expect(studentEffective).not.toContain('assignments.view');
+		expect(studentEffective).toContain('assignments.create');
+	});
+
+	test('isUniqueViolation detects 23505 directly or on cause', () => {
+		expect(isUniqueViolation({ code: '23505' })).toBe(true);
+		expect(isUniqueViolation({ errno: '23505' })).toBe(true);
+		expect(isUniqueViolation({ cause: { code: '23505' } })).toBe(true);
+		expect(isUniqueViolation({ cause: { errno: '23505' } })).toBe(true);
+		expect(isUniqueViolation({ code: '22P02' })).toBe(false);
+		expect(isUniqueViolation(null)).toBe(false);
 	});
 });
 

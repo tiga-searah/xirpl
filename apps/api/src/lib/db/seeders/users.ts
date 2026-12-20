@@ -41,7 +41,6 @@ export async function seedUsers() {
 			SEED_USERS.map((entry) => ({
 				...entry,
 				passwordHash,
-				isActive: true,
 			})),
 		)
 		.onConflictDoNothing()

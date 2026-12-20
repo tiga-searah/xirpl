@@ -30,5 +30,5 @@ export interface EffectiveUser {
 	displayName: string;
 	role: UserRole;
 	avatarUrl: string | null;
-	isActive: boolean;
+	deletedAt: Date | null;
 }

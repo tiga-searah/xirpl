@@ -41,7 +41,7 @@ export const Auth = {
 				passwordHash: users.passwordHash,
 				role: users.role,
 				avatarUrl: users.avatarUrl,
-				isActive: users.isActive,
+				deletedAt: users.deletedAt,
 			})
 			.from(users)
 			.where(
@@ -52,7 +52,7 @@ export const Auth = {
 			)
 			.limit(1);
 
-		if (!user?.isActive || !user.passwordHash) {
+		if (!user || user.deletedAt !== null || !user.passwordHash) {
 			throw new AppError('UNAUTHORIZED', 'Invalid credentials.');
 		}
 
@@ -75,7 +75,7 @@ export const Auth = {
 			displayName: user.displayName,
 			role: user.role,
 			avatarUrl: user.avatarUrl,
-			isActive: user.isActive,
+			deletedAt: user.deletedAt,
 		};
 
 		return {
@@ -185,13 +185,13 @@ export const Auth = {
 			.select({
 				id: users.id,
 				avatarUrl: users.avatarUrl,
-				isActive: users.isActive,
+				deletedAt: users.deletedAt,
 			})
 			.from(users)
 			.where(eq(users.email, profile.email.toLowerCase()))
 			.limit(1);
 
-		if (!user?.isActive) {
+		if (!user || user.deletedAt !== null) {
 			return {
 				ok: false as const,
 				redirectUrl: `${webUrl}/error?code=NOT_ALLOWED`,
@@ -329,12 +329,12 @@ export const Auth = {
 		}
 
 		const [user] = await db
-			.select({ id: users.id, isActive: users.isActive })
+			.select({ id: users.id, deletedAt: users.deletedAt })
 			.from(users)
 			.where(eq(users.id, updated.userId))
 			.limit(1);
 
-		if (!user?.isActive) {
+		if (!user || user.deletedAt !== null) {
 			await db
 				.update(sessions)
 				.set({ revokedAt: now })
@@ -382,7 +382,7 @@ export const Auth = {
 				displayName: users.displayName,
 				role: users.role,
 				avatarUrl: users.avatarUrl,
-				isActive: users.isActive,
+				deletedAt: users.deletedAt,
 			})
 			.from(sessions)
 			.innerJoin(users, eq(sessions.userId, users.id))
@@ -396,7 +396,7 @@ export const Auth = {
 			)
 			.limit(1);
 
-		if (!row?.isActive) {
+		if (!row || row.deletedAt !== null) {
 			throw new AppError('UNAUTHORIZED', 'Invalid or expired session.');
 		}
 
@@ -437,7 +437,7 @@ export const Auth = {
 				displayName: row.displayName,
 				role: row.role,
 				avatarUrl: row.avatarUrl,
-				isActive: row.isActive,
+				deletedAt: row.deletedAt,
 			} satisfies EffectiveUser,
 			permissions,
 		};

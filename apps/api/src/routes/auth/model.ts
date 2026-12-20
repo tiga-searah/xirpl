@@ -55,7 +55,7 @@ export const AuthModel = {
 		'displayName',
 		'role',
 		'avatarUrl',
-		'isActive',
+		'deletedAt',
 	]),
 	sessionItem: t.Intersect([
 		t.Pick(sessionSelectSchema, [
@@ -84,7 +84,7 @@ export const AuthModel = {
 				'displayName',
 				'role',
 				'avatarUrl',
-				'isActive',
+				'deletedAt',
 			]),
 		}),
 	}),

@@ -54,7 +54,8 @@ export const checkins = new Elysia({ prefix: '/checkins', tags: ['Check-ins'] })
 			context.set.status = 201;
 			return {
 				success: true as const,
-				data: result,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
 			};
 		},
 	)
@@ -88,7 +89,8 @@ export const checkins = new Elysia({ prefix: '/checkins', tags: ['Check-ins'] })
 			context.set.status = 201;
 			return {
 				success: true as const,
-				data: result,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
 			};
 		},
 	)

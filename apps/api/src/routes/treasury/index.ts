@@ -79,13 +79,15 @@ export const treasury = new Elysia({ prefix: '/treasury', tags: ['Treasury'] })
 			},
 		},
 		async (context) => {
+			const result = await Treasury.createTransaction(
+				context.authUser.id,
+				context.body,
+			);
 			context.set.status = 201;
 			return {
 				success: true as const,
-				data: await Treasury.createTransaction(
-					context.authUser.id,
-					context.body,
-				),
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
 			};
 		},
 	)
@@ -190,10 +192,17 @@ export const treasury = new Elysia({ prefix: '/treasury', tags: ['Treasury'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Treasury.payDue(context.authUser.id, context.params.id),
-		}),
+		async (context) => {
+			const result = await Treasury.payDue(
+				context.authUser.id,
+				context.params.id,
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// PATCH /api/treasury/settings - Update weekly dues fee

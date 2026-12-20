@@ -36,7 +36,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			auth: true,
 			body: UsersModel.updateMeBody,
 			response: {
-				200: UsersModel.meResponse,
+				200: UsersModel.updateMeResponse,
 				400: UsersModel.errorResponse,
 				401: UsersModel.errorResponse,
 				404: UsersModel.errorResponse,
@@ -50,10 +50,14 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Users.updateMe(context.authUser.id, context.body),
-		}),
+		async (context) => {
+			const result = await Users.updateMe(context.authUser.id, context.body);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// GET /api/users/:username - Get public profile for an active user

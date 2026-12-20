@@ -3,6 +3,8 @@ import { db } from '../../lib/db';
 import { users } from '../../lib/db/schema/auth';
 import { checkins } from '../../lib/db/schema/checkins';
 import { xpLogs } from '../../lib/db/schema/gamification';
+import { evaluateGamification } from '../../lib/gamification/engine';
+import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
 import {
 	computeStreakUpdate,
 	evaluateCheckin,
@@ -10,6 +12,10 @@ import {
 } from '../../lib/utils/checkins';
 import { safeEqual } from '../../lib/utils/crypto';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
+import {
+	applyEventMultiplier,
+	computeStreakAlert,
+} from '../../lib/utils/gamification';
 import {
 	formatWibMinute,
 	getWibMinutes,
@@ -29,18 +35,38 @@ export const Checkins = {
 		const today = toWibDateString(now);
 		const wibMinutes = getWibMinutes(now);
 
-		const [holiday, checkin] = await Promise.all([
-			db.query.holidays.findFirst({
-				where: { date: today },
-				columns: { name: true },
-			}),
-			db.query.checkins.findFirst({
-				where: { userId, date: today },
-			}),
-		]);
+		const [holiday, checkin, previousCheckinRows, userRows] = await Promise.all(
+			[
+				db.query.holidays.findFirst({
+					where: { date: today },
+					columns: { name: true },
+				}),
+				db.query.checkins.findFirst({
+					where: { userId, date: today },
+				}),
+				db
+					.select({
+						date: checkins.date,
+						isLate: checkins.isLate,
+					})
+					.from(checkins)
+					.where(and(eq(checkins.userId, userId), lt(checkins.date, today)))
+					.orderBy(desc(checkins.date))
+					.limit(1),
+				db
+					.select({
+						streakCount: users.streakCount,
+						streakFreezes: users.streakFreezes,
+					})
+					.from(users)
+					.where(eq(users.id, userId))
+					.limit(1),
+			],
+		);
 
 		const isHoliday = Boolean(holiday);
 		const window = resolveCheckinWindow(isHoliday || isWeekendDate(today));
+		const userState = userRows[0] ?? { streakCount: 0, streakFreezes: 0 };
 
 		return {
 			date: today,
@@ -52,6 +78,13 @@ export const Checkins = {
 			opensAt: formatWibMinute(window.openMinute),
 			lateAfter: formatWibMinute(window.cutoffMinute),
 			checkin: checkin ?? null,
+			streakAlert: computeStreakAlert({
+				today,
+				streakCount: userState.streakCount,
+				streakFreezes: userState.streakFreezes,
+				todayCheckin: checkin ?? null,
+				previousCheckin: previousCheckinRows[0] ?? null,
+			}),
 		};
 	},
 
@@ -88,8 +121,11 @@ export const Checkins = {
 			);
 		}
 
+		const multiplier = await getActiveMultiplier('checkin', now);
+		const effectiveXp = applyEventMultiplier(evaluated.xpEarned, multiplier);
+
 		try {
-			return await db.transaction(async (tx) => {
+			const result = await db.transaction(async (tx) => {
 				const [user] = await tx
 					.select({
 						id: users.id,
@@ -134,7 +170,7 @@ export const Checkins = {
 						checkedInAt: now,
 						isLate: evaluated.isLate,
 						points: evaluated.points,
-						xpEarned: evaluated.xpEarned,
+						xpEarned: effectiveXp,
 						freezeUsed: streak.freezeUsed,
 					})
 					.returning();
@@ -150,14 +186,14 @@ export const Checkins = {
 					userId,
 					sourceType: 'checkin',
 					sourceId: inserted.id,
-					amount: evaluated.xpEarned,
-					description: `${evaluated.isLate ? 'Late' : 'On-time'} check-in (${today})`,
+					amount: effectiveXp,
+					description: `${evaluated.isLate ? 'Late' : 'On-time'} check-in (${today})${multiplier > 1 ? ` [${multiplier}x event]` : ''}`,
 				});
 
 				const [updatedUser] = await tx
 					.update(users)
 					.set({
-						xp: sql`${users.xp} + ${evaluated.xpEarned}`,
+						xp: sql`${users.xp} + ${effectiveXp}`,
 						streakCount: streak.newStreak,
 						streakUpdatedAt: now,
 						streakFreezes: user.streakFreezes - streak.freezesConsumed,
@@ -181,6 +217,19 @@ export const Checkins = {
 					xp: updatedUser.xp,
 				};
 			});
+
+			const gamification = await evaluateGamification({
+				type: 'checkin.submitted',
+				userId,
+				now,
+				date: today,
+				mode: window.mode,
+				isLate: evaluated.isLate,
+				freezeUsed: result.checkin.freezeUsed,
+				streakCount: result.streakCount,
+				checkedInAt: now,
+			});
+			return { data: result, gamification };
 		} catch (error) {
 			if (isUniqueViolation(error)) {
 				throw new AppError('CONFLICT', 'Already checked in today.');

@@ -1,5 +1,6 @@
 import { t, type UnwrapSchema } from 'elysia';
 import { checkinSelectSchema } from '../../lib/db/types';
+import { GamificationModel } from '../gamification/model';
 
 export const CheckinsModel = {
 	rfidBody: t.Object({
@@ -30,6 +31,16 @@ export const CheckinsModel = {
 			opensAt: t.String(),
 			lateAfter: t.String(),
 			checkin: t.Nullable(checkinSelectSchema),
+			streakAlert: t.Object({
+				kind: t.Union([
+					t.Literal('none'),
+					t.Literal('frozen'),
+					t.Literal('lost'),
+				]),
+				previousStreak: t.Number(),
+				freezesUsed: t.Number(),
+				freezesRemaining: t.Number(),
+			}),
 		}),
 	}),
 	checkinResponse: t.Object({
@@ -40,6 +51,7 @@ export const CheckinsModel = {
 			streakFreezes: t.Number(),
 			xp: t.Number(),
 		}),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	historyResponse: t.Object({
 		success: t.Literal(true),

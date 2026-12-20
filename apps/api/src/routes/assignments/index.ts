@@ -204,10 +204,17 @@ export const assignments = new Elysia({
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Assignments.markDone(context.authUser.id, context.params.id),
-		}),
+		async (context) => {
+			const result = await Assignments.markDone(
+				context.authUser.id,
+				context.params.id,
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// DELETE /api/assignments/:id/done - Undo mark-as-done on an internal assignment

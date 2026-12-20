@@ -1,0 +1,404 @@
+import { and, count, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { db } from '../../lib/db';
+import {
+	userAchievements,
+	userBadges,
+	userDecorations,
+	userQuests,
+	xpLogs,
+} from '../../lib/db/schema/gamification';
+import {
+	ACHIEVEMENTS_CATALOG,
+	achievementBySlug,
+	BADGES_CATALOG,
+	badgeBySlug,
+	DECORATIONS_CATALOG,
+	decorationBySlug,
+	questBySlug,
+} from '../../lib/gamification/catalog';
+import { evaluateGamification } from '../../lib/gamification/engine';
+import { AppError } from '../../lib/utils/errors';
+import { toWibDateString } from '../../lib/utils/time';
+import type { XpLogsQuery } from './model';
+
+const decorationCatalogSlugs = new Set<string>(decorationBySlug.keys());
+
+export const Gamification = {
+	/**
+	 * Lists the full decoration catalog merged with the user's ownership and equipped state.
+	 * @param userId Authenticated user UUID.
+	 */
+	async listDecorations(userId: string) {
+		const owned = await db
+			.select()
+			.from(userDecorations)
+			.where(eq(userDecorations.userId, userId));
+		const ownedMap = new Map(owned.map((row) => [row.decorationSlug, row]));
+
+		return DECORATIONS_CATALOG.map((item) => {
+			const row = ownedMap.get(item.slug);
+			return {
+				slug: item.slug,
+				name: item.name,
+				type: item.type,
+				description: item.description,
+				unlockHint: item.unlockHint,
+				owned: Boolean(row),
+				isEquipped: row?.isEquipped ?? false,
+				unlockedAt: row?.unlockedAt ?? null,
+			};
+		});
+	},
+
+	/**
+	 * Equips or unequips a decoration owned by the user (at most 1 active per type).
+	 * @param userId Authenticated user UUID.
+	 * @param slug Catalog decoration slug.
+	 * @param explicitEquipped Optional target state; toggles when omitted.
+	 */
+	async setDecorationEquipped(
+		userId: string,
+		slug: string,
+		explicitEquipped?: boolean,
+	) {
+		if (!decorationCatalogSlugs.has(slug)) {
+			throw new AppError('NOT_FOUND', 'Decoration not found.');
+		}
+
+		const result = await db.transaction(async (tx) => {
+			const [owned] = await tx
+				.select()
+				.from(userDecorations)
+				.where(
+					and(
+						eq(userDecorations.userId, userId),
+						eq(userDecorations.decorationSlug, slug),
+					),
+				)
+				.limit(1);
+
+			if (!owned) {
+				throw new AppError(
+					'FORBIDDEN',
+					'You have not unlocked this decoration.',
+				);
+			}
+
+			const nextEquipped = explicitEquipped ?? !owned.isEquipped;
+			if (nextEquipped) {
+				await tx
+					.update(userDecorations)
+					.set({ isEquipped: false })
+					.where(
+						and(
+							eq(userDecorations.userId, userId),
+							eq(userDecorations.decorationType, owned.decorationType),
+							eq(userDecorations.isEquipped, true),
+						),
+					);
+			}
+
+			const [updated] = await tx
+				.update(userDecorations)
+				.set({ isEquipped: nextEquipped })
+				.where(eq(userDecorations.id, owned.id))
+				.returning();
+
+			const equippedDecorations = await tx
+				.select({
+					id: userDecorations.id,
+					decorationSlug: userDecorations.decorationSlug,
+					decorationType: userDecorations.decorationType,
+					isEquipped: userDecorations.isEquipped,
+					unlockedAt: userDecorations.unlockedAt,
+				})
+				.from(userDecorations)
+				.where(
+					and(
+						eq(userDecorations.userId, userId),
+						eq(userDecorations.isEquipped, true),
+					),
+				);
+
+			return { decoration: updated ?? owned, equippedDecorations };
+		});
+
+		const gamification = await evaluateGamification({
+			type: 'profile.updated',
+			userId,
+			now: new Date(),
+		});
+		return { data: result, gamification };
+	},
+
+	/**
+	 * Returns all out-of-request rewards where `seenAt IS NULL` so clients can display popups.
+	 * @param userId Authenticated user UUID.
+	 */
+	async getUnseen(userId: string) {
+		const [badgeRows, achievementRows, decorationRows] = await Promise.all([
+			db
+				.select()
+				.from(userBadges)
+				.where(and(eq(userBadges.userId, userId), isNull(userBadges.seenAt)))
+				.orderBy(desc(userBadges.awardedAt)),
+			db
+				.select()
+				.from(userAchievements)
+				.where(
+					and(
+						eq(userAchievements.userId, userId),
+						isNotNull(userAchievements.unlockedAt),
+						isNull(userAchievements.seenAt),
+					),
+				)
+				.orderBy(desc(userAchievements.unlockedAt)),
+			db
+				.select()
+				.from(userDecorations)
+				.where(
+					and(
+						eq(userDecorations.userId, userId),
+						isNull(userDecorations.seenAt),
+					),
+				)
+				.orderBy(desc(userDecorations.unlockedAt)),
+		]);
+
+		return {
+			badges: badgeRows.flatMap((row) => {
+				const meta = badgeBySlug.get(row.badgeSlug);
+				if (!meta) return [];
+				return [
+					{
+						id: row.id,
+						slug: meta.slug,
+						name: meta.name,
+						description: meta.description,
+						periodMonth: row.periodMonth,
+						awardedAt: row.awardedAt,
+					},
+				];
+			}),
+			achievements: achievementRows.flatMap((row) => {
+				const meta = achievementBySlug.get(row.achievementSlug);
+				if (!meta || !row.unlockedAt) return [];
+				return [
+					{
+						id: row.id,
+						slug: meta.slug,
+						name: meta.name,
+						description: meta.description,
+						tier: meta.tier,
+						rewardXp: meta.xpReward,
+						decorationSlug: meta.decorationSlug,
+						unlockedAt: row.unlockedAt,
+					},
+				];
+			}),
+			decorations: decorationRows.flatMap((row) => {
+				const meta = decorationBySlug.get(row.decorationSlug);
+				if (!meta) return [];
+				return [
+					{
+						id: row.id,
+						slug: meta.slug,
+						name: meta.name,
+						type: meta.type,
+						unlockedAt: row.unlockedAt,
+					},
+				];
+			}),
+		};
+	},
+
+	/**
+	 * Marks all unseen reward rows for the authenticated user as seen (`seenAt = now`).
+	 * @param userId Authenticated user UUID.
+	 */
+	async ackUnseen(userId: string) {
+		const now = new Date();
+		const acknowledgedCount = await db.transaction(async (tx) => {
+			const [badges, achievements, decorations] = await Promise.all([
+				tx
+					.update(userBadges)
+					.set({ seenAt: now })
+					.where(and(eq(userBadges.userId, userId), isNull(userBadges.seenAt)))
+					.returning({ id: userBadges.id }),
+				tx
+					.update(userAchievements)
+					.set({ seenAt: now })
+					.where(
+						and(
+							eq(userAchievements.userId, userId),
+							isNotNull(userAchievements.unlockedAt),
+							isNull(userAchievements.seenAt),
+						),
+					)
+					.returning({ id: userAchievements.id }),
+				tx
+					.update(userDecorations)
+					.set({ seenAt: now })
+					.where(
+						and(
+							eq(userDecorations.userId, userId),
+							isNull(userDecorations.seenAt),
+						),
+					)
+					.returning({ id: userDecorations.id }),
+			]);
+			return badges.length + achievements.length + decorations.length;
+		});
+
+		return { acknowledgedCount };
+	},
+
+	/**
+	 * Lists all badges merged with the authenticated user's awards.
+	 * @param userId Authenticated user UUID.
+	 */
+	async listBadges(userId: string) {
+		const rows = await db
+			.select()
+			.from(userBadges)
+			.where(eq(userBadges.userId, userId))
+			.orderBy(desc(userBadges.awardedAt));
+
+		const awardsBySlug = new Map<
+			string,
+			Array<{ id: string; periodMonth: string | null; awardedAt: Date }>
+		>();
+		for (const row of rows) {
+			const list = awardsBySlug.get(row.badgeSlug) ?? [];
+			list.push({
+				id: row.id,
+				periodMonth: row.periodMonth,
+				awardedAt: row.awardedAt,
+			});
+			awardsBySlug.set(row.badgeSlug, list);
+		}
+
+		return BADGES_CATALOG.map((item) => {
+			const awards = awardsBySlug.get(item.slug) ?? [];
+			return {
+				slug: item.slug,
+				name: item.name,
+				description: item.description,
+				category: item.category,
+				awarded: awards.length > 0,
+				awardCount: awards.length,
+				awards,
+			};
+		});
+	},
+
+	/**
+	 * Lists all achievement tiers merged with the authenticated user's progress.
+	 * @param userId Authenticated user UUID.
+	 */
+	async listAchievements(userId: string) {
+		const rows = await db
+			.select()
+			.from(userAchievements)
+			.where(eq(userAchievements.userId, userId));
+		const rowMap = new Map(rows.map((r) => [r.achievementSlug, r]));
+
+		return ACHIEVEMENTS_CATALOG.map((item) => {
+			const row = rowMap.get(item.slug);
+			return {
+				slug: item.slug,
+				family: item.family,
+				name: item.name,
+				description: item.description,
+				tier: item.tier,
+				target: item.target,
+				xpReward: item.xpReward,
+				decorationSlug: item.decorationSlug,
+				progress: row?.progress ?? 0,
+				unlocked: Boolean(row?.unlockedAt),
+				unlockedAt: row?.unlockedAt ?? null,
+			};
+		});
+	},
+
+	/**
+	 * Ensures today's applicable adaptive quests are assigned and returns active or today's completed quests.
+	 * @param userId Authenticated user UUID.
+	 */
+	async listQuests(userId: string) {
+		await evaluateGamification({
+			type: 'quests.viewed',
+			userId,
+			now: new Date(),
+		});
+		const today = toWibDateString();
+		const rows = await db
+			.select()
+			.from(userQuests)
+			.where(eq(userQuests.userId, userId))
+			.orderBy(desc(userQuests.assignedDate));
+
+		return rows.flatMap((row) => {
+			if (row.status !== 'active' && row.assignedDate !== today) {
+				return [];
+			}
+			const meta = questBySlug.get(row.questSlug);
+			if (!meta) return [];
+			return [
+				{
+					id: row.id,
+					slug: meta.slug,
+					name: meta.name,
+					description: meta.description,
+					kind: meta.kind,
+					target: meta.target,
+					xpReward: meta.xpReward,
+					assignedDate: row.assignedDate,
+					expiresAt: row.expiresAt,
+					progress: row.progress,
+					status: row.status,
+					completedAt: row.completedAt,
+				},
+			];
+		});
+	},
+
+	/**
+	 * Lists paginated immutable XP audit logs for the authenticated user.
+	 * @param userId Authenticated user UUID.
+	 * @param query Pagination and optional `sourceType` filter.
+	 */
+	async listXpLogs(userId: string, query: XpLogsQuery) {
+		const page = query.page ?? 1;
+		const limit = query.limit ?? 20;
+		const offset = (page - 1) * limit;
+
+		const whereSql = query.sourceType
+			? and(eq(xpLogs.userId, userId), eq(xpLogs.sourceType, query.sourceType))
+			: eq(xpLogs.userId, userId);
+
+		const [totalRow] = await db
+			.select({ total: count() })
+			.from(xpLogs)
+			.where(whereSql);
+		const total = totalRow?.total ?? 0;
+
+		const rows = await db
+			.select()
+			.from(xpLogs)
+			.where(whereSql)
+			.orderBy(desc(xpLogs.createdAt))
+			.limit(limit)
+			.offset(offset);
+
+		return {
+			data: rows,
+			meta: {
+				page,
+				limit,
+				total,
+				totalPages: Math.max(1, Math.ceil(total / limit)),
+			},
+		};
+	},
+};

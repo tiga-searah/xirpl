@@ -4,8 +4,11 @@ import {
 	CHECKIN_REMINDER_WEEKDAY_WIB,
 	CHECKIN_REMINDER_WEEKEND_WIB,
 	JOURNAL_REMINDER_WIB,
+	MONTHLY_ARCHIVE_WIB,
 } from './constants';
+import { archivePreviousMonthLeaderboards } from './gamification/engine';
 import { scheduleBunCron, wibTimeToLocalCron } from './utils/cron';
+import { toWibDateString } from './utils/time';
 
 /**
  * Registers the four WIB-scheduled notification cron jobs using native `Bun.cron`.
@@ -66,6 +69,19 @@ export function startCronJobs() {
 					await Notifications.sendDailyJournalReminder();
 				} catch (error) {
 					console.error('[cron] daily journal reminder failed:', error);
+				}
+			},
+		),
+		scheduleBunCron(
+			wibTimeToLocalCron(MONTHLY_ARCHIVE_WIB.hour, MONTHLY_ARCHIVE_WIB.minute),
+			async () => {
+				if (!toWibDateString().endsWith('-01')) {
+					return;
+				}
+				try {
+					await archivePreviousMonthLeaderboards();
+				} catch (error) {
+					console.error('[cron] monthly leaderboard archive failed:', error);
 				}
 			},
 		),

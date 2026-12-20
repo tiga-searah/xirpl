@@ -1,4 +1,14 @@
-import { and, eq, gte, inArray, isNotNull, isNull, lte } from 'drizzle-orm';
+import {
+	and,
+	count,
+	desc,
+	eq,
+	gte,
+	inArray,
+	isNotNull,
+	isNull,
+	lte,
+} from 'drizzle-orm';
 import {
 	FCM_SCOPE,
 	FCM_TOKEN_REFRESH_BUFFER_MS,
@@ -9,7 +19,7 @@ import {
 import { db } from '../../lib/db';
 import { announcements } from '../../lib/db/schema/announcements';
 import { holidays } from '../../lib/db/schema/checkins';
-import { pushTokens } from '../../lib/db/schema/notifications';
+import { notifications, pushTokens } from '../../lib/db/schema/notifications';
 import {
 	getWibDayUtcBounds,
 	isJournalEmptyForReminder,
@@ -25,7 +35,7 @@ import {
 	shiftDateString,
 	toWibDateString,
 } from '../../lib/utils/time';
-import type { RegisterPushTokenInput } from './model';
+import type { NotificationsInboxQuery, RegisterPushTokenInput } from './model';
 
 const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';
 
@@ -89,6 +99,196 @@ export const Notifications = {
 	},
 
 	/**
+	 * Lists paginated inbox notifications and total unread count for the authenticated user.
+	 * @param userId Authenticated user UUID.
+	 * @param query Pagination and optional `unreadOnly` filter.
+	 */
+	async listInbox(userId: string, query: NotificationsInboxQuery) {
+		const page = query.page ?? 1;
+		const limit = query.limit ?? 20;
+		const offset = (page - 1) * limit;
+		const whereSql = query.unreadOnly
+			? and(eq(notifications.userId, userId), isNull(notifications.readAt))
+			: eq(notifications.userId, userId);
+
+		const [[totalRow], [unreadRow], items] = await Promise.all([
+			db.select({ total: count() }).from(notifications).where(whereSql),
+			db
+				.select({ total: count() })
+				.from(notifications)
+				.where(
+					and(eq(notifications.userId, userId), isNull(notifications.readAt)),
+				),
+			db
+				.select({
+					id: notifications.id,
+					type: notifications.type,
+					title: notifications.title,
+					body: notifications.body,
+					data: notifications.data,
+					readAt: notifications.readAt,
+					createdAt: notifications.createdAt,
+				})
+				.from(notifications)
+				.where(whereSql)
+				.orderBy(desc(notifications.createdAt))
+				.limit(limit)
+				.offset(offset),
+		]);
+
+		const total = totalRow?.total ?? 0;
+		return {
+			data: {
+				items,
+				unreadCount: unreadRow?.total ?? 0,
+			},
+			meta: {
+				page,
+				limit,
+				total,
+				totalPages: Math.max(1, Math.ceil(total / limit)),
+			},
+		};
+	},
+
+	/**
+	 * Marks a single notification owned by the user as read (idempotent).
+	 * @param userId Authenticated user UUID.
+	 * @param notificationId Notification UUID.
+	 */
+	async markRead(userId: string, notificationId: string) {
+		const now = new Date();
+		const [existing] = await db
+			.select({ id: notifications.id, readAt: notifications.readAt })
+			.from(notifications)
+			.where(
+				and(
+					eq(notifications.id, notificationId),
+					eq(notifications.userId, userId),
+				),
+			)
+			.limit(1);
+
+		if (!existing) {
+			throw new AppError('NOT_FOUND', 'Notification not found.');
+		}
+
+		if (existing.readAt) {
+			return { id: existing.id, readAt: existing.readAt };
+		}
+
+		const [updated] = await db
+			.update(notifications)
+			.set({ readAt: now })
+			.where(eq(notifications.id, existing.id))
+			.returning({ id: notifications.id, readAt: notifications.readAt });
+
+		return { id: existing.id, readAt: updated?.readAt ?? now };
+	},
+
+	/**
+	 * Marks all unread notifications for the authenticated user as read.
+	 * @param userId Authenticated user UUID.
+	 */
+	async markAllRead(userId: string) {
+		const updated = await db
+			.update(notifications)
+			.set({ readAt: new Date() })
+			.where(
+				and(eq(notifications.userId, userId), isNull(notifications.readAt)),
+			)
+			.returning({ id: notifications.id });
+
+		return { updatedCount: updated.length };
+	},
+
+	/**
+	 * Best-effort batch insert into the persistent `notifications` inbox. Never throws.
+	 * @param entries Inbox rows to insert.
+	 */
+	async createInboxEntries(entries: InboxEntryInput[]) {
+		if (entries.length === 0) {
+			return;
+		}
+		try {
+			await db.insert(notifications).values(
+				entries.map((entry) => ({
+					userId: entry.userId,
+					type: entry.type,
+					title: entry.title,
+					body: entry.body,
+					data: entry.data ?? {},
+				})),
+			);
+		} catch (error) {
+			console.warn(
+				'[notifications] failed to persist inbox entries:',
+				error instanceof Error ? error.message : 'Unknown error',
+			);
+		}
+	},
+
+	/**
+	 * Persists `badge_awarded` inbox entries and sends mobile push notifications
+	 * for newly granted out-of-request badges (e.g., monthly leaderboard cron).
+	 * @param awards Newly inserted badge awards to notify.
+	 */
+	async createAndPushBadgeAwards(
+		awards: Array<{
+			userId: string;
+			badgeSlug: string;
+			badgeName: string;
+			description: string;
+			periodMonth: string;
+		}>,
+	) {
+		if (awards.length === 0) {
+			return;
+		}
+
+		await this.createInboxEntries(
+			awards.map((award) => ({
+				userId: award.userId,
+				type: 'badge_awarded' as const,
+				title: `Badge Unlocked: ${award.badgeName}`,
+				body: award.description,
+				data: {
+					badgeSlug: award.badgeSlug,
+					periodMonth: award.periodMonth,
+				},
+			})),
+		);
+
+		const userIds = [...new Set(awards.map((award) => award.userId))];
+		const tokenRows = await db
+			.select({ userId: pushTokens.userId, token: pushTokens.token })
+			.from(pushTokens)
+			.where(inArray(pushTokens.userId, userIds));
+
+		const tokensByUser = new Map<string, string[]>();
+		for (const row of tokenRows) {
+			const list = tokensByUser.get(row.userId) ?? [];
+			list.push(row.token);
+			tokensByUser.set(row.userId, list);
+		}
+
+		for (const award of awards) {
+			const tokens = tokensByUser.get(award.userId) ?? [];
+			if (tokens.length === 0) continue;
+			await this.sendPushToTokens(
+				tokens,
+				`Badge Unlocked: ${award.badgeName}`,
+				award.description,
+				{
+					type: 'badge_awarded',
+					badgeSlug: award.badgeSlug,
+					periodMonth: award.periodMonth,
+				},
+			);
+		}
+	},
+
+	/**
 	 * Dispatches best-effort email (Resend) and mobile push (FCM HTTP v1) notifications
 	 * for an announcement (initial publish or scheduled reminder) to all active students.
 	 * @param announcement Announcement metadata to send.
@@ -131,6 +331,18 @@ export const Notifications = {
 			announcementUrl,
 		);
 		const text = `${titlePrefix}${announcement.title}\n\n${announcement.content}\n\n${announcementUrl}`;
+
+		await this.createInboxEntries(
+			students.map((student) => ({
+				userId: student.id,
+				type: notificationType,
+				title: `${titlePrefix}${announcement.title}`,
+				body: announcement.content,
+				data: {
+					announcementId: announcement.id,
+				},
+			})),
+		);
 
 		const [email, push] = await Promise.all([
 			this.sendEmails(
@@ -210,20 +422,29 @@ export const Notifications = {
 			),
 		];
 		const isEarlyWake = targetKind === 'weekend_or_holiday';
-		const push = await this.sendPushToTokens(
-			tokens,
-			isEarlyWake
-				? 'Waktunya Check-in Bangun Pagi!'
-				: 'Waktunya Check-in Kehadiran!',
-			isEarlyWake
-				? '15 menit lagi batas waktu check-in (06:00 WIB). Yuk check-in sekarang.'
-				: '15 menit lagi batas waktu check-in (07:00 WIB). Jangan sampai terlambat!',
-			{
-				type: 'checkin_reminder',
-				mode: isEarlyWake ? 'early_wake' : 'attendance',
-				date: todayWib,
-			},
+		const title = isEarlyWake
+			? 'Waktunya Check-in Bangun Pagi!'
+			: 'Waktunya Check-in Kehadiran!';
+		const body = isEarlyWake
+			? '15 menit lagi batas waktu check-in (06:00 WIB). Yuk check-in sekarang.'
+			: '15 menit lagi batas waktu check-in (07:00 WIB). Jangan sampai terlambat!';
+		const mode = isEarlyWake ? 'early_wake' : 'attendance';
+
+		await this.createInboxEntries(
+			pendingStudents.map((student) => ({
+				userId: student.id,
+				type: 'checkin_reminder' as const,
+				title,
+				body,
+				data: { mode, date: todayWib },
+			})),
 		);
+
+		const push = await this.sendPushToTokens(tokens, title, body, {
+			type: 'checkin_reminder',
+			mode,
+			date: todayWib,
+		});
 
 		return {
 			status: 'executed' as const,
@@ -270,15 +491,24 @@ export const Notifications = {
 				),
 			),
 		];
-		const push = await this.sendPushToTokens(
-			tokens,
-			'Jangan Lupa Jurnal Harian!',
-			'Jurnal harianmu hari ini masih kosong. Yuk isi sebelum batas waktu 03:00 WIB.',
-			{
-				type: 'journal_reminder',
-				date: todayWib,
-			},
+		const title = 'Jangan Lupa Jurnal Harian!';
+		const body =
+			'Jurnal harianmu hari ini masih kosong. Yuk isi sebelum batas waktu 03:00 WIB.';
+
+		await this.createInboxEntries(
+			pendingStudents.map((student) => ({
+				userId: student.id,
+				type: 'journal_reminder' as const,
+				title,
+				body,
+				data: { date: todayWib },
+			})),
 		);
+
+		const push = await this.sendPushToTokens(tokens, title, body, {
+			type: 'journal_reminder',
+			date: todayWib,
+		});
 
 		return {
 			status: 'executed' as const,
@@ -575,6 +805,19 @@ export const Notifications = {
 	},
 };
 
+interface InboxEntryInput {
+	userId: string;
+	type:
+		| 'announcement'
+		| 'announcement_reminder'
+		| 'checkin_reminder'
+		| 'journal_reminder'
+		| 'badge_awarded';
+	title: string;
+	body: string;
+	data?: Record<string, unknown>;
+}
+
 interface AnnouncementNotificationPayload {
 	id: string;
 	title: string;
@@ -584,7 +827,7 @@ interface AnnouncementNotificationPayload {
 interface AnnouncementDispatchOptions {
 	titlePrefix?: string;
 	subjectPrefix?: string;
-	notificationType?: string;
+	notificationType?: 'announcement' | 'announcement_reminder';
 }
 
 interface EmailDeliverySummary {

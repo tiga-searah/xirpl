@@ -40,7 +40,9 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 					context.server?.requestIP(context.request)?.address,
 				),
 				userAgent: context.headers['user-agent'] ?? null,
-				signAccessToken: (payload) => context.jwt.sign(payload),
+				signAccessToken(payload) {
+					return context.jwt.sign(payload);
+				},
 			});
 
 			context.cookie[ACCESS_TOKEN_COOKIE]?.set({
@@ -125,7 +127,9 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 					context.server?.requestIP(context.request)?.address,
 				),
 				userAgent: context.headers['user-agent'] ?? null,
-				signAccessToken: (payload) => context.jwt.sign(payload),
+				signAccessToken(payload) {
+					return context.jwt.sign(payload);
+				},
 			});
 
 			if (result.ok) {
@@ -168,7 +172,9 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 
 			const result = await Auth.refresh({
 				refreshToken,
-				signAccessToken: (payload) => context.jwt.sign(payload),
+				signAccessToken(payload) {
+					return context.jwt.sign(payload);
+				},
 			});
 
 			context.cookie[ACCESS_TOKEN_COOKIE]?.set({

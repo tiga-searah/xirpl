@@ -1,4 +1,11 @@
 import {
+	JOURNAL_XLSX_CHECK_DONE,
+	JOURNAL_XLSX_CHECK_EMPTY,
+	JOURNAL_XLSX_CHECK_SKIP,
+	JOURNAL_XLSX_EMPTY_COLS_B_TO_T,
+	JOURNAL_XLSX_EMPTY_COLS_D_TO_T,
+} from '../../../lib/constants';
+import {
 	buildDrawingRelsXml,
 	buildDrawingXml,
 	buildPieChartXml,
@@ -6,12 +13,6 @@ import {
 } from './charts';
 import { METADATA_XML, STYLES_XML, THEME_XML } from './theme-styles';
 import { buildZip, type ZipEntry } from './zip';
-
-const CHECK_DONE = '🗹';
-const CHECK_SKIP = '☒';
-const CHECK_EMPTY = '☐';
-const EMPTY_COLS_B_TO_T = 'BCDEFGHIJKLMNOPQRST'.split('');
-const EMPTY_COLS_D_TO_T = 'DEFGHIJKLMNOPQRST'.split('');
 
 function escXml(v: string | number) {
 	return String(v)
@@ -103,13 +104,13 @@ export function renderJournalXlsx(recap: JournalXlsxRecap) {
 
 	const titleCells = [
 		cellStr('A1', 1, sst.idx('Rekap Jurnal Kebiasaan')),
-		...EMPTY_COLS_B_TO_T.map((col) => cellEmpty(`${col}1`, 1)),
+		...JOURNAL_XLSX_EMPTY_COLS_B_TO_T.map((col) => cellEmpty(`${col}1`, 1)),
 	].join('');
 	rowsXml.push(`<row r="1" ht="15.6">${titleCells}</row>`);
 
 	const rangeCells = [
 		cellStr('A2', 1, sst.idx(`${recap.from} s/d ${recap.to}`)),
-		...EMPTY_COLS_B_TO_T.map((col) => cellEmpty(`${col}2`, 1)),
+		...JOURNAL_XLSX_EMPTY_COLS_B_TO_T.map((col) => cellEmpty(`${col}2`, 1)),
 	].join('');
 	rowsXml.push(`<row r="2" ht="15.6">${rangeCells}</row>`);
 
@@ -145,7 +146,9 @@ export function renderJournalXlsx(recap: JournalXlsxRecap) {
 			cellNum(`A${base}`, 4, idx + 1),
 			cellStr(`B${base}`, 4, sst.idx(student.username)),
 			cellStr(`C${base}`, 5, sst.idx(student.displayName.toUpperCase())),
-			...EMPTY_COLS_D_TO_T.map((col) => cellEmpty(`${col}${base}`, 5)),
+			...JOURNAL_XLSX_EMPTY_COLS_D_TO_T.map((col) =>
+				cellEmpty(`${col}${base}`, 5),
+			),
 		].join('');
 		rowsXml.push(
 			`<row r="${base}" ht="19.8" customHeight="1">${headerRowCells}</row>`,
@@ -226,22 +229,38 @@ export function renderJournalXlsx(recap: JournalXlsxRecap) {
 					cellStr(
 						`F${r}`,
 						9,
-						sst.idx(day.worship.tahajud ? CHECK_DONE : CHECK_EMPTY),
+						sst.idx(
+							day.worship.tahajud
+								? JOURNAL_XLSX_CHECK_DONE
+								: JOURNAL_XLSX_CHECK_EMPTY,
+						),
 					),
 					cellStr(
 						`G${r}`,
 						9,
-						sst.idx(day.worship.dhuha ? CHECK_DONE : CHECK_EMPTY),
+						sst.idx(
+							day.worship.dhuha
+								? JOURNAL_XLSX_CHECK_DONE
+								: JOURNAL_XLSX_CHECK_EMPTY,
+						),
 					),
 					cellStr(
 						`H${r}`,
 						9,
-						sst.idx(day.worship.qobliyahSubuh ? CHECK_DONE : CHECK_EMPTY),
+						sst.idx(
+							day.worship.qobliyahSubuh
+								? JOURNAL_XLSX_CHECK_DONE
+								: JOURNAL_XLSX_CHECK_EMPTY,
+						),
 					),
 					cellStr(
 						`I${r}`,
 						9,
-						sst.idx(day.worship.badiyahIsya ? CHECK_DONE : CHECK_EMPTY),
+						sst.idx(
+							day.worship.badiyahIsya
+								? JOURNAL_XLSX_CHECK_DONE
+								: JOURNAL_XLSX_CHECK_EMPTY,
+						),
 					),
 					cellNum(`J${r}`, 3, day.worship.score),
 					cellStr(
@@ -249,10 +268,10 @@ export function renderJournalXlsx(recap: JournalXlsxRecap) {
 						9,
 						sst.idx(
 							day.exercise.state === 'done'
-								? CHECK_DONE
+								? JOURNAL_XLSX_CHECK_DONE
 								: day.exercise.state === 'skipped'
-									? CHECK_SKIP
-									: CHECK_EMPTY,
+									? JOURNAL_XLSX_CHECK_SKIP
+									: JOURNAL_XLSX_CHECK_EMPTY,
 						),
 					),
 					day.exercise.typeLabel
@@ -270,10 +289,10 @@ export function renderJournalXlsx(recap: JournalXlsxRecap) {
 						9,
 						sst.idx(
 							day.study.state === 'done'
-								? CHECK_DONE
+								? JOURNAL_XLSX_CHECK_DONE
 								: day.study.state === 'skipped'
-									? CHECK_SKIP
-									: CHECK_EMPTY,
+									? JOURNAL_XLSX_CHECK_SKIP
+									: JOURNAL_XLSX_CHECK_EMPTY,
 						),
 					),
 					day.study.topic

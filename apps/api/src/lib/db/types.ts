@@ -12,14 +12,23 @@ import {
 } from './schema/assignments';
 import { sessions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
-import { userDecorations, xpLogs } from './schema/gamification';
+import {
+	events,
+	leaderboardSnapshots,
+	userAchievements,
+	userBadges,
+	userDecorations,
+	userQuests,
+	userStats,
+	xpLogs,
+} from './schema/gamification';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
 	journals,
 	journalWorshipEntries,
 } from './schema/journals';
-import { pushTokens } from './schema/notifications';
+import { notifications, pushTokens } from './schema/notifications';
 import {
 	treasuryDues,
 	treasurySettings,
@@ -29,6 +38,13 @@ import {
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
 export const userDecorationSelectSchema = createSelectSchema(userDecorations);
+export const userBadgeSelectSchema = createSelectSchema(userBadges);
+export const userAchievementSelectSchema = createSelectSchema(userAchievements);
+export const userQuestSelectSchema = createSelectSchema(userQuests);
+export const userStatsSelectSchema = createSelectSchema(userStats);
+export const eventSelectSchema = createSelectSchema(events);
+export const leaderboardSnapshotSelectSchema =
+	createSelectSchema(leaderboardSnapshots);
 export const holidaySelectSchema = createSelectSchema(holidays);
 export const checkinSelectSchema = createSelectSchema(checkins);
 export const xpLogSelectSchema = createSelectSchema(xpLogs);
@@ -54,6 +70,7 @@ export const announcementTodoCheckSelectSchema = createSelectSchema(
 export const announcementRsvpSelectSchema =
 	createSelectSchema(announcementRsvps);
 export const pushTokenSelectSchema = createSelectSchema(pushTokens);
+export const notificationSelectSchema = createSelectSchema(notifications);
 export const treasurySettingsSelectSchema =
 	createSelectSchema(treasurySettings);
 export const treasuryTransactionSelectSchema =
@@ -63,6 +80,12 @@ export const treasuryDueSelectSchema = createSelectSchema(treasuryDues);
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type UserDecoration = typeof userDecorations.$inferSelect;
+export type UserBadge = typeof userBadges.$inferSelect;
+export type UserAchievement = typeof userAchievements.$inferSelect;
+export type UserQuest = typeof userQuests.$inferSelect;
+export type UserStats = typeof userStats.$inferSelect;
+export type EventRow = typeof events.$inferSelect;
+export type LeaderboardSnapshot = typeof leaderboardSnapshots.$inferSelect;
 export type Holiday = typeof holidays.$inferSelect;
 export type Checkin = typeof checkins.$inferSelect;
 export type XpLog = typeof xpLogs.$inferSelect;
@@ -77,6 +100,7 @@ export type AnnouncementTodo = typeof announcementTodos.$inferSelect;
 export type AnnouncementTodoCheck = typeof announcementTodoChecks.$inferSelect;
 export type AnnouncementRsvp = typeof announcementRsvps.$inferSelect;
 export type PushToken = typeof pushTokens.$inferSelect;
+export type NotificationRow = typeof notifications.$inferSelect;
 export type TreasurySettings = typeof treasurySettings.$inferSelect;
 export type TreasuryTransaction = typeof treasuryTransactions.$inferSelect;
 export type TreasuryDue = typeof treasuryDues.$inferSelect;

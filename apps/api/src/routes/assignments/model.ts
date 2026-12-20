@@ -1,79 +1,34 @@
 import { t, type UnwrapSchema } from 'elysia';
+import { GamificationModel } from '../gamification/model';
 
-const attachmentSchema = t.Object({
-	title: t.String({ minLength: 1, maxLength: 300 }),
-	url: t.String({ format: 'uri', maxLength: 2000 }),
-	type: t.Optional(
-		t.Union([
-			t.Literal('link'),
-			t.Literal('file'),
-			t.Literal('drive'),
-			t.Literal('youtube'),
-			t.Literal('form'),
-		]),
-	),
-});
-
-const mySubmissionSchema = t.Object({
-	status: t.Union([t.Literal('pending'), t.Literal('done')]),
-	completedAt: t.Nullable(t.Date()),
-	xpEarned: t.Number(),
-});
-
-const assignmentItemSchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	title: t.String(),
-	description: t.Nullable(t.String()),
-	deadline: t.Nullable(t.Date()),
+const enums = {
+	attachmentType: t.Union([
+		t.Literal('link'),
+		t.Literal('file'),
+		t.Literal('drive'),
+		t.Literal('youtube'),
+		t.Literal('form'),
+	]),
 	source: t.Union([t.Literal('internal'), t.Literal('classroom')]),
-	classroomCourseId: t.Nullable(t.String()),
-	classroomItemId: t.Nullable(t.String()),
-	classroomUrl: t.Nullable(t.String()),
-	attachments: t.Array(attachmentSchema),
-	createdBy: t.Nullable(t.String({ format: 'uuid' })),
-	createdAt: t.Date(),
-	updatedAt: t.Date(),
-	mySubmission: t.Nullable(mySubmissionSchema),
-});
-
-const externalClassroomItemSchema = t.Object({
-	classroomCourseId: t.String(),
-	courseName: t.String(),
-	classroomItemId: t.String(),
-	classroomUrl: t.String(),
-	title: t.String(),
-	description: t.Nullable(t.String()),
-	deadline: t.Nullable(t.Date()),
-	attachments: t.Array(attachmentSchema),
-	myStatus: t.Union([t.Literal('pending'), t.Literal('done')]),
-	completedAt: t.Nullable(t.Date()),
-});
-
-const syncSummarySchema = t.Object({
-	status: t.Union([
+	submissionStatus: t.Union([t.Literal('pending'), t.Literal('done')]),
+	syncStatus: t.Union([
 		t.Literal('synced'),
 		t.Literal('skipped_cooldown'),
 		t.Literal('skipped_no_oauth'),
 		t.Literal('failed'),
 	]),
-	syncedAt: t.Nullable(t.Date()),
-	retryAfterSeconds: t.Number(),
-	updatedStatuses: t.Number(),
-	externalCount: t.Number(),
-	message: t.Nullable(t.String()),
-});
+};
 
 export const AssignmentsModel = {
+	enums,
 	idParams: t.Object({
 		id: t.String({ format: 'uuid' }),
 	}),
 	listQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
-		source: t.Optional(
-			t.Union([t.Literal('internal'), t.Literal('classroom')]),
-		),
-		status: t.Optional(t.Union([t.Literal('pending'), t.Literal('done')])),
+		source: t.Optional(enums.source),
+		status: t.Optional(enums.submissionStatus),
 	}),
 	createBody: t.Object({
 		title: t.String({ minLength: 1, maxLength: 200 }),
@@ -85,15 +40,21 @@ export const AssignmentsModel = {
 				}),
 			),
 		),
-		source: t.Optional(
-			t.Union([t.Literal('internal'), t.Literal('classroom')]),
-		),
+		source: t.Optional(enums.source),
 		classroomCourseId: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		classroomItemId: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		classroomUrl: t.Optional(
 			t.Nullable(t.String({ format: 'uri', maxLength: 2000 })),
 		),
-		attachments: t.Optional(t.Array(attachmentSchema)),
+		attachments: t.Optional(
+			t.Array(
+				t.Object({
+					title: t.String({ minLength: 1, maxLength: 300 }),
+					url: t.String({ format: 'uri', maxLength: 2000 }),
+					type: t.Optional(enums.attachmentType),
+				}),
+			),
+		),
 	}),
 	updateBody: t.Object({
 		title: t.Optional(t.String({ minLength: 1, maxLength: 200 })),
@@ -108,14 +69,76 @@ export const AssignmentsModel = {
 		classroomUrl: t.Optional(
 			t.Nullable(t.String({ format: 'uri', maxLength: 2000 })),
 		),
-		attachments: t.Optional(t.Array(attachmentSchema)),
+		attachments: t.Optional(
+			t.Array(
+				t.Object({
+					title: t.String({ minLength: 1, maxLength: 300 }),
+					url: t.String({ format: 'uri', maxLength: 2000 }),
+					type: t.Optional(enums.attachmentType),
+				}),
+			),
+		),
 	}),
 	listResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			items: t.Array(assignmentItemSchema),
-			externalClassroom: t.Array(externalClassroomItemSchema),
-			sync: syncSummarySchema,
+			items: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					title: t.String(),
+					description: t.Nullable(t.String()),
+					deadline: t.Nullable(t.Date()),
+					source: enums.source,
+					classroomCourseId: t.Nullable(t.String()),
+					classroomItemId: t.Nullable(t.String()),
+					classroomUrl: t.Nullable(t.String()),
+					attachments: t.Array(
+						t.Object({
+							title: t.String({ minLength: 1, maxLength: 300 }),
+							url: t.String({ format: 'uri', maxLength: 2000 }),
+							type: t.Optional(enums.attachmentType),
+						}),
+					),
+					createdBy: t.Nullable(t.String({ format: 'uuid' })),
+					createdAt: t.Date(),
+					updatedAt: t.Date(),
+					mySubmission: t.Nullable(
+						t.Object({
+							status: enums.submissionStatus,
+							completedAt: t.Nullable(t.Date()),
+							xpEarned: t.Number(),
+						}),
+					),
+				}),
+			),
+			externalClassroom: t.Array(
+				t.Object({
+					classroomCourseId: t.String(),
+					courseName: t.String(),
+					classroomItemId: t.String(),
+					classroomUrl: t.String(),
+					title: t.String(),
+					description: t.Nullable(t.String()),
+					deadline: t.Nullable(t.Date()),
+					attachments: t.Array(
+						t.Object({
+							title: t.String({ minLength: 1, maxLength: 300 }),
+							url: t.String({ format: 'uri', maxLength: 2000 }),
+							type: t.Optional(enums.attachmentType),
+						}),
+					),
+					myStatus: enums.submissionStatus,
+					completedAt: t.Nullable(t.Date()),
+				}),
+			),
+			sync: t.Object({
+				status: enums.syncStatus,
+				syncedAt: t.Nullable(t.Date()),
+				retryAfterSeconds: t.Number(),
+				updatedStatuses: t.Number(),
+				externalCount: t.Number(),
+				message: t.Nullable(t.String()),
+			}),
 		}),
 		meta: t.Object({
 			page: t.Number(),
@@ -125,7 +148,33 @@ export const AssignmentsModel = {
 	}),
 	itemResponse: t.Object({
 		success: t.Literal(true),
-		data: assignmentItemSchema,
+		data: t.Object({
+			id: t.String({ format: 'uuid' }),
+			title: t.String(),
+			description: t.Nullable(t.String()),
+			deadline: t.Nullable(t.Date()),
+			source: enums.source,
+			classroomCourseId: t.Nullable(t.String()),
+			classroomItemId: t.Nullable(t.String()),
+			classroomUrl: t.Nullable(t.String()),
+			attachments: t.Array(
+				t.Object({
+					title: t.String({ minLength: 1, maxLength: 300 }),
+					url: t.String({ format: 'uri', maxLength: 2000 }),
+					type: t.Optional(enums.attachmentType),
+				}),
+			),
+			createdBy: t.Nullable(t.String({ format: 'uuid' })),
+			createdAt: t.Date(),
+			updatedAt: t.Date(),
+			mySubmission: t.Nullable(
+				t.Object({
+					status: enums.submissionStatus,
+					completedAt: t.Nullable(t.Date()),
+					xpEarned: t.Number(),
+				}),
+			),
+		}),
 	}),
 	deleteResponse: t.Object({
 		success: t.Literal(true),
@@ -138,15 +187,23 @@ export const AssignmentsModel = {
 		success: t.Literal(true),
 		data: t.Object({
 			assignmentId: t.String({ format: 'uuid' }),
-			status: t.Union([t.Literal('pending'), t.Literal('done')]),
+			status: enums.submissionStatus,
 			completedAt: t.Nullable(t.Date()),
 			xpEarned: t.Number(),
 			xp: t.Number(),
 		}),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	syncResponse: t.Object({
 		success: t.Literal(true),
-		data: syncSummarySchema,
+		data: t.Object({
+			status: enums.syncStatus,
+			syncedAt: t.Nullable(t.Date()),
+			retryAfterSeconds: t.Number(),
+			updatedStatuses: t.Number(),
+			externalCount: t.Number(),
+			message: t.Nullable(t.String()),
+		}),
 	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
@@ -168,6 +225,8 @@ export type UpdateAssignmentInput = UnwrapSchema<
 	typeof AssignmentsModel.updateBody
 >;
 export type ExternalClassroomItem = UnwrapSchema<
-	typeof externalClassroomItemSchema
->;
-export type ClassroomSyncSummary = UnwrapSchema<typeof syncSummarySchema>;
+	typeof AssignmentsModel.listResponse
+>['data']['externalClassroom'][number];
+export type ClassroomSyncSummary = UnwrapSchema<
+	typeof AssignmentsModel.syncResponse
+>['data'];

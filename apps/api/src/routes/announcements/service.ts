@@ -6,6 +6,8 @@ import {
 	announcementTodoChecks,
 	announcementTodos,
 } from '../../lib/db/schema/announcements';
+import { evaluateGamification } from '../../lib/gamification/engine';
+import type { GamificationPayload } from '../../lib/gamification/types';
 import { AppError } from '../../lib/utils/errors';
 import { Notifications } from '../notifications/service';
 import type {
@@ -395,11 +397,67 @@ export const Announcements = {
 				},
 			});
 
+		let gamification: GamificationPayload | undefined;
+		if (checked && checkedAt) {
+			const [ann] = await db
+				.select({ reminderAt: announcements.reminderAt })
+				.from(announcements)
+				.where(eq(announcements.id, announcementId))
+				.limit(1);
+			const checkedBeforeH0 =
+				!ann?.reminderAt || checkedAt.getTime() < ann.reminderAt.getTime();
+			let completedAllBeforeH0 = false;
+			if (checkedBeforeH0) {
+				const [allTodos, checkedRows] = await Promise.all([
+					db
+						.select({ id: announcementTodos.id })
+						.from(announcementTodos)
+						.where(eq(announcementTodos.announcementId, announcementId)),
+					db
+						.select({
+							todoId: announcementTodoChecks.todoId,
+							checkedAt: announcementTodoChecks.checkedAt,
+						})
+						.from(announcementTodoChecks)
+						.innerJoin(
+							announcementTodos,
+							eq(announcementTodoChecks.todoId, announcementTodos.id),
+						)
+						.where(
+							and(
+								eq(announcementTodos.announcementId, announcementId),
+								eq(announcementTodoChecks.userId, userId),
+								eq(announcementTodoChecks.checked, true),
+							),
+						),
+				]);
+				const validChecks = checkedRows.filter(
+					(row) =>
+						!ann?.reminderAt ||
+						(row.checkedAt !== null && row.checkedAt < ann.reminderAt),
+				);
+				completedAllBeforeH0 =
+					allTodos.length > 0 && validChecks.length >= allTodos.length;
+			}
+
+			gamification = await evaluateGamification({
+				type: 'announcement.todo_checked',
+				userId,
+				now: checkedAt,
+				announcementId,
+				completedAllBeforeH0,
+				checkedBeforeH0,
+			});
+		}
+
 		return {
-			announcementId,
-			todoId,
-			checked,
-			checkedAt,
+			data: {
+				announcementId,
+				todoId,
+				checked,
+				checkedAt,
+			},
+			gamification,
 		};
 	},
 

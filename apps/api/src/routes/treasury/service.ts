@@ -8,6 +8,10 @@ import {
 	treasurySettings,
 	treasuryTransactions,
 } from '../../lib/db/schema/treasury';
+import {
+	adjustUserStats,
+	evaluateGamification,
+} from '../../lib/gamification/engine';
 import { AppError } from '../../lib/utils/errors';
 import { isValidDateString, toWibDateString } from '../../lib/utils/time';
 import {
@@ -230,7 +234,13 @@ export const Treasury = {
 			);
 		}
 
-		return this.getTransactionById(created.id);
+		const txRow = await this.getTransactionById(created.id);
+		const gamification = await evaluateGamification({
+			type: 'treasury.transaction_recorded',
+			userId: actorId,
+			now: new Date(),
+		});
+		return { data: txRow, gamification };
 	},
 
 	/**
@@ -312,6 +322,15 @@ export const Treasury = {
 						xpEarned: 0,
 					})
 					.where(eq(treasuryDues.id, linkedDue.id));
+
+				await adjustUserStats(
+					linkedDue.userId,
+					{
+						paidDuesCount: -1,
+						...(linkedDue.xpEarned >= 15 ? { onTimeDuesCount: -1 } : {}),
+					},
+					tx,
+				);
 
 				if (linkedDue.xpEarned > 0) {
 					reversedXp = linkedDue.xpEarned;
@@ -430,7 +449,7 @@ export const Treasury = {
 	 * @param now Optional clock override for deterministic tests.
 	 */
 	async payDue(actorId: string, dueId: string, now = new Date()) {
-		return db.transaction(async (tx) => {
+		const result = await db.transaction(async (tx) => {
 			const [existing] = await tx
 				.select()
 				.from(treasuryDues)
@@ -522,6 +541,16 @@ export const Treasury = {
 				isOnTime,
 			};
 		});
+
+		const gamification = await evaluateGamification({
+			type: 'treasury.due_paid',
+			userId: result.due.userId,
+			now,
+			periodYear: result.due.periodYear,
+			periodWeek: result.due.periodWeek,
+			isOnTime: result.isOnTime,
+		});
+		return { data: result, gamification };
 	},
 
 	/**

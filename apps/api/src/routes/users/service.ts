@@ -1,6 +1,7 @@
 import { and, asc, count, eq, ilike, isNull, or } from 'drizzle-orm';
 import { db } from '../../lib/db';
 import { sessions, userPermissions, users } from '../../lib/db/schema/auth';
+import { evaluateGamification } from '../../lib/gamification/engine';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import {
 	computeEffectivePermissions,
@@ -121,7 +122,7 @@ export const Users = {
 		}
 
 		if (Object.keys(updates).length === 0) {
-			return this.getMe(userId);
+			return { data: await this.getMe(userId), gamification: undefined };
 		}
 
 		updates.updatedAt = new Date();
@@ -143,7 +144,12 @@ export const Users = {
 			throw error;
 		}
 
-		return this.getMe(userId);
+		const gamification = await evaluateGamification({
+			type: 'profile.updated',
+			userId,
+			now: new Date(),
+		});
+		return { data: await this.getMe(userId), gamification };
 	},
 
 	/**

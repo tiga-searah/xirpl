@@ -52,6 +52,16 @@ export const JOURNAL_EXERCISE_PROOF_POINTS = 12;
 export const JOURNAL_STUDY_TOPIC_POINTS = 4;
 export const JOURNAL_STUDY_MEDIA_POINTS = 2;
 export const JOURNAL_STUDY_PROOF_POINTS = 7;
+export const JOURNAL_INTENSITY_LABELS = {
+	light: 'Ringan',
+	medium: 'Sedang',
+	heavy: 'Berat',
+} as const;
+export const JOURNAL_XLSX_CHECK_DONE = '🗹';
+export const JOURNAL_XLSX_CHECK_SKIP = '☒';
+export const JOURNAL_XLSX_CHECK_EMPTY = '☐';
+export const JOURNAL_XLSX_EMPTY_COLS_B_TO_T = 'BCDEFGHIJKLMNOPQRST'.split('');
+export const JOURNAL_XLSX_EMPTY_COLS_D_TO_T = 'DEFGHIJKLMNOPQRST'.split('');
 
 // -- Storage -------------------------
 export const STORAGE_PRESIGN_UPLOAD_TTL_SECONDS = 300;
@@ -95,6 +105,30 @@ export const FCM_TOKEN_REFRESH_BUFFER_MS = 60_000;
 export const TREASURY_DEFAULT_WEEKLY_FEE = 5_000;
 export const TREASURY_XP_ON_TIME = 15;
 export const TREASURY_XP_LATE = 5;
+
+// -- Gamification & Events -----------
+export const MULTIPLIER_CACHE_TTL_MS = 30_000;
+export const MONTHLY_ARCHIVE_WIB = { hour: 0, minute: 0 } as const;
+export const STREAK_FREEZE_MONTHLY_REFILL = 2;
+export const QUEST_XP_DAILY = 30;
+export const QUEST_XP_WEEKLY = 100;
+export const ACHIEVEMENT_XP_BY_TIER = {
+	bronze: 50,
+	silver: 100,
+	gold: 250,
+} as const;
+export const EVENT_TARGET_MODULES = [
+	'journal',
+	'checkin',
+	'assignment',
+	'all',
+] as const;
+export const LEADERBOARD_CATEGORIES = [
+	'xp',
+	'assignments',
+	'journal',
+	'streaks',
+] as const;
 
 // -- Cron Jobs -----------------------
 export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;

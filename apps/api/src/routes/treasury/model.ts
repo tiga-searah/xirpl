@@ -1,52 +1,13 @@
 import { t, type UnwrapSchema } from 'elysia';
+import { GamificationModel } from '../gamification/model';
 
-const userSummary = t.Object({
-	id: t.String({ format: 'uuid' }),
-	username: t.String(),
-	displayName: t.String(),
-	avatarUrl: t.Nullable(t.String()),
-});
-
-const txType = t.Union([t.Literal('income'), t.Literal('expense')]);
-const dueStatus = t.Union([t.Literal('unpaid'), t.Literal('paid')]);
-
-const transactionItem = t.Object({
-	id: t.String({ format: 'uuid' }),
-	type: txType,
-	amount: t.Integer(),
-	category: t.String(),
-	description: t.Nullable(t.String()),
-	userId: t.Nullable(t.String({ format: 'uuid' })),
-	student: t.Nullable(userSummary),
-	transactionDate: t.String(),
-	recordedBy: t.Nullable(t.String({ format: 'uuid' })),
-	recorder: t.Nullable(userSummary),
-	createdAt: t.Date(),
-});
-
-const dueItem = t.Object({
-	id: t.String({ format: 'uuid' }),
-	userId: t.String({ format: 'uuid' }),
-	user: t.Nullable(userSummary),
-	periodYear: t.Integer(),
-	periodWeek: t.Integer(),
-	amountDue: t.Integer(),
-	status: dueStatus,
-	paidAt: t.Nullable(t.Date()),
-	transactionId: t.Nullable(t.String({ format: 'uuid' })),
-	xpEarned: t.Integer(),
-});
-
-const errorResponse = t.Object({
-	success: t.Literal(false),
-	error: t.Object({
-		code: t.String(),
-		message: t.String(),
-		details: t.Unknown(),
-	}),
-});
+const enums = {
+	txType: t.Union([t.Literal('income'), t.Literal('expense')]),
+	dueStatus: t.Union([t.Literal('unpaid'), t.Literal('paid')]),
+};
 
 export const TreasuryModel = {
+	enums,
 	idParam: t.Object({
 		id: t.String({ format: 'uuid' }),
 	}),
@@ -57,14 +18,14 @@ export const TreasuryModel = {
 	listTransactionsQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
-		type: t.Optional(txType),
+		type: t.Optional(enums.txType),
 		category: t.Optional(t.String({ maxLength: 100 })),
 		userId: t.Optional(t.String({ format: 'uuid' })),
 		from: t.Optional(t.String({ description: 'Start date (YYYY-MM-DD).' })),
 		to: t.Optional(t.String({ description: 'End date (YYYY-MM-DD).' })),
 	}),
 	createTransactionBody: t.Object({
-		type: txType,
+		type: enums.txType,
 		amount: t.Integer({ minimum: 1 }),
 		category: t.String({ minLength: 1, maxLength: 100 }),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
@@ -72,7 +33,7 @@ export const TreasuryModel = {
 		transactionDate: t.String({ description: 'Ledger date (YYYY-MM-DD).' }),
 	}),
 	updateTransactionBody: t.Object({
-		type: t.Optional(txType),
+		type: t.Optional(enums.txType),
 		amount: t.Optional(t.Integer({ minimum: 1 })),
 		category: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
@@ -84,7 +45,7 @@ export const TreasuryModel = {
 	listDuesQuery: t.Object({
 		year: t.Optional(t.Numeric({ minimum: 2000, maximum: 2100 })),
 		week: t.Optional(t.Numeric({ minimum: 1, maximum: 53 })),
-		status: t.Optional(dueStatus),
+		status: t.Optional(enums.dueStatus),
 		userId: t.Optional(t.String({ format: 'uuid' })),
 	}),
 	updateSettingsBody: t.Object({
@@ -110,7 +71,35 @@ export const TreasuryModel = {
 	}),
 	listTransactionsResponse: t.Object({
 		success: t.Literal(true),
-		data: t.Array(transactionItem),
+		data: t.Array(
+			t.Object({
+				id: t.String({ format: 'uuid' }),
+				type: enums.txType,
+				amount: t.Integer(),
+				category: t.String(),
+				description: t.Nullable(t.String()),
+				userId: t.Nullable(t.String({ format: 'uuid' })),
+				student: t.Nullable(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+				),
+				transactionDate: t.String(),
+				recordedBy: t.Nullable(t.String({ format: 'uuid' })),
+				recorder: t.Nullable(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+				),
+				createdAt: t.Date(),
+			}),
+		),
 		meta: t.Object({
 			page: t.Integer(),
 			limit: t.Integer(),
@@ -120,7 +109,34 @@ export const TreasuryModel = {
 	}),
 	transactionResponse: t.Object({
 		success: t.Literal(true),
-		data: transactionItem,
+		data: t.Object({
+			id: t.String({ format: 'uuid' }),
+			type: enums.txType,
+			amount: t.Integer(),
+			category: t.String(),
+			description: t.Nullable(t.String()),
+			userId: t.Nullable(t.String({ format: 'uuid' })),
+			student: t.Nullable(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					username: t.String(),
+					displayName: t.String(),
+					avatarUrl: t.Nullable(t.String()),
+				}),
+			),
+			transactionDate: t.String(),
+			recordedBy: t.Nullable(t.String({ format: 'uuid' })),
+			recorder: t.Nullable(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					username: t.String(),
+					displayName: t.String(),
+					avatarUrl: t.Nullable(t.String()),
+				}),
+			),
+			createdAt: t.Date(),
+		}),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	deleteTransactionResponse: t.Object({
 		success: t.Literal(true),
@@ -141,7 +157,27 @@ export const TreasuryModel = {
 			unpaidCount: t.Integer(),
 			totalCollected: t.Integer(),
 			totalDue: t.Integer(),
-			items: t.Array(dueItem),
+			items: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					userId: t.String({ format: 'uuid' }),
+					user: t.Nullable(
+						t.Object({
+							id: t.String({ format: 'uuid' }),
+							username: t.String(),
+							displayName: t.String(),
+							avatarUrl: t.Nullable(t.String()),
+						}),
+					),
+					periodYear: t.Integer(),
+					periodWeek: t.Integer(),
+					amountDue: t.Integer(),
+					status: enums.dueStatus,
+					paidAt: t.Nullable(t.Date()),
+					transactionId: t.Nullable(t.String({ format: 'uuid' })),
+					xpEarned: t.Integer(),
+				}),
+			),
 		}),
 	}),
 	payDueResponse: t.Object({
@@ -153,14 +189,14 @@ export const TreasuryModel = {
 				periodYear: t.Integer(),
 				periodWeek: t.Integer(),
 				amountDue: t.Integer(),
-				status: dueStatus,
+				status: enums.dueStatus,
 				paidAt: t.Nullable(t.Date()),
 				transactionId: t.Nullable(t.String({ format: 'uuid' })),
 				xpEarned: t.Integer(),
 			}),
 			transaction: t.Object({
 				id: t.String({ format: 'uuid' }),
-				type: txType,
+				type: enums.txType,
 				amount: t.Integer(),
 				category: t.String(),
 				description: t.Nullable(t.String()),
@@ -172,6 +208,7 @@ export const TreasuryModel = {
 			xpEarned: t.Integer(),
 			isOnTime: t.Boolean(),
 		}),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	settingsResponse: t.Object({
 		success: t.Literal(true),
@@ -182,7 +219,14 @@ export const TreasuryModel = {
 			updatedAt: t.Nullable(t.Date()),
 		}),
 	}),
-	errorResponse,
+	errorResponse: t.Object({
+		success: t.Literal(false),
+		error: t.Object({
+			code: t.String(),
+			message: t.String(),
+			details: t.Unknown(),
+		}),
+	}),
 };
 
 export type SummaryQuery = UnwrapSchema<typeof TreasuryModel.summaryQuery>;

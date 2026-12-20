@@ -37,7 +37,9 @@ export function authGuard() {
 
 					const resolved = await Auth.resolveSession({
 						token,
-						verifyAccessToken: (value) => context.jwt.verify(value),
+						verifyAccessToken(value) {
+							return context.jwt.verify(value);
+						},
 					});
 
 					return {
@@ -47,37 +49,45 @@ export function authGuard() {
 					};
 				},
 			},
-			permission: (scope: PermissionScope) => ({
-				async derive(context) {
-					const cookieToken = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
-					const token =
-						extractBearerToken(context.headers.authorization) ??
-						(typeof cookieToken === 'string' ? cookieToken : null);
+			permission(scope: PermissionScope) {
+				return {
+					async derive(context) {
+						const cookieToken = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
+						const token =
+							extractBearerToken(context.headers.authorization) ??
+							(typeof cookieToken === 'string' ? cookieToken : null);
 
-					if (!token) {
-						throw new AppError('UNAUTHORIZED', 'Authentication required.');
-					}
+						if (!token) {
+							throw new AppError('UNAUTHORIZED', 'Authentication required.');
+						}
 
-					const resolved = await Auth.resolveSession({
-						token,
-						verifyAccessToken: (value) => context.jwt.verify(value),
-					});
+						const resolved = await Auth.resolveSession({
+							token,
+							verifyAccessToken(value) {
+								return context.jwt.verify(value);
+							},
+						});
 
-					if (
-						!evaluatePermission(resolved.user.role, resolved.permissions, scope)
-					) {
-						throw new AppError(
-							'FORBIDDEN',
-							'You do not have permission to perform this action.',
-						);
-					}
+						if (
+							!evaluatePermission(
+								resolved.user.role,
+								resolved.permissions,
+								scope,
+							)
+						) {
+							throw new AppError(
+								'FORBIDDEN',
+								'You do not have permission to perform this action.',
+							);
+						}
 
-					return {
-						authUser: resolved.user,
-						authSession: resolved.session,
-						authPermissions: resolved.permissions,
-					};
-				},
-			}),
+						return {
+							authUser: resolved.user,
+							authSession: resolved.session,
+							authPermissions: resolved.permissions,
+						};
+					},
+				};
+			},
 		});
 }

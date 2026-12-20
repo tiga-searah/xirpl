@@ -37,3 +37,21 @@ export const treasuryTxTypeEnum = pgEnum('treasury_tx_type', [
 	'expense',
 ]);
 export const dueStatusEnum = pgEnum('due_status', ['unpaid', 'paid']);
+export const questStatusEnum = pgEnum('quest_status', [
+	'active',
+	'completed',
+	'expired',
+]);
+export const leaderboardCategoryEnum = pgEnum('leaderboard_category', [
+	'xp',
+	'assignments',
+	'journal',
+	'streaks',
+]);
+export const notificationTypeEnum = pgEnum('notification_type', [
+	'announcement',
+	'announcement_reminder',
+	'checkin_reminder',
+	'journal_reminder',
+	'badge_awarded',
+]);

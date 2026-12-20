@@ -14,6 +14,11 @@ import {
 import { oauthAccounts, users } from '../../lib/db/schema/auth';
 import { xpLogs } from '../../lib/db/schema/gamification';
 import {
+	adjustUserStats,
+	evaluateGamification,
+} from '../../lib/gamification/engine';
+import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
+import {
 	computeAssignmentXp,
 	computeClassroomCooldownRemainingSeconds,
 	isClassroomSubmissionDone,
@@ -22,6 +27,7 @@ import {
 } from '../../lib/utils/assignments';
 import { decryptSecret, encryptSecret } from '../../lib/utils/crypto';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
+import { applyEventMultiplier } from '../../lib/utils/gamification';
 import type {
 	ClassroomSyncSummary,
 	CreateAssignmentInput,
@@ -338,13 +344,14 @@ export const Assignments = {
 	 * @param assignmentId Assignment UUID.
 	 */
 	async markDone(userId: string, assignmentId: string) {
-		return db.transaction(async (tx) => {
+		const txResult = await db.transaction(async (tx) => {
 			const [assignment] = await tx
 				.select({
 					id: assignments.id,
 					title: assignments.title,
 					source: assignments.source,
 					deadline: assignments.deadline,
+					createdAt: assignments.createdAt,
 				})
 				.from(assignments)
 				.where(eq(assignments.id, assignmentId))
@@ -380,16 +387,23 @@ export const Assignments = {
 					.limit(1);
 
 				return {
-					assignmentId,
-					status: 'done' as const,
-					completedAt: existing.completedAt,
-					xpEarned: existing.xpEarned,
-					xp: userRow?.xp ?? 0,
+					data: {
+						assignmentId,
+						status: 'done' as const,
+						completedAt: existing.completedAt,
+						xpEarned: existing.xpEarned,
+						xp: userRow?.xp ?? 0,
+					},
+					gamification: undefined,
 				};
 			}
 
 			const completedAt = new Date();
-			const xpEarned = computeAssignmentXp(assignment.deadline, completedAt);
+			const multiplier = await getActiveMultiplier('assignment', completedAt);
+			const xpEarned = applyEventMultiplier(
+				computeAssignmentXp(assignment.deadline, completedAt),
+				multiplier,
+			);
 
 			await tx
 				.insert(assignmentSubmissions)
@@ -430,13 +444,38 @@ export const Assignments = {
 				.returning({ xp: users.xp });
 
 			return {
-				assignmentId,
-				status: 'done' as const,
-				completedAt,
-				xpEarned,
-				xp: updatedUser?.xp ?? 0,
+				data: {
+					assignmentId,
+					status: 'done' as const,
+					completedAt,
+					xpEarned,
+					xp: updatedUser?.xp ?? 0,
+				},
+				shouldEvaluate: true as const,
+				deadline: assignment.deadline,
+				createdAt: assignment.createdAt,
 			};
 		});
+
+		if ('shouldEvaluate' in txResult && txResult.shouldEvaluate) {
+			const completedAt = txResult.data.completedAt ?? new Date();
+			const isEarly =
+				txResult.deadline !== null &&
+				txResult.deadline.getTime() - completedAt.getTime() >=
+					24 * 60 * 60 * 1000;
+			const gamification = await evaluateGamification({
+				type: 'assignment.completed',
+				userId,
+				now: completedAt,
+				assignmentId: txResult.data.assignmentId,
+				deadline: txResult.deadline,
+				createdAt: txResult.createdAt,
+				completedAt,
+				isEarly,
+			});
+			return { data: txResult.data, gamification };
+		}
+		return txResult;
 	},
 
 	/**
@@ -452,6 +491,7 @@ export const Assignments = {
 					id: assignments.id,
 					title: assignments.title,
 					source: assignments.source,
+					deadline: assignments.deadline,
 				})
 				.from(assignments)
 				.where(eq(assignments.id, assignmentId))
@@ -486,6 +526,12 @@ export const Assignments = {
 			const priorXp = existing.xpEarned;
 			const now = new Date();
 
+			const wasEarly =
+				existing.completedAt !== null &&
+				assignment.deadline !== null &&
+				assignment.deadline.getTime() - existing.completedAt.getTime() >=
+					24 * 60 * 60 * 1000;
+
 			await tx
 				.update(assignmentSubmissions)
 				.set({
@@ -494,6 +540,15 @@ export const Assignments = {
 					xpEarned: 0,
 				})
 				.where(eq(assignmentSubmissions.id, existing.id));
+
+			await adjustUserStats(
+				userId,
+				{
+					completedAssignments: -1,
+					...(wasEarly ? { earlyAssignments: -1 } : {}),
+				},
+				tx,
+			);
 
 			let currentXp = 0;
 			if (priorXp > 0) {
@@ -690,7 +745,14 @@ export const Assignments = {
 
 				if (isDone && existing?.status !== 'done') {
 					const completedAt = item.completedAt ?? now;
-					const xpEarned = computeAssignmentXp(imported.deadline, completedAt);
+					const multiplier = await getActiveMultiplier(
+						'assignment',
+						completedAt,
+					);
+					const xpEarned = applyEventMultiplier(
+						computeAssignmentXp(imported.deadline, completedAt),
+						multiplier,
+					);
 
 					await db.transaction(async (tx) => {
 						await tx
@@ -729,10 +791,28 @@ export const Assignments = {
 								updatedAt: now,
 							})
 							.where(eq(users.id, userId));
+
+						const isEarly =
+							imported.deadline !== null &&
+							imported.deadline.getTime() - completedAt.getTime() >=
+								24 * 60 * 60 * 1000;
+						await adjustUserStats(
+							userId,
+							{
+								completedAssignments: 1,
+								...(isEarly ? { earlyAssignments: 1 } : {}),
+							},
+							tx,
+						);
 					});
 					updatedStatuses += 1;
 				} else if (!isDone && existing?.status === 'done') {
 					const priorXp = existing.xpEarned;
+					const wasEarly =
+						existing.completedAt !== null &&
+						imported.deadline !== null &&
+						imported.deadline.getTime() - existing.completedAt.getTime() >=
+							24 * 60 * 60 * 1000;
 
 					await db.transaction(async (tx) => {
 						await tx
@@ -743,6 +823,15 @@ export const Assignments = {
 								xpEarned: 0,
 							})
 							.where(eq(assignmentSubmissions.id, existing.id));
+
+						await adjustUserStats(
+							userId,
+							{
+								completedAssignments: -1,
+								...(wasEarly ? { earlyAssignments: -1 } : {}),
+							},
+							tx,
+						);
 
 						if (priorXp > 0) {
 							await tx.insert(xpLogs).values({

@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import {
 	JOURNAL_CORE_WORSHIP,
 	JOURNAL_EXTRA_WORSHIP_POINTS,
+	JOURNAL_INTENSITY_LABELS,
 	JOURNAL_TARGET_POINTS,
 } from '../../lib/constants';
 import { db } from '../../lib/db';
@@ -21,7 +22,10 @@ import type {
 	JournalStudyEntry,
 	JournalWorshipEntry,
 } from '../../lib/db/types';
+import { evaluateGamification } from '../../lib/gamification/engine';
+import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
 import { AppError } from '../../lib/utils/errors';
+import { applyEventMultiplier } from '../../lib/utils/gamification';
 import {
 	computeJournalXp,
 	isEditableJournalDate,
@@ -44,12 +48,6 @@ import type {
 	WorshipBodyInput,
 } from './model';
 import { renderJournalXlsx } from './xlsx/journal-recap';
-
-const INTENSITY_LABELS = {
-	light: 'Ringan',
-	medium: 'Sedang',
-	heavy: 'Berat',
-} as const;
 
 export const Journals = {
 	/**
@@ -199,8 +197,9 @@ export const Journals = {
 				.filter((item) => item.name.length > 0),
 		];
 
-		const journalId = await db.transaction(async (tx) => {
+		const { journalId, before } = await db.transaction(async (tx) => {
 			const id = await this.ensureJournalRow(tx, userId, date);
+			const prev = await this.snapshotJournalCounters(tx, id);
 			await tx
 				.delete(journalWorshipEntries)
 				.where(eq(journalWorshipEntries.journalId, id));
@@ -208,7 +207,7 @@ export const Journals = {
 				.insert(journalWorshipEntries)
 				.values(rowsToInsert.map((entry) => ({ ...entry, journalId: id })));
 			await this.recomputeTotals(tx, userId, id, date);
-			return id;
+			return { journalId: id, before: prev };
 		});
 
 		const hydrated = await db.query.journals.findFirst({
@@ -224,7 +223,13 @@ export const Journals = {
 			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to load journal.');
 		}
 
-		return this.formatHydrated(hydrated, true);
+		const gamification = await this.evaluateJournalUpdate(
+			userId,
+			date,
+			before,
+			hydrated,
+		);
+		return { data: this.formatHydrated(hydrated, true), gamification };
 	},
 
 	/**
@@ -259,8 +264,9 @@ export const Journals = {
 			proofUrl,
 		});
 
-		const journalId = await db.transaction(async (tx) => {
+		const { journalId, before } = await db.transaction(async (tx) => {
 			const id = await this.ensureJournalRow(tx, userId, date);
+			const prev = await this.snapshotJournalCounters(tx, id);
 			await tx
 				.insert(journalExerciseEntries)
 				.values({
@@ -286,7 +292,7 @@ export const Journals = {
 					},
 				});
 			await this.recomputeTotals(tx, userId, id, date);
-			return id;
+			return { journalId: id, before: prev };
 		});
 
 		const hydrated = await db.query.journals.findFirst({
@@ -302,7 +308,13 @@ export const Journals = {
 			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to load journal.');
 		}
 
-		return this.formatHydrated(hydrated, true);
+		const gamification = await this.evaluateJournalUpdate(
+			userId,
+			date,
+			before,
+			hydrated,
+		);
+		return { data: this.formatHydrated(hydrated, true), gamification };
 	},
 
 	/**
@@ -347,8 +359,9 @@ export const Journals = {
 			finishProofUrl,
 		});
 
-		const journalId = await db.transaction(async (tx) => {
+		const { journalId, before } = await db.transaction(async (tx) => {
 			const id = await this.ensureJournalRow(tx, userId, date);
+			const prev = await this.snapshotJournalCounters(tx, id);
 			await tx
 				.insert(journalStudyEntries)
 				.values({
@@ -376,7 +389,7 @@ export const Journals = {
 					},
 				});
 			await this.recomputeTotals(tx, userId, id, date);
-			return id;
+			return { journalId: id, before: prev };
 		});
 
 		const hydrated = await db.query.journals.findFirst({
@@ -392,7 +405,128 @@ export const Journals = {
 			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to load journal.');
 		}
 
-		return this.formatHydrated(hydrated, true);
+		const gamification = await this.evaluateJournalUpdate(
+			userId,
+			date,
+			before,
+			hydrated,
+		);
+		return { data: this.formatHydrated(hydrated, true), gamification };
+	},
+
+	/**
+	 * Captures cumulative counter contributions of a journal row before mutating its modules.
+	 * @param tx Active Drizzle transaction.
+	 * @param journalId Journal row UUID.
+	 */
+	async snapshotJournalCounters(
+		tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+		journalId: string,
+	) {
+		const [[journal], worshipRows, [exercise], [study]] = await Promise.all([
+			tx
+				.select({ totalPoints: journals.totalPoints })
+				.from(journals)
+				.where(eq(journals.id, journalId))
+				.limit(1),
+			tx
+				.select({
+					name: journalWorshipEntries.name,
+					isCore: journalWorshipEntries.isCore,
+					completed: journalWorshipEntries.completed,
+				})
+				.from(journalWorshipEntries)
+				.where(eq(journalWorshipEntries.journalId, journalId)),
+			tx
+				.select({
+					performed: journalExerciseEntries.performed,
+					proofUrl: journalExerciseEntries.proofUrl,
+				})
+				.from(journalExerciseEntries)
+				.where(eq(journalExerciseEntries.journalId, journalId))
+				.limit(1),
+			tx
+				.select({
+					performed: journalStudyEntries.performed,
+					durationMinutes: journalStudyEntries.durationMinutes,
+				})
+				.from(journalStudyEntries)
+				.where(eq(journalStudyEntries.journalId, journalId))
+				.limit(1),
+		]);
+
+		const coreNames = new Set<string>(JOURNAL_CORE_WORSHIP.map((w) => w.name));
+		const totalPoints = journal?.totalPoints ?? 0;
+		const completedCore = worshipRows.filter(
+			(w) => w.completed && coreNames.has(w.name),
+		).length;
+
+		return {
+			totalPoints,
+			perfectDay: totalPoints >= JOURNAL_TARGET_POINTS ? 1 : 0,
+			fullCoreDay: completedCore >= coreNames.size ? 1 : 0,
+			extraSunnah: worshipRows.filter((w) => !w.isCore && w.completed).length,
+			verifiedWorkout: exercise?.performed && exercise.proofUrl ? 1 : 0,
+			studyMinutes: study?.performed ? (study.durationMinutes ?? 0) : 0,
+		};
+	},
+
+	/**
+	 * Computes exact signed deltas against the pre-mutation snapshot and invokes the gamification engine.
+	 * @param userId Authenticated user UUID.
+	 * @param date Target calendar date (`YYYY-MM-DD`).
+	 * @param before Snapshot captured before the journal mutation committed.
+	 * @param hydrated Fresh hydrated journal row after the mutation committed.
+	 */
+	async evaluateJournalUpdate(
+		userId: string,
+		date: string,
+		before: {
+			totalPoints: number;
+			perfectDay: number;
+			fullCoreDay: number;
+			extraSunnah: number;
+			verifiedWorkout: number;
+			studyMinutes: number;
+		},
+		hydrated: HydratedJournalRow,
+	) {
+		const coreNames = new Set<string>(JOURNAL_CORE_WORSHIP.map((w) => w.name));
+		const completedCore = hydrated.worshipEntries.filter(
+			(w) => w.completed && coreNames.has(w.name),
+		).length;
+		const extraSunnah = hydrated.worshipEntries.filter(
+			(w) => !w.isCore && w.completed,
+		).length;
+		const perfectDay = hydrated.totalPoints >= JOURNAL_TARGET_POINTS ? 1 : 0;
+		const fullCoreDay = completedCore >= coreNames.size ? 1 : 0;
+		const verifiedWorkout =
+			hydrated.exerciseEntry?.performed && hydrated.exerciseEntry.proofUrl
+				? 1
+				: 0;
+		const studyMinutes = hydrated.studyEntry?.performed
+			? (hydrated.studyEntry.durationMinutes ?? 0)
+			: 0;
+
+		return evaluateGamification({
+			type: 'journal.updated',
+			userId,
+			now: new Date(),
+			date,
+			totalPoints: hydrated.totalPoints,
+			deltaPoints: hydrated.totalPoints - before.totalPoints,
+			deltaPerfectDay: perfectDay - before.perfectDay,
+			deltaFullCoreDay: fullCoreDay - before.fullCoreDay,
+			deltaExtraSunnah: extraSunnah - before.extraSunnah,
+			deltaVerifiedWorkout: verifiedWorkout - before.verifiedWorkout,
+			deltaStudyMinutes: studyMinutes - before.studyMinutes,
+			worshipCount: hydrated.worshipEntries.length,
+			hasExercise: hydrated.exerciseEntry !== null,
+			exercisePerformed: hydrated.exerciseEntry?.performed ?? false,
+			exerciseDurationMinutes: hydrated.exerciseEntry?.durationMinutes ?? 0,
+			hasStudy: hydrated.studyEntry !== null,
+			hasExtraSunnah: extraSunnah > 0,
+		});
 	},
 
 	/**
@@ -685,7 +819,7 @@ export const Journals = {
 						typeLabel: day.exercise?.performed
 							? [
 									day.exercise.intensity
-										? `[${INTENSITY_LABELS[day.exercise.intensity]}]`
+										? `[${JOURNAL_INTENSITY_LABELS[day.exercise.intensity]}]`
 										: null,
 									day.exercise.exerciseType,
 								]
@@ -885,7 +1019,11 @@ export const Journals = {
 		const studyPoints = study?.points ?? 0;
 		const totalPoints =
 			checkinPoints + worshipPoints + exercisePoints + studyPoints;
-		const xpEarned = computeJournalXp(totalPoints);
+		const multiplier = await getActiveMultiplier('journal');
+		const xpEarned = applyEventMultiplier(
+			computeJournalXp(totalPoints),
+			multiplier,
+		);
 		const deltaXp = xpEarned - (journal?.xpEarned ?? 0);
 
 		await tx
@@ -895,6 +1033,7 @@ export const Journals = {
 				checkinPoints,
 				totalPoints,
 				xpEarned,
+				multiplier: multiplier.toFixed(2),
 				updatedAt: new Date(),
 			})
 			.where(eq(journals.id, journalId));

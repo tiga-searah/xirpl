@@ -12,6 +12,10 @@ const KEY_BYTES = 32;
 const UUID_PATTERN =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Decodes and validates the 32-byte AES-256-GCM encryption key from `TOKEN_ENCRYPTION_KEY`.
+ * @returns Raw 32-byte encryption key buffer.
+ */
 function resolveEncryptionKey() {
 	const raw = process.env.TOKEN_ENCRYPTION_KEY;
 	if (!raw) {

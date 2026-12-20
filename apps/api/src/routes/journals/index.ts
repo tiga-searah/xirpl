@@ -132,7 +132,7 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 			params: JournalsModel.dateParams,
 			body: JournalsModel.worshipBody,
 			response: {
-				200: JournalsModel.journalResponse,
+				200: JournalsModel.journalMutateResponse,
 				400: JournalsModel.errorResponse,
 				401: JournalsModel.errorResponse,
 				403: JournalsModel.errorResponse,
@@ -145,14 +145,18 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Journals.updateWorship(
+		async (context) => {
+			const result = await Journals.updateWorship(
 				context.authUser.id,
 				context.params.date,
 				context.body,
-			),
-		}),
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// PUT /api/journals/:date/exercise - Submit or update exercise module
@@ -163,7 +167,7 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 			params: JournalsModel.dateParams,
 			body: JournalsModel.exerciseBody,
 			response: {
-				200: JournalsModel.journalResponse,
+				200: JournalsModel.journalMutateResponse,
 				400: JournalsModel.errorResponse,
 				401: JournalsModel.errorResponse,
 				403: JournalsModel.errorResponse,
@@ -176,14 +180,18 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Journals.updateExercise(
+		async (context) => {
+			const result = await Journals.updateExercise(
 				context.authUser.id,
 				context.params.date,
 				context.body,
-			),
-		}),
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// PUT /api/journals/:date/study - Submit or update study module
@@ -194,7 +202,7 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 			params: JournalsModel.dateParams,
 			body: JournalsModel.studyBody,
 			response: {
-				200: JournalsModel.journalResponse,
+				200: JournalsModel.journalMutateResponse,
 				400: JournalsModel.errorResponse,
 				401: JournalsModel.errorResponse,
 				403: JournalsModel.errorResponse,
@@ -207,12 +215,16 @@ export const journals = new Elysia({ prefix: '/journals', tags: ['Journals'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Journals.updateStudy(
+		async (context) => {
+			const result = await Journals.updateStudy(
 				context.authUser.id,
 				context.params.date,
 				context.body,
-			),
-		}),
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	);

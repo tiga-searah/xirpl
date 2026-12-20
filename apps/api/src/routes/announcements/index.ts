@@ -175,15 +175,19 @@ export const announcements = new Elysia({
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Announcements.toggleTodo(
+		async (context) => {
+			const result = await Announcements.toggleTodo(
 				context.authUser.id,
 				context.params.id,
 				context.params.todoId,
 				context.body?.checked,
-			),
-		}),
+			);
+			return {
+				success: true as const,
+				data: result.data,
+				...(result.gamification ? { gamification: result.gamification } : {}),
+			};
+		},
 	)
 
 	// POST /api/announcements/:id/rsvp - Toggle "Ikut" RSVP attendance confirmation

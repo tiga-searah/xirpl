@@ -6,6 +6,7 @@ import {
 	journalStudyEntrySelectSchema,
 	journalWorshipEntrySelectSchema,
 } from '../../lib/db/types';
+import { GamificationModel } from '../gamification/model';
 
 export const JournalsModel = {
 	dateParams: t.Object({
@@ -143,6 +144,26 @@ export const JournalsModel = {
 				}),
 			}),
 		]),
+	}),
+	journalMutateResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Intersect([
+			journalSelectSchema,
+			t.Object({
+				isEditable: t.Boolean(),
+				checkin: t.Nullable(checkinSelectSchema),
+				worshipEntries: t.Array(journalWorshipEntrySelectSchema),
+				exerciseEntry: t.Nullable(journalExerciseEntrySelectSchema),
+				studyEntry: t.Nullable(journalStudyEntrySelectSchema),
+				breakdown: t.Object({
+					checkin: t.Number(),
+					worship: t.Number(),
+					exercise: t.Number(),
+					study: t.Number(),
+				}),
+			}),
+		]),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	recapResponse: t.Object({
 		success: t.Literal(true),

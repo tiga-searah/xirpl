@@ -8,14 +8,23 @@ import {
 import { assignmentSubmissions, assignments } from './schema/assignments';
 import { oauthAccounts, sessions, userPermissions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
-import { userDecorations, xpLogs } from './schema/gamification';
+import {
+	events,
+	leaderboardSnapshots,
+	userAchievements,
+	userBadges,
+	userDecorations,
+	userQuests,
+	userStats,
+	xpLogs,
+} from './schema/gamification';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
 	journals,
 	journalWorshipEntries,
 } from './schema/journals';
-import { pushTokens } from './schema/notifications';
+import { notifications, pushTokens } from './schema/notifications';
 import {
 	treasuryDues,
 	treasurySettings,
@@ -29,6 +38,12 @@ export const relations = defineRelations(
 		oauthAccounts,
 		sessions,
 		userDecorations,
+		userBadges,
+		userAchievements,
+		userQuests,
+		userStats,
+		events,
+		leaderboardSnapshots,
 		holidays,
 		checkins,
 		xpLogs,
@@ -43,6 +58,7 @@ export const relations = defineRelations(
 		announcementTodoChecks,
 		announcementRsvps,
 		pushTokens,
+		notifications,
 		treasurySettings,
 		treasuryTransactions,
 		treasuryDues,
@@ -64,6 +80,30 @@ export const relations = defineRelations(
 			decorations: r.many.userDecorations({
 				from: r.users.id,
 				to: r.userDecorations.userId,
+			}),
+			badges: r.many.userBadges({
+				from: r.users.id,
+				to: r.userBadges.userId,
+			}),
+			achievements: r.many.userAchievements({
+				from: r.users.id,
+				to: r.userAchievements.userId,
+			}),
+			quests: r.many.userQuests({
+				from: r.users.id,
+				to: r.userQuests.userId,
+			}),
+			stats: r.one.userStats({
+				from: r.users.id,
+				to: r.userStats.userId,
+			}),
+			createdEvents: r.many.events({
+				from: r.users.id,
+				to: r.events.createdBy,
+			}),
+			leaderboardSnapshots: r.many.leaderboardSnapshots({
+				from: r.users.id,
+				to: r.leaderboardSnapshots.userId,
 			}),
 			checkins: r.many.checkins({
 				from: r.users.id,
@@ -105,6 +145,10 @@ export const relations = defineRelations(
 				from: r.users.id,
 				to: r.pushTokens.userId,
 			}),
+			notifications: r.many.notifications({
+				from: r.users.id,
+				to: r.notifications.userId,
+			}),
 			recordedTreasuryTransactions: r.many.treasuryTransactions({
 				from: r.users.id,
 				to: r.treasuryTransactions.recordedBy,
@@ -139,6 +183,42 @@ export const relations = defineRelations(
 		userDecorations: {
 			user: r.one.users({
 				from: r.userDecorations.userId,
+				to: r.users.id,
+			}),
+		},
+		userBadges: {
+			user: r.one.users({
+				from: r.userBadges.userId,
+				to: r.users.id,
+			}),
+		},
+		userAchievements: {
+			user: r.one.users({
+				from: r.userAchievements.userId,
+				to: r.users.id,
+			}),
+		},
+		userQuests: {
+			user: r.one.users({
+				from: r.userQuests.userId,
+				to: r.users.id,
+			}),
+		},
+		userStats: {
+			user: r.one.users({
+				from: r.userStats.userId,
+				to: r.users.id,
+			}),
+		},
+		events: {
+			creator: r.one.users({
+				from: r.events.createdBy,
+				to: r.users.id,
+			}),
+		},
+		leaderboardSnapshots: {
+			user: r.one.users({
+				from: r.leaderboardSnapshots.userId,
 				to: r.users.id,
 			}),
 		},
@@ -267,6 +347,12 @@ export const relations = defineRelations(
 		pushTokens: {
 			user: r.one.users({
 				from: r.pushTokens.userId,
+				to: r.users.id,
+			}),
+		},
+		notifications: {
+			user: r.one.users({
+				from: r.notifications.userId,
 				to: r.users.id,
 			}),
 		},

@@ -1,68 +1,18 @@
 import { t, type UnwrapSchema } from 'elysia';
+import { GamificationModel } from '../gamification/model';
 
-const creatorSummarySchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	username: t.String(),
-	displayName: t.String(),
-	avatarUrl: t.Nullable(t.String()),
-});
-
-const todoItemSchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	label: t.String(),
-	sortOrder: t.Number(),
-	checked: t.Boolean(),
-	checkedAt: t.Nullable(t.Date()),
-});
-
-const attendeeSchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	username: t.String(),
-	displayName: t.String(),
-	avatarUrl: t.Nullable(t.String()),
-	rsvpedAt: t.Date(),
-});
-
-const announcementSummarySchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	title: t.String(),
-	content: t.String(),
-	reminderAt: t.Nullable(t.Date()),
-	rsvpEnabled: t.Boolean(),
-	createdBy: t.Nullable(t.String({ format: 'uuid' })),
-	creator: t.Nullable(creatorSummarySchema),
-	createdAt: t.Date(),
-	updatedAt: t.Date(),
-	todos: t.Array(todoItemSchema),
-	rsvpCount: t.Number(),
-	myRsvp: t.Boolean(),
-});
-
-const announcementDetailSchema = t.Object({
-	id: t.String({ format: 'uuid' }),
-	title: t.String(),
-	content: t.String(),
-	reminderAt: t.Nullable(t.Date()),
-	rsvpEnabled: t.Boolean(),
-	createdBy: t.Nullable(t.String({ format: 'uuid' })),
-	creator: t.Nullable(creatorSummarySchema),
-	createdAt: t.Date(),
-	updatedAt: t.Date(),
-	todos: t.Array(todoItemSchema),
-	rsvpCount: t.Number(),
-	myRsvp: t.Boolean(),
-	attendees: t.Array(attendeeSchema),
-});
-
-const deliveryStatusSchema = t.Union([
-	t.Literal('sent'),
-	t.Literal('partial'),
-	t.Literal('failed'),
-	t.Literal('skipped_unconfigured'),
-	t.Literal('skipped_no_recipients'),
-]);
+const enums = {
+	deliveryStatus: t.Union([
+		t.Literal('sent'),
+		t.Literal('partial'),
+		t.Literal('failed'),
+		t.Literal('skipped_unconfigured'),
+		t.Literal('skipped_no_recipients'),
+	]),
+};
 
 export const AnnouncementsModel = {
+	enums,
 	idParams: t.Object({
 		id: t.String({ format: 'uuid' }),
 	}),
@@ -124,7 +74,37 @@ export const AnnouncementsModel = {
 	),
 	listResponse: t.Object({
 		success: t.Literal(true),
-		data: t.Array(announcementSummarySchema),
+		data: t.Array(
+			t.Object({
+				id: t.String({ format: 'uuid' }),
+				title: t.String(),
+				content: t.String(),
+				reminderAt: t.Nullable(t.Date()),
+				rsvpEnabled: t.Boolean(),
+				createdBy: t.Nullable(t.String({ format: 'uuid' })),
+				creator: t.Nullable(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+				),
+				createdAt: t.Date(),
+				updatedAt: t.Date(),
+				todos: t.Array(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						label: t.String(),
+						sortOrder: t.Number(),
+						checked: t.Boolean(),
+						checkedAt: t.Nullable(t.Date()),
+					}),
+				),
+				rsvpCount: t.Number(),
+				myRsvp: t.Boolean(),
+			}),
+		),
 		meta: t.Object({
 			page: t.Number(),
 			limit: t.Number(),
@@ -133,20 +113,94 @@ export const AnnouncementsModel = {
 	}),
 	detailResponse: t.Object({
 		success: t.Literal(true),
-		data: announcementDetailSchema,
+		data: t.Object({
+			id: t.String({ format: 'uuid' }),
+			title: t.String(),
+			content: t.String(),
+			reminderAt: t.Nullable(t.Date()),
+			rsvpEnabled: t.Boolean(),
+			createdBy: t.Nullable(t.String({ format: 'uuid' })),
+			creator: t.Nullable(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					username: t.String(),
+					displayName: t.String(),
+					avatarUrl: t.Nullable(t.String()),
+				}),
+			),
+			createdAt: t.Date(),
+			updatedAt: t.Date(),
+			todos: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					label: t.String(),
+					sortOrder: t.Number(),
+					checked: t.Boolean(),
+					checkedAt: t.Nullable(t.Date()),
+				}),
+			),
+			rsvpCount: t.Number(),
+			myRsvp: t.Boolean(),
+			attendees: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					username: t.String(),
+					displayName: t.String(),
+					avatarUrl: t.Nullable(t.String()),
+					rsvpedAt: t.Date(),
+				}),
+			),
+		}),
 	}),
 	createResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			announcement: announcementDetailSchema,
+			announcement: t.Object({
+				id: t.String({ format: 'uuid' }),
+				title: t.String(),
+				content: t.String(),
+				reminderAt: t.Nullable(t.Date()),
+				rsvpEnabled: t.Boolean(),
+				createdBy: t.Nullable(t.String({ format: 'uuid' })),
+				creator: t.Nullable(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+				),
+				createdAt: t.Date(),
+				updatedAt: t.Date(),
+				todos: t.Array(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						label: t.String(),
+						sortOrder: t.Number(),
+						checked: t.Boolean(),
+						checkedAt: t.Nullable(t.Date()),
+					}),
+				),
+				rsvpCount: t.Number(),
+				myRsvp: t.Boolean(),
+				attendees: t.Array(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
+						rsvpedAt: t.Date(),
+					}),
+				),
+			}),
 			notifications: t.Object({
 				email: t.Object({
-					status: deliveryStatusSchema,
+					status: enums.deliveryStatus,
 					sent: t.Number(),
 					failed: t.Number(),
 				}),
 				push: t.Object({
-					status: deliveryStatusSchema,
+					status: enums.deliveryStatus,
 					sent: t.Number(),
 					failed: t.Number(),
 					pruned: t.Number(),
@@ -169,6 +223,7 @@ export const AnnouncementsModel = {
 			checked: t.Boolean(),
 			checkedAt: t.Nullable(t.Date()),
 		}),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	toggleRsvpResponse: t.Object({
 		success: t.Literal(true),

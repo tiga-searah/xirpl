@@ -3,6 +3,7 @@ import {
 	userDecorationSelectSchema,
 	userSelectSchema,
 } from '../../lib/db/types';
+import { GamificationModel } from '../gamification/model';
 
 export const UsersModel = {
 	listQuery: t.Object({
@@ -126,6 +127,41 @@ export const UsersModel = {
 				effectivePermissions: t.Array(t.String()),
 			}),
 		]),
+	}),
+	updateMeResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Intersect([
+			t.Pick(userSelectSchema, [
+				'id',
+				'email',
+				'username',
+				'displayName',
+				'role',
+				'avatarUrl',
+				'bio',
+				'profileColor',
+				'xp',
+				'streakCount',
+				'streakUpdatedAt',
+				'streakFreezes',
+				'lastClassroomSyncAt',
+				'lastSeenAt',
+				'lastSignedInAt',
+				'createdAt',
+				'updatedAt',
+			]),
+			t.Object({
+				equippedDecorations: t.Array(
+					t.Pick(userDecorationSelectSchema, [
+						'decorationSlug',
+						'decorationType',
+						'unlockedAt',
+					]),
+				),
+				effectivePermissions: t.Array(t.String()),
+			}),
+		]),
+		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
 	publicProfileResponse: t.Object({
 		success: t.Literal(true),

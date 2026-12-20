@@ -7,8 +7,11 @@ import { announcements } from './routes/announcements';
 import { assignments } from './routes/assignments';
 import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
+import { events } from './routes/events';
+import { gamification } from './routes/gamification';
 import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
+import { leaderboards } from './routes/leaderboards';
 import { notifications } from './routes/notifications';
 import { storage } from './routes/storage';
 import { treasury } from './routes/treasury';
@@ -26,8 +29,7 @@ export const app = new Elysia({ prefix: '/api' })
 				showDeveloperTools:
 					process.env.NODE_ENV !== 'production' ? 'always' : 'never',
 				customCss: '',
-				theme: "kepler",
-
+				theme: 'kepler',
 			},
 			documentation: {
 				info: {
@@ -77,13 +79,27 @@ export const app = new Elysia({ prefix: '/api' })
 					},
 					{
 						name: 'Notifications',
-						description:
-							'Flutter FCM push token registration and removal.',
+						description: 'Flutter FCM push token registration and removal.',
 					},
 					{
 						name: 'Treasury',
 						description:
 							'Transparent class ledger, weekly dues tracking with XP, settings, and XLSX export.',
+					},
+					{
+						name: 'Gamification',
+						description:
+							'Decorations, badges, tiered achievements, adaptive quests, and XP audit logs.',
+					},
+					{
+						name: 'Leaderboards',
+						description:
+							'Live monthly rankings and archived monthly snapshots across 4 categories.',
+					},
+					{
+						name: 'Events',
+						description:
+							'Time-bounded multiplier events with non-blocking overlap warnings.',
 					},
 					{
 						name: 'Storage',
@@ -128,6 +144,9 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(announcements)
 	.use(notifications)
 	.use(treasury)
+	.use(gamification)
+	.use(leaderboards)
+	.use(events)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

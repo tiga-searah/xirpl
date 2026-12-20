@@ -1,0 +1,84 @@
+import {
+	boolean,
+	index,
+	integer,
+	snakeCase as pg,
+	text,
+	timestamp,
+	unique,
+	uuid,
+} from 'drizzle-orm/pg-core';
+import { userRoleEnum } from './enums';
+
+export const users = pg.table('users', {
+	id: uuid().defaultRandom().primaryKey(),
+	email: text().unique().notNull(),
+	username: text().unique().notNull(),
+	displayName: text().notNull(),
+	passwordHash: text(),
+	role: userRoleEnum().default('student').notNull(),
+	avatarUrl: text(),
+	bio: text(),
+	profileColor: text(),
+	xp: integer().default(0).notNull(),
+	streakCount: integer().default(0).notNull(),
+	streakUpdatedAt: timestamp({ withTimezone: true }),
+	streakFreezes: integer().default(2).notNull(),
+	lastClassroomSyncAt: timestamp({ withTimezone: true }),
+	lastSeenAt: timestamp({ withTimezone: true }),
+	lastSignedInAt: timestamp({ withTimezone: true }),
+	rfidUid: text().unique(),
+	isActive: boolean().default(true).notNull(),
+	createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});
+
+export const userPermissions = pg.table(
+	'user_permissions',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		userId: uuid()
+			.references(() => users.id, { onDelete: 'cascade' })
+			.notNull(),
+		scope: text().notNull(),
+		allowed: boolean().default(true).notNull(),
+		createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [unique().on(table.userId, table.scope)],
+);
+
+export const oauthAccounts = pg.table(
+	'oauth_accounts',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		userId: uuid()
+			.references(() => users.id, { onDelete: 'cascade' })
+			.notNull(),
+		provider: text().notNull(),
+		providerAccountId: text().notNull(),
+		accessToken: text().notNull(),
+		refreshToken: text(),
+		expiresAt: timestamp({ withTimezone: true }),
+		updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [unique().on(table.provider, table.providerAccountId)],
+);
+
+export const sessions = pg.table(
+	'sessions',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		userId: uuid()
+			.references(() => users.id, { onDelete: 'cascade' })
+			.notNull(),
+		refreshTokenHash: text().unique().notNull(),
+		ip: text(),
+		userAgent: text(),
+		expiresAt: timestamp({ withTimezone: true }).notNull(),
+		refreshedAt: timestamp({ withTimezone: true }),
+		revokedAt: timestamp({ withTimezone: true }),
+		lastUsedAt: timestamp({ withTimezone: true }),
+		createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [index('sessions_user_id_idx').on(table.userId)],
+);

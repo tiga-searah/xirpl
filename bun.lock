@@ -19,6 +19,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@elysia/cors": "^2.0.0-rc.1",
+        "@elysia/jwt": "2.0.0-rc.0",
         "@elysia/openapi": "^2.0.0-rc.2",
         "drizzle-orm": "^1.0.0-rc.6",
         "elysia": "^2.0.0-rc.10",
@@ -105,6 +106,8 @@
     "@devframes/vite": ["@devframes/vite@1.5.0", "", { "dependencies": { "pathe": "^2.0.3" }, "peerDependencies": { "@devframes/hub": "1.5.0", "@devframes/hub-ui": "1.5.0", "devframe": "1.5.0", "vite": "^7.0.0 || ^8.0.0" }, "optionalPeers": ["@devframes/hub", "@devframes/hub-ui", "vite"] }, "sha512-ulwsfHcl/j8fveveMv7Umwa1CPUFu2ifIItnthG9XqZ3PmK6asjljDyZm+H00va1q4MyrF8SgRpZgIO1cAICSw=="],
 
     "@elysia/cors": ["@elysia/cors@2.0.0-rc.1", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-VCYPE0lcmsbqTJW2n5TVepDMvZbi8onsUU9d3iEm4Am56aAazobUtiSlZYCkHuQHvckRZEhQ6FepsvtA1DM4FQ=="],
+
+    "@elysia/jwt": ["@elysia/jwt@2.0.0-rc.0", "", { "dependencies": { "jose": "^6.2.3" }, "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-7A/9J0zSVkPBfqhGREFRk0liQSNOnW5r6dm47Dq1zYQwLDH1ESaHCPj+OubOK8AVWHe1nGuuEpT56Z+JtuH5YA=="],
 
     "@elysia/openapi": ["@elysia/openapi@2.0.0-rc.2", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-1VtAJoyAWSocwvYq8fplbk6GcTuQv+0o9EHLZE2IIkn87rhKdqxMZVklJoVjmuut/wBmdmO/3AE7LbK/4h8LhQ=="],
 

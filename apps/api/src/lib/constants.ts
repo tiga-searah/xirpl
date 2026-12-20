@@ -1,0 +1,140 @@
+// -- Auth & Tokens -------------------
+export const ACCESS_TOKEN_TTL_SECONDS = 3_600;
+export const REFRESH_TOKEN_TTL_SECONDS = 2_592_000;
+export const OAUTH_COOKIE_TTL_SECONDS = 600;
+export const LAST_SEEN_THROTTLE_SECONDS = 60;
+export const ACCESS_TOKEN_COOKIE = 'access_token';
+export const REFRESH_TOKEN_COOKIE = 'refresh_token';
+export const OAUTH_STATE_COOKIE = 'oauth_state';
+
+// -- Google OAuth --------------------
+export const GOOGLE_OAUTH_AUTH_URL =
+	'https://accounts.google.com/o/oauth2/v2/auth';
+export const GOOGLE_OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+export const GOOGLE_USERINFO_URL =
+	'https://openidconnect.googleapis.com/v1/userinfo';
+export const GOOGLE_OAUTH_SCOPES = [
+	'openid',
+	'email',
+	'profile',
+	'https://www.googleapis.com/auth/classroom.courses.readonly',
+	'https://www.googleapis.com/auth/classroom.coursework.me.readonly',
+] as const;
+
+// -- Errors --------------------------
+export const ERROR_STATUS = {
+	BAD_REQUEST: 400,
+	UNAUTHORIZED: 401,
+	FORBIDDEN: 403,
+	NOT_FOUND: 404,
+	CONFLICT: 409,
+	UNPROCESSABLE_ENTITY: 422,
+	TOO_MANY_REQUESTS: 429,
+	INTERNAL_SERVER_ERROR: 500,
+} as const;
+
+// -- Permissions ---------------------
+export const PERMISSION_SCOPES = [
+	'users.view',
+	'users.list',
+	'users.create',
+	'users.edit',
+	'users.delete',
+	'users.permissions.edit',
+	'checkins.view',
+	'checkins.create',
+	'holidays.view',
+	'holidays.create',
+	'holidays.edit',
+	'holidays.delete',
+	'journals.view',
+	'journals.submit',
+	'journals.recap',
+	'assignments.view',
+	'assignments.create',
+	'assignments.edit',
+	'assignments.delete',
+	'assignments.submit',
+	'announcements.view',
+	'announcements.create',
+	'announcements.edit',
+	'announcements.delete',
+	'announcements.rsvp',
+	'treasury.view',
+	'treasury.create',
+	'treasury.edit',
+	'treasury.delete',
+	'treasury.manage',
+	'gamification.view',
+	'leaderboards.view',
+	'events.view',
+	'events.create',
+	'events.edit',
+	'events.delete',
+	'albums.create',
+	'albums.edit',
+	'albums.delete',
+	'albums.upload',
+	'schedules.lessons.edit',
+	'schedules.duty.edit',
+	'activities.view',
+	'activities.create',
+	'notifications.register',
+	'storage.public.upload',
+	'storage.private.upload',
+	'storage.private.read',
+	'storage.delete',
+] as const;
+
+export const DEFAULT_ROLE_PERMISSIONS = {
+	student: [
+		'users.view',
+		'checkins.view',
+		'checkins.create',
+		'holidays.view',
+		'journals.view',
+		'journals.submit',
+		'assignments.view',
+		'assignments.submit',
+		'announcements.view',
+		'announcements.rsvp',
+		'treasury.view',
+		'gamification.view',
+		'leaderboards.view',
+		'events.view',
+		'activities.view',
+		'notifications.register',
+		'storage.private.upload',
+		'storage.private.read',
+	],
+	teacher: [
+		'users.view',
+		'users.list',
+		'checkins.view',
+		'checkins.create',
+		'holidays.view',
+		'journals.view',
+		'journals.submit',
+		'journals.recap',
+		'assignments.view',
+		'assignments.create',
+		'assignments.edit',
+		'assignments.delete',
+		'assignments.submit',
+		'announcements.view',
+		'announcements.create',
+		'announcements.edit',
+		'announcements.delete',
+		'announcements.rsvp',
+		'treasury.view',
+		'gamification.view',
+		'leaderboards.view',
+		'events.view',
+		'activities.view',
+		'notifications.register',
+		'storage.public.upload',
+		'storage.private.upload',
+		'storage.private.read',
+	],
+	admin: [],
+} as const;

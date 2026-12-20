@@ -1,4 +1,9 @@
 import { createSelectSchema } from 'drizzle-orm/typebox';
+import {
+	type AssignmentAttachment,
+	assignmentSubmissions,
+	assignments,
+} from './schema/assignments';
 import { sessions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import { userDecorations, xpLogs } from './schema/gamification';
@@ -24,6 +29,10 @@ export const journalExerciseEntrySelectSchema = createSelectSchema(
 );
 export const journalStudyEntrySelectSchema =
 	createSelectSchema(journalStudyEntries);
+export const assignmentSelectSchema = createSelectSchema(assignments);
+export const assignmentSubmissionSelectSchema = createSelectSchema(
+	assignmentSubmissions,
+);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -35,3 +44,6 @@ export type Journal = typeof journals.$inferSelect;
 export type JournalWorshipEntry = typeof journalWorshipEntries.$inferSelect;
 export type JournalExerciseEntry = typeof journalExerciseEntries.$inferSelect;
 export type JournalStudyEntry = typeof journalStudyEntries.$inferSelect;
+export type Assignment = typeof assignments.$inferSelect;
+export type AssignmentSubmission = typeof assignmentSubmissions.$inferSelect;
+export type { AssignmentAttachment };

@@ -1,4 +1,5 @@
 import { defineRelations } from 'drizzle-orm';
+import { assignmentSubmissions, assignments } from './schema/assignments';
 import { oauthAccounts, sessions, userPermissions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import { userDecorations, xpLogs } from './schema/gamification';
@@ -23,6 +24,8 @@ export const relations = defineRelations(
 		journalWorshipEntries,
 		journalExerciseEntries,
 		journalStudyEntries,
+		assignments,
+		assignmentSubmissions,
 	},
 	(r) => ({
 		users: {
@@ -57,6 +60,14 @@ export const relations = defineRelations(
 			journals: r.many.journals({
 				from: r.users.id,
 				to: r.journals.userId,
+			}),
+			createdAssignments: r.many.assignments({
+				from: r.users.id,
+				to: r.assignments.createdBy,
+			}),
+			assignmentSubmissions: r.many.assignmentSubmissions({
+				from: r.users.id,
+				to: r.assignmentSubmissions.userId,
 			}),
 		},
 		userPermissions: {
@@ -139,6 +150,26 @@ export const relations = defineRelations(
 			journal: r.one.journals({
 				from: r.journalStudyEntries.journalId,
 				to: r.journals.id,
+			}),
+		},
+		assignments: {
+			creator: r.one.users({
+				from: r.assignments.createdBy,
+				to: r.users.id,
+			}),
+			submissions: r.many.assignmentSubmissions({
+				from: r.assignments.id,
+				to: r.assignmentSubmissions.assignmentId,
+			}),
+		},
+		assignmentSubmissions: {
+			assignment: r.one.assignments({
+				from: r.assignmentSubmissions.assignmentId,
+				to: r.assignments.id,
+			}),
+			user: r.one.users({
+				from: r.assignmentSubmissions.userId,
+				to: r.users.id,
 			}),
 		},
 	}),

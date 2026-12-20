@@ -3,6 +3,7 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { assignments } from './routes/assignments';
 import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
 import { holidays } from './routes/holidays';
@@ -62,6 +63,11 @@ export const app = new Elysia({ prefix: '/api' })
 							'Daily Habit Journals, module scoring, date-range recaps, and XLSX export.',
 					},
 					{
+						name: 'Assignments',
+						description:
+							'Classwork management, internal completions with XP, and one-way Google Classroom sync.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -100,6 +106,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(checkins)
 	.use(holidays)
 	.use(journals)
+	.use(assignments)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

@@ -76,6 +76,15 @@ export const STORAGE_CONTENT_TYPE_EXT = {
 	'application/pdf': 'pdf',
 } as const;
 
+// -- Assignments ---------------------
+export const CLASSROOM_API_BASE_URL = 'https://classroom.googleapis.com/v1';
+export const CLASSROOM_SYNC_COOLDOWN_SECONDS = 60;
+export const CLASSROOM_MAX_PAGES = 5;
+export const CLASSROOM_TOKEN_REFRESH_BUFFER_MS = 60_000;
+export const ASSIGNMENT_XP_BASE = 25;
+export const ASSIGNMENT_XP_EARLY_BONUS = 10;
+export const ASSIGNMENT_EARLY_THRESHOLD_MS = 24 * 60 * 60 * 1000;
+
 // -- Google OAuth --------------------
 export const GOOGLE_OAUTH_AUTH_URL =
 	'https://accounts.google.com/o/oauth2/v2/auth';

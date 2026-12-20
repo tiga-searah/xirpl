@@ -1,0 +1,1076 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b79070de-547e-4300-9d60-612662927a11",
+  "prevIds": [
+    "5cfa6525-c7a8-496c-b1c8-1a14d36bd08e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "exercise_intensity"
+      ],
+      "writes": [
+        "s|enum|public.exercise_intensity",
+        "n|enum|public.exercise_intensity",
+        "e|enum|public.exercise_intensity",
+        "n|type|public.exercise_intensity"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "journal_type"
+      ],
+      "writes": [
+        "s|enum|public.journal_type",
+        "n|enum|public.journal_type",
+        "e|enum|public.journal_type",
+        "n|type|public.journal_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_exercise_entries"
+      ],
+      "writes": [
+        "s|tbl|public.journal_exercise_entries",
+        "n|tbl|public.journal_exercise_entries",
+        "e|tbl|public.journal_exercise_entries",
+        "n|rel|public.journal_exercise_entries",
+        "n|type|public.journal_exercise_entries",
+        "n|rel|public.journal_exercise_entries_pkey",
+        "n|rel|public.journal_exercise_entries_journal_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.exercise_intensity"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_study_entries"
+      ],
+      "writes": [
+        "s|tbl|public.journal_study_entries",
+        "n|tbl|public.journal_study_entries",
+        "e|tbl|public.journal_study_entries",
+        "n|rel|public.journal_study_entries",
+        "n|type|public.journal_study_entries",
+        "n|rel|public.journal_study_entries_pkey",
+        "n|rel|public.journal_study_entries_journal_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_worship_entries"
+      ],
+      "writes": [
+        "s|tbl|public.journal_worship_entries",
+        "n|tbl|public.journal_worship_entries",
+        "e|tbl|public.journal_worship_entries",
+        "n|rel|public.journal_worship_entries",
+        "n|type|public.journal_worship_entries",
+        "n|rel|public.journal_worship_entries_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "journals"
+      ],
+      "writes": [
+        "s|tbl|public.journals",
+        "n|tbl|public.journals",
+        "e|tbl|public.journals",
+        "n|rel|public.journals",
+        "n|type|public.journals",
+        "n|rel|public.journals_pkey",
+        "n|rel|public.journals_user_id_date_type_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.journal_type"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_exercise_entries"
+      ],
+      "writes": [
+        "s|fk|public.journal_exercise_entries.journal_exercise_entries_journal_id_journals_id_fkey",
+        "n|fk|public.journal_exercise_entries.journal_exercise_entries_journal_id_journals_id_fkey",
+        "e|fk|public.journal_exercise_entries.journal_exercise_entries_journal_id_journals_id_fkey",
+        "n|con|public.journal_exercise_entries.journal_exercise_entries_journal_id_journals_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.journal_exercise_entries",
+        "n|sch|public",
+        "n|tbl|public.journals",
+        "n|sch|public",
+        "n|col|public.journal_exercise_entries.journal_id",
+        "n|col|public.journals.id",
+        "e|uniqueness|public.journals.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_study_entries"
+      ],
+      "writes": [
+        "s|fk|public.journal_study_entries.journal_study_entries_journal_id_journals_id_fkey",
+        "n|fk|public.journal_study_entries.journal_study_entries_journal_id_journals_id_fkey",
+        "e|fk|public.journal_study_entries.journal_study_entries_journal_id_journals_id_fkey",
+        "n|con|public.journal_study_entries.journal_study_entries_journal_id_journals_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.journal_study_entries",
+        "n|sch|public",
+        "n|tbl|public.journals",
+        "n|sch|public",
+        "n|col|public.journal_study_entries.journal_id",
+        "n|col|public.journals.id",
+        "e|uniqueness|public.journals.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "journal_worship_entries"
+      ],
+      "writes": [
+        "s|fk|public.journal_worship_entries.journal_worship_entries_journal_id_journals_id_fkey",
+        "n|fk|public.journal_worship_entries.journal_worship_entries_journal_id_journals_id_fkey",
+        "e|fk|public.journal_worship_entries.journal_worship_entries_journal_id_journals_id_fkey",
+        "n|con|public.journal_worship_entries.journal_worship_entries_journal_id_journals_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.journal_worship_entries",
+        "n|sch|public",
+        "n|tbl|public.journals",
+        "n|sch|public",
+        "n|col|public.journal_worship_entries.journal_id",
+        "n|col|public.journals.id",
+        "e|uniqueness|public.journals.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "journals"
+      ],
+      "writes": [
+        "s|fk|public.journals.journals_user_id_users_id_fkey",
+        "n|fk|public.journals.journals_user_id_users_id_fkey",
+        "e|fk|public.journals.journals_user_id_users_id_fkey",
+        "n|con|public.journals.journals_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.journals",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.journals.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "journals"
+      ],
+      "writes": [
+        "s|fk|public.journals.journals_checkin_id_checkins_id_fkey",
+        "n|fk|public.journals.journals_checkin_id_checkins_id_fkey",
+        "e|fk|public.journals.journals_checkin_id_checkins_id_fkey",
+        "n|con|public.journals.journals_checkin_id_checkins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.journals",
+        "n|sch|public",
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.journals.checkin_id",
+        "n|col|public.checkins.id",
+        "e|uniqueness|public.checkins.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "journal_exercise_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "journal_study_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "journal_worship_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "journals",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "exercise_intensity",
+        "values": [
+          "light",
+          "medium",
+          "heavy"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "journal_type",
+        "values": [
+          "habit",
+          "ramadan"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "journal_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "performed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "skip_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "exercise_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "intensity",
+        "type": "exercise_intensity",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "duration_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "proof_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "journal_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "performed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "skip_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "topic",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "media",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "duration_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "start_proof_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "finish_proof_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "journal_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "is_core",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "completed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "type",
+        "type": "journal_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'habit'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "checkin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "checkin_points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "total_points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "xp_earned",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "multiplier",
+        "type": "numeric(4,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'1.00'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "journal_exercise_entries_journal_id_journals_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "journal_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "journals",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "journal_study_entries_journal_id_journals_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "journal_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "journals",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "journal_worship_entries_journal_id_journals_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "journal_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "journals",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "journals_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "journals_checkin_id_checkins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "checkin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "checkins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "journal_exercise_entries_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "journal_study_entries_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_worship_entries",
+        "name": "journal_worship_entries_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "journals_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journals",
+        "name": "journals_user_id_date_type_unique",
+        "nameExplicit": false,
+        "columns": [
+          "user_id",
+          "date",
+          "type"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_exercise_entries",
+        "name": "journal_exercise_entries_journal_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "journal_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "journal_study_entries",
+        "name": "journal_study_entries_journal_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "journal_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

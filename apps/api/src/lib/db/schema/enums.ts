@@ -23,3 +23,11 @@ export const exerciseIntensityEnum = pgEnum('exercise_intensity', [
 	'medium',
 	'heavy',
 ]);
+export const assignmentSourceEnum = pgEnum('assignment_source', [
+	'internal',
+	'classroom',
+]);
+export const submissionStatusEnum = pgEnum('submission_status', [
+	'pending',
+	'done',
+]);

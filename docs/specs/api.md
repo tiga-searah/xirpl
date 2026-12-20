@@ -239,15 +239,15 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 
 ### Albums (`/api/albums`)
 
-| Method   | Endpoint                         | Access                        | Description                                    |
-| -------- | -------------------------------- | ----------------------------- | ---------------------------------------------- |
-| `GET`    | `/api/albums`                    | Public                        | List all class albums                          |
-| `GET`    | `/api/albums/:id`                | Public                        | Get album details and media items              |
-| `POST`   | `/api/albums`                    | `permission: 'albums.create'` | Create a new album                             |
-| `PATCH`  | `/api/albums/:id`                | `permission: 'albums.edit'`   | Edit album title, description, or cover        |
-| `DELETE` | `/api/albums/:id`                | `permission: 'albums.delete'` | Delete an album                                |
-| `POST`   | `/api/albums/:id/media`          | `permission: 'albums.upload'` | Attach uploaded public photo/video to an album |
-| `DELETE` | `/api/albums/:id/media/:mediaId` | `permission: 'albums.delete'` | Remove media from an album                     |
+| Method   | Endpoint                         | Access                        | Description                                                                                                                                             |
+| -------- | -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/albums`                    | Public                        | List paginated class albums (`mediaCount`, `coverKey`, resolved `coverUrl` via `S3_PUBLIC_URL`)                                                         |
+| `GET`    | `/api/albums/:id`                | Public                        | Get album details and paginated `media` items (`objectKey`, resolved `url`)                                                                             |
+| `POST`   | `/api/albums`                    | `permission: 'albums.create'` | Create a new album (`201`; optional `coverKey` must be an image under `album/<userId>/`)                                                                |
+| `PATCH`  | `/api/albums/:id`                | `permission: 'albums.edit'`   | Edit album title, description, or `coverKey` (`null` clears cover)                                                                                      |
+| `DELETE` | `/api/albums/:id`                | `permission: 'albums.delete'` | Delete an album (cascades `album_media`) and best-effort delete associated public RustFS objects (`deletedObjects`, `failedObjects`)                    |
+| `POST`   | `/api/albums/:id/media`          | `permission: 'albums.upload'` | Attach uploaded public `album/<userId>/` image/video key (`201`; `type` inferred from extension when omitted, validated on mismatch, rejects non-media) |
+| `DELETE` | `/api/albums/:id/media/:mediaId` | `permission: 'albums.delete'` | Remove media from an album, clear `coverKey` if matched (`clearedCover`), and best-effort delete the RustFS object                                      |
 
 ### Schedules (`/api/schedules`)
 

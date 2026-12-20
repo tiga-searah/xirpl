@@ -282,8 +282,9 @@ A shared class gallery for storing photos and videos from class activities and m
     - `albums.*` — Grants all album actions.
   - Admins bypass scope checks as super users.
 - **Media & Storage:**
-  - Supports **photos and videos**, uploaded and stored in **RustFS**.
-  - Each album contains a `title`, optional `description`, optional `cover_image`, and a collection of media items with optional captions and upload metadata.
+  - Supports **photos and videos**, uploaded to the **RustFS** `public` bucket under `album/<userId>/`.
+  - Database stores only canonical object keys (`cover_key`, `object_key`) and resolves full public URLs (`coverUrl`, `url`) at read time via `S3_PUBLIC_URL` (or `S3_ENDPOINT`/`S3_PUBLIC_BUCKET`, `null` when unconfigured).
+  - Deleting an album or media item performs best-effort cleanup of the associated RustFS object(s) after DB commit (never failing the delete if storage is unconfigured or errors); removing a media item matching `cover_key` clears the cover automatically.
 
 ---
 

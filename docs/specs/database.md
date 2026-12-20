@@ -450,7 +450,7 @@ Archived monthly standings viewable by all students.
 - `id` `uuid PK`
 - `title` `text NOT NULL`
 - `description` `text NULL`
-- `cover_url` `text NULL`
+- `cover_key` `text NULL` _(public RustFS image object key under `album/<userId>/`; resolved to `coverUrl` at read time)_
 - `created_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
@@ -460,10 +460,11 @@ Archived monthly standings viewable by all students.
 - `id` `uuid PK`
 - `album_id` `uuid NOT NULL FK -> albums.id (CASCADE)`
 - `type` `media_type NOT NULL`
-- `url` `text NOT NULL` _(RustFS object URL)_
+- `object_key` `text NOT NULL` _(public RustFS image/video object key under `album/<userId>/`; resolved to `url` at read time)_
 - `caption` `text NULL`
 - `uploaded_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `album_media_album_created_at_idx` on `(album_id, created_at)`
 
 ---
 

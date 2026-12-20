@@ -2,6 +2,12 @@ import { defineRelations } from 'drizzle-orm';
 import { oauthAccounts, sessions, userPermissions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import { userDecorations, xpLogs } from './schema/gamification';
+import {
+	journalExerciseEntries,
+	journalStudyEntries,
+	journals,
+	journalWorshipEntries,
+} from './schema/journals';
 
 export const relations = defineRelations(
 	{
@@ -13,6 +19,10 @@ export const relations = defineRelations(
 		holidays,
 		checkins,
 		xpLogs,
+		journals,
+		journalWorshipEntries,
+		journalExerciseEntries,
+		journalStudyEntries,
 	},
 	(r) => ({
 		users: {
@@ -43,6 +53,10 @@ export const relations = defineRelations(
 			createdHolidays: r.many.holidays({
 				from: r.users.id,
 				to: r.holidays.createdBy,
+			}),
+			journals: r.many.journals({
+				from: r.users.id,
+				to: r.journals.userId,
 			}),
 		},
 		userPermissions: {
@@ -85,6 +99,46 @@ export const relations = defineRelations(
 			user: r.one.users({
 				from: r.xpLogs.userId,
 				to: r.users.id,
+			}),
+		},
+		journals: {
+			user: r.one.users({
+				from: r.journals.userId,
+				to: r.users.id,
+			}),
+			checkin: r.one.checkins({
+				from: r.journals.checkinId,
+				to: r.checkins.id,
+			}),
+			worshipEntries: r.many.journalWorshipEntries({
+				from: r.journals.id,
+				to: r.journalWorshipEntries.journalId,
+			}),
+			exerciseEntry: r.one.journalExerciseEntries({
+				from: r.journals.id,
+				to: r.journalExerciseEntries.journalId,
+			}),
+			studyEntry: r.one.journalStudyEntries({
+				from: r.journals.id,
+				to: r.journalStudyEntries.journalId,
+			}),
+		},
+		journalWorshipEntries: {
+			journal: r.one.journals({
+				from: r.journalWorshipEntries.journalId,
+				to: r.journals.id,
+			}),
+		},
+		journalExerciseEntries: {
+			journal: r.one.journals({
+				from: r.journalExerciseEntries.journalId,
+				to: r.journals.id,
+			}),
+		},
+		journalStudyEntries: {
+			journal: r.one.journals({
+				from: r.journalStudyEntries.journalId,
+				to: r.journals.id,
 			}),
 		},
 	}),

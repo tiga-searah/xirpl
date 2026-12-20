@@ -66,3 +66,51 @@ export function formatWibMinute(minute: number) {
 	const mins = minute % 60;
 	return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
+
+/**
+ * Checks whether a `YYYY-MM-DD` string represents a real calendar date.
+ * @param dateStr Calendar date string to validate.
+ * @returns True when the date round-trips cleanly in UTC.
+ */
+export function isValidDateString(dateStr: string) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+		return false;
+	}
+	const parsed = new Date(`${dateStr}T00:00:00Z`);
+	return (
+		!Number.isNaN(parsed.getTime()) &&
+		parsed.toISOString().slice(0, 10) === dateStr
+	);
+}
+
+/**
+ * Shifts a `YYYY-MM-DD` calendar date string by the specified number of days.
+ * @param dateStr Base calendar date string (`YYYY-MM-DD`).
+ * @param deltaDays Signed day offset.
+ * @returns Shifted calendar date string (`YYYY-MM-DD`).
+ */
+export function shiftDateString(dateStr: string, deltaDays: number) {
+	return new Date(Date.parse(`${dateStr}T00:00:00Z`) + deltaDays * DAY_MS)
+		.toISOString()
+		.slice(0, 10);
+}
+
+/**
+ * Lists every calendar date from `fromDateStr` through `toDateStr` inclusive.
+ * @param fromDateStr Range start date (`YYYY-MM-DD`).
+ * @param toDateStr Range end date (`YYYY-MM-DD`).
+ * @returns Ordered array of `YYYY-MM-DD` strings, empty when inverted.
+ */
+export function listDateRange(fromDateStr: string, toDateStr: string) {
+	const total = diffDays(fromDateStr, toDateStr);
+	if (total < 0) {
+		return [];
+	}
+
+	const dates: string[] = [];
+	const startMs = Date.parse(`${fromDateStr}T00:00:00Z`);
+	for (let i = 0; i <= total; i++) {
+		dates.push(new Date(startMs + i * DAY_MS).toISOString().slice(0, 10));
+	}
+	return dates;
+}

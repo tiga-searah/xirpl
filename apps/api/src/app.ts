@@ -6,6 +6,7 @@ import { errorHandler } from './plugins/error-handler';
 import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
 import { holidays } from './routes/holidays';
+import { journals } from './routes/journals';
 import { users } from './routes/users';
 
 const version = (await Bun.file('package.json').json()).version;
@@ -54,6 +55,11 @@ export const app = new Elysia({ prefix: '/api' })
 						description:
 							'Holiday calendar management and Indonesian national holiday syncing.',
 					},
+					{
+						name: 'Journals',
+						description:
+							'Daily Habit Journals, module scoring, date-range recaps, and XLSX export.',
+					},
 				],
 				components: {
 					securitySchemes: {
@@ -87,6 +93,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(users)
 	.use(checkins)
 	.use(holidays)
+	.use(journals)
 
 	// GET /api/health - Check service status and uptime
 	.get(

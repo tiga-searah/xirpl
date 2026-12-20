@@ -28,6 +28,31 @@ export const CHECKIN_WINDOWS = {
 	},
 } as const;
 
+// -- Daily Journals ------------------
+export const JOURNAL_GRACE_HOUR_WIB = 3;
+export const JOURNAL_TARGET_POINTS = 100;
+export const JOURNAL_CORE_WORSHIP = [
+	{ name: 'Salat Tahajud', points: 7 },
+	{ name: 'Salat Dhuha', points: 5 },
+	{ name: 'Salat Qobliyah Subuh', points: 4 },
+	{ name: "Salat Ba'diah Isya", points: 4 },
+] as const;
+export const JOURNAL_EXTRA_WORSHIP_POINTS = 2;
+export const JOURNAL_PERFORMED_POINTS = {
+	yes: 3,
+	no: 1,
+	skipReason: 2,
+} as const;
+export const JOURNAL_EXERCISE_INTENSITY_POINTS = {
+	light: 5,
+	medium: 7,
+	heavy: 9,
+} as const;
+export const JOURNAL_EXERCISE_PROOF_POINTS = 12;
+export const JOURNAL_STUDY_TOPIC_POINTS = 4;
+export const JOURNAL_STUDY_MEDIA_POINTS = 2;
+export const JOURNAL_STUDY_PROOF_POINTS = 7;
+
 // -- Google OAuth --------------------
 export const GOOGLE_OAUTH_AUTH_URL =
 	'https://accounts.google.com/o/oauth2/v2/auth';

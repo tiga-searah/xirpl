@@ -17,3 +17,9 @@ export const checkinModeEnum = pgEnum('checkin_mode', [
 	'early_wake',
 ]);
 export const checkinMethodEnum = pgEnum('checkin_method', ['app', 'rfid']);
+export const journalTypeEnum = pgEnum('journal_type', ['habit', 'ramadan']);
+export const exerciseIntensityEnum = pgEnum('exercise_intensity', [
+	'light',
+	'medium',
+	'heavy',
+]);

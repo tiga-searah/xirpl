@@ -7,6 +7,7 @@ import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
 import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
+import { storage } from './routes/storage';
 import { users } from './routes/users';
 
 const version = (await Bun.file('package.json').json()).version;
@@ -60,6 +61,11 @@ export const app = new Elysia({ prefix: '/api' })
 						description:
 							'Daily Habit Journals, module scoring, date-range recaps, and XLSX export.',
 					},
+					{
+						name: 'Storage',
+						description:
+							'RustFS object storage presigned uploads, protected reads, and deletions.',
+					},
 				],
 				components: {
 					securitySchemes: {
@@ -94,6 +100,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(checkins)
 	.use(holidays)
 	.use(journals)
+	.use(storage)
 
 	// GET /api/health - Check service status and uptime
 	.get(

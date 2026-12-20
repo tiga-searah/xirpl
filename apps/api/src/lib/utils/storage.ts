@@ -1,0 +1,181 @@
+import {
+	STORAGE_CONTENT_TYPE_EXT,
+	STORAGE_MAX_IMAGE_OR_DOC_BYTES,
+	STORAGE_MAX_VIDEO_BYTES,
+	type STORAGE_PRIVATE_PURPOSES,
+	type STORAGE_PUBLIC_PURPOSES,
+} from '../constants';
+import { isUuid } from './crypto';
+
+const MAX_OBJECT_KEY_LENGTH = 500;
+
+/**
+ * Safely decodes a percent-encoded object key parameter.
+ * @param rawKey Raw wildcard route parameter.
+ * @returns Decoded key string, or null when percent-encoding is malformed.
+ */
+export function decodeObjectKey(rawKey: string) {
+	try {
+		return decodeURIComponent(rawKey);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Verifies that an object key contains no traversal segments, slashes, or control characters.
+ * @param key Decoded S3 object key.
+ * @returns True when the key is structurally safe.
+ */
+export function isSafeObjectKey(key: string) {
+	if (
+		key.length === 0 ||
+		key.length > MAX_OBJECT_KEY_LENGTH ||
+		key.startsWith('/') ||
+		key.includes('\\') ||
+		key.includes('\0')
+	) {
+		return false;
+	}
+
+	return key
+		.split('/')
+		.every(
+			(segment) => segment.length > 0 && segment !== '.' && segment !== '..',
+		);
+}
+
+/**
+ * Parses a structured `<purpose>/<ownerId>/<filename>` object key.
+ * @param key Decoded S3 object key.
+ * @returns Parsed segments when valid, otherwise null.
+ */
+export function parseObjectKey(key: string) {
+	if (!isSafeObjectKey(key)) {
+		return null;
+	}
+
+	const parts = key.split('/');
+	if (parts.length < 3) {
+		return null;
+	}
+
+	const purpose = parts[0];
+	const ownerId = parts[1];
+	const filename = parts.slice(2).join('/');
+
+	if (!purpose || !ownerId || !filename || !isUuid(ownerId)) {
+		return null;
+	}
+
+	return {
+		purpose,
+		ownerId,
+		filename,
+	};
+}
+
+/**
+ * Verifies that a journal proof key belongs to the given user under `journal_proof/<userId>/`.
+ * @param key Candidate object key stored on a journal entry.
+ * @param userId Expected owner UUID.
+ * @returns True when safe and scoped to the user's journal proof prefix.
+ */
+export function isValidJournalProofKey(key: string, userId: string) {
+	if (!isSafeObjectKey(key)) {
+		return false;
+	}
+
+	const prefix = `journal_proof/${userId}/`;
+	return key.startsWith(prefix) && key.length > prefix.length;
+}
+
+/**
+ * Validates an upload's content type and optional size against purpose rules.
+ * @param purpose Target storage purpose prefix.
+ * @param contentType Client-declared MIME type.
+ * @param sizeBytes Optional client-declared file size in bytes.
+ * @returns Validation result with normalized MIME type and extension.
+ */
+export function validateUploadSpec(
+	purpose: StoragePurpose,
+	contentType: string,
+	sizeBytes?: number,
+) {
+	const normalized = contentType.trim().toLowerCase();
+	const extension =
+		STORAGE_CONTENT_TYPE_EXT[
+			normalized as keyof typeof STORAGE_CONTENT_TYPE_EXT
+		];
+
+	if (!extension) {
+		return {
+			ok: false as const,
+			message: `Unsupported content type: ${normalized || 'empty'}.`,
+		};
+	}
+
+	const isImage = normalized.startsWith('image/');
+	const isVideo = normalized.startsWith('video/');
+	const isPdf = normalized === 'application/pdf';
+
+	if ((purpose === 'avatar' || purpose === 'banner') && !isImage) {
+		return {
+			ok: false as const,
+			message: `${purpose} uploads only allow image files.`,
+		};
+	}
+
+	if (
+		(purpose === 'album' || purpose === 'journal_proof') &&
+		!isImage &&
+		!isVideo
+	) {
+		return {
+			ok: false as const,
+			message: `${purpose} uploads only allow image or video files.`,
+		};
+	}
+
+	if (purpose === 'attachment' && !isImage && !isVideo && !isPdf) {
+		return {
+			ok: false as const,
+			message: 'Attachment uploads only allow image, video, or PDF files.',
+		};
+	}
+
+	const maxBytes = isVideo
+		? STORAGE_MAX_VIDEO_BYTES
+		: STORAGE_MAX_IMAGE_OR_DOC_BYTES;
+	if (sizeBytes !== undefined && sizeBytes > maxBytes) {
+		return {
+			ok: false as const,
+			message: `File size exceeds maximum limit of ${Math.round(maxBytes / (1024 * 1024))} MB.`,
+		};
+	}
+
+	return {
+		ok: true as const,
+		contentType: normalized,
+		extension,
+	};
+}
+
+/**
+ * Generates a unique, owner-scoped object key for presigned uploads.
+ * @param purpose Logical upload purpose prefix.
+ * @param userId Owner user UUID.
+ * @param extension Allowlisted file extension without leading dot.
+ * @returns Generated object key.
+ */
+export function buildObjectKey(
+	purpose: StoragePurpose,
+	userId: string,
+	extension: string,
+) {
+	return `${purpose}/${userId}/${crypto.randomUUID()}.${extension}`;
+}
+
+type StoragePurpose =
+	| (typeof STORAGE_PUBLIC_PURPOSES)[number]
+	| (typeof STORAGE_PRIVATE_PURPOSES)[number];

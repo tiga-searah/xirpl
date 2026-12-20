@@ -53,6 +53,29 @@ export const JOURNAL_STUDY_TOPIC_POINTS = 4;
 export const JOURNAL_STUDY_MEDIA_POINTS = 2;
 export const JOURNAL_STUDY_PROOF_POINTS = 7;
 
+// -- Storage -------------------------
+export const STORAGE_PRESIGN_UPLOAD_TTL_SECONDS = 300;
+export const STORAGE_PRESIGN_READ_TTL_SECONDS = 300;
+export const STORAGE_MAX_IMAGE_OR_DOC_BYTES = 10 * 1024 * 1024;
+export const STORAGE_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const STORAGE_PUBLIC_PURPOSES = [
+	'avatar',
+	'banner',
+	'album',
+	'attachment',
+] as const;
+export const STORAGE_PRIVATE_PURPOSES = ['journal_proof'] as const;
+export const STORAGE_CONTENT_TYPE_EXT = {
+	'image/jpeg': 'jpg',
+	'image/png': 'png',
+	'image/webp': 'webp',
+	'image/gif': 'gif',
+	'video/mp4': 'mp4',
+	'video/webm': 'webm',
+	'video/quicktime': 'mov',
+	'application/pdf': 'pdf',
+} as const;
+
 // -- Google OAuth --------------------
 export const GOOGLE_OAUTH_AUTH_URL =
 	'https://accounts.google.com/o/oauth2/v2/auth';

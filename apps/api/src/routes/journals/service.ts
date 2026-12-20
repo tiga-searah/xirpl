@@ -29,6 +29,7 @@ import {
 	scoreStudy,
 	scoreWorshipEntry,
 } from '../../lib/utils/journals';
+import { isValidJournalProofKey } from '../../lib/utils/storage';
 import {
 	diffDays,
 	getWibMinutes,
@@ -247,6 +248,9 @@ export const Journals = {
 			? (input.durationMinutes ?? null)
 			: null;
 		const proofUrl = input.performed ? input.proofUrl?.trim() || null : null;
+		if (proofUrl !== null && !isValidJournalProofKey(proofUrl, userId)) {
+			throw new AppError('BAD_REQUEST', 'Invalid exercise proof object key.');
+		}
 		const points = scoreExercise({
 			performed: input.performed,
 			skipReason,
@@ -325,6 +329,14 @@ export const Journals = {
 		const finishProofUrl = input.performed
 			? input.finishProofUrl?.trim() || null
 			: null;
+		if (
+			(startProofUrl !== null &&
+				!isValidJournalProofKey(startProofUrl, userId)) ||
+			(finishProofUrl !== null &&
+				!isValidJournalProofKey(finishProofUrl, userId))
+		) {
+			throw new AppError('BAD_REQUEST', 'Invalid study proof object key.');
+		}
 		const points = scoreStudy({
 			performed: input.performed,
 			skipReason,

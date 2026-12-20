@@ -13,6 +13,12 @@
 		"docker": "docker build -t xirpl-api ."
 	},
 	"dependencies": {
+		"@elysia/cors": "^2.0.0-rc.1",
+		"@elysia/openapi": "^2.0.0-rc.2",
+		"drizzle-orm": "^1.0.0-rc.6",
 		"elysia": "^2.0.0-rc.10"
+	},
+	"devDependencies": {
+		"drizzle-kit": "^1.0.0-rc.6"
 	}
 }

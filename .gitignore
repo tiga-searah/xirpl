@@ -15,6 +15,7 @@ build
 .cloudflare
 .svelte-kit
 .next/
+.turbo
 
 # Testing & Coverage
 coverage

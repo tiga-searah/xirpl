@@ -92,8 +92,10 @@ Core user account, profile, and aggregate gamification stats.
 - `streak_updated_at` `timestamptz NULL` _(tie-breaker for Streaks leaderboard)_
 - `streak_freezes` `integer NOT NULL DEFAULT 2` _(monthly refill + quest rewards)_
 - `last_classroom_sync_at` `timestamptz NULL` _(5–10 min per-user cooldown)_
+- `last_seen_at` `timestamptz NULL` _(updated on sign-in, refresh, and throttled `60s` on authenticated requests)_
+- `last_signed_in_at` `timestamptz NULL` _(updated on password or Google OAuth sign-in)_
 - `rfid_uid` `text UNIQUE NULL` _(reserved for ESP32 RFID check-in)_
-- `is_active` `boolean NOT NULL DEFAULT true`
+- `is_active` `boolean NOT NULL DEFAULT true` _(when `false`, blocks sign-in, OAuth, refresh, and session resolution)_
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
 
@@ -116,8 +118,8 @@ Stores per-user Google OAuth tokens for login and Google Classroom sync.
 - `user_id` `uuid NOT NULL FK -> users.id (CASCADE)`
 - `provider` `text NOT NULL` _(`'google'`)_
 - `provider_account_id` `text NOT NULL`
-- `access_token` `text NOT NULL`
-- `refresh_token` `text NULL`
+- `access_token` `text NOT NULL` _(AES-256-GCM encrypted at rest via `TOKEN_ENCRYPTION_KEY`)_
+- `refresh_token` `text NULL` _(AES-256-GCM encrypted at rest; preserved on re-auth when Google omits it)_
 - `expires_at` `timestamptz NULL`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
 - **Unique:** `(provider, provider_account_id)`
@@ -128,12 +130,13 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 
 - `id` `uuid PK`
 - `user_id` `uuid NOT NULL FK -> users.id (CASCADE)`
-- `refresh_token_hash` `text UNIQUE NOT NULL`
+- `refresh_token_hash` `text UNIQUE NOT NULL` _(HMAC-SHA256 hex digest using `HASH_SECRET`)_
 - `ip` `text NULL`
 - `user_agent` `text NULL`
-- `expires_at` `timestamptz NOT NULL`
+- `expires_at` `timestamptz NOT NULL` _(30-day sliding expiry, set to `now + 30d` on issue and refresh)_
+- `refreshed_at` `timestamptz NULL` _(set when tokens rotate via `/api/auth/refresh`)_
 - `revoked_at` `timestamptz NULL`
-- `last_used_at` `timestamptz NULL`
+- `last_used_at` `timestamptz NULL` _(updated on session issue and refresh)_
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 
 ---

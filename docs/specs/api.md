@@ -55,10 +55,15 @@
 
 ### Session & Token Handling
 
-- **Cookies:** `HttpOnly`, `SameSite=Lax`, `Secure` (in production).
-- `access_token` — JWT, expires in **1 hour**.
-- `refresh_token` — Opaque token, hashed and stored in `sessions` along with `ip` and `user_agent`.
-
+- **Token transport:** `HttpOnly`, `SameSite=Lax`, `Secure` (in production) cookies **and** `Authorization: Bearer <access_token>` header.
+  - `POST /api/auth/login` and `POST /api/auth/refresh` also return tokens in JSON `data`.
+  - `POST /api/auth/refresh` reads `refresh_token` cookie first, falling back to body `{ refreshToken }`.
+- `access_token` — JWT (`{ sub, sid }`), expires in **1 hour** (`3_600s`).
+- `refresh_token` — Opaque 64-byte base64url token, HMAC-SHA256 hashed (`HASH_SECRET`) and stored in `sessions` with `ip` and `user_agent`; **30-day sliding TTL** (`2_592_000s`).
+- **Atomic rotation:** `POST /api/auth/refresh` performs a conditional `UPDATE` matching `refresh_token_hash`, `revoked_at IS NULL`, and `expires_at > now()`, setting `refreshed_at = now`, `last_used_at = now`, and sliding `expires_at = now + 30d`. Replaying a rotated token returns `401`.
+- **Activity timestamps:** `users.last_signed_in_at` is updated on login/OAuth callback; `users.last_seen_at` is updated on sign-in, refresh, and throttled (`60s`) during authenticated session resolution.
+- **Google OAuth:** Uses PKCE (`S256`) + CSRF `state` in an `HttpOnly` `oauth_state` cookie (`10m`), requests `openid`, `email`, `profile`, `classroom.courses.readonly`, and `classroom.coursework.me.readonly`, and encrypts stored tokens with AES-256-GCM (`TOKEN_ENCRYPTION_KEY`).
+- **OpenAPI docs:** Served at `/api/docs` with `bearerAuth` and `cookieAuth` security schemes, tags, route descriptions, and response schemas.
 - On `401` due to an expired `access_token`, clients call `POST /api/auth/refresh` to rotate tokens.
 
 ### Route Macro Signature
@@ -115,13 +120,13 @@ Given a requested `permission` of `<resource>.<action>`:
 
 | Method   | Endpoint                    | Access                 | Description                                             |
 | -------- | --------------------------- | ---------------------- | ------------------------------------------------------- |
-| `POST`   | `/api/auth/login`           | Public                 | Login with email/username + password                    |
-| `GET`    | `/api/auth/google`          | Public                 | Redirect to Google OAuth consent screen                 |
-| `GET`    | `/api/auth/google/callback` | Public                 | Handle Google OAuth callback & persist Classroom tokens |
-| `POST`   | `/api/auth/refresh`         | Cookie `refresh_token` | Rotate access & refresh tokens via `sessions`           |
-| `POST`   | `/api/auth/logout`          | `{ auth: true }`       | Revoke current session & clear cookies                  |
-| `GET`    | `/api/auth/sessions`        | `{ auth: true }`       | List active sessions for the current user               |
-| `DELETE` | `/api/auth/sessions/:id`    | `{ auth: true }`       | Revoke a specific session                               |
+| `POST`   | `/api/auth/login`           | Public                                            | Login with email/username + password                                                              |
+| `GET`    | `/api/auth/google`          | Public                                            | Redirect to Google OAuth consent screen (PKCE `S256` + Classroom read-only scopes)                |
+| `GET`    | `/api/auth/google/callback` | Public                                            | Exchange code, encrypt & persist Google tokens, redirect to app or `/error?code=OAUTH_FAILED\|NOT_ALLOWED` |
+| `POST`   | `/api/auth/refresh`         | Cookie `refresh_token` or body `{ refreshToken }` | Atomically rotate access & refresh tokens via `sessions` (sliding 30d expiry, sets `refreshedAt`) |
+| `POST`   | `/api/auth/logout`          | `{ auth: true }`                                  | Revoke current session & clear cookies                                                            |
+| `GET`    | `/api/auth/sessions`        | `{ auth: true }`                                  | List active sessions for the current user (includes `isCurrent` and `refreshedAt`)                |
+| `DELETE` | `/api/auth/sessions/:id`    | `{ auth: true }`                                  | Revoke a specific owned session (`404` if missing or owned by another user)                       |
 
 ### Users & Profile (`/api/users`)
 

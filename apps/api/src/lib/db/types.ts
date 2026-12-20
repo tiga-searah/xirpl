@@ -20,6 +20,11 @@ import {
 	journalWorshipEntries,
 } from './schema/journals';
 import { pushTokens } from './schema/notifications';
+import {
+	treasuryDues,
+	treasurySettings,
+	treasuryTransactions,
+} from './schema/treasury';
 
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
@@ -49,6 +54,11 @@ export const announcementTodoCheckSelectSchema = createSelectSchema(
 export const announcementRsvpSelectSchema =
 	createSelectSchema(announcementRsvps);
 export const pushTokenSelectSchema = createSelectSchema(pushTokens);
+export const treasurySettingsSelectSchema =
+	createSelectSchema(treasurySettings);
+export const treasuryTransactionSelectSchema =
+	createSelectSchema(treasuryTransactions);
+export const treasuryDueSelectSchema = createSelectSchema(treasuryDues);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -67,4 +77,7 @@ export type AnnouncementTodo = typeof announcementTodos.$inferSelect;
 export type AnnouncementTodoCheck = typeof announcementTodoChecks.$inferSelect;
 export type AnnouncementRsvp = typeof announcementRsvps.$inferSelect;
 export type PushToken = typeof pushTokens.$inferSelect;
+export type TreasurySettings = typeof treasurySettings.$inferSelect;
+export type TreasuryTransaction = typeof treasuryTransactions.$inferSelect;
+export type TreasuryDue = typeof treasuryDues.$inferSelect;
 export type { AssignmentAttachment };

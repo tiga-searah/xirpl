@@ -16,6 +16,11 @@ import {
 	journalWorshipEntries,
 } from './schema/journals';
 import { pushTokens } from './schema/notifications';
+import {
+	treasuryDues,
+	treasurySettings,
+	treasuryTransactions,
+} from './schema/treasury';
 
 export const relations = defineRelations(
 	{
@@ -38,6 +43,9 @@ export const relations = defineRelations(
 		announcementTodoChecks,
 		announcementRsvps,
 		pushTokens,
+		treasurySettings,
+		treasuryTransactions,
+		treasuryDues,
 	},
 	(r) => ({
 		users: {
@@ -96,6 +104,18 @@ export const relations = defineRelations(
 			pushTokens: r.many.pushTokens({
 				from: r.users.id,
 				to: r.pushTokens.userId,
+			}),
+			recordedTreasuryTransactions: r.many.treasuryTransactions({
+				from: r.users.id,
+				to: r.treasuryTransactions.recordedBy,
+			}),
+			treasuryTransactions: r.many.treasuryTransactions({
+				from: r.users.id,
+				to: r.treasuryTransactions.userId,
+			}),
+			treasuryDues: r.many.treasuryDues({
+				from: r.users.id,
+				to: r.treasuryDues.userId,
 			}),
 		},
 		userPermissions: {
@@ -248,6 +268,36 @@ export const relations = defineRelations(
 			user: r.one.users({
 				from: r.pushTokens.userId,
 				to: r.users.id,
+			}),
+		},
+		treasurySettings: {
+			updater: r.one.users({
+				from: r.treasurySettings.updatedBy,
+				to: r.users.id,
+			}),
+		},
+		treasuryTransactions: {
+			student: r.one.users({
+				from: r.treasuryTransactions.userId,
+				to: r.users.id,
+			}),
+			recorder: r.one.users({
+				from: r.treasuryTransactions.recordedBy,
+				to: r.users.id,
+			}),
+			due: r.one.treasuryDues({
+				from: r.treasuryTransactions.id,
+				to: r.treasuryDues.transactionId,
+			}),
+		},
+		treasuryDues: {
+			user: r.one.users({
+				from: r.treasuryDues.userId,
+				to: r.users.id,
+			}),
+			transaction: r.one.treasuryTransactions({
+				from: r.treasuryDues.transactionId,
+				to: r.treasuryTransactions.id,
 			}),
 		},
 	}),

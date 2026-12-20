@@ -11,6 +11,7 @@ import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
 import { notifications } from './routes/notifications';
 import { storage } from './routes/storage';
+import { treasury } from './routes/treasury';
 import { users } from './routes/users';
 
 const version = (await Bun.file('package.json').json()).version;
@@ -80,6 +81,11 @@ export const app = new Elysia({ prefix: '/api' })
 							'Flutter FCM push token registration and removal.',
 					},
 					{
+						name: 'Treasury',
+						description:
+							'Transparent class ledger, weekly dues tracking with XP, settings, and XLSX export.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -121,6 +127,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(assignments)
 	.use(announcements)
 	.use(notifications)
+	.use(treasury)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

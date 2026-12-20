@@ -32,3 +32,8 @@ export const submissionStatusEnum = pgEnum('submission_status', [
 	'done',
 ]);
 export const pushPlatformEnum = pgEnum('push_platform', ['android', 'ios']);
+export const treasuryTxTypeEnum = pgEnum('treasury_tx_type', [
+	'income',
+	'expense',
+]);
+export const dueStatusEnum = pgEnum('due_status', ['unpaid', 'paid']);

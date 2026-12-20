@@ -91,6 +91,11 @@ export const RESEND_BATCH_LIMIT = 100;
 export const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 export const FCM_TOKEN_REFRESH_BUFFER_MS = 60_000;
 
+// -- Treasury ------------------------
+export const TREASURY_DEFAULT_WEEKLY_FEE = 5_000;
+export const TREASURY_XP_ON_TIME = 15;
+export const TREASURY_XP_LATE = 5;
+
 // -- Cron Jobs -----------------------
 export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;
 export const CHECKIN_REMINDER_WEEKDAY_WIB = { hour: 6, minute: 45 } as const;

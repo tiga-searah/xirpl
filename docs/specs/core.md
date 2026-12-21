@@ -202,7 +202,7 @@ Purely cosmetic identifiers displayed on the profile for unique moments, habits,
 - **Deadlines:** _Detik-detik Terakhir_ (submit ≤ 1h before deadline), _Clutch Player_ (submit ≤ 5m before deadline), _Jalur Langit_ (check in at the final minute before late).
 - **Sleep & Habits:** _Burung Hantu_ (submit journal 01:00–02:59 WIB), _Kalong RPL_ (submit past midnight 5 days straight), _Early Bird_ (check in 06:00–06:10 WIB on 5 consecutive weekdays), _No Skip Day_ (no skip reasons for 1 week), _Pemalas_ (empty journal for 1 full month), _Atlet Rebahan_ (select "No Exercise" 7 days straight).
 - **Social & Treasury:** _Wong Jago_ (reach Top 1 XP Leaderboard), _Sultan Kelas_ (pre-pay treasury for 1 semester), _Bendahara Paling Sabar_ (log 20 treasury entries), _Anti Ketinggalan_ (complete 5 announcement checklists before H-0).
-- **Misc:** _Pejuang Bazar_ (recorded in Bazaar Orders — deferred until Activities/Bazaar module is implemented), _Collector_ (unlock 10 badges).
+- **Misc:** _Pejuang Bazar_ (record a class Bazaar order), _Collector_ (unlock 10 badges).
 
 ### Achievements (Cumulative & Rewarded)
 
@@ -261,10 +261,11 @@ _Example (Streaks):_
 
 An extensible module for temporary or seasonal class events. Sub-features can be added as needed and locked to read-only once concluded.
 
-### Bazaar Orders (Archived / Read-Only)
+### Bazaar Orders
 
-- Viewable by all students; editable only by users with the corresponding activity permission while active.
-- Fields: `buyer_name`, `seller_name`, `food_qty`, `food_variant`, `drink_qty`, `location`, and `notes`.
+- Viewable by all users with `activities.view`; editable only by users with `activities.create` while the `bazaar` activity status is `active` (setting `status = 'archived'` locks all order mutations to `400` read-only).
+- Fields: `buyer_name`, `seller_name`, `food_qty`, `drink_qty`, `food_flavors` (normalized `pedas`, `balado`, `manis`, `original`, or mixed `pedas+manis`), `price` (`5,000 × (food_qty + drink_qty)`), `location`, `notes`, and `done`.
+- Recording a bazaar order triggers the `bazaar.order_recorded` gamification event and awards the _Pejuang Bazar_ badge.
 
 ---
 

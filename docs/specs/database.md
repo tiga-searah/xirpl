@@ -486,12 +486,16 @@ Archived monthly standings viewable by all students.
 - `buyer_name` `text NOT NULL`
 - `seller_name` `text NOT NULL`
 - `food_qty` `integer NOT NULL DEFAULT 0`
-- `food_variant` `text NULL`
 - `drink_qty` `integer NOT NULL DEFAULT 0`
+- `food_flavors` `text[] NOT NULL DEFAULT '{}'` _(normalized `pedas | balado | manis | original` or mixed `+` tokens)_
+- `price` `integer NOT NULL DEFAULT 0` _(`5000 * (food_qty + drink_qty)`)_
 - `location` `text NULL`
 - `notes` `text NULL`
+- `done` `boolean NOT NULL DEFAULT false`
 - `recorded_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
+- `updated_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `bazaar_orders_activity_created_at_idx` on `(activity_id, created_at)`
 
 #### `push_tokens`
 
@@ -578,3 +582,4 @@ Daily class cleaning/duty assignments (_Jadwal Piket_).
 - `leaderboard_snapshots(period_month, category, rank)` — archived monthly leaderboard reads.
 - `album_media(album_id, created_at)` — fast gallery rendering and chronological sorting inside an album.
 - `lesson_schedules(day, start_period)` — fast ordered weekly timetable reads.
+- `bazaar_orders(activity_id, created_at)` — fast paginated order listing per activity.

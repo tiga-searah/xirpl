@@ -262,11 +262,17 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 
 ### Activities (`/api/activities`)
 
-| Method | Endpoint                        | Access                            | Description                                                |
-| ------ | ------------------------------- | --------------------------------- | ---------------------------------------------------------- |
-| `GET`  | `/api/activities`               | `permission: 'activities.view'`   | List active and archived class activities                  |
-| `GET`  | `/api/activities/bazaar/orders` | `permission: 'activities.view'`   | View bazaar order records (archived/read-only)             |
-| `POST` | `/api/activities/bazaar/orders` | `permission: 'activities.create'` | Add a bazaar order (only when activity status is `active`) |
+| Method   | Endpoint                             | Access                            | Description                                                                                                                                      |
+| -------- | ------------------------------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/activities`                    | `permission: 'activities.view'`   | List active and archived class activities with `orderCount` (optional `?status=`)                                                                |
+| `POST`   | `/api/activities`                    | `permission: 'activities.create'` | Create a new activity record (`201`; `409` duplicate slug)                                                                                       |
+| `PATCH`  | `/api/activities/:slug/status`       | `permission: 'activities.create'` | Toggle activity status between `active` and `archived` (locks bazaar mutations to read-only when archived)                                       |
+| `GET`    | `/api/activities/bazaar/orders`      | `permission: 'activities.view'`   | List paginated bazaar orders (`?done=`, `?search=`) with `meta.totalRevenue`                                                                     |
+| `GET`    | `/api/activities/bazaar/orders/:id`  | `permission: 'activities.view'`   | Get a single bazaar order by UUID with recorder summary                                                                                          |
+| `POST`   | `/api/activities/bazaar/orders`      | `permission: 'activities.create'` | Create a bazaar order while `bazaar` is `active` (`201`; normalizes `foodFlavors`, computes `price`, awards `pejuang-bazar` via `gamification`) |
+| `PATCH`  | `/api/activities/bazaar/orders/:id`  | `permission: 'activities.create'` | Update a bazaar order while `bazaar` is `active` (recomputes `price`, normalizes `foodFlavors`)                                                 |
+| `PATCH`  | `/api/activities/bazaar/orders/:id/done` | `permission: 'activities.create'` | Toggle bazaar order `done` flag while `bazaar` is `active`                                                                                   |
+| `DELETE` | `/api/activities/bazaar/orders/:id`  | `permission: 'activities.create'` | Delete a bazaar order while `bazaar` is `active`                                                                                                 |
 
 ### Notifications (`/api/notifications`)
 

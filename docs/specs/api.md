@@ -100,24 +100,20 @@ app.post('/assignments', {
 
 ### Permission Evaluation Order
 
-Given a requested `permission` of `<resource>.<action>`:
+Scopes follow `<resource>[.others|.class][.<subresource>].<action>`. `.edit` is renamed to `.update`. `.manage` grants `.view` + `.create` + `.update` + `.delete` on that resource (never `.others.*` or `.class.*`).
+
+Given a requested `permission`:
 
 1. **Authentication:** Verify active session/token. If missing or invalid → **`401 UNAUTHORIZED`**.
 2. **Super User Bypass:** If `user.role === 'admin'` → **ALLOW**.
-3. **Exact User Override:** Check `user_permissions` for `scope = '<resource>.<action>'`.
-
-- `allowed === false` → **DENY (`403`)**
-- `allowed === true` → **ALLOW**
-
-4. **Wildcard User Override:** Check `user_permissions` for `scope = '<resource>.*'`.
-
-- `allowed === false` → **DENY (`403`)**
-- `allowed === true` → **ALLOW**
-
-5. **Default Role Level:** Check hardcoded default scopes attached to `user.role` (matching either `<resource>.<action>` or `<resource>.*`).
-
-- Match → **ALLOW**
-- No match → **DENY (`403`)**
+3. **Exact User Override:** Check `user_permissions` for `scope = requestedScope`.
+   - `allowed === false` → **DENY (`403`)**
+   - `allowed === true` → **ALLOW**
+4. **`.manage` Shorthand Override:** If `requestedScope` ends with `.view`, `.create`, `.update`, or `.delete`, check `user_permissions` for `<prefix>.manage` (explicit deny-override on step 3 wins).
+5. **Longest-Prefix Wildcard Override:** Walk ancestor prefixes from most-specific to least-specific (e.g., `gamification.others.badges.*` → `gamification.others.*` → `gamification.*`). First override found decides (`false` → `403`, `true` → ALLOW).
+6. **Default Role Level:** Match `requestedScope`, `<prefix>.manage` (for CRUD actions), or any ancestor `<prefix>.*` in `DEFAULT_ROLE_PERMISSIONS[user.role]`.
+   - Match → **ALLOW**
+   - No match → **DENY (`403`)**
 
 ---
 
@@ -135,20 +131,37 @@ Given a requested `permission` of `<resource>.<action>`:
 | `GET`    | `/api/auth/sessions`        | `{ auth: true }`                                  | List active sessions for the current user (includes `isCurrent` and `refreshedAt`)                |
 | `DELETE` | `/api/auth/sessions/:id`    | `{ auth: true }`                                  | Revoke a specific owned session (`404` if missing or owned by another user)                       |
 
-### Users & Profile (`/api/users`)
+### Users, Profile, Members & Structure (`/api/users`)
 
-| Method   | Endpoint                             | Access                                 | Description                                                                                                                   |
-| -------- | ------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/users/me`                      | `{ auth: true }`                       | Get current user profile, equipped decorations, and effective permissions                                                     |
-| `PATCH`  | `/api/users/me`                      | `{ auth: true }`                       | Edit `avatarUrl`, `bio`, `username`, `profileColor` (`displayName`, `role`, `rfidUid`, `deletedAt` are locked)                |
-| `GET`    | `/api/users/:username`               | `permission: 'users.view'`             | View public profile details and equipped decorations for an active user (omits private fields)                                |
-| `GET`    | `/api/users`                         | `permission: 'users.list'`             | List users with pagination (`page`, `limit`), `search`, `role`, and `includeDeleted` filters                                  |
-| `POST`   | `/api/users`                         | `permission: 'users.create'`           | Provision a new user (`201`, password optional for OAuth-only accounts, `409` on duplicate email/username/`rfidUid`)          |
-| `PATCH`  | `/api/users/:id`                     | `permission: 'users.edit'`             | Update user data, role, password, `rfidUid`, or `deletedAt` (ISO timestamp soft-deactivates + revokes sessions; `null` restores) |
-| `DELETE` | `/api/users/:id`                     | `permission: 'users.delete'`           | Soft-delete by default (sets `deletedAt`, revokes sessions; blocks self-delete); `?hard=true` permanently deletes (`CASCADE`) |
-| `GET`    | `/api/users/:id/permissions`         | `permission: 'users.permissions.edit'` | List user role, explicit `user_permissions` overrides, and computed effective permissions                                     |
-| `PUT`    | `/api/users/:id/permissions/:scope`  | `permission: 'users.permissions.edit'` | Upsert a permission override (`{ allowed: boolean }`) for an exact scope or `<resource>.*` wildcard (`400` if unknown)        |
-| `DELETE` | `/api/users/:id/permissions/:scope`  | `permission: 'users.permissions.edit'` | Delete a permission override to fall back to wildcard overrides or role defaults (`404` if missing)                           |
+Nested `/api/users/:id/<feature>` routes accept UUID `:id` (and `'me'` where supported) to inspect another user's resources without `?userId=` / `?scope=` ownership query params. Single-segment `GET /api/users/:username` serves profile lookups (frontend URLs always use `:username`).
+
+| Method   | Endpoint                                      | Access                                                   | Description                                                                                                                                    |
+| -------- | --------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/users/me`                               | `{ auth: true }`                                         | Get current user profile (incl. `nis`), equipped decorations, and effective permissions                                                        |
+| `PATCH`  | `/api/users/me`                               | `{ auth: true }`                                         | Edit `avatarUrl`, `bio`, `username`, `profileColor` (`displayName`, `nis`, `role`, `rfidUid`, `deletedAt` are locked)                          |
+| `GET`    | `/api/users/structure`                        | `permission: 'users.view'`                               | Get server-built class structure tree (`children[]` with embedded public `user \| null`)                                                       |
+| `POST`   | `/api/users/structure`                        | `permission: 'users.structure.manage'`                   | Create a class position seat (`201`)                                                                                                           |
+| `PATCH`  | `/api/users/structure/:id`                    | `permission: 'users.structure.manage'`                   | Rename, assign `userId`, reorder `sortOrder`, or move `parentId` (cycle-checked)                                                               |
+| `DELETE` | `/api/users/structure/:id`                    | `permission: 'users.structure.manage'`                   | Delete a class position seat (`SET NULL` on child seats)                                                                                       |
+| `GET`    | `/api/users/:username`                        | `permission: 'users.view'`                               | View public profile details (incl. `nis`, `positions[]`) and equipped decorations for an active user                                           |
+| `GET`    | `/api/users`                                  | `permission: 'users.view'` (tiered)                      | List members with `positions[]` (`?role=`, `?search=` name/username/nis, `?position=`, `?hasPosition=`, `?sortBy=`, `?sortDir=`). `users.view`: public fields, active only. `users.list`: adds private/admin fields & `includeDeleted` |
+| `POST`   | `/api/users`                                  | `permission: 'users.create'`                             | Provision a new user (`201`, optional `nis` & password, `409` on duplicate email/username/`nis`/`rfidUid`)                                     |
+| `PATCH`  | `/api/users/:id`                              | `permission: 'users.update'`                             | Update user data (incl. `nis`), role, password, `rfidUid`, or `deletedAt` (ISO soft-deactivates + revokes sessions; `null` restores)           |
+| `DELETE` | `/api/users/:id`                              | `permission: 'users.delete'`                             | Soft-delete by default (sets `deletedAt`, revokes sessions; blocks self-delete); `?hard=true` permanently deletes (`CASCADE`)                  |
+| `GET`    | `/api/users/:id/permissions`                  | `permission: 'users.permissions.update'`                 | List user role, explicit `user_permissions` overrides, and computed effective permissions                                                      |
+| `PUT`    | `/api/users/:id/permissions/:scope`           | `permission: 'users.permissions.update'`                 | Upsert an override (`{ allowed: boolean }`) for an exact scope, `.manage`, or hierarchical `<prefix>.*` wildcard (`400` if unknown)            |
+| `DELETE` | `/api/users/:id/permissions/:scope`           | `permission: 'users.permissions.update'`                 | Delete a permission override to fall back to `.manage`/wildcards/role defaults (`404` if missing)                                              |
+| `GET`    | `/api/users/:id/journals/summary`             | Self / `journals.others.summary` / `journals.others.view` | Range/month journal summary (`me` supported). Self & `journals.others.view`: full (incl. `days[]`). Peer (`journals.others.summary`): aggregate only (no proofs, skip reasons, or prayer flags) |
+| `GET`    | `/api/users/:id/journals/:date`               | Self / `journals.others.view`                            | Single-day journal detail including private proofs, notes, and prayer entries                                                                  |
+| `GET`    | `/api/users/:id/checkins`                     | Self / `checkins.others.view`                            | Paginated check-in history with timestamps and late flags                                                                                      |
+| `GET`    | `/api/users/:id/checkins/summary`             | Self / `checkins.others.view`                            | Server-computed check-in summary (on-time/late counts, streak, freezes)                                                                        |
+| `GET`    | `/api/users/:id/assignments`                  | Self / `assignments.others.view`                         | View a student's assignments and completion states (hidden from peers)                                                                         |
+| `GET`    | `/api/users/:id/assignments/summary`          | Self / `assignments.others.view`                         | Assignment summary (`total`, `completed`, `pending`, `overdue`, `dueSoon`)                                                                     |
+| `GET`    | `/api/users/:id/gamification/summary`         | Self / `gamification.others.summary`                     | Profile/Home summary (`rank`, `totalStudents`, `xp`, `streakCount`, counts; `streakFreezes` & `unseenCount` self/admin only)                   |
+| `GET`    | `/api/users/:id/gamification/badges`          | Self / `gamification.others.badges.view`                 | Awarded badges showcase for a user                                                                                                             |
+| `GET`    | `/api/users/:id/gamification/achievements`    | Self / `gamification.others.achievements.view`           | Achievements for a user (**unlocked only** for peers; progress included for self/admin)                                                        |
+| `GET`    | `/api/users/:id/gamification/xp-logs`         | Self / `admin`                                           | Paginated XP audit log (private)                                                                                                               |
+| `GET`    | `/api/users/:id/treasury/dues`                | `permission: 'treasury.view'`                            | Per-user weekly dues history and `creditBalance` (replaces `?userId=` on `GET /api/treasury/dues`)                                            |
 
 ### Check-ins & Holidays (`/api/checkins`, `/api/holidays`)
 
@@ -157,12 +170,13 @@ Given a requested `permission` of `<resource>.<action>`:
 | `GET`    | `/api/checkins/today`   | `permission: 'checkins.view'`   | Get today's WIB check-in status, mode (`attendance` / `early_wake`), label, holiday info, window bounds, record, and read-only `streakAlert` (`none` / `frozen` / `lost`) |
 | `POST`   | `/api/checkins`         | `permission: 'checkins.create'` | Submit daily check-in (`201`, logs `xp_logs` + increments `users.xp`, updates streak/freezes; `400` before open, `409` duplicate)  |
 | `POST`   | `/api/checkins/rfid`    | `x-api-key` (`RFID_API_KEY`)    | Submit weekday check-in from ESP32 RFID (`rfidUid`, `201`; `400` on weekends/holidays or before `06:00 WIB`, `401` bad key, `404` unknown UID) |
-| `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`   | View paginated check-in history (`page`, `limit`, optional `month=YYYY-MM`), `streakCount`, `streakFreezes`, and total `xp`        |
-| `GET`    | `/api/holidays`         | `permission: 'holidays.view'`   | List configured holidays ordered by date (optional `year` and `source` filters)                                                    |
-| `POST`   | `/api/holidays`         | `permission: 'holidays.create'` | Manually add a holiday (`201`, `source = 'manual'`; `409` duplicate date)                                                          |
-| `POST`   | `/api/holidays/fetch`   | `permission: 'holidays.create'` | Sync Indonesian national holidays from `api-hari-libur.vercel.app` (updates `api` names, preserves `manual` entries)               |
-| `PATCH`  | `/api/holidays/:id`     | `permission: 'holidays.edit'`   | Update a holiday's `date` or `name` (`404` missing, `409` duplicate date)                                                          |
-| `DELETE` | `/api/holidays/:id`     | `permission: 'holidays.delete'` | Delete a holiday by UUID (`404` missing)                                                                                           |
+| `GET`    | `/api/checkins/history` | `permission: 'checkins.view'`          | View paginated self check-in history (`page`, `limit`, optional `month=YYYY-MM`), `streakCount`, `streakFreezes`, and total `xp`          |
+| `GET`    | `/api/checkins/summary` | `permission: 'checkins.class.summary'` | Class-wide check-in summary (on-time/late/absent counts, daily rate, streaks)                                                             |
+| `GET`    | `/api/holidays`         | `permission: 'holidays.view'`          | List configured holidays ordered by date (optional `year` and `source` filters)                                                           |
+| `POST`   | `/api/holidays`         | `permission: 'holidays.create'`        | Manually add a holiday (`201`, `source = 'manual'`; `409` duplicate date)                                                                 |
+| `POST`   | `/api/holidays/fetch`   | `permission: 'holidays.create'`        | Sync Indonesian national holidays from `api-hari-libur.vercel.app` (updates `api` names, preserves `manual` entries)                      |
+| `PATCH`  | `/api/holidays/:id`     | `permission: 'holidays.update'`        | Update a holiday's `date` or `name` (`404` missing, `409` duplicate date)                                                                 |
+| `DELETE` | `/api/holidays/:id`     | `permission: 'holidays.delete'`        | Delete a holiday by UUID (`404` missing)                                                                                                  |
 
 ### Daily Journals (`/api/journals`)
 
@@ -173,8 +187,8 @@ Given a requested `permission` of `<resource>.<action>`:
 | `PUT`  | `/api/journals/:date/worship`  | `permission: 'journals.submit'` | Replace core & extra _ibadah sunnah_ entries (`+2` each), recompute total points, and delta-log XP to `xp_logs`                                  |
 | `PUT`  | `/api/journals/:date/exercise` | `permission: 'journals.submit'` | Upsert exercise module (clears opposite branch; enforces `journal_proof/<userId>/` key prefix), recompute totals, and delta-log XP               |
 | `PUT`  | `/api/journals/:date/study`    | `permission: 'journals.submit'` | Upsert study module (clears opposite branch; enforces `journal_proof/<userId>/` key prefix), recompute totals, and delta-log XP                  |
-| `GET`  | `/api/journals/recap`          | `permission: 'journals.recap'`  | View class-wide journal recap (`?from=YYYY-MM-DD&to=YYYY-MM-DD&userId=`, max 93 days; supplies full data for frontend PDF rendering)             |
-| `GET`  | `/api/journals/recap/export`   | `permission: 'journals.recap'`  | Export date-range journal recap as `.xlsx` (`?format=xlsx`, optional default; backend renders XLSX only, `422` on `pdf`)                         |
+| `GET`  | `/api/journals/summary`        | `permission: 'journals.class.summary'` | Class-wide journal summary (`?from=&to=`, `?search=`, `?sort=`, max 93 days) with `dailyTrend[]`, `studentsOnStreaks`, `totalScore`, `totalModules`, `moduleProgress[]`, ordered score buckets, and per-student rows (with `trackedDays`, `loggedDays`, day `level`) |
+| `GET`  | `/api/journals/summary/export` | `permission: 'journals.class.export'`  | Export date-range journal summary as `.xlsx` (`?format=xlsx`, optional default; backend renders XLSX only, `422` on `pdf`)                                                                                                                                      |
 
 ### Assignments (`/api/assignments`)
 
@@ -184,10 +198,12 @@ Given a requested `permission` of `<resource>.<action>`:
 | `POST`   | `/api/assignments/sync-classroom` | `permission: 'assignments.view'`   | Trigger manual one-way Classroom sync (`429` with `retryAfterSeconds` on `1m` cooldown; `400` without Google OAuth); targets `GOOGLE_CLASSROOM_COURSE_ID` when set (else all active enrolled student courses), updates imported statuses/XP, and refreshes cached external work |
 | `GET`    | `/api/assignments/:id`            | `permission: 'assignments.view'`   | Get single assignment details with caller's `mySubmission` state                                                                                                                  |
 | `POST`   | `/api/assignments`                | `permission: 'assignments.create'` | Create internal assignment or import external Classroom work (`source: 'classroom'` requires `classroomCourseId`, `classroomItemId`, `classroomUrl`; `409` on duplicate)           |
-| `PATCH`  | `/api/assignments/:id`            | `permission: 'assignments.edit'`   | Update mutable fields (`title`, `description`, `deadline`, `classroomUrl`, `attachments`)                                                                                         |
-| `DELETE` | `/api/assignments/:id`            | `permission: 'assignments.delete'` | Permanently delete an assignment and cascade its submissions                                                                                                                      |
-| `POST`   | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Mark internal assignment as done (`+25 XP`, `+10 XP` bonus if ≥24h early; idempotent); rejects `source: 'classroom'` with `400`                                                   |
-| `DELETE` | `/api/assignments/:id/done`       | `permission: 'assignments.submit'` | Undo mark-as-done on internal assignment and reverse awarded XP in `xp_logs`; rejects `source: 'classroom'` with `400`                                                            |
+| `GET`    | `/api/assignments/summary`        | `permission: 'assignments.class.view'` | Class-wide assignment completion summary                                                                                                                                      |
+| `GET`    | `/api/assignments/:id/submissions`| `permission: 'assignments.class.view'` | Per-assignment submission completion roster for teachers/admins                                                                                                               |
+| `PATCH`  | `/api/assignments/:id`            | `permission: 'assignments.update'`     | Update mutable fields (`title`, `description`, `deadline`, `classroomUrl`, `attachments`)                                                                                     |
+| `DELETE` | `/api/assignments/:id`            | `permission: 'assignments.delete'`     | Permanently delete an assignment and cascade its submissions                                                                                                                  |
+| `POST`   | `/api/assignments/:id/done`       | `permission: 'assignments.submit'`     | Mark internal assignment as done (`+25 XP`, `+10 XP` bonus if ≥24h early; idempotent); rejects `source: 'classroom'` with `400`                                               |
+| `DELETE` | `/api/assignments/:id/done`       | `permission: 'assignments.submit'`     | Undo mark-as-done on internal assignment and reverse awarded XP in `xp_logs`; rejects `source: 'classroom'` with `400`                                                        |
 
 ### Announcements (`/api/announcements`)
 
@@ -196,24 +212,25 @@ Given a requested `permission` of `<resource>.<action>`:
 | `GET`    | `/api/announcements`                   | `permission: 'announcements.view'`   | Paginated announcements with personal todo check states, `rsvpCount`, and `myRsvp`                                                                                     |
 | `GET`    | `/api/announcements/:id`               | `permission: 'announcements.view'`   | Announcement details with todos, `rsvpCount`, `myRsvp`, and ordered `attendees`                                                                                        |
 | `POST`   | `/api/announcements`                   | `permission: 'announcements.create'` | Create announcement (`201`) + optional `todos`; stores `reminderAt`; best-effort Resend email & FCM HTTP v1 push dispatch returning delivery summary (`notifications`) |
-| `PATCH`  | `/api/announcements/:id`               | `permission: 'announcements.edit'`   | Update fields and reconcile `todos` (retains check states for kept `id`s, inserts new, removes omitted; foreign `todoId` → `400`)                                      |
+| `PATCH`  | `/api/announcements/:id`               | `permission: 'announcements.update'` | Update fields and reconcile `todos` (retains check states for kept `id`s, inserts new, removes omitted; foreign `todoId` → `400`)                                      |
 | `DELETE` | `/api/announcements/:id`               | `permission: 'announcements.delete'` | Delete announcement (cascades todos, checks, RSVPs)                                                                                                                    |
 | `PATCH`  | `/api/announcements/:id/todos/:todoId` | `permission: 'announcements.view'`   | Toggle personal checklist item or set explicit `{ checked }` boolean                                                                                                   |
 | `POST`   | `/api/announcements/:id/rsvp`          | `permission: 'announcements.rsvp'`   | Toggle _"Ikut"_ RSVP (`400` when `rsvpEnabled = false`); returns `{ announcementId, rsvped, rsvpCount }`                                                               |
 
 ### Class Treasury (`/api/treasury`)
 
-| Method   | Endpoint                         | Access                          | Description                                                                                                                                           |
-| -------- | -------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/treasury/summary`          | `permission: 'treasury.view'`   | Get `balance`, `totalIncome`, `totalExpenses`, and `weeklyFee` (optional `from`/`to`)                                                                 |
-| `GET`    | `/api/treasury/transactions`     | `permission: 'treasury.view'`   | Paginated transparent ledger history (`type`, `category`, `userId`, `from`, `to`)                                                                     |
-| `POST`   | `/api/treasury/transactions`     | `permission: 'treasury.create'` | Record income (including outside sources with `userId: null`) or custom expense (`201`)                                                               |
-| `PATCH`  | `/api/treasury/transactions/:id` | `permission: 'treasury.edit'`   | Edit a transaction                                                                                                                                    |
-| `DELETE` | `/api/treasury/transactions/:id` | `permission: 'treasury.delete'` | Delete transaction; if linked to a paid weekly due, reverts due to `unpaid` and reverses its `xpEarned` in `xp_logs`                                  |
-| `GET`    | `/api/treasury/dues`             | `permission: 'treasury.view'`   | List weekly dues for ISO `year`/`week` (defaults to current WIB week; lazily provisions missing rows for active students)                             |
-| `POST`   | `/api/treasury/dues/:id/pay`     | `permission: 'treasury.manage'` | Atomically mark due paid (`409` on dup), create `Kas Mingguan` income entry, & award `+15 XP` (through Sunday `23:59 WIB`) or `+5 XP` (overdue)       |
-| `PATCH`  | `/api/treasury/settings`         | `permission: 'treasury.manage'` | Upsert singleton weekly fee amount (`weeklyFee`, integer ≥ 0)                                                                                         |
-| `GET`    | `/api/treasury/export`           | `permission: 'treasury.view'`   | Export treasury recap (`?format=xlsx` only; zero-dep `Summary` + `Transactions` workbook; `format=pdf` returns `422`, printed on frontend from JSON)  |
+| Method   | Endpoint                              | Access                          | Description                                                                                                                                                     |
+| -------- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/treasury/summary`               | `permission: 'treasury.view'`   | Get `balance`, `totalIncome`, `duesIncome`, `otherIncome`, `totalExpenses`, `weeklyFee`, `startDate`, `kasDay`, and `currentWeek: { paidCount, unpaidCount }`   |
+| `GET`    | `/api/treasury/transactions`          | `permission: 'treasury.view'`   | Paginated transparent ledger history (`type`, `category`, `userId`, `from`, `to`)                                                                               |
+| `POST`   | `/api/treasury/transactions`          | `permission: 'treasury.create'` | Record income (outside sources with `userId: null`, or `Kas Mingguan` with required `userId` triggering FIFO allocation → returns `allocatedWeeks`, `creditBalance`) or expense (`201`) |
+| `PATCH`  | `/api/treasury/transactions/:id`      | `permission: 'treasury.update'` | Edit a transaction; recomputes FIFO allocations and delta `xp_logs` for linked student(s) if `Kas Mingguan`                                                     |
+| `DELETE` | `/api/treasury/transactions/:id`      | `permission: 'treasury.delete'` | Delete transaction; recomputes FIFO allocations and reverses/adjusts `xp_logs` for linked student(s)                                                            |
+| `GET`    | `/api/treasury/dues`                  | `permission: 'treasury.view'`   | Read-only monthly matrix (`?month=YYYY-MM`, `?search=`, `?status=`) with `unpaid`/`partial`/`paid` states, linked tx IDs, `creditBalance`, and effective `kasDate` per week (per-user view moved to `GET /api/users/:id/treasury/dues`) |
+| `PATCH`  | `/api/treasury/settings`              | `permission: 'treasury.manage'` | Upsert singleton `weeklyFee` (integer ≥ 0), `startDate` (`YYYY-MM-DD`), and `kasDay` (`day_of_week`, default `'friday'`)                                        |
+| `PUT`    | `/api/treasury/weeks/:year/:week`     | `permission: 'treasury.manage'` | Set or update custom `kasDate` override for an ISO week (may cross past Sunday; optional `reason`; extends on-time deadline to `max(weekSunday, kasDate)`)       |
+| `DELETE` | `/api/treasury/weeks/:year/:week`     | `permission: 'treasury.manage'` | Remove custom `kasDate` override and revert to default `kasDay`                                                                                                 |
+| `GET`    | `/api/treasury/export`                | `permission: 'treasury.view'`   | Export treasury recap (`?format=xlsx` only; zero-dep `Summary` + `Transactions` workbook; `format=pdf` returns `422`, printed on frontend from JSON)            |
 
 ### Gamification, Leaderboards, & Events
 
@@ -229,12 +246,12 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 | `GET`    | `/api/gamification/achievements`            | `permission: 'gamification.view'` | List achievements & user progress                                                                                 |
 | `GET`    | `/api/gamification/quests`                  | `permission: 'gamification.view'` | List active daily/weekly adaptive quests (evaluates/assigns eligible quests on view)                              |
 | `GET`    | `/api/gamification/xp-logs`                 | `permission: 'gamification.view'` | List paginated user XP audit history (optional `sourceType`)                                                      |
-| `GET`    | `/api/leaderboards`                         | `permission: 'leaderboards.view'` | Active monthly leaderboard (`?category=xp \| assignments \| journal \| streaks`)                                  |
+| `GET`    | `/api/leaderboards`                         | `permission: 'leaderboards.view'` | Active monthly leaderboard (`?category=xp \| assignments \| journal \| streaks`; single `score`, includes `nis`)  |
 | `GET`    | `/api/leaderboards/months`                  | `permission: 'leaderboards.view'` | List available archived months                                                                                    |
-| `GET`    | `/api/leaderboards/:month`                  | `permission: 'leaderboards.view'` | View archived monthly snapshot (`YYYY-MM`, optional `category`)                                                   |
+| `GET`    | `/api/leaderboards/:month`                  | `permission: 'leaderboards.view'` | View archived monthly snapshot (`YYYY-MM`, optional `category`, includes `nis`)                                   |
 | `GET`    | `/api/events`                               | `permission: 'events.view'`       | List active & upcoming multiplier events (optional `includePast`, `targetModule`)                                 |
 | `POST`   | `/api/events`                               | `permission: 'events.create'`     | Create a multiplier event (`201`; returns `{ event, warnings }` for overlaps; invalidates multiplier cache)       |
-| `PATCH`  | `/api/events/:id`                           | `permission: 'events.edit'`       | Update an event (returns `{ event, warnings }`; invalidates multiplier cache)                                     |
+| `PATCH`  | `/api/events/:id`                           | `permission: 'events.update'`     | Update an event (returns `{ event, warnings }`; invalidates multiplier cache)                                     |
 | `DELETE` | `/api/events/:id`                           | `permission: 'events.delete'`     | Delete an event (invalidates multiplier cache)                                                                    |
 
 ### Albums (`/api/albums`)
@@ -244,7 +261,7 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 | `GET`    | `/api/albums`                    | Public                        | List paginated class albums (`mediaCount`, `coverKey`, resolved `coverUrl` via `S3_PUBLIC_URL`)                                                         |
 | `GET`    | `/api/albums/:id`                | Public                        | Get album details and paginated `media` items (`objectKey`, resolved `url`)                                                                             |
 | `POST`   | `/api/albums`                    | `permission: 'albums.create'` | Create a new album (`201`; optional `coverKey` must be an image under `album/<userId>/`)                                                                |
-| `PATCH`  | `/api/albums/:id`                | `permission: 'albums.edit'`   | Edit album title, description, or `coverKey` (`null` clears cover)                                                                                      |
+| `PATCH`  | `/api/albums/:id`                | `permission: 'albums.update'` | Edit album title, description, or `coverKey` (`null` clears cover)                                                                                      |
 | `DELETE` | `/api/albums/:id`                | `permission: 'albums.delete'` | Delete an album (cascades `album_media`) and best-effort delete associated public RustFS objects (`deletedObjects`, `failedObjects`)                    |
 | `POST`   | `/api/albums/:id/media`          | `permission: 'albums.upload'` | Attach uploaded public `album/<userId>/` image/video key (`201`; `type` inferred from extension when omitted, validated on mismatch, rejects non-media) |
 | `DELETE` | `/api/albums/:id/media/:mediaId` | `permission: 'albums.delete'` | Remove media from an album, clear `coverKey` if matched (`clearedCover`), and best-effort delete the RustFS object                                      |
@@ -254,11 +271,11 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 | Method | Endpoint                 | Access                                 | Description                                                                                                                                                     |
 | ------ | ------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/api/schedules/slots`   | Public                                 | Get daily bell/time slot templates (`?day=` optional; ordered by day and `sortOrder`)                                                                           |
-| `PUT`  | `/api/schedules/slots`   | `permission: 'schedules.lessons.edit'` | Replace slots for one `day` or the full week in one tx (validates `HH:mm`, `startTime < endTime`, `periodNumber` only on `'lesson'`, unique `sortOrder`/period) |
-| `GET`  | `/api/schedules/lessons` | Public                                 | Get weekly lesson schedule joined with matching `'lesson'` slots (`?day=` optional; resolves `startTime`, `endTime`, `slots`, or `null`/`[]` if orphaned)        |
-| `PUT`  | `/api/schedules/lessons` | `permission: 'schedules.lessons.edit'` | Replace lesson mappings for one `day` or the full week in one tx (validates existing `'lesson'` slot periods and rejects overlapping ranges)                     |
-| `GET`  | `/api/schedules/duty`    | Public                                 | Get weekly duty roster (_Jadwal Piket_) with user summaries (`?day=` optional)                                                                                  |
-| `PUT`  | `/api/schedules/duty`    | `permission: 'schedules.duty.edit'`    | Replace duty roster for one `day` or the full week in one tx (rejects duplicate `(day, userId)` and unknown/soft-deleted users)                                 |
+| `PUT`  | `/api/schedules/slots`   | `permission: 'schedules.lessons.update'` | Replace slots for one `day` or the full week in one tx (validates `HH:mm`, `startTime < endTime`, `periodNumber` only on `'lesson'`, unique `sortOrder`/period) |
+| `GET`  | `/api/schedules/lessons` | Public                                   | Get weekly lesson schedule joined with matching `'lesson'` slots (`?day=` optional; includes `meta: { subjectCount, startTime, endTime }`; orphaned → `null`/`[]`) |
+| `PUT`  | `/api/schedules/lessons` | `permission: 'schedules.lessons.update'` | Replace lesson mappings for one `day` or the full week in one tx (validates existing `'lesson'` slot periods and rejects overlapping ranges)                     |
+| `GET`  | `/api/schedules/duty`    | Public                                   | Get weekly duty roster (_Jadwal Piket_) with user summaries (`?day=` optional)                                                                                  |
+| `PUT`  | `/api/schedules/duty`    | `permission: 'schedules.duty.update'`    | Replace duty roster for one `day` or the full week in one tx (rejects duplicate `(day, userId)` and unknown/soft-deleted users)                                 |
 
 ### Activities (`/api/activities`)
 
@@ -267,7 +284,8 @@ Inline evaluations run synchronously inside relevant mutations via `apps/api/src
 | `GET`    | `/api/activities`                    | `permission: 'activities.view'`   | List active and archived class activities with `orderCount` (optional `?status=`)                                                                |
 | `POST`   | `/api/activities`                    | `permission: 'activities.create'` | Create a new activity record (`201`; `409` duplicate slug)                                                                                       |
 | `PATCH`  | `/api/activities/:slug/status`       | `permission: 'activities.create'` | Toggle activity status between `active` and `archived` (locks bazaar mutations to read-only when archived)                                       |
-| `GET`    | `/api/activities/bazaar/orders`      | `permission: 'activities.view'`   | List paginated bazaar orders (`?done=`, `?search=`) with `meta.totalRevenue`                                                                     |
+| `GET`    | `/api/activities/bazaar/summary`     | `permission: 'activities.view'`   | Server-computed bazaar summary (`unitPrice`, `totals`, `byItem[]`, `bySeller[]`)                                                                 |
+| `GET`    | `/api/activities/bazaar/orders`      | `permission: 'activities.view'`   | List paginated bazaar orders (`?done=`, `?search=`, `?sortBy=`, `?sortDir=`) with `meta.totalRevenue` and `meta.unitPrice`                       |
 | `GET`    | `/api/activities/bazaar/orders/:id`  | `permission: 'activities.view'`   | Get a single bazaar order by UUID with recorder summary                                                                                          |
 | `POST`   | `/api/activities/bazaar/orders`      | `permission: 'activities.create'` | Create a bazaar order while `bazaar` is `active` (`201`; normalizes `foodFlavors`, computes `price`, awards `pejuang-bazar` via `gamification`) |
 | `PATCH`  | `/api/activities/bazaar/orders/:id`  | `permission: 'activities.create'` | Update a bazaar order while `bazaar` is `active` (recomputes `price`, normalizes `foodFlavors`)                                                 |
@@ -299,7 +317,7 @@ The backend generates object key prefixes based on `purpose` (e.g., `album`, `av
 | -------- | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST`   | `/api/storage/public/presign`  | `{ auth: true }` (`avatar`); else `storage.public.upload` | Generate 5-min presigned `PUT` URL (`avatar`/`banner` image ≤10 MB, `album` image/video ≤50 MB, `attachment` image/video/PDF) via Bun native `S3Client` |
 | `POST`   | `/api/storage/private/presign` | `permission: 'storage.private.upload'`                | Generate 5-min presigned `PUT` URL for `journal_proof/<userId>/<uuid>.<ext>` (image ≤10 MB, video ≤50 MB)                                               |
-| `GET`    | `/api/storage/private/*`       | `permission: 'storage.private.read'`                  | Accept raw or URL-encoded key; verify ownership (or `journals.recap` / `admin`), redirect `302` to 5-min presigned `GET` (`Cache-Control: private, no-store`) |
+| `GET`    | `/api/storage/private/*`       | `permission: 'storage.private.read'`                  | Accept raw or URL-encoded key; verify ownership (or `journals.others.view` / `admin`), redirect `302` to 5-min presigned `GET` (`Cache-Control: private, no-store`) |
 | `DELETE` | `/api/storage/:bucket/*`       | `permission: 'storage.delete'`                        | Delete object (`public` or `private`, raw or URL-encoded key; enforces owner or `admin` for `private`)                                                  |
 
 ---

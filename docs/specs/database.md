@@ -58,7 +58,7 @@ export const users = pg.table('users', {
 - `assignment_source`: `'internal' | 'classroom'`
 - `submission_status`: `'pending' | 'done'`
 - `treasury_tx_type`: `'income' | 'expense'`
-- `due_status`: `'unpaid' | 'paid'`
+- `due_status`: `'unpaid' | 'partial' | 'paid'`
 - `decoration_type`: `'frame' | 'banner' | 'title' | 'color'`
 - `quest_status`: `'active' | 'completed' | 'expired'`
 - `leaderboard_category`: `'xp' | 'assignments' | 'journal' | 'streaks'`
@@ -83,6 +83,7 @@ Core user account, profile, and aggregate gamification stats.
 - `email` `text UNIQUE NOT NULL`
 - `username` `text UNIQUE NOT NULL`
 - `display_name` `text NOT NULL` _(real name; immutable by user)_
+- `nis` `text UNIQUE NULL` _(student ID display metadata; routes still use UUID `:id` or `:username`)_
 - `password_hash` `text NULL` _(optional for Google OAuth-only users)_
 - `role` `user_role NOT NULL DEFAULT 'student'`
 - `avatar_url` `text NULL`
@@ -106,7 +107,7 @@ Extra granular permission scopes assigned on top of default role scopes.
 
 - `id` `uuid PK`
 - `user_id` `uuid NOT NULL FK -> users.id (CASCADE)`
-- `scope` `text NOT NULL` _(e.g. `assignments.create`, `assignments.*`)_
+- `scope` `text NOT NULL` _(e.g. `assignments.create`, `journals.others.view`, `gamification.others.*`)_
 - `allowed` `boolean NOT NULL DEFAULT true`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - **Unique:** `(user_id, scope)`
@@ -292,14 +293,40 @@ Tracks student _"Ikut"_ confirmations for optional/out-of-school activities.
 
 ### Class Treasury (_Kas Kelas_)
 
+#### `class_positions`
+
+Represents the class organizational structure tree (supports vacant seats, multi-seat titles, and users holding multiple positions).
+
+- `id` `uuid PK`
+- `title` `text NOT NULL` _(e.g., `'Wali Kelas'`, `'Ketua Kelas'`, `'Bendahara'`)_
+- `parent_id` `uuid NULL FK -> class_positions.id (SET NULL)`
+- `user_id` `uuid NULL FK -> users.id (SET NULL)` _(soft-deleted users treated as vacant)_
+- `sort_order` `integer NOT NULL DEFAULT 0`
+- `created_at` `timestamptz NOT NULL DEFAULT now()`
+- `updated_at` `timestamptz NOT NULL DEFAULT now()`
+
 #### `treasury_settings`
 
 Singleton row (`id = 1`).
 
 - `id` `integer PK DEFAULT 1`
 - `weekly_fee` `integer NOT NULL DEFAULT 5000`
+- `start_date` `date NOT NULL` _(earliest billable ISO week for FIFO dues allocation)_
+- `kas_day` `day_of_week NOT NULL DEFAULT 'friday'` _(default weekly collection day driving `effectiveKasDate` and `lunasi-kas` quest)_
 - `updated_by` `uuid NULL FK -> users.id (SET NULL)`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
+
+#### `treasury_week_overrides`
+
+Per-week custom collection date when a busy week is rescheduled (allowed to cross past Sunday).
+
+- `period_year` `integer NOT NULL`
+- `period_week` `integer NOT NULL`
+- `kas_date` `date NOT NULL`
+- `reason` `text NULL`
+- `updated_by` `uuid NULL FK -> users.id (SET NULL)`
+- `updated_at` `timestamptz NOT NULL DEFAULT now()`
+- **PK:** `(period_year, period_week)`
 
 #### `treasury_transactions`
 
@@ -308,8 +335,8 @@ Singleton row (`id = 1`).
 - `amount` `integer NOT NULL`
 - `category` `text NOT NULL`
 - `description` `text NULL`
-- `user_id` `uuid NULL FK -> users.id (SET NULL)` _(auto-linked on dues payment; nullable for outside income or custom expenses)_
-- `transaction_date` `date NOT NULL`
+- `user_id` `uuid NULL FK -> users.id (SET NULL)` _(required for `type = 'income'` & `category = 'Kas Mingguan'`; triggers FIFO allocation)_
+- `transaction_date` `date NOT NULL` _(used for late detection, not `created_at`)_
 - `recorded_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 
@@ -320,11 +347,23 @@ Singleton row (`id = 1`).
 - `period_year` `integer NOT NULL`
 - `period_week` `integer NOT NULL`
 - `amount_due` `integer NOT NULL`
-- `status` `due_status NOT NULL DEFAULT 'unpaid'`
-- `paid_at` `timestamptz NULL`
-- `transaction_id` `uuid NULL FK -> treasury_transactions.id (SET NULL)`
-- `xp_earned` `integer NOT NULL DEFAULT 0` _(`+15` on time through Sunday `23:59 WIB`, `+5` overdue; reversed on linked transaction deletion)_
+- `amount_paid` `integer NOT NULL DEFAULT 0`
+- `status` `due_status NOT NULL DEFAULT 'unpaid'` _(`'unpaid' | 'partial' | 'paid'`)_
+- `paid_at` `timestamptz NULL` _(date of the transaction that completed `amount_paid >= amount_due`)_
+- `xp_earned` `integer NOT NULL DEFAULT 0` _(`+15` on time through `max(weekSunday, effectiveKasDate)`, `+5` late; adjusted via delta `xp_logs` on transaction edit/delete)_
 - **Unique:** `(user_id, period_year, period_week)`
+
+#### `treasury_due_allocations`
+
+Join table recording FIFO allocation from student *Kas Mingguan* income transactions to weekly dues. Excess unallocated amount is derived as `creditBalance`.
+
+- `id` `uuid PK`
+- `transaction_id` `uuid NOT NULL FK -> treasury_transactions.id (CASCADE)`
+- `due_id` `uuid NOT NULL FK -> treasury_dues.id (CASCADE)`
+- `amount` `integer NOT NULL`
+- `created_at` `timestamptz NOT NULL DEFAULT now()`
+- **Index:** `treasury_due_allocations_tx_idx` on `(transaction_id)`
+- **Index:** `treasury_due_allocations_due_idx` on `(due_id)`
 
 ---
 
@@ -583,3 +622,5 @@ Daily class cleaning/duty assignments (_Jadwal Piket_).
 - `album_media(album_id, created_at)` — fast gallery rendering and chronological sorting inside an album.
 - `lesson_schedules(day, start_period)` — fast ordered weekly timetable reads.
 - `bazaar_orders(activity_id, created_at)` — fast paginated order listing per activity.
+- `class_positions(parent_id, sort_order)` — fast tree building for `GET /api/users/structure`.
+- `treasury_due_allocations(transaction_id)` and `treasury_due_allocations(due_id)` — fast FIFO recompute and cell transaction lookup.

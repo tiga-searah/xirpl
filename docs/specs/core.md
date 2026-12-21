@@ -26,12 +26,16 @@ There are 3 primary user roles:
 
 ### Authorization (RBAC + Permission Scopes)
 
-- Each user has a base role plus optional fine-grained permission strings following a `<resource>.<action>` convention.
-- Each CRUD action has its own distinct permission scope (e.g., `assignments.view`, `assignments.create`, `assignments.edit`, `assignments.delete`).
-  - Example: a user with `assignments.create` can **only** create assignments; editing requires `assignments.edit`, and deleting requires `assignments.delete`.
-  - A wildcard scope (e.g., `assignments.*`) grants **all** actions for that resource.
+- Each user has a base role plus optional fine-grained permission strings following a hierarchical `<resource>[.others|.class][.<subresource>].<action>` convention.
+- Each CRUD action has its own distinct permission scope (`.view`, `.create`, `.update`, `.delete`; e.g., `assignments.view`, `assignments.create`, `assignments.update`, `assignments.delete`).
+  - `.manage` is a shorthand granting **CUD + `.view`** (`.view`, `.create`, `.update`, `.delete`) on that resource, checked after exact overrides so deny-overrides still apply. It never implies `.others.*` or `.class.*`.
+  - Multi-level wildcard scopes match by longest prefix (e.g., `gamification.others.badges.view` checks exact override → `gamification.others.badges.*` → `gamification.others.*` → `gamification.*` → role defaults).
+- **`.others.*` & `.class.*` placement:**
+  - `.others.*` is added only on user-owned resources where visibility differs (`journals`, `checkins`, `assignments`, `gamification`).
+  - `.class.*` is applied narrowly where class-wide views are restricted (`journals.class.*`, `assignments.class.view`, `checkins.class.summary`). Transparent class resources (`treasury.view`, `activities.view`, `holidays`, `events`, `announcements`, `albums`, `schedules`, `leaderboards`, `storage`) remain flat.
+- **Members & Class Structure:** `GET /api/users` is permission-tiered (`users.view` returns public fields + `positions[]` for active users; `users.list` adds private/admin fields and `includeDeleted`). Optional `nis` is stored as display metadata (profile, lists, leaderboard); API routes accept UUID `:id` or `:username`, and frontend URLs always use `:username`.
+- **Self-only mutations:** Journal writes, check-ins, and assignment submissions remain strictly self-only; teachers and admins have read-only inspection views.
 - Available permissions are **hardcoded** in the codebase to stay aligned with implemented features.
-- Default permissions are automatically attached to each role (e.g., `albums.view` at `student` level, `users.create` at `admin` level).
 - Admins bypass scope checks as super users.
 
 ---
@@ -80,7 +84,10 @@ Two daily journal types are planned:
 - **Daily target milestone:** **100 points** (students may exceed 100 via bonus actions).
 - **Edit lock:** Yesterday's journal becomes **read-only at 03:00 WIB** the following morning (grace window for late sleepers).
 - **Reminder:** Mobile push notification around **21:00 WIB** if the day's journal is still empty.
-- **Recap & Export:** `teacher` and `admin` can view summaries across date ranges (max 93 days) for all students. Backend generates **XLSX** exports directly (zero-dependency OOXML workbook with charts); **PDF** recaps are rendered and printed on the frontend from `GET /api/journals/recap`.
+- **Summary & Export:**
+  - **Self summary:** `GET /api/users/me/journals/summary` returns server-computed monthly/range aggregates (`averageScore`, `totalScore`, `averageModules`, `perfectDays`, `trackedDays`, `loggedDays`, `moduleProgress[]`, daily `level: 0–4`, and streak).
+  - **Peer vs teacher view:** `GET /api/users/:id/journals/summary` returns aggregate stats only for students (`journals.others.summary`, never exposing `proofUrl`, `skipReason`, or prayer flags), and full daily breakdowns for teachers/admins (`journals.others.view`). Single-day detail (`GET /api/users/:id/journals/:date`) requires self or `journals.others.view`.
+  - **Class summary & export:** `GET /api/journals/summary` (`journals.class.summary`) returns class-wide totals, `dailyTrend[]`, `studentsOnStreaks`, `moduleProgress[]`, ordered score buckets, and per-student rows (`?search=&sort=`). Backend generates **XLSX** exports via `GET /api/journals/summary/export` (`journals.class.export`); **PDF** recaps are rendered and printed on the frontend from JSON.
 - **XP Sync:** Journal submissions award `Math.floor(total_points / 2)` XP via signed delta entries in `xp_logs` so edits/downgrades keep `users.xp` exact without double-awarding. Check-in points sync into the journal when fetched or updated.
 
 ### Module 1: Attendance / Early Wake-Up (_Kehadiran / Bangun Pagi_)
@@ -157,7 +164,7 @@ Two daily journal types are planned:
 
 ## 5. Announcements
 
-- **Permissions:** `teacher` and users with the appropriate scope (`announcements.create`, `announcements.edit`, `announcements.delete`, or `announcements.*`) can manage announcements.
+- **Permissions:** `teacher` and users with the appropriate scope (`announcements.create`, `announcements.update`, `announcements.delete`, `announcements.manage`, or `announcements.*`) can manage announcements.
 - **Delivery:** Publishing a new announcement dispatches best-effort **mobile push notifications** (FCM HTTP v1, auto-pruning stale tokens) and **email** (Resend batch API, HTML-escaped) to all active students, returning a delivery summary without failing announcement creation if dispatch is unconfigured or errors.
 - **Scheduled Reminders:** Announcements can include an optional `reminder_at` timestamp; a daily `19:00 WIB` `Bun.cron` job sends push + email reminders the evening before (claiming `reminded_at` atomically so restarts never send duplicates).
 - **Interactive To-Do List:** Announcements can optionally include a checklist so students can personally track required items.
@@ -167,10 +174,15 @@ Two daily journal types are planned:
 
 ## 6. Class Treasury (_Kas Kelas_)
 
-- Transparent ledger: all students can **view** income, expenses, and payment history.
-- Users with treasury permissions (e.g., `treasury.manage`) can record income, spending history, and update weekly dues.
-- **Default weekly fee:** `Rp5,000` (configurable by `admin` or authorized users).
-- **Recap & Export:** Filter by date range; backend exports zero-dependency **XLSX** (`Summary` + `Transactions` sheets), while **PDF** recaps are rendered and printed on the frontend from the JSON summary/transactions endpoints.
+- Transparent ledger: all students can **view** income, expenses, dues grid, and payment history.
+- Users with treasury permissions (`treasury.create`, `treasury.update`, `treasury.delete`, or `treasury.manage`) record transactions and configure settings.
+- **Settings:** `weekly_fee` (default `Rp5,000`), `start_date` (earliest billable ISO week), and `kas_day` (default `'friday'`, ideal weekly collection day).
+- **Weekly `kas_date` Override:** Treasurers may reschedule a specific week's collection date via `treasury_week_overrides` (allowed to cross past Sunday). Effective `kas_date` = `override.kas_date ?? dateOfDayInIsoWeek(year, week, kas_day)`.
+- **FIFO Payment Allocation:** Student *Kas Mingguan* payments are recorded via `POST /api/treasury/transactions` (`type = 'income'`, `category = 'Kas Mingguan'`, `userId` required, any `amount >= 1`). Backend replays that student's linked payments ordered by `(transaction_date ASC, created_at ASC)` across oldest unpaid weeks (`treasury_due_allocations`), marking weeks `unpaid`, `partial`, or `paid`.
+  - **Excess / advance payments** are held as `creditBalance` (not pre-allocated into future weeks) to stay accurate across future `weekly_fee` changes.
+  - **On-time deadline & XP:** Compare the covering transaction's `transaction_date` (not `created_at`) against `max(weekSunday, effectiveKasDate)` (WIB). Award `+15 XP` on time or `+5 XP` late only when a week transitions to fully `paid` (adjusted via delta `xp_logs` on edit/delete).
+- **Read-only Monthly Grid:** `GET /api/treasury/dues?month=YYYY-MM` returns a student × week status matrix (`paid` on-time/late, `partial`, `unpaid`), `creditBalance`, and effective `kasDate`. Clicking a cell inspects linked transaction(s).
+- **Summary & Export:** `GET /api/treasury/summary` includes `duesIncome`, `otherIncome`, `totalExpenses`, `balance`, `weeklyFee`, `startDate`, `kasDay`, and `currentWeek` paid/unpaid counts. Backend exports zero-dependency **XLSX** (`Summary` + `Transactions` sheets); **PDF** recaps are printed on the frontend from JSON.
 
 ---
 
@@ -219,7 +231,7 @@ Dynamically generated based on each student's real-time state, awarding XP and o
 
 - **Assignments & Announcements:** _Kejar Deadline_ (triggered when a task is due in ≤ 24h), _Cicil Lebih Awal_ (triggered when a new task is published: finish within 48h), _Anti Ketinggalan_ (complete an active announcement checklist before H-0).
 - **Journal & Check-in Behavior:** _Bangkit Lagi_ (if yesterday's journal was empty: finish all 4 modules today), _Balas Dendam Pagi_ (if yesterday's check-in was late: check in on time today), _Jangan Rebahan Terus_ (if no exercise in the last 3 days: exercise ≥ 15 min today), _Pemanasan Poin_ (if weekly journal average is below class average: hit 100 pts today), _Eksplorasi Sunnah_ (if core sunnahs are frequently maxed: add 1 extra sunnah today).
-- **Treasury & Events:** _Lunasi Kas_ (triggered Fri/Sat if weekly fee is unpaid), _Kejar Bonus Event_ (triggered when an Event multiplier is active: earn ≥ 100 journal pts).
+- **Treasury & Events:** _Lunasi Kas_ (active from the week's `effectiveKasDate` through due deadline `max(weekSunday, effectiveKasDate)` if weekly fee is unpaid), _Kejar Bonus Event_ (triggered when an Event multiplier is active: earn ≥ 100 journal pts).
 
 ### Leaderboards
 
@@ -277,7 +289,7 @@ A shared class gallery for storing photos and videos from class activities and m
   - All users (`student`, `teacher`, `admin`) have `albums.view` by default to browse and view albums and their media.
   - Managing albums and media uses granular permission scopes:
     - `albums.create` — Create new albums.
-    - `albums.edit` — Edit album metadata (title, description, cover).
+    - `albums.update` — Edit album metadata (title, description, cover).
     - `albums.delete` — Delete albums or remove media items.
     - `albums.upload` — Upload photos or videos into an album.
     - `albums.*` — Grants all album actions.
@@ -301,4 +313,4 @@ Publicly viewable class schedules (no authentication required to view).
   - `PUT /lessons` validates all referenced periods against existing `'lesson'` slots and rejects overlapping ranges; `PUT /duty` validates active (non-deleted) users.
 - **Permissions:**
   - **Viewing:** Public (no login required).
-  - **Editing:** Requires authentication and the matching permission scope (`schedules.lessons.edit` / `schedules.duty.edit`, or wildcard `schedules.*`). Admins bypass scope checks.
+  - **Editing:** Requires authentication and the matching permission scope (`schedules.lessons.update` / `schedules.duty.update`, or wildcard `schedules.*`). Admins bypass scope checks.

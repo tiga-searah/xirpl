@@ -101,6 +101,18 @@ Core user account, profile, and aggregate gamification stats.
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
 
+#### `user_settings`
+
+Per-user notification delivery preferences. Row created lazily on first `PATCH`; missing row implies all toggles `true`. Muting push/email never suppresses in-app `notifications` inbox rows.
+
+- `user_id` `uuid PK FK -> users.id (CASCADE)`
+- `push_checkin_reminder` `boolean NOT NULL DEFAULT true`
+- `push_journal_reminder` `boolean NOT NULL DEFAULT true`
+- `push_announcements` `boolean NOT NULL DEFAULT true`
+- `email_announcements` `boolean NOT NULL DEFAULT true`
+- `push_awards` `boolean NOT NULL DEFAULT true`
+- `updated_at` `timestamptz NOT NULL DEFAULT now()`
+
 #### `user_permissions`
 
 Extra granular permission scopes assigned on top of default role scopes.

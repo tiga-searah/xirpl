@@ -250,6 +250,16 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 		},
 	},
 	{
+		slug: 'pejuang-bazar',
+		name: 'Pejuang Bazar',
+		description: 'Record a class bazaar order.',
+		category: 'misc',
+		triggers: ['bazaar.order_recorded'],
+		check() {
+			return true;
+		},
+	},
+	{
 		slug: 'collector',
 		name: 'Collector',
 		description: 'Unlock 10 badges.',

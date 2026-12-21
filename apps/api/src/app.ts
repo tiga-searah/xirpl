@@ -3,6 +3,7 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { activities } from './routes/activities';
 import { albums } from './routes/albums';
 import { announcements } from './routes/announcements';
 import { assignments } from './routes/assignments';
@@ -114,6 +115,10 @@ export const app = new Elysia({ prefix: '/api' })
 							'Public weekly bell slots, lesson timetables, and duty rosters.',
 					},
 					{
+						name: 'Activities',
+						description: 'Seasonal class activities and Bazaar order tracking.',
+					},
+					{
 						name: 'Storage',
 						description:
 							'RustFS object storage presigned uploads, protected reads, and deletions.',
@@ -161,6 +166,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(events)
 	.use(albums)
 	.use(schedules)
+	.use(activities)
 	.use(storage)
 
 	// GET /api/health - Check service status and uptime

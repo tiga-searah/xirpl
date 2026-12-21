@@ -7,6 +7,7 @@ export type GamificationEvent =
 	| TreasuryDuePaidEvent
 	| TreasuryTransactionRecordedEvent
 	| AnnouncementTodoCheckedEvent
+	| BazaarOrderRecordedEvent
 	| ProfileUpdatedEvent
 	| QuestsViewedEvent;
 
@@ -83,6 +84,13 @@ export interface AnnouncementTodoCheckedEvent {
 	announcementId: string;
 	completedAllBeforeH0: boolean;
 	checkedBeforeH0: boolean;
+}
+
+export interface BazaarOrderRecordedEvent {
+	type: 'bazaar.order_recorded';
+	userId: string;
+	now: Date;
+	orderId: string;
 }
 
 export interface ProfileUpdatedEvent {

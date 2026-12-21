@@ -70,3 +70,7 @@ export const scheduleSlotTypeEnum = pgEnum('schedule_slot_type', [
 	'break',
 	'activity',
 ]);
+export const activityStatusEnum = pgEnum('activity_status', [
+	'active',
+	'archived',
+]);

@@ -116,6 +116,7 @@ export function computeStatsDelta(event: GamificationEvent): StatsDelta {
 			return event.completedAllBeforeH0
 				? { completedChecklistsBeforeH0: 1 }
 				: {};
+		case 'bazaar.order_recorded':
 		case 'profile.updated':
 		case 'quests.viewed':
 			return {};

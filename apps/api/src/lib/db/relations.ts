@@ -1,4 +1,5 @@
 import { defineRelations } from 'drizzle-orm';
+import { activities, bazaarOrders } from './schema/activities';
 import { albumMedia, albums } from './schema/albums';
 import {
 	announcementRsvps,
@@ -73,6 +74,8 @@ export const relations = defineRelations(
 		scheduleSlots,
 		lessonSchedules,
 		dutySchedules,
+		activities,
+		bazaarOrders,
 	},
 	(r) => ({
 		users: {
@@ -171,6 +174,14 @@ export const relations = defineRelations(
 			dutySchedules: r.many.dutySchedules({
 				from: r.users.id,
 				to: r.dutySchedules.userId,
+			}),
+			createdActivities: r.many.activities({
+				from: r.users.id,
+				to: r.activities.createdBy,
+			}),
+			recordedBazaarOrders: r.many.bazaarOrders({
+				from: r.users.id,
+				to: r.bazaarOrders.recordedBy,
 			}),
 			recordedTreasuryTransactions: r.many.treasuryTransactions({
 				from: r.users.id,
@@ -448,6 +459,26 @@ export const relations = defineRelations(
 			}),
 			updater: r.one.users({
 				from: r.dutySchedules.updatedBy,
+				to: r.users.id,
+			}),
+		},
+		activities: {
+			creator: r.one.users({
+				from: r.activities.createdBy,
+				to: r.users.id,
+			}),
+			bazaarOrders: r.many.bazaarOrders({
+				from: r.activities.id,
+				to: r.bazaarOrders.activityId,
+			}),
+		},
+		bazaarOrders: {
+			activity: r.one.activities({
+				from: r.bazaarOrders.activityId,
+				to: r.activities.id,
+			}),
+			recorder: r.one.users({
+				from: r.bazaarOrders.recordedBy,
 				to: r.users.id,
 			}),
 		},

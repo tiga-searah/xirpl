@@ -151,6 +151,13 @@ export const DAY_ORDER: Record<(typeof DAYS_OF_WEEK)[number], number> = {
 };
 export const SCHEDULE_SLOT_TYPES = ['lesson', 'break', 'activity'] as const;
 
+// -- Activities ----------------------
+export const ACTIVITY_STATUSES = ['active', 'archived'] as const;
+export const BAZAAR_ACTIVITY_SLUG = 'bazaar';
+export const BAZAAR_UNIT_PRICE = 5_000;
+export const BAZAAR_FLAVORS = ['pedas', 'balado', 'manis', 'original'] as const;
+export const BAZAAR_MAX_FLAVOR_ITEMS = 1_024;
+
 // -- Cron Jobs -----------------------
 export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;
 export const CHECKIN_REMINDER_WEEKDAY_WIB = { hour: 6, minute: 45 } as const;

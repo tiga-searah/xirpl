@@ -338,4 +338,143 @@ export const Checkins = {
 			},
 		};
 	},
+
+	/**
+	 * Computes check-in summary stats for a single user (optionally scoped to a month).
+	 * @param userId Target user UUID.
+	 * @param month Optional `YYYY-MM` month filter.
+	 */
+	async getSummary(userId: string, month?: string) {
+		const conditions = [eq(checkins.userId, userId)];
+		if (month) {
+			const [yearStr, monthStr] = month.split('-');
+			const lastDay = new Date(
+				Date.UTC(Number(yearStr), Number(monthStr), 0),
+			).getUTCDate();
+			conditions.push(gte(checkins.date, `${month}-01`));
+			conditions.push(
+				lte(checkins.date, `${month}-${String(lastDay).padStart(2, '0')}`),
+			);
+		}
+
+		const [[user], rows] = await Promise.all([
+			db
+				.select({
+					streakCount: users.streakCount,
+					streakFreezes: users.streakFreezes,
+					xp: users.xp,
+				})
+				.from(users)
+				.where(eq(users.id, userId))
+				.limit(1),
+			db
+				.select({
+					isLate: checkins.isLate,
+					freezeUsed: checkins.freezeUsed,
+				})
+				.from(checkins)
+				.where(and(...conditions)),
+		]);
+
+		if (!user) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		const onTime = rows.filter((r) => !r.isLate && !r.freezeUsed).length;
+		const late = rows.filter((r) => r.isLate).length;
+		const freezeUsed = rows.filter((r) => r.freezeUsed).length;
+		const attendanceRate =
+			rows.length > 0 ? Math.round(((onTime + late) / rows.length) * 100) : 0;
+
+		return {
+			month: month ?? null,
+			streakCount: user.streakCount,
+			streakFreezes: user.streakFreezes,
+			xp: user.xp,
+			total: rows.length,
+			onTime,
+			late,
+			freezeUsed,
+			attendanceRate,
+		};
+	},
+
+	/**
+	 * Computes class-wide check-in aggregation for a given WIB month.
+	 * @param month Optional `YYYY-MM` month filter (defaults to current WIB month).
+	 */
+	async getClassSummary(month?: string) {
+		const targetMonth = month ?? toWibDateString().slice(0, 7);
+		const [yearStr, monthStr] = targetMonth.split('-');
+		const lastDay = new Date(
+			Date.UTC(Number(yearStr), Number(monthStr), 0),
+		).getUTCDate();
+		const startDate = `${targetMonth}-01`;
+		const endDate = `${targetMonth}-${String(lastDay).padStart(2, '0')}`;
+
+		const [[studentCountRow], rows] = await Promise.all([
+			db
+				.select({ total: count() })
+				.from(users)
+				.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
+			db
+				.select({
+					date: checkins.date,
+					isLate: checkins.isLate,
+					freezeUsed: checkins.freezeUsed,
+				})
+				.from(checkins)
+				.where(and(gte(checkins.date, startDate), lte(checkins.date, endDate))),
+		]);
+
+		let onTimeCount = 0;
+		let lateCount = 0;
+		let freezeUsedCount = 0;
+		const byDateMap = new Map<
+			string,
+			{
+				date: string;
+				total: number;
+				onTime: number;
+				late: number;
+				freezeUsed: number;
+			}
+		>();
+
+		for (const row of rows) {
+			const bucket = byDateMap.get(row.date) ?? {
+				date: row.date,
+				total: 0,
+				onTime: 0,
+				late: 0,
+				freezeUsed: 0,
+			};
+			bucket.total += 1;
+			if (row.freezeUsed) {
+				freezeUsedCount += 1;
+				bucket.freezeUsed += 1;
+			} else if (row.isLate) {
+				lateCount += 1;
+				bucket.late += 1;
+			} else {
+				onTimeCount += 1;
+				bucket.onTime += 1;
+			}
+			byDateMap.set(row.date, bucket);
+		}
+
+		const byDate = [...byDateMap.values()].sort((a, b) =>
+			a.date.localeCompare(b.date),
+		);
+
+		return {
+			month: targetMonth,
+			totalStudents: Number(studentCountRow?.total ?? 0),
+			totalCheckins: rows.length,
+			onTimeCount,
+			lateCount,
+			freezeUsedCount,
+			byDate,
+		};
+	},
 };

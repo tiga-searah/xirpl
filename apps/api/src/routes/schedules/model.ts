@@ -113,6 +113,13 @@ export const SchedulesModel = {
 				updatedAt: t.Date(),
 			}),
 		),
+		meta: t.Optional(
+			t.Object({
+				subjectCount: t.Integer(),
+				startTime: t.Nullable(t.String()),
+				endTime: t.Nullable(t.String()),
+			}),
+		),
 	}),
 	dutyResponse: t.Object({
 		success: t.Literal(true),

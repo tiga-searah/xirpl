@@ -15,6 +15,22 @@ export const JournalsModel = {
 			description: 'WIB calendar date in YYYY-MM-DD format.',
 		}),
 	}),
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
+	}),
+	userDateParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
+		date: t.String({
+			pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+			description: 'WIB calendar date in YYYY-MM-DD format.',
+		}),
+	}),
 	worshipBody: t.Object({
 		core: t.Object({
 			tahajud: t.Boolean(),
@@ -122,7 +138,7 @@ export const JournalsModel = {
 		format: t.Optional(
 			t.Literal('xlsx', {
 				description:
-					'Export format. Backend renders XLSX only; PDF is rendered by the frontend from GET /api/journals/recap.',
+					'Export format. Backend renders XLSX only; PDF is rendered by the frontend from GET /api/journals/summary.',
 			}),
 		),
 	}),
@@ -164,6 +180,77 @@ export const JournalsModel = {
 			}),
 		]),
 		gamification: t.Optional(GamificationModel.payloadSchema),
+	}),
+	userSummaryQuery: t.Object({
+		from: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+				description:
+					'Range start date (defaults to start of current WIB month).',
+			}),
+		),
+		to: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+				description: 'Range end date (defaults to today in WIB).',
+			}),
+		),
+	}),
+	userSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			from: t.String(),
+			to: t.String(),
+			daysCount: t.Number(),
+			user: t.Object({
+				id: t.String({ format: 'uuid' }),
+				username: t.String(),
+				displayName: t.String(),
+				avatarUrl: t.Nullable(t.String()),
+			}),
+			averageScore: t.Number(),
+			totalScore: t.Number(),
+			totalModules: t.Object({
+				checkin: t.Number(),
+				worship: t.Number(),
+				exercise: t.Number(),
+				study: t.Number(),
+			}),
+			averageModules: t.Object({
+				checkin: t.Number(),
+				worship: t.Number(),
+				exercise: t.Number(),
+				study: t.Number(),
+			}),
+			perfectDays: t.Number(),
+			lateCount: t.Number(),
+			absentCount: t.Number(),
+			maxStreak: t.Number(),
+			days: t.Optional(
+				t.Array(
+					t.Object({
+						date: t.String(),
+						totalPoints: t.Number(),
+						checkinPoints: t.Number(),
+						worshipPoints: t.Number(),
+						exercisePoints: t.Number(),
+						studyPoints: t.Number(),
+						checkinAt: t.Nullable(t.Date()),
+						isLate: t.Boolean(),
+						worship: t.Object({
+							tahajud: t.Boolean(),
+							dhuha: t.Boolean(),
+							qobliyahSubuh: t.Boolean(),
+							badiyahIsya: t.Boolean(),
+							extraCount: t.Number(),
+							points: t.Number(),
+						}),
+						exercise: t.Nullable(journalExerciseEntrySelectSchema),
+						study: t.Nullable(journalStudyEntrySelectSchema),
+					}),
+				),
+			),
+		}),
 	}),
 	recapResponse: t.Object({
 		success: t.Literal(true),

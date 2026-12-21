@@ -2,10 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import {
 	computeDuesXp,
 	escapeXml,
+	getDateForDayInIsoWeek,
+	getDueDeadlineDate,
 	getIsoWeek,
 	getIsoWeekEndDate,
+	getIsoWeekStartDate,
 	isDuesPaymentOnTime,
 	isValidIsoWeek,
+	listIsoWeeksInMonth,
 } from './treasury';
 
 describe('treasury helpers', () => {
@@ -34,6 +38,19 @@ describe('treasury helpers', () => {
 		expect(computeDuesXp(2025, 1, onTime)).toBe(15);
 		expect(isDuesPaymentOnTime(2025, 1, overdue)).toBe(false);
 		expect(computeDuesXp(2025, 1, overdue)).toBe(5);
+	});
+
+	test('kasDay helpers and override deadlines extending past Sunday', () => {
+		expect(getIsoWeekStartDate(2025, 1)).toBe('2024-12-30');
+		expect(getDateForDayInIsoWeek(2025, 1, 'friday')).toBe('2025-01-03');
+		expect(getDueDeadlineDate(2025, 1, '2025-01-04')).toBe('2025-01-05');
+		expect(getDueDeadlineDate(2025, 1, '2025-01-07')).toBe('2025-01-07');
+		expect(isDuesPaymentOnTime(2025, 1, '2025-01-07', '2025-01-07')).toBe(true);
+		expect(isDuesPaymentOnTime(2025, 1, '2025-01-08', '2025-01-07')).toBe(
+			false,
+		);
+		expect(computeDuesXp(2025, 1, '2025-01-07', '2025-01-07')).toBe(15);
+		expect(listIsoWeeksInMonth('2025-01').length).toBeGreaterThanOrEqual(4);
 	});
 
 	test('escapeXml escapes all five XML special characters', () => {

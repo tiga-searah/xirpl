@@ -91,7 +91,7 @@ export const albums = new Elysia({ prefix: '/albums', tags: ['Albums'] })
 	.patch(
 		'/:id',
 		{
-			permission: 'albums.edit',
+			permission: 'albums.update',
 			params: AlbumsModel.idParam,
 			body: AlbumsModel.updateBody,
 			response: {

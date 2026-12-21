@@ -5,15 +5,33 @@ import {
 } from '../../lib/db/types';
 import { GamificationModel } from '../gamification/model';
 
+const enums = {
+	role: t.Union([
+		t.Literal('student'),
+		t.Literal('teacher'),
+		t.Literal('admin'),
+	]),
+	sortBy: t.Union([
+		t.Literal('displayName'),
+		t.Literal('username'),
+		t.Literal('nis'),
+		t.Literal('createdAt'),
+	]),
+	sortDir: t.Union([t.Literal('asc'), t.Literal('desc')]),
+};
+
 export const UsersModel = {
+	enums,
 	listQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
 		search: t.Optional(t.String()),
-		role: t.Optional(
-			t.Union([t.Literal('student'), t.Literal('teacher'), t.Literal('admin')]),
-		),
-		includeDeleted: t.Optional(t.Boolean()),
+		role: t.Optional(enums.role),
+		position: t.Optional(t.String({ maxLength: 100 })),
+		hasPosition: t.Optional(t.BooleanString()),
+		sortBy: t.Optional(enums.sortBy),
+		sortDir: t.Optional(enums.sortDir),
+		includeDeleted: t.Optional(t.BooleanString()),
 	}),
 	updateMeBody: t.Object({
 		username: t.Optional(
@@ -37,10 +55,9 @@ export const UsersModel = {
 		email: t.String({ format: 'email' }),
 		username: t.String({ pattern: '^[a-zA-Z0-9._-]{3,32}$' }),
 		displayName: t.String({ minLength: 1, maxLength: 120 }),
+		nis: t.Optional(t.Nullable(t.String({ minLength: 1, maxLength: 32 }))),
 		password: t.Optional(t.String({ minLength: 8 })),
-		role: t.Optional(
-			t.Union([t.Literal('student'), t.Literal('teacher'), t.Literal('admin')]),
-		),
+		role: t.Optional(enums.role),
 		avatarUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		bio: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		profileColor: t.Optional(
@@ -52,10 +69,9 @@ export const UsersModel = {
 		email: t.Optional(t.String({ format: 'email' })),
 		username: t.Optional(t.String({ pattern: '^[a-zA-Z0-9._-]{3,32}$' })),
 		displayName: t.Optional(t.String({ minLength: 1, maxLength: 120 })),
+		nis: t.Optional(t.Nullable(t.String({ minLength: 1, maxLength: 32 }))),
 		password: t.Optional(t.String({ minLength: 8 })),
-		role: t.Optional(
-			t.Union([t.Literal('student'), t.Literal('teacher'), t.Literal('admin')]),
-		),
+		role: t.Optional(enums.role),
 		avatarUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		bio: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		profileColor: t.Optional(
@@ -70,6 +86,18 @@ export const UsersModel = {
 				}),
 			),
 		),
+	}),
+	createPositionBody: t.Object({
+		title: t.String({ minLength: 1, maxLength: 120 }),
+		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
+		parentId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
+		order: t.Optional(t.Integer({ minimum: 0, maximum: 1000 })),
+	}),
+	updatePositionBody: t.Object({
+		title: t.Optional(t.String({ minLength: 1, maxLength: 120 })),
+		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
+		parentId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
+		order: t.Optional(t.Integer({ minimum: 0, maximum: 1000 })),
 	}),
 	usernameParams: t.Object({
 		username: t.String({ minLength: 1 }),
@@ -88,7 +116,7 @@ export const UsersModel = {
 		id: t.String({ format: 'uuid' }),
 		scope: t.String({
 			minLength: 1,
-			description: 'Permission scope or <resource>.* wildcard.',
+			description: 'Permission scope or <prefix>.* wildcard.',
 		}),
 	}),
 	setPermissionBody: t.Object({
@@ -102,6 +130,7 @@ export const UsersModel = {
 				'email',
 				'username',
 				'displayName',
+				'nis',
 				'role',
 				'avatarUrl',
 				'bio',
@@ -136,6 +165,7 @@ export const UsersModel = {
 				'email',
 				'username',
 				'displayName',
+				'nis',
 				'role',
 				'avatarUrl',
 				'bio',
@@ -170,6 +200,7 @@ export const UsersModel = {
 				'id',
 				'username',
 				'displayName',
+				'nis',
 				'role',
 				'avatarUrl',
 				'bio',
@@ -190,7 +221,36 @@ export const UsersModel = {
 	}),
 	listResponse: t.Object({
 		success: t.Literal(true),
-		data: t.Array(t.Omit(userSelectSchema, ['passwordHash'])),
+		data: t.Array(
+			t.Object({
+				id: t.String({ format: 'uuid' }),
+				username: t.String(),
+				displayName: t.String(),
+				nis: t.Nullable(t.String()),
+				role: enums.role,
+				avatarUrl: t.Nullable(t.String()),
+				profileColor: t.Nullable(t.String()),
+				positions: t.Array(
+					t.Object({
+						id: t.String({ format: 'uuid' }),
+						title: t.String(),
+					}),
+				),
+				email: t.Optional(t.String()),
+				bio: t.Optional(t.Nullable(t.String())),
+				xp: t.Optional(t.Integer()),
+				streakCount: t.Optional(t.Integer()),
+				streakUpdatedAt: t.Optional(t.Nullable(t.Date())),
+				streakFreezes: t.Optional(t.Integer()),
+				lastClassroomSyncAt: t.Optional(t.Nullable(t.Date())),
+				lastSeenAt: t.Optional(t.Nullable(t.Date())),
+				lastSignedInAt: t.Optional(t.Nullable(t.Date())),
+				rfidUid: t.Optional(t.Nullable(t.String())),
+				deletedAt: t.Optional(t.Nullable(t.Date())),
+				createdAt: t.Optional(t.Date()),
+				updatedAt: t.Optional(t.Date()),
+			}),
+		),
 		meta: t.Object({
 			page: t.Number(),
 			limit: t.Number(),
@@ -209,15 +269,34 @@ export const UsersModel = {
 			hard: t.Boolean(),
 		}),
 	}),
+	structureResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Array(t.Any()),
+	}),
+	positionResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			id: t.String({ format: 'uuid' }),
+			title: t.String(),
+			userId: t.Nullable(t.String({ format: 'uuid' })),
+			parentId: t.Nullable(t.String({ format: 'uuid' })),
+			order: t.Integer(),
+			createdAt: t.Date(),
+			updatedAt: t.Date(),
+		}),
+	}),
+	deletePositionResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			id: t.String({ format: 'uuid' }),
+			deleted: t.Literal(true),
+		}),
+	}),
 	permissionsResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
 			userId: t.String({ format: 'uuid' }),
-			role: t.Union([
-				t.Literal('student'),
-				t.Literal('teacher'),
-				t.Literal('admin'),
-			]),
+			role: enums.role,
 			isAdmin: t.Boolean(),
 			overrides: t.Array(
 				t.Object({
@@ -264,3 +343,9 @@ export type ListUsersQuery = UnwrapSchema<typeof UsersModel.listQuery>;
 export type UpdateMeInput = UnwrapSchema<typeof UsersModel.updateMeBody>;
 export type CreateUserInput = UnwrapSchema<typeof UsersModel.createUserBody>;
 export type UpdateUserInput = UnwrapSchema<typeof UsersModel.updateUserBody>;
+export type CreatePositionInput = UnwrapSchema<
+	typeof UsersModel.createPositionBody
+>;
+export type UpdatePositionInput = UnwrapSchema<
+	typeof UsersModel.updatePositionBody
+>;

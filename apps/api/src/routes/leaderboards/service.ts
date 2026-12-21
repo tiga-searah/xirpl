@@ -50,6 +50,7 @@ export const Leaderboards = {
 					columns: {
 						username: true,
 						displayName: true,
+						nis: true,
 						avatarUrl: true,
 					},
 				},
@@ -73,6 +74,7 @@ export const Leaderboards = {
 				userId: row.userId,
 				username: row.user?.username ?? 'unknown',
 				displayName: row.user?.displayName ?? 'Unknown User',
+				nis: row.user?.nis ?? null,
 				avatarUrl: row.user?.avatarUrl ?? null,
 				score: row.score,
 				tieBreakerTs: row.tieBreakerTs,

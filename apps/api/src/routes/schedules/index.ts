@@ -34,7 +34,7 @@ export const schedules = new Elysia({
 	.put(
 		'/slots',
 		{
-			permission: 'schedules.lessons.edit',
+			permission: 'schedules.lessons.update',
 			body: SchedulesModel.replaceSlotsBody,
 			response: {
 				200: SchedulesModel.slotsResponse,
@@ -71,17 +71,21 @@ export const schedules = new Elysia({
 					'Publicly returns lesson mappings joined with matching `schedule_slots` and resolved `startTime`/`endTime` bounds.',
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Schedules.listLessons(context.query),
-		}),
+		async (context) => {
+			const result = await Schedules.listLessonsWithMeta(context.query);
+			return {
+				success: true as const,
+				data: result.items,
+				meta: result.meta,
+			};
+		},
 	)
 
 	// PUT /api/schedules/lessons - Replace weekly or single-day lesson mappings
 	.put(
 		'/lessons',
 		{
-			permission: 'schedules.lessons.edit',
+			permission: 'schedules.lessons.update',
 			body: SchedulesModel.replaceLessonsBody,
 			response: {
 				200: SchedulesModel.lessonsResponse,
@@ -128,7 +132,7 @@ export const schedules = new Elysia({
 	.put(
 		'/duty',
 		{
-			permission: 'schedules.duty.edit',
+			permission: 'schedules.duty.update',
 			body: SchedulesModel.replaceDutyBody,
 			response: {
 				200: SchedulesModel.dutyResponse,

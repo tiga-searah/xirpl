@@ -1,4 +1,5 @@
 import {
+	type AnyPgColumn,
 	boolean,
 	index,
 	integer,
@@ -15,6 +16,7 @@ export const users = pg.table('users', {
 	email: text().unique().notNull(),
 	username: text().unique().notNull(),
 	displayName: text().notNull(),
+	nis: text().unique(),
 	passwordHash: text(),
 	role: userRoleEnum().default('student').notNull(),
 	avatarUrl: text(),
@@ -81,4 +83,20 @@ export const sessions = pg.table(
 		createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 	},
 	(table) => [index('sessions_user_id_idx').on(table.userId)],
+);
+
+export const classPositions = pg.table(
+	'class_positions',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		title: text().notNull(),
+		userId: uuid().references(() => users.id, { onDelete: 'set null' }),
+		parentId: uuid().references((): AnyPgColumn => classPositions.id, {
+			onDelete: 'set null',
+		}),
+		order: integer().default(0).notNull(),
+		createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [index('class_positions_parent_id_idx').on(table.parentId)],
 );

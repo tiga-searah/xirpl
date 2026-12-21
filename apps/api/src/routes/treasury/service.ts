@@ -1,12 +1,28 @@
-import { and, count, eq, gte, isNull, lte, type SQL, sql } from 'drizzle-orm';
-import { TREASURY_DEFAULT_WEEKLY_FEE } from '../../lib/constants';
+import {
+	and,
+	asc,
+	count,
+	eq,
+	gte,
+	inArray,
+	isNull,
+	lte,
+	type SQL,
+	sql,
+} from 'drizzle-orm';
+import {
+	TREASURY_DEFAULT_KAS_DAY,
+	TREASURY_DEFAULT_WEEKLY_FEE,
+} from '../../lib/constants';
 import { db } from '../../lib/db';
 import { users } from '../../lib/db/schema/auth';
 import { xpLogs } from '../../lib/db/schema/gamification';
 import {
+	treasuryDueAllocations,
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
+	treasuryWeekOverrides,
 } from '../../lib/db/schema/treasury';
 import {
 	adjustUserStats,
@@ -15,11 +31,16 @@ import {
 import { AppError } from '../../lib/utils/errors';
 import { isValidDateString, toWibDateString } from '../../lib/utils/time';
 import {
+	compareIsoWeek,
 	computeDuesXp,
+	getDateForDayInIsoWeek,
+	getDueDeadlineDate,
 	getIsoWeek,
-	getIsoWeekEndDate,
+	getIsoWeekStartDate,
 	isDuesPaymentOnTime,
 	isValidIsoWeek,
+	listIsoWeeksInMonth,
+	listIsoWeeksInRange,
 } from '../../lib/utils/treasury';
 import type {
 	CreateTransactionInput,
@@ -27,628 +48,1487 @@ import type {
 	ListDuesQuery,
 	ListTransactionsQuery,
 	SummaryQuery,
+	UpdateSettingsInput,
 	UpdateTransactionInput,
+	UpsertWeekOverrideInput,
 } from './model';
 import { buildTreasuryWorkbook } from './xlsx/treasury-recap';
 
+const DUES_CATEGORY = 'Kas Mingguan';
+
 export const Treasury = {
 	/**
-	 * Reads the singleton treasury settings row without mutating the database.
+	 * Fetches or lazily initializes the singleton `treasury_settings` row.
+	 * @param tx Optional Drizzle transaction or root `db`.
 	 */
-	async getSettings() {
-		const [row] = await db
+	async getOrInitSettings(
+		tx: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db,
+	) {
+		const [existing] = await tx
 			.select()
 			.from(treasurySettings)
 			.where(eq(treasurySettings.id, 1))
 			.limit(1);
+		if (existing) {
+			return existing;
+		}
 
-		return (
-			row ?? {
+		const [created] = await tx
+			.insert(treasurySettings)
+			.values({
 				id: 1,
 				weeklyFee: TREASURY_DEFAULT_WEEKLY_FEE,
-				updatedBy: null,
-				updatedAt: null,
-			}
+				startDate: toWibDateString(),
+				kasDay: TREASURY_DEFAULT_KAS_DAY,
+			})
+			.onConflictDoNothing()
+			.returning();
+
+		if (created) {
+			return created;
+		}
+
+		const [refetched] = await tx
+			.select()
+			.from(treasurySettings)
+			.where(eq(treasurySettings.id, 1))
+			.limit(1);
+		if (!refetched) {
+			throw new AppError(
+				'INTERNAL_SERVER_ERROR',
+				'Failed to initialize treasury settings.',
+			);
+		}
+		return refetched;
+	},
+
+	/**
+	 * Checks whether a transaction qualifies as a student weekly dues payment.
+	 * @param type Transaction type.
+	 * @param category Transaction category string.
+	 * @param userId Optional linked student UUID.
+	 */
+	isDuesTransaction(
+		type: 'income' | 'expense',
+		category: string,
+		userId: string | null | undefined,
+	) {
+		return (
+			type === 'income' &&
+			category.trim().toLowerCase() === DUES_CATEGORY.toLowerCase() &&
+			Boolean(userId)
 		);
 	},
 
 	/**
-	 * Updates the singleton weekly dues fee (`treasury_settings.id = 1`).
-	 * @param actorId Authenticated manager UUID.
-	 * @param weeklyFee Non-negative weekly fee amount in IDR.
+	 * Ensures weekly due rows exist for a student from `max(settings.startDate, user.createdAt)`
+	 * through `throughDate`, then deterministically allocates all `Kas Mingguan` income
+	 * transactions FIFO across chronological dues, syncing statuses, `paidAt`, and delta XP.
+	 * @param tx Active Drizzle transaction.
+	 * @param userId Target student UUID.
+	 * @param throughDate Upper bound WIB date (`YYYY-MM-DD`) to materialize dues through.
 	 */
-	async updateSettings(actorId: string, weeklyFee: number) {
-		const now = new Date();
-		const [saved] = await db
-			.insert(treasurySettings)
-			.values({
-				id: 1,
-				weeklyFee,
-				updatedBy: actorId,
-				updatedAt: now,
-			})
-			.onConflictDoUpdate({
-				target: treasurySettings.id,
-				set: {
-					weeklyFee,
-					updatedBy: actorId,
-					updatedAt: now,
-				},
-			})
-			.returning();
+	async recomputeStudentDues(
+		tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+		userId: string,
+		throughDate = toWibDateString(),
+	) {
+		const [settings, [student], overrides] = await Promise.all([
+			this.getOrInitSettings(tx),
+			tx
+				.select({ id: users.id, createdAt: users.createdAt })
+				.from(users)
+				.where(eq(users.id, userId))
+				.limit(1),
+			tx.select().from(treasuryWeekOverrides),
+		]);
 
-		if (!saved) {
-			throw new AppError(
-				'INTERNAL_SERVER_ERROR',
-				'Failed to save treasury settings.',
+		if (!student) {
+			throw new AppError('NOT_FOUND', 'Student not found.');
+		}
+
+		const joinedDate = toWibDateString(student.createdAt);
+		const startDate =
+			settings.startDate > joinedDate ? settings.startDate : joinedDate;
+		const requiredWeeks = listIsoWeeksInRange(startDate, throughDate);
+
+		if (requiredWeeks.length > 0) {
+			await tx
+				.insert(treasuryDues)
+				.values(
+					requiredWeeks.map((item) => ({
+						userId,
+						periodYear: item.year,
+						periodWeek: item.week,
+						amountDue: settings.weeklyFee,
+						amountPaid: 0,
+						status: 'unpaid' as const,
+						paidAt: null,
+						xpEarned: 0,
+					})),
+				)
+				.onConflictDoNothing({
+					target: [
+						treasuryDues.userId,
+						treasuryDues.periodYear,
+						treasuryDues.periodWeek,
+					],
+				});
+		}
+
+		const [allDues, duesTxs] = await Promise.all([
+			tx.select().from(treasuryDues).where(eq(treasuryDues.userId, userId)),
+			tx
+				.select()
+				.from(treasuryTransactions)
+				.where(
+					and(
+						eq(treasuryTransactions.userId, userId),
+						eq(treasuryTransactions.type, 'income'),
+						sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+					),
+				)
+				.orderBy(
+					asc(treasuryTransactions.transactionDate),
+					asc(treasuryTransactions.createdAt),
+				),
+		]);
+
+		const sortedDues = [...allDues].sort((a, b) =>
+			compareIsoWeek(
+				{ year: a.periodYear, week: a.periodWeek },
+				{ year: b.periodYear, week: b.periodWeek },
+			),
+		);
+		const overrideByKey = new Map(
+			overrides.map((o) => [`${o.periodYear}-W${o.periodWeek}`, o.kasDate]),
+		);
+
+		const dueIds = sortedDues.map((d) => d.id);
+		if (dueIds.length > 0) {
+			await tx
+				.delete(treasuryDueAllocations)
+				.where(inArray(treasuryDueAllocations.dueId, dueIds));
+		}
+
+		const remainingDueById = new Map(
+			sortedDues.map((d) => [d.id, d.amountDue]),
+		);
+		const paidByDueId = new Map<string, number>();
+		const coveringTxByDueId = new Map<
+			string,
+			{ transactionDate: string; createdAt: Date }
+		>();
+		const allocationValues: Array<{
+			transactionId: string;
+			dueId: string;
+			amount: number;
+		}> = [];
+
+		let creditBalance = 0;
+		let dueIndex = 0;
+
+		for (const payment of duesTxs) {
+			let remainingPayment = payment.amount;
+			while (remainingPayment > 0 && dueIndex < sortedDues.length) {
+				const target = sortedDues[dueIndex];
+				if (!target) break;
+				const needed = remainingDueById.get(target.id) ?? 0;
+				if (needed <= 0) {
+					dueIndex += 1;
+					continue;
+				}
+				const applied = Math.min(remainingPayment, needed);
+				allocationValues.push({
+					transactionId: payment.id,
+					dueId: target.id,
+					amount: applied,
+				});
+				remainingPayment -= applied;
+				remainingDueById.set(target.id, needed - applied);
+				paidByDueId.set(target.id, (paidByDueId.get(target.id) ?? 0) + applied);
+				if (needed - applied === 0) {
+					coveringTxByDueId.set(target.id, {
+						transactionDate: payment.transactionDate,
+						createdAt: payment.createdAt,
+					});
+					dueIndex += 1;
+				}
+			}
+			creditBalance += remainingPayment;
+		}
+
+		if (allocationValues.length > 0) {
+			await tx.insert(treasuryDueAllocations).values(allocationValues);
+		}
+
+		let totalXpDelta = 0;
+		let newlyPaidCount = 0;
+		let newlyOnTimeCount = 0;
+		let paidDelta = 0;
+		let onTimeDelta = 0;
+
+		for (const due of sortedDues) {
+			const newAmountPaid = paidByDueId.get(due.id) ?? 0;
+			const newStatus =
+				newAmountPaid >= due.amountDue
+					? ('paid' as const)
+					: newAmountPaid > 0
+						? ('partial' as const)
+						: ('unpaid' as const);
+			const coveringTx = coveringTxByDueId.get(due.id);
+			const overrideKasDate =
+				overrideByKey.get(`${due.periodYear}-W${due.periodWeek}`) ?? null;
+			const newPaidAt =
+				newStatus === 'paid'
+					? new Date(
+							`${coveringTx?.transactionDate ?? throughDate}T12:00:00.000+07:00`,
+						)
+					: null;
+			const newXp =
+				newStatus === 'paid' && coveringTx
+					? computeDuesXp(
+							due.periodYear,
+							due.periodWeek,
+							coveringTx.transactionDate,
+							overrideKasDate,
+						)
+					: 0;
+			const wasOnTime = due.status === 'paid' && due.xpEarned > 5;
+			const isNowOnTime =
+				newStatus === 'paid' &&
+				Boolean(
+					coveringTx &&
+						isDuesPaymentOnTime(
+							due.periodYear,
+							due.periodWeek,
+							coveringTx.transactionDate,
+							overrideKasDate,
+						),
+				);
+
+			if (due.status !== 'paid' && newStatus === 'paid') {
+				newlyPaidCount += 1;
+				paidDelta += 1;
+				if (isNowOnTime) {
+					newlyOnTimeCount += 1;
+					onTimeDelta += 1;
+				}
+			} else if (due.status === 'paid' && newStatus !== 'paid') {
+				paidDelta -= 1;
+				if (wasOnTime) onTimeDelta -= 1;
+			} else if (due.status === 'paid' && newStatus === 'paid') {
+				if (!wasOnTime && isNowOnTime) onTimeDelta += 1;
+				if (wasOnTime && !isNowOnTime) onTimeDelta -= 1;
+			}
+
+			const xpDelta = newXp - due.xpEarned;
+			if (
+				due.amountPaid !== newAmountPaid ||
+				due.status !== newStatus ||
+				due.xpEarned !== newXp ||
+				(due.paidAt?.getTime() ?? null) !== (newPaidAt?.getTime() ?? null)
+			) {
+				await tx
+					.update(treasuryDues)
+					.set({
+						amountPaid: newAmountPaid,
+						status: newStatus,
+						paidAt: newPaidAt,
+						xpEarned: newXp,
+					})
+					.where(eq(treasuryDues.id, due.id));
+			}
+
+			if (xpDelta !== 0) {
+				totalXpDelta += xpDelta;
+				await tx.insert(xpLogs).values({
+					userId,
+					sourceType: 'treasury_due',
+					sourceId: due.id,
+					amount: xpDelta,
+					description:
+						xpDelta > 0
+							? `Paid kas ${due.periodYear}-W${String(due.periodWeek).padStart(2, '0')} (${isNowOnTime ? 'on time' : 'late'})`
+							: `Adjusted kas XP for ${due.periodYear}-W${String(due.periodWeek).padStart(2, '0')}`,
+				});
+			}
+		}
+
+		if (totalXpDelta !== 0) {
+			await tx
+				.update(users)
+				.set({ xp: sql`greatest(0, ${users.xp} + ${totalXpDelta})` })
+				.where(eq(users.id, userId));
+		}
+
+		if (paidDelta !== 0 || onTimeDelta !== 0) {
+			await adjustUserStats(
+				userId,
+				{
+					paidDuesCount: paidDelta,
+					onTimeDuesCount: onTimeDelta,
+				},
+				tx,
 			);
 		}
 
-		return saved;
-	},
-
-	/**
-	 * Computes total income, expenses, and net balance for an optional date range.
-	 * @param query Optional `from` and `to` calendar dates (`YYYY-MM-DD`).
-	 */
-	async getSummary(query: SummaryQuery) {
-		this.validateDateRange(query.from, query.to);
-		const conditions = this.buildDateConditions(query.from, query.to);
-
-		const [totals] = await db
-			.select({
-				totalIncome: sql<number>`COALESCE(SUM(CASE WHEN ${treasuryTransactions.type} = 'income' THEN ${treasuryTransactions.amount} ELSE 0 END), 0)::int`,
-				totalExpenses: sql<number>`COALESCE(SUM(CASE WHEN ${treasuryTransactions.type} = 'expense' THEN ${treasuryTransactions.amount} ELSE 0 END), 0)::int`,
-			})
-			.from(treasuryTransactions)
-			.where(conditions.length > 0 ? and(...conditions) : undefined);
-
-		const settings = await this.getSettings();
-		const totalIncome = Number(totals?.totalIncome ?? 0);
-		const totalExpenses = Number(totals?.totalExpenses ?? 0);
-
 		return {
-			balance: totalIncome - totalExpenses,
-			totalIncome,
-			totalExpenses,
-			weeklyFee: settings.weeklyFee,
-			period: {
-				from: query.from ?? null,
-				to: query.to ?? null,
-			},
+			creditBalance,
+			newlyPaidCount,
+			newlyOnTimeCount,
+			newlyPaidWeeks: sortedDues
+				.filter((d) => {
+					const paid = paidByDueId.get(d.id) ?? 0;
+					return d.status !== 'paid' && paid >= d.amountDue;
+				})
+				.map((d) => ({
+					periodYear: d.periodYear,
+					periodWeek: d.periodWeek,
+					isOnTime: Boolean(
+						coveringTxByDueId.get(d.id) &&
+							isDuesPaymentOnTime(
+								d.periodYear,
+								d.periodWeek,
+								coveringTxByDueId.get(d.id)?.transactionDate ?? throughDate,
+								overrideByKey.get(`${d.periodYear}-W${d.periodWeek}`) ?? null,
+							),
+					),
+				})),
+			allocations: allocationValues.map((alloc) => {
+				const due = sortedDues.find((d) => d.id === alloc.dueId);
+				const paid = due ? (paidByDueId.get(due.id) ?? 0) : 0;
+				const status =
+					due && paid >= due.amountDue
+						? ('paid' as const)
+						: paid > 0
+							? ('partial' as const)
+							: ('unpaid' as const);
+				return {
+					transactionId: alloc.transactionId,
+					dueId: alloc.dueId,
+					periodYear: due?.periodYear ?? 0,
+					periodWeek: due?.periodWeek ?? 0,
+					amount: alloc.amount,
+					status,
+				};
+			}),
 		};
 	},
 
 	/**
-	 * Lists paginated treasury transactions with optional filters and linked users.
-	 * @param query Pagination, type, category, userId, and date-range filters.
+	 * Computes treasury summary totals, dues vs other income, and current-week payment counts.
+	 * @param query Optional inclusive `from` and `to` date bounds.
+	 */
+	async getSummary(query: SummaryQuery) {
+		this.validateDateRange(query.from, query.to);
+
+		const conditions: SQL[] = [];
+		if (query.from) {
+			conditions.push(gte(treasuryTransactions.transactionDate, query.from));
+		}
+		if (query.to) {
+			conditions.push(lte(treasuryTransactions.transactionDate, query.to));
+		}
+		const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+		const today = toWibDateString();
+		const currentWeek = getIsoWeek(today);
+
+		const [rows, settings, [override], [studentCountRow], currentDues] =
+			await Promise.all([
+				db
+					.select({
+						type: treasuryTransactions.type,
+						category: treasuryTransactions.category,
+						userId: treasuryTransactions.userId,
+						amount: treasuryTransactions.amount,
+					})
+					.from(treasuryTransactions)
+					.where(whereClause),
+				this.getOrInitSettings(),
+				db
+					.select()
+					.from(treasuryWeekOverrides)
+					.where(
+						and(
+							eq(treasuryWeekOverrides.periodYear, currentWeek.year),
+							eq(treasuryWeekOverrides.periodWeek, currentWeek.week),
+						),
+					)
+					.limit(1),
+				db
+					.select({ total: count() })
+					.from(users)
+					.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
+				db
+					.select({ status: treasuryDues.status })
+					.from(treasuryDues)
+					.where(
+						and(
+							eq(treasuryDues.periodYear, currentWeek.year),
+							eq(treasuryDues.periodWeek, currentWeek.week),
+						),
+					),
+			]);
+
+		let duesIncome = 0;
+		let otherIncome = 0;
+		let totalExpense = 0;
+		for (const row of rows) {
+			if (row.type === 'expense') {
+				totalExpense += row.amount;
+			} else if (this.isDuesTransaction(row.type, row.category, row.userId)) {
+				duesIncome += row.amount;
+			} else {
+				otherIncome += row.amount;
+			}
+		}
+
+		const totalIncome = duesIncome + otherIncome;
+		const activeStudents = Number(studentCountRow?.total ?? 0);
+		const paidCount = currentDues.filter((d) => d.status === 'paid').length;
+		const partialCount = currentDues.filter(
+			(d) => d.status === 'partial',
+		).length;
+		const kasDate =
+			override?.kasDate ??
+			getDateForDayInIsoWeek(
+				currentWeek.year,
+				currentWeek.week,
+				settings.kasDay,
+			);
+		const deadlineDate = getDueDeadlineDate(
+			currentWeek.year,
+			currentWeek.week,
+			kasDate,
+		);
+
+		return {
+			totalIncome,
+			duesIncome,
+			otherIncome,
+			totalExpense,
+			balance: totalIncome - totalExpense,
+			weeklyFee: settings.weeklyFee,
+			startDate: settings.startDate,
+			kasDay: settings.kasDay,
+			currentWeek: {
+				year: currentWeek.year,
+				week: currentWeek.week,
+				kasDate,
+				deadlineDate,
+				paidCount,
+				partialCount,
+				unpaidCount: Math.max(0, activeStudents - paidCount - partialCount),
+			},
+			from: query.from ?? null,
+			to: query.to ?? null,
+		};
+	},
+
+	/**
+	 * Lists paginated treasury ledger entries with optional filters and user summaries.
+	 * @param query Pagination and filter parameters.
 	 */
 	async listTransactions(query: ListTransactionsQuery) {
 		this.validateDateRange(query.from, query.to);
+
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
 		const offset = (page - 1) * limit;
 
-		const conditions = this.buildDateConditions(query.from, query.to);
-		if (query.type) {
-			conditions.push(eq(treasuryTransactions.type, query.type));
-		}
-		if (query.category?.trim()) {
+		const conditions: SQL[] = [];
+		if (query.type) conditions.push(eq(treasuryTransactions.type, query.type));
+		if (query.category) {
 			conditions.push(eq(treasuryTransactions.category, query.category.trim()));
 		}
 		if (query.userId) {
 			conditions.push(eq(treasuryTransactions.userId, query.userId));
 		}
+		if (query.from) {
+			conditions.push(gte(treasuryTransactions.transactionDate, query.from));
+		}
+		if (query.to) {
+			conditions.push(lte(treasuryTransactions.transactionDate, query.to));
+		}
+		const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-		const whereSql = conditions.length > 0 ? and(...conditions) : undefined;
-		const [totalRow] = await db
-			.select({ total: count() })
-			.from(treasuryTransactions)
-			.where(whereSql);
-		const total = totalRow?.total ?? 0;
-
-		const queryWhere = {
-			...(query.type ? { type: query.type } : {}),
-			...(query.category?.trim() ? { category: query.category.trim() } : {}),
-			...(query.userId ? { userId: query.userId } : {}),
-			...(query.from || query.to
-				? {
-						transactionDate: {
-							...(query.from ? { gte: query.from } : {}),
-							...(query.to ? { lte: query.to } : {}),
-						},
-					}
-				: {}),
-		};
-
-		const rows = await db.query.treasuryTransactions.findMany({
-			...(Object.keys(queryWhere).length > 0 ? { where: queryWhere } : {}),
-			with: {
-				student: {
-					columns: {
-						id: true,
-						username: true,
-						displayName: true,
-						avatarUrl: true,
+		const [[countRow], rows] = await Promise.all([
+			db
+				.select({ total: count() })
+				.from(treasuryTransactions)
+				.where(whereClause),
+			db.query.treasuryTransactions.findMany({
+				...(query.type ||
+				query.category ||
+				query.userId ||
+				query.from ||
+				query.to
+					? {
+							where: {
+								...(query.type ? { type: query.type } : {}),
+								...(query.category ? { category: query.category.trim() } : {}),
+								...(query.userId ? { userId: query.userId } : {}),
+								...(query.from || query.to
+									? {
+											transactionDate: {
+												...(query.from ? { gte: query.from } : {}),
+												...(query.to ? { lte: query.to } : {}),
+											},
+										}
+									: {}),
+							},
+						}
+					: {}),
+				with: {
+					student: {
+						columns: { id: true, username: true, displayName: true },
+					},
+					recorder: {
+						columns: { id: true, username: true, displayName: true },
 					},
 				},
-				recorder: {
-					columns: {
-						id: true,
-						username: true,
-						displayName: true,
-						avatarUrl: true,
-					},
-				},
-			},
-			orderBy: {
-				transactionDate: 'desc',
-				createdAt: 'desc',
-			},
-			limit,
-			offset,
-		});
+				orderBy: { transactionDate: 'desc', createdAt: 'desc' },
+				limit,
+				offset,
+			}),
+		]);
 
-		const totalCount = Number(total);
+		const total = Number(countRow?.total ?? 0);
 		return {
-			data: rows,
+			data: rows.map((row) => ({
+				id: row.id,
+				type: row.type,
+				amount: row.amount,
+				category: row.category,
+				description: row.description,
+				userId: row.userId,
+				transactionDate: row.transactionDate,
+				recordedBy: row.recordedBy,
+				createdAt: row.createdAt,
+				student: row.student,
+				recorder: row.recorder,
+			})),
 			meta: {
 				page,
 				limit,
-				total: totalCount,
-				totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+				total,
+				totalPages: Math.max(1, Math.ceil(total / limit)),
 			},
 		};
 	},
 
 	/**
-	 * Records a new income or expense ledger entry.
-	 * @param actorId Authenticated recorder UUID.
+	 * Records a new income or expense entry. When `type = 'income'` and `category = 'Kas Mingguan'`,
+	 * requires `userId` and allocates the payment FIFO across the student's weekly dues.
+	 * @param recordedBy Authenticated user UUID recording the entry.
 	 * @param input Validated transaction payload.
 	 */
-	async createTransaction(actorId: string, input: CreateTransactionInput) {
-		if (!isValidDateString(input.transactionDate)) {
-			throw new AppError('BAD_REQUEST', 'Invalid transactionDate.');
-		}
-		if (input.userId) {
-			await this.assertUserExists(input.userId);
+	async createTransaction(recordedBy: string, input: CreateTransactionInput) {
+		const txDate = input.transactionDate ?? toWibDateString();
+		if (!isValidDateString(txDate)) {
+			throw new AppError('BAD_REQUEST', 'Invalid transaction date.');
 		}
 
-		const [created] = await db
-			.insert(treasuryTransactions)
-			.values({
-				type: input.type,
-				amount: input.amount,
-				category: input.category.trim(),
-				description: input.description?.trim() || null,
-				userId: input.userId ?? null,
-				transactionDate: input.transactionDate,
-				recordedBy: actorId,
-			})
-			.returning({ id: treasuryTransactions.id });
+		const normalizedCategory = input.category.trim();
+		const isDuesCategory =
+			input.type === 'income' &&
+			normalizedCategory.toLowerCase() === DUES_CATEGORY.toLowerCase();
 
-		if (!created) {
+		if (isDuesCategory && !input.userId) {
 			throw new AppError(
-				'INTERNAL_SERVER_ERROR',
-				'Failed to create transaction.',
+				'BAD_REQUEST',
+				'userId is required for Kas Mingguan income transactions.',
 			);
 		}
 
-		const txRow = await this.getTransactionById(created.id);
-		const gamification = await evaluateGamification({
-			type: 'treasury.transaction_recorded',
-			userId: actorId,
-			now: new Date(),
+		if (input.userId) {
+			const [student] = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(eq(users.id, input.userId), isNull(users.deletedAt)))
+				.limit(1);
+			if (!student) {
+				throw new AppError('NOT_FOUND', 'Referenced user not found.');
+			}
+		}
+
+		const result = await db.transaction(async (tx) => {
+			const [created] = await tx
+				.insert(treasuryTransactions)
+				.values({
+					type: input.type,
+					amount: input.amount,
+					category: isDuesCategory ? DUES_CATEGORY : normalizedCategory,
+					description: input.description?.trim() ?? null,
+					userId: input.userId ?? null,
+					transactionDate: txDate,
+					recordedBy,
+				})
+				.returning();
+
+			if (!created) {
+				throw new AppError(
+					'INTERNAL_SERVER_ERROR',
+					'Failed to create transaction.',
+				);
+			}
+
+			await adjustUserStats(recordedBy, { recordedTxCount: 1 }, tx);
+
+			if (isDuesCategory && input.userId) {
+				const recomputed = await this.recomputeStudentDues(
+					tx,
+					input.userId,
+					toWibDateString(),
+				);
+				return {
+					created,
+					recomputed,
+				};
+			}
+
+			return { created, recomputed: null };
 		});
-		return { data: txRow, gamification };
+
+		const now = new Date();
+		const recorderGamification = await evaluateGamification({
+			type: 'treasury.transaction_recorded',
+			userId: recordedBy,
+			now,
+		});
+
+		if (
+			result.recomputed &&
+			result.recomputed.newlyPaidWeeks.length > 0 &&
+			input.userId
+		) {
+			const latestPaidWeek = result.recomputed.newlyPaidWeeks.at(-1);
+			const studentGamification = latestPaidWeek
+				? await evaluateGamification({
+						type: 'treasury.due_paid',
+						userId: input.userId,
+						periodYear: latestPaidWeek.periodYear,
+						periodWeek: latestPaidWeek.periodWeek,
+						isOnTime: latestPaidWeek.isOnTime,
+						now,
+					})
+				: undefined;
+			const gamification =
+				input.userId === recordedBy
+					? (studentGamification ?? recorderGamification)
+					: recorderGamification;
+
+			return {
+				data: {
+					...result.created,
+					allocations: result.recomputed.allocations
+						.filter((a) => a.transactionId === result.created.id)
+						.map((a) => ({
+							dueId: a.dueId,
+							periodYear: a.periodYear,
+							periodWeek: a.periodWeek,
+							amount: a.amount,
+							status: a.status,
+						})),
+					creditBalance: result.recomputed.creditBalance,
+				},
+				gamification,
+			};
+		}
+
+		return {
+			data: {
+				...result.created,
+				...(result.recomputed
+					? {
+							allocations: result.recomputed.allocations
+								.filter((a) => a.transactionId === result.created.id)
+								.map((a) => ({
+									dueId: a.dueId,
+									periodYear: a.periodYear,
+									periodWeek: a.periodWeek,
+									amount: a.amount,
+									status: a.status,
+								})),
+							creditBalance: result.recomputed.creditBalance,
+						}
+					: {}),
+			},
+			gamification: recorderGamification,
+		};
 	},
 
 	/**
-	 * Updates an existing treasury ledger transaction.
-	 * @param id Transaction UUID.
-	 * @param input Partial validated transaction fields.
+	 * Updates an existing treasury transaction and recomputes FIFO allocations for affected students.
+	 * @param id Target transaction UUID.
+	 * @param input Partial update payload.
 	 */
 	async updateTransaction(id: string, input: UpdateTransactionInput) {
 		if (
 			input.transactionDate !== undefined &&
 			!isValidDateString(input.transactionDate)
 		) {
-			throw new AppError('BAD_REQUEST', 'Invalid transactionDate.');
+			throw new AppError('BAD_REQUEST', 'Invalid transaction date.');
 		}
+
 		if (input.userId) {
-			await this.assertUserExists(input.userId);
+			const [student] = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(eq(users.id, input.userId), isNull(users.deletedAt)))
+				.limit(1);
+			if (!student) {
+				throw new AppError('NOT_FOUND', 'Referenced user not found.');
+			}
 		}
 
-		const patch: Partial<typeof treasuryTransactions.$inferInsert> = {};
-		if (input.type !== undefined) patch.type = input.type;
-		if (input.amount !== undefined) patch.amount = input.amount;
-		if (input.category !== undefined) patch.category = input.category.trim();
-		if (input.description !== undefined) {
-			patch.description = input.description?.trim() || null;
-		}
-		if (input.userId !== undefined) patch.userId = input.userId;
-		if (input.transactionDate !== undefined) {
-			patch.transactionDate = input.transactionDate;
-		}
-
-		if (Object.keys(patch).length > 0) {
-			const [updated] = await db
-				.update(treasuryTransactions)
-				.set(patch)
+		return db.transaction(async (tx) => {
+			const [existing] = await tx
+				.select()
+				.from(treasuryTransactions)
 				.where(eq(treasuryTransactions.id, id))
-				.returning({ id: treasuryTransactions.id });
+				.limit(1);
+
+			if (!existing) {
+				throw new AppError('NOT_FOUND', 'Transaction not found.');
+			}
+
+			const nextType = input.type ?? existing.type;
+			const nextCategory =
+				input.category !== undefined
+					? input.category.trim()
+					: existing.category;
+			const nextUserId =
+				input.userId !== undefined ? input.userId : existing.userId;
+
+			const nextIsDues =
+				nextType === 'income' &&
+				nextCategory.toLowerCase() === DUES_CATEGORY.toLowerCase();
+			if (nextIsDues && !nextUserId) {
+				throw new AppError(
+					'BAD_REQUEST',
+					'userId is required for Kas Mingguan income transactions.',
+				);
+			}
+
+			const [updated] = await tx
+				.update(treasuryTransactions)
+				.set({
+					...(input.type !== undefined ? { type: input.type } : {}),
+					...(input.amount !== undefined ? { amount: input.amount } : {}),
+					...(input.category !== undefined
+						? { category: nextIsDues ? DUES_CATEGORY : nextCategory }
+						: {}),
+					...(input.description !== undefined
+						? { description: input.description?.trim() ?? null }
+						: {}),
+					...(input.userId !== undefined ? { userId: input.userId } : {}),
+					...(input.transactionDate !== undefined
+						? { transactionDate: input.transactionDate }
+						: {}),
+				})
+				.where(eq(treasuryTransactions.id, id))
+				.returning();
 
 			if (!updated) {
 				throw new AppError('NOT_FOUND', 'Transaction not found.');
 			}
-		}
 
-		return this.getTransactionById(id);
-	},
-
-	/**
-	 * Deletes a transaction and atomically reverts any linked paid weekly due and its XP.
-	 * @param id Transaction UUID.
-	 */
-	async deleteTransaction(id: string) {
-		return db.transaction(async (tx) => {
-			// Query linked due BEFORE deleting because FK is ON DELETE SET NULL.
-			const [linkedDue] = await tx
-				.select()
-				.from(treasuryDues)
-				.where(eq(treasuryDues.transactionId, id))
-				.limit(1);
-
-			const [deleted] = await tx
-				.delete(treasuryTransactions)
-				.where(eq(treasuryTransactions.id, id))
-				.returning({ id: treasuryTransactions.id });
-
-			if (!deleted) {
-				throw new AppError('NOT_FOUND', 'Transaction not found.');
+			const affectedUserIds = new Set<string>();
+			if (
+				this.isDuesTransaction(
+					existing.type,
+					existing.category,
+					existing.userId,
+				) &&
+				existing.userId
+			) {
+				affectedUserIds.add(existing.userId);
+			}
+			if (nextIsDues && nextUserId) {
+				affectedUserIds.add(nextUserId);
 			}
 
-			let revertedDueId: string | null = null;
-			let reversedXp = 0;
-
-			if (linkedDue) {
-				revertedDueId = linkedDue.id;
-				await tx
-					.update(treasuryDues)
-					.set({
-						status: 'unpaid',
-						paidAt: null,
-						transactionId: null,
-						xpEarned: 0,
-					})
-					.where(eq(treasuryDues.id, linkedDue.id));
-
-				await adjustUserStats(
-					linkedDue.userId,
-					{
-						paidDuesCount: -1,
-						...(linkedDue.xpEarned >= 15 ? { onTimeDuesCount: -1 } : {}),
-					},
-					tx,
-				);
-
-				if (linkedDue.xpEarned > 0) {
-					reversedXp = linkedDue.xpEarned;
-					await tx.insert(xpLogs).values({
-						userId: linkedDue.userId,
-						sourceType: 'treasury',
-						sourceId: linkedDue.id,
-						amount: -reversedXp,
-						description: `Reverted dues payment W${linkedDue.periodWeek}/${linkedDue.periodYear}`,
-					});
-					await tx
-						.update(users)
-						.set({
-							xp: sql`GREATEST(0, ${users.xp} - ${reversedXp})`,
-						})
-						.where(eq(users.id, linkedDue.userId));
+			const today = toWibDateString();
+			let latestRecompute: Awaited<
+				ReturnType<typeof this.recomputeStudentDues>
+			> | null = null;
+			for (const uid of affectedUserIds) {
+				const rec = await this.recomputeStudentDues(tx, uid, today);
+				if (uid === nextUserId) {
+					latestRecompute = rec;
 				}
 			}
 
 			return {
-				id: deleted.id,
-				revertedDueId,
-				reversedXp,
+				...updated,
+				...(latestRecompute
+					? {
+							allocations: latestRecompute.allocations
+								.filter((a) => a.transactionId === updated.id)
+								.map((a) => ({
+									dueId: a.dueId,
+									periodYear: a.periodYear,
+									periodWeek: a.periodWeek,
+									amount: a.amount,
+									status: a.status,
+								})),
+							creditBalance: latestRecompute.creditBalance,
+						}
+					: {}),
 			};
 		});
 	},
 
 	/**
-	 * Lists weekly dues for an ISO week, lazily provisioning missing rows for active students.
-	 * @param query Optional ISO `year`, `week`, `status`, and `userId` filters.
+	 * Deletes a transaction and recomputes FIFO allocations/XP if it was a student dues payment.
+	 * @param id Target transaction UUID.
 	 */
-	async listDues(query: ListDuesQuery) {
-		const currentWeek = getIsoWeek(toWibDateString());
-		const year = query.year ?? currentWeek.year;
-		const week = query.week ?? currentWeek.week;
+	async deleteTransaction(id: string) {
+		return db.transaction(async (tx) => {
+			const [existing] = await tx
+				.delete(treasuryTransactions)
+				.where(eq(treasuryTransactions.id, id))
+				.returning();
 
-		if (!isValidIsoWeek(year, week)) {
-			throw new AppError('BAD_REQUEST', 'Invalid ISO year/week pair.');
-		}
+			if (!existing) {
+				throw new AppError('NOT_FOUND', 'Transaction not found.');
+			}
 
-		const settings = await this.getSettings();
+			const recomputedUserIds: string[] = [];
+			if (
+				this.isDuesTransaction(
+					existing.type,
+					existing.category,
+					existing.userId,
+				) &&
+				existing.userId
+			) {
+				await this.recomputeStudentDues(tx, existing.userId, toWibDateString());
+				recomputedUserIds.push(existing.userId);
+			}
+
+			return { id: existing.id, recomputedUserIds };
+		});
+	},
+
+	/**
+	 * Returns the read-only monthly dues matrix across active students with effective `kasDate`,
+	 * allocation breakdown, and credit balance.
+	 * @param query Optional `month` (`YYYY-MM`), `search`, and `status` filters.
+	 */
+	async getDuesMatrix(query: ListDuesQuery) {
+		const today = toWibDateString();
+		const targetMonth = query.month ?? today.slice(0, 7);
+		const monthWeeks = listIsoWeeksInMonth(targetMonth);
+		const settings = await this.getOrInitSettings();
+		const startIsoWeek = getIsoWeek(settings.startDate);
+
 		const activeStudents = await db
-			.select({ id: users.id })
+			.select({
+				id: users.id,
+				username: users.username,
+				displayName: users.displayName,
+				nis: users.nis,
+				avatarUrl: users.avatarUrl,
+				createdAt: users.createdAt,
+			})
 			.from(users)
 			.where(and(eq(users.role, 'student'), isNull(users.deletedAt)));
 
-		if (activeStudents.length > 0) {
-			await db
-				.insert(treasuryDues)
-				.values(
-					activeStudents.map((student) => ({
-						userId: student.id,
-						periodYear: year,
-						periodWeek: week,
-						amountDue: settings.weeklyFee,
-					})),
+		const trimmedSearch = query.search?.trim().toLowerCase();
+		const filteredStudents = trimmedSearch
+			? activeStudents.filter(
+					(s) =>
+						s.displayName.toLowerCase().includes(trimmedSearch) ||
+						s.username.toLowerCase().includes(trimmedSearch) ||
+						(s.nis?.toLowerCase().includes(trimmedSearch) ?? false),
 				)
-				.onConflictDoNothing();
-		}
+			: activeStudents;
 
-		const rows = await db.query.treasuryDues.findMany({
-			where: {
-				periodYear: year,
-				periodWeek: week,
-				...(query.status ? { status: query.status } : {}),
-				...(query.userId ? { userId: query.userId } : {}),
-			},
-			with: {
-				user: {
-					columns: {
-						id: true,
-						username: true,
-						displayName: true,
-						avatarUrl: true,
+		const [overrides, allDuesRows, allKasTxs] = await Promise.all([
+			db.select().from(treasuryWeekOverrides),
+			db.query.treasuryDues.findMany({
+				with: {
+					allocations: {
+						with: {
+							transaction: {
+								columns: {
+									id: true,
+									transactionDate: true,
+								},
+							},
+						},
 					},
 				},
-			},
-		});
+			}),
+			db
+				.select({
+					userId: treasuryTransactions.userId,
+					amount: treasuryTransactions.amount,
+				})
+				.from(treasuryTransactions)
+				.where(
+					and(
+						eq(treasuryTransactions.type, 'income'),
+						sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+					),
+				),
+		]);
 
-		rows.sort((a, b) =>
-			(a.user?.displayName ?? '').localeCompare(b.user?.displayName ?? ''),
+		const overrideMap = new Map(
+			overrides.map((o) => [`${o.periodYear}-W${o.periodWeek}`, o]),
 		);
 
-		let paidCount = 0;
-		let unpaidCount = 0;
-		let totalCollected = 0;
-		let totalDue = 0;
-		for (const row of rows) {
-			totalDue += row.amountDue;
-			if (row.status === 'paid') {
-				paidCount += 1;
-				totalCollected += row.amountDue;
-			} else {
-				unpaidCount += 1;
+		const duesByUser = new Map<string, typeof allDuesRows>();
+		for (const row of allDuesRows) {
+			const list = duesByUser.get(row.userId) ?? [];
+			list.push(row);
+			duesByUser.set(row.userId, list);
+		}
+
+		const totalPaidTxByUser = new Map<string, number>();
+		for (const tx of allKasTxs) {
+			if (!tx.userId) continue;
+			totalPaidTxByUser.set(
+				tx.userId,
+				(totalPaidTxByUser.get(tx.userId) ?? 0) + tx.amount,
+			);
+		}
+
+		// Lazily ensure rows for requested weeks exist (when week >= startDate and <= today)
+		const missingRows: Array<{
+			userId: string;
+			periodYear: number;
+			periodWeek: number;
+			amountDue: number;
+		}> = [];
+		const currentWeek = getIsoWeek(today);
+		for (const student of filteredStudents) {
+			const joinedWeek = getIsoWeek(toWibDateString(student.createdAt));
+			const minWeek =
+				compareIsoWeek(startIsoWeek, joinedWeek) >= 0
+					? startIsoWeek
+					: joinedWeek;
+			const userDues = duesByUser.get(student.id) ?? [];
+			const existingKeys = new Set(
+				userDues.map((d) => `${d.periodYear}-W${d.periodWeek}`),
+			);
+			for (const w of monthWeeks) {
+				if (
+					compareIsoWeek(w, minWeek) < 0 ||
+					compareIsoWeek(w, currentWeek) > 0
+				) {
+					continue;
+				}
+				const key = `${w.year}-W${w.week}`;
+				if (!existingKeys.has(key)) {
+					missingRows.push({
+						userId: student.id,
+						periodYear: w.year,
+						periodWeek: w.week,
+						amountDue: settings.weeklyFee,
+					});
+				}
 			}
 		}
 
+		if (missingRows.length > 0) {
+			await db
+				.insert(treasuryDues)
+				.values(
+					missingRows.map((m) => ({
+						userId: m.userId,
+						periodYear: m.periodYear,
+						periodWeek: m.periodWeek,
+						amountDue: m.amountDue,
+						amountPaid: 0,
+						status: 'unpaid' as const,
+						xpEarned: 0,
+					})),
+				)
+				.onConflictDoNothing({
+					target: [
+						treasuryDues.userId,
+						treasuryDues.periodYear,
+						treasuryDues.periodWeek,
+					],
+				});
+
+			const affectedIds = [...new Set(missingRows.map((m) => m.userId))];
+			await db.transaction(async (tx) => {
+				for (const uid of affectedIds) {
+					await this.recomputeStudentDues(tx, uid, today);
+				}
+			});
+
+			const refreshed = await db.query.treasuryDues.findMany({
+				where: { userId: { in: affectedIds } },
+				with: {
+					allocations: {
+						with: {
+							transaction: {
+								columns: {
+									id: true,
+									transactionDate: true,
+								},
+							},
+						},
+					},
+				},
+			});
+			for (const uid of affectedIds) {
+				duesByUser.set(
+					uid,
+					refreshed.filter((r) => r.userId === uid),
+				);
+			}
+		}
+
+		const monthWeekKeys = new Set(
+			monthWeeks.map((w) => `${w.year}-W${w.week}`),
+		);
+		const weeksMeta = monthWeeks.map((w) => {
+			const ov = overrideMap.get(`${w.year}-W${w.week}`);
+			const kasDate =
+				ov?.kasDate ?? getDateForDayInIsoWeek(w.year, w.week, settings.kasDay);
+			return {
+				year: w.year,
+				week: w.week,
+				kasDate,
+				deadlineDate: getDueDeadlineDate(w.year, w.week, kasDate),
+				isOverride: Boolean(ov),
+				reason: ov?.reason ?? null,
+			};
+		});
+
+		const students = filteredStudents
+			.sort((a, b) => a.displayName.localeCompare(b.displayName))
+			.map((student) => {
+				const allUserDues = duesByUser.get(student.id) ?? [];
+				const allocatedSum = allUserDues.reduce(
+					(sum, d) => sum + d.amountPaid,
+					0,
+				);
+				const totalTxSum = totalPaidTxByUser.get(student.id) ?? 0;
+				const creditBalance = Math.max(0, totalTxSum - allocatedSum);
+				const unpaidWeeks = allUserDues.filter(
+					(d) => d.status !== 'paid',
+				).length;
+				const totalOwed = allUserDues.reduce(
+					(sum, d) => sum + Math.max(0, d.amountDue - d.amountPaid),
+					0,
+				);
+
+				const monthDues = allUserDues
+					.filter((d) => monthWeekKeys.has(`${d.periodYear}-W${d.periodWeek}`))
+					.filter((d) => (query.status ? d.status === query.status : true))
+					.sort((a, b) =>
+						compareIsoWeek(
+							{ year: a.periodYear, week: a.periodWeek },
+							{ year: b.periodYear, week: b.periodWeek },
+						),
+					)
+					.map((d) => ({
+						id: d.id,
+						periodYear: d.periodYear,
+						periodWeek: d.periodWeek,
+						amountDue: d.amountDue,
+						amountPaid: d.amountPaid,
+						status: d.status,
+						paidAt: d.paidAt,
+						xpEarned: d.xpEarned,
+						allocations: d.allocations.map((a) => ({
+							transactionId: a.transactionId,
+							amount: a.amount,
+							transactionDate: a.transaction?.transactionDate ?? '',
+						})),
+					}));
+
+				return {
+					user: {
+						id: student.id,
+						username: student.username,
+						displayName: student.displayName,
+						nis: student.nis,
+						avatarUrl: student.avatarUrl,
+					},
+					creditBalance,
+					unpaidWeeks,
+					totalOwed,
+					dues: monthDues,
+				};
+			})
+			.filter((entry) => (query.status ? entry.dues.length > 0 : true));
+
 		return {
-			year,
-			week,
-			weekEndDate: getIsoWeekEndDate(year, week),
+			month: targetMonth,
+			startDate: settings.startDate,
 			weeklyFee: settings.weeklyFee,
-			paidCount,
-			unpaidCount,
-			totalCollected,
-			totalDue,
-			items: rows,
+			kasDay: settings.kasDay,
+			weeks: weeksMeta,
+			students,
 		};
 	},
 
 	/**
-	 * Marks a weekly due as paid atomically, inserts an income transaction, and awards XP
-	 * (`+15` on time through Sunday `23:59 WIB`, `+5` overdue).
-	 * @param actorId Authenticated manager UUID recording the payment.
-	 * @param dueId Treasury due UUID.
-	 * @param now Optional clock override for deterministic tests.
+	 * Fetches full weekly dues history and credit balance for a single student.
+	 * @param userId Target student UUID.
 	 */
-	async payDue(actorId: string, dueId: string, now = new Date()) {
-		const result = await db.transaction(async (tx) => {
-			const [existing] = await tx
-				.select()
-				.from(treasuryDues)
-				.where(eq(treasuryDues.id, dueId))
-				.limit(1);
+	async getUserDues(userId: string) {
+		const today = toWibDateString();
+		const [settings, [student], overrides, duesRows, kasTxs] =
+			await Promise.all([
+				this.getOrInitSettings(),
+				db
+					.select({ id: users.id })
+					.from(users)
+					.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+					.limit(1),
+				db.select().from(treasuryWeekOverrides),
+				db.query.treasuryDues.findMany({
+					where: { userId },
+					with: {
+						allocations: {
+							with: {
+								transaction: {
+									columns: { id: true, transactionDate: true },
+								},
+							},
+						},
+					},
+				}),
+				db
+					.select({ amount: treasuryTransactions.amount })
+					.from(treasuryTransactions)
+					.where(
+						and(
+							eq(treasuryTransactions.userId, userId),
+							eq(treasuryTransactions.type, 'income'),
+							sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+						),
+					),
+			]);
 
-			if (!existing) {
-				throw new AppError('NOT_FOUND', 'Treasury due not found.');
-			}
+		if (!student) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
 
-			const [claimed] = await tx
-				.update(treasuryDues)
-				.set({ status: 'paid' })
-				.where(
-					and(eq(treasuryDues.id, dueId), eq(treasuryDues.status, 'unpaid')),
-				)
-				.returning();
-
-			if (!claimed) {
-				throw new AppError('CONFLICT', 'Treasury due is already paid.');
-			}
-
-			const isOnTime = isDuesPaymentOnTime(
-				claimed.periodYear,
-				claimed.periodWeek,
-				now,
+		// Ensure dues rows are materialized through today for this student
+		if (duesRows.length === 0) {
+			await db.transaction((tx) =>
+				this.recomputeStudentDues(tx, userId, today),
 			);
-			const xpEarned = computeDuesXp(
-				claimed.periodYear,
-				claimed.periodWeek,
-				now,
-			);
+		}
 
-			const [transaction] = await tx
-				.insert(treasuryTransactions)
-				.values({
-					type: 'income',
-					amount: claimed.amountDue,
-					category: 'Kas Mingguan',
-					description: `Kas minggu ${claimed.periodWeek}/${claimed.periodYear}`,
-					userId: claimed.userId,
-					transactionDate: toWibDateString(now),
-					recordedBy: actorId,
-				})
-				.returning();
+		const freshDues =
+			duesRows.length === 0
+				? await db.query.treasuryDues.findMany({
+						where: { userId },
+						with: {
+							allocations: {
+								with: {
+									transaction: {
+										columns: { id: true, transactionDate: true },
+									},
+								},
+							},
+						},
+					})
+				: duesRows;
 
-			if (!transaction) {
-				throw new AppError(
-					'INTERNAL_SERVER_ERROR',
-					'Failed to record dues transaction.',
-				);
-			}
+		const overrideMap = new Map(
+			overrides.map((o) => [`${o.periodYear}-W${o.periodWeek}`, o.kasDate]),
+		);
+		const sorted = [...freshDues].sort((a, b) =>
+			compareIsoWeek(
+				{ year: a.periodYear, week: a.periodWeek },
+				{ year: b.periodYear, week: b.periodWeek },
+			),
+		);
+		const allocatedSum = sorted.reduce((sum, d) => sum + d.amountPaid, 0);
+		const totalPaid = kasTxs.reduce((sum, t) => sum + t.amount, 0);
 
-			const [due] = await tx
-				.update(treasuryDues)
-				.set({
-					paidAt: now,
-					transactionId: transaction.id,
-					xpEarned,
-				})
-				.where(eq(treasuryDues.id, dueId))
-				.returning();
-
-			if (!due) {
-				throw new AppError(
-					'INTERNAL_SERVER_ERROR',
-					'Failed to finalize dues payment.',
-				);
-			}
-
-			await tx.insert(xpLogs).values({
-				userId: due.userId,
-				sourceType: 'treasury',
-				sourceId: due.id,
-				amount: xpEarned,
-				description: isOnTime
-					? `Paid treasury dues W${due.periodWeek}/${due.periodYear} on time`
-					: `Paid overdue treasury dues W${due.periodWeek}/${due.periodYear}`,
-			});
-			await tx
-				.update(users)
-				.set({ xp: sql`${users.xp} + ${xpEarned}` })
-				.where(eq(users.id, due.userId));
-
-			return {
-				due,
-				transaction,
-				xpEarned,
-				isOnTime,
-			};
-		});
-
-		const gamification = await evaluateGamification({
-			type: 'treasury.due_paid',
-			userId: result.due.userId,
-			now,
-			periodYear: result.due.periodYear,
-			periodWeek: result.due.periodWeek,
-			isOnTime: result.isOnTime,
-		});
-		return { data: result, gamification };
+		return {
+			startDate: settings.startDate,
+			weeklyFee: settings.weeklyFee,
+			kasDay: settings.kasDay,
+			creditBalance: Math.max(0, totalPaid - allocatedSum),
+			unpaidWeeks: sorted.filter((d) => d.status !== 'paid').length,
+			totalOwed: sorted.reduce(
+				(sum, d) => sum + Math.max(0, d.amountDue - d.amountPaid),
+				0,
+			),
+			dues: sorted.map((d) => {
+				const kasDate =
+					overrideMap.get(`${d.periodYear}-W${d.periodWeek}`) ??
+					getDateForDayInIsoWeek(d.periodYear, d.periodWeek, settings.kasDay);
+				return {
+					id: d.id,
+					periodYear: d.periodYear,
+					periodWeek: d.periodWeek,
+					kasDate,
+					deadlineDate: getDueDeadlineDate(d.periodYear, d.periodWeek, kasDate),
+					amountDue: d.amountDue,
+					amountPaid: d.amountPaid,
+					status: d.status,
+					paidAt: d.paidAt,
+					xpEarned: d.xpEarned,
+					allocations: d.allocations.map((a) => ({
+						transactionId: a.transactionId,
+						amount: a.amount,
+						transactionDate: a.transaction?.transactionDate ?? '',
+					})),
+				};
+			}),
+		};
 	},
 
 	/**
-	 * Exports the filtered treasury summary and ledger as a zero-dependency `.xlsx` workbook.
-	 * @param query Format (`xlsx` only) and optional `from`/`to` calendar dates.
+	 * Sets or updates a custom `kasDate` override for an ISO week (may cross past Sunday).
+	 * Recomputes on-time XP for students who already have payments allocated to that week.
+	 * @param updatedBy Authenticated manager UUID.
+	 * @param year ISO week year.
+	 * @param week ISO week number.
+	 * @param input Override `kasDate` and optional `reason`.
+	 */
+	async upsertWeekOverride(
+		updatedBy: string,
+		year: number,
+		week: number,
+		input: UpsertWeekOverrideInput,
+	) {
+		if (!isValidIsoWeek(year, week)) {
+			throw new AppError('BAD_REQUEST', 'Invalid ISO week.');
+		}
+		if (!isValidDateString(input.kasDate)) {
+			throw new AppError('BAD_REQUEST', 'Invalid kasDate.');
+		}
+		if (input.kasDate < getIsoWeekStartDate(year, week)) {
+			throw new AppError(
+				'BAD_REQUEST',
+				'kasDate cannot be earlier than the Monday of that ISO week.',
+			);
+		}
+
+		const now = new Date();
+		return db.transaction(async (tx) => {
+			const [saved] = await tx
+				.insert(treasuryWeekOverrides)
+				.values({
+					periodYear: year,
+					periodWeek: week,
+					kasDate: input.kasDate,
+					reason: input.reason?.trim() ?? null,
+					updatedBy,
+					updatedAt: now,
+				})
+				.onConflictDoUpdate({
+					target: [
+						treasuryWeekOverrides.periodYear,
+						treasuryWeekOverrides.periodWeek,
+					],
+					set: {
+						kasDate: input.kasDate,
+						reason: input.reason?.trim() ?? null,
+						updatedBy,
+						updatedAt: now,
+					},
+				})
+				.returning();
+
+			if (!saved) {
+				throw new AppError(
+					'INTERNAL_SERVER_ERROR',
+					'Failed to save week override.',
+				);
+			}
+
+			const affectedDues = await tx
+				.select({ userId: treasuryDues.userId })
+				.from(treasuryDues)
+				.where(
+					and(
+						eq(treasuryDues.periodYear, year),
+						eq(treasuryDues.periodWeek, week),
+						eq(treasuryDues.status, 'paid'),
+					),
+				);
+			const today = toWibDateString();
+			for (const uid of new Set(affectedDues.map((d) => d.userId))) {
+				await this.recomputeStudentDues(tx, uid, today);
+			}
+
+			return {
+				periodYear: saved.periodYear,
+				periodWeek: saved.periodWeek,
+				kasDate: saved.kasDate,
+				deadlineDate: getDueDeadlineDate(year, week, saved.kasDate),
+				reason: saved.reason,
+				updatedBy: saved.updatedBy,
+				updatedAt: saved.updatedAt,
+			};
+		});
+	},
+
+	/**
+	 * Deletes a custom `kasDate` override for an ISO week, reverting to `treasury_settings.kasDay`.
+	 * @param year ISO week year.
+	 * @param week ISO week number.
+	 */
+	async deleteWeekOverride(year: number, week: number) {
+		if (!isValidIsoWeek(year, week)) {
+			throw new AppError('BAD_REQUEST', 'Invalid ISO week.');
+		}
+
+		return db.transaction(async (tx) => {
+			await tx
+				.delete(treasuryWeekOverrides)
+				.where(
+					and(
+						eq(treasuryWeekOverrides.periodYear, year),
+						eq(treasuryWeekOverrides.periodWeek, week),
+					),
+				);
+
+			const settings = await this.getOrInitSettings(tx);
+			const affectedDues = await tx
+				.select({ userId: treasuryDues.userId })
+				.from(treasuryDues)
+				.where(
+					and(
+						eq(treasuryDues.periodYear, year),
+						eq(treasuryDues.periodWeek, week),
+						eq(treasuryDues.status, 'paid'),
+					),
+				);
+			const today = toWibDateString();
+			for (const uid of new Set(affectedDues.map((d) => d.userId))) {
+				await this.recomputeStudentDues(tx, uid, today);
+			}
+
+			const kasDate = getDateForDayInIsoWeek(year, week, settings.kasDay);
+			return {
+				periodYear: year,
+				periodWeek: week,
+				kasDate,
+				deadlineDate: getDueDeadlineDate(year, week, kasDate),
+				reset: true as const,
+			};
+		});
+	},
+
+	/**
+	 * Updates singleton treasury settings (`weeklyFee`, `startDate`, `kasDay`).
+	 * @param updatedBy Authenticated manager UUID.
+	 * @param input Partial settings payload.
+	 */
+	async updateSettings(updatedBy: string, input: UpdateSettingsInput) {
+		if (input.startDate !== undefined && !isValidDateString(input.startDate)) {
+			throw new AppError('BAD_REQUEST', 'Invalid startDate.');
+		}
+
+		const current = await this.getOrInitSettings();
+		const [updated] = await db
+			.insert(treasurySettings)
+			.values({
+				id: 1,
+				weeklyFee: input.weeklyFee ?? current.weeklyFee,
+				startDate: input.startDate ?? current.startDate,
+				kasDay: input.kasDay ?? current.kasDay,
+				updatedBy,
+				updatedAt: new Date(),
+			})
+			.onConflictDoUpdate({
+				target: treasurySettings.id,
+				set: {
+					...(input.weeklyFee !== undefined
+						? { weeklyFee: input.weeklyFee }
+						: {}),
+					...(input.startDate !== undefined
+						? { startDate: input.startDate }
+						: {}),
+					...(input.kasDay !== undefined ? { kasDay: input.kasDay } : {}),
+					updatedBy,
+					updatedAt: new Date(),
+				},
+			})
+			.returning();
+
+		if (!updated) {
+			throw new AppError(
+				'INTERNAL_SERVER_ERROR',
+				'Failed to update treasury settings.',
+			);
+		}
+		return updated;
+	},
+
+	/**
+	 * Builds and returns an OOXML `.xlsx` treasury recap response.
+	 * @param query Optional inclusive `from` and `to` date bounds.
 	 */
 	async exportRecap(query: ExportTreasuryQuery) {
 		this.validateDateRange(query.from, query.to);
-		const summary = await this.getSummary({ from: query.from, to: query.to });
 
-		const rows = await db.query.treasuryTransactions.findMany({
-			...(query.from || query.to
-				? {
-						where: {
-							transactionDate: {
-								...(query.from ? { gte: query.from } : {}),
-								...(query.to ? { lte: query.to } : {}),
+		const [summary, txRows] = await Promise.all([
+			this.getSummary(query),
+			db.query.treasuryTransactions.findMany({
+				...(query.from || query.to
+					? {
+							where: {
+								transactionDate: {
+									...(query.from ? { gte: query.from } : {}),
+									...(query.to ? { lte: query.to } : {}),
+								},
 							},
-						},
-					}
-				: {}),
-			with: {
-				student: { columns: { displayName: true } },
-				recorder: { columns: { displayName: true } },
-			},
-			orderBy: {
-				transactionDate: 'asc',
-				createdAt: 'asc',
-			},
-		});
+						}
+					: {}),
+				with: {
+					student: { columns: { displayName: true } },
+					recorder: { columns: { displayName: true } },
+				},
+				orderBy: { transactionDate: 'asc', createdAt: 'asc' },
+			}),
+		]);
 
-		const workbook = buildTreasuryWorkbook({
+		const buffer = buildTreasuryWorkbook({
 			from: query.from ?? null,
 			to: query.to ?? null,
-			weeklyFee: summary.weeklyFee,
 			totalIncome: summary.totalIncome,
-			totalExpenses: summary.totalExpenses,
+			totalExpenses: summary.totalExpense,
 			balance: summary.balance,
-			transactions: rows.map((row) => ({
+			weeklyFee: summary.weeklyFee,
+			transactions: txRows.map((row) => ({
 				transactionDate: row.transactionDate,
 				type: row.type,
 				category: row.category,
+				amount: row.amount,
 				description: row.description,
 				studentName: row.student?.displayName ?? null,
-				amount: row.amount,
 				recordedByName: row.recorder?.displayName ?? null,
 			})),
 		});
 
 		const suffix =
 			query.from && query.to
-				? `${query.from}_${query.to}`
+				? `${query.from}-to-${query.to}`
 				: (query.from ?? query.to ?? 'all');
-		return new Response(new Uint8Array(workbook), {
+
+		return new Response(new Uint8Array(buffer), {
 			headers: {
-				'Content-Type':
+				'content-type':
 					'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-				'Content-Disposition': `attachment; filename="treasury-recap-${suffix}.xlsx"`,
+				'content-disposition': `attachment; filename="treasury-recap-${suffix}.xlsx"`,
 			},
 		});
 	},
 
 	/**
-	 * Fetches a single transaction hydrated with student and recorder summaries.
-	 * @param id Transaction UUID.
-	 */
-	async getTransactionById(id: string) {
-		const row = await db.query.treasuryTransactions.findFirst({
-			where: { id },
-			with: {
-				student: {
-					columns: {
-						id: true,
-						username: true,
-						displayName: true,
-						avatarUrl: true,
-					},
-				},
-				recorder: {
-					columns: {
-						id: true,
-						username: true,
-						displayName: true,
-						avatarUrl: true,
-					},
-				},
-			},
-		});
-		if (!row) {
-			throw new AppError('NOT_FOUND', 'Transaction not found.');
-		}
-		return row;
-	},
-
-	/**
-	 * Validates optional `from`/`to` calendar dates and ordering.
-	 * @param from Optional start date (`YYYY-MM-DD`).
-	 * @param to Optional end date (`YYYY-MM-DD`).
+	 * Validates optional `from`/`to` YYYY-MM-DD query bounds.
+	 * @param from Optional start date.
+	 * @param to Optional end date.
 	 */
 	validateDateRange(from?: string, to?: string) {
 		if (from && !isValidDateString(from)) {
@@ -658,34 +1538,7 @@ export const Treasury = {
 			throw new AppError('BAD_REQUEST', 'Invalid to date.');
 		}
 		if (from && to && from > to) {
-			throw new AppError('BAD_REQUEST', 'from date must not exceed to date.');
-		}
-	},
-
-	/**
-	 * Builds Drizzle SQL filter conditions for optional `transactionDate` bounds.
-	 * @param from Optional inclusive start date (`YYYY-MM-DD`).
-	 * @param to Optional inclusive end date (`YYYY-MM-DD`).
-	 */
-	buildDateConditions(from?: string, to?: string) {
-		const conditions: SQL[] = [];
-		if (from) conditions.push(gte(treasuryTransactions.transactionDate, from));
-		if (to) conditions.push(lte(treasuryTransactions.transactionDate, to));
-		return conditions;
-	},
-
-	/**
-	 * Ensures a referenced user UUID exists before linking a transaction.
-	 * @param userId User UUID to verify.
-	 */
-	async assertUserExists(userId: string) {
-		const [user] = await db
-			.select({ id: users.id })
-			.from(users)
-			.where(eq(users.id, userId))
-			.limit(1);
-		if (!user) {
-			throw new AppError('NOT_FOUND', 'Referenced user not found.');
+			throw new AppError('BAD_REQUEST', 'from date cannot be after to date.');
 		}
 	},
 };

@@ -46,10 +46,19 @@ export const Assignments = {
 	 * @param userId Authenticated user ID.
 	 * @param query Pagination and source/status filter parameters.
 	 */
-	async list(userId: string, query: ListAssignmentsQuery) {
+	async list(userId: string, query: ListAssignmentsQuery, skipSync = false) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
-		const sync = await this.syncClassroom(userId, { strict: false });
+		const sync = skipSync
+			? {
+					status: 'skipped' as const,
+					syncedAt: null,
+					retryAfterSeconds: 0,
+					updatedStatuses: 0,
+					externalCount: 0,
+					message: null,
+				}
+			: await this.syncClassroom(userId, { strict: false });
 
 		const rows = await db.query.assignments.findMany({
 			...(query.source ? { where: { source: query.source } } : {}),
@@ -1134,6 +1143,177 @@ export const Assignments = {
 		}
 
 		return collected;
+	},
+
+	/**
+	 * Computes assignment completion summary metrics for a single user.
+	 * @param userId Target user UUID.
+	 */
+	async getUserSummary(userId: string) {
+		const now = new Date();
+		const [allAssignments, doneRows] = await Promise.all([
+			db
+				.select({ id: assignments.id, deadline: assignments.deadline })
+				.from(assignments),
+			db
+				.select({ assignmentId: assignmentSubmissions.assignmentId })
+				.from(assignmentSubmissions)
+				.where(
+					and(
+						eq(assignmentSubmissions.userId, userId),
+						eq(assignmentSubmissions.status, 'done'),
+					),
+				),
+		]);
+
+		const doneSet = new Set(doneRows.map((row) => row.assignmentId));
+		const total = allAssignments.length;
+		const done = allAssignments.filter((item) => doneSet.has(item.id)).length;
+		const overdue = allAssignments.filter(
+			(item) =>
+				!doneSet.has(item.id) &&
+				item.deadline !== null &&
+				item.deadline.getTime() < now.getTime(),
+		).length;
+
+		return {
+			total,
+			done,
+			pending: total - done,
+			overdue,
+			completionRate: total > 0 ? Math.round((done / total) * 100) : 0,
+		};
+	},
+
+	/**
+	 * Computes class-wide assignment completion metrics across all active students.
+	 */
+	async getClassSummary() {
+		const [studentRows, allAssignments, doneRows] = await Promise.all([
+			db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
+			db
+				.select({
+					id: assignments.id,
+					title: assignments.title,
+					source: assignments.source,
+					deadline: assignments.deadline,
+				})
+				.from(assignments),
+			db
+				.select({
+					assignmentId: assignmentSubmissions.assignmentId,
+					userId: assignmentSubmissions.userId,
+				})
+				.from(assignmentSubmissions)
+				.where(eq(assignmentSubmissions.status, 'done')),
+		]);
+
+		const studentIds = new Set(studentRows.map((row) => row.id));
+		const activeStudents = studentIds.size;
+		const doneCountByAssignment = new Map<string, number>();
+
+		for (const row of doneRows) {
+			if (!studentIds.has(row.userId)) continue;
+			doneCountByAssignment.set(
+				row.assignmentId,
+				(doneCountByAssignment.get(row.assignmentId) ?? 0) + 1,
+			);
+		}
+
+		let totalDonePairs = 0;
+		const byAssignment = allAssignments.map((item) => {
+			const doneCount = doneCountByAssignment.get(item.id) ?? 0;
+			totalDonePairs += doneCount;
+			return {
+				id: item.id,
+				title: item.title,
+				source: item.source,
+				deadline: item.deadline,
+				doneCount,
+				pendingCount: Math.max(0, activeStudents - doneCount),
+				completionRate:
+					activeStudents > 0
+						? Math.round((doneCount / activeStudents) * 100)
+						: 0,
+			};
+		});
+
+		const totalPairs = allAssignments.length * activeStudents;
+		return {
+			totalAssignments: allAssignments.length,
+			activeStudents,
+			overallCompletionRate:
+				totalPairs > 0 ? Math.round((totalDonePairs / totalPairs) * 100) : 0,
+			byAssignment,
+		};
+	},
+
+	/**
+	 * Returns per-student completion roster for a single assignment.
+	 * @param assignmentId Target assignment UUID.
+	 */
+	async getSubmissionsRoster(assignmentId: string) {
+		const [[assignment], studentRows, submissionRows] = await Promise.all([
+			db
+				.select({
+					id: assignments.id,
+					title: assignments.title,
+					deadline: assignments.deadline,
+				})
+				.from(assignments)
+				.where(eq(assignments.id, assignmentId))
+				.limit(1),
+			db
+				.select({
+					id: users.id,
+					username: users.username,
+					displayName: users.displayName,
+					nis: users.nis,
+					avatarUrl: users.avatarUrl,
+				})
+				.from(users)
+				.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
+			db
+				.select({
+					userId: assignmentSubmissions.userId,
+					status: assignmentSubmissions.status,
+					completedAt: assignmentSubmissions.completedAt,
+					xpEarned: assignmentSubmissions.xpEarned,
+				})
+				.from(assignmentSubmissions)
+				.where(eq(assignmentSubmissions.assignmentId, assignmentId)),
+		]);
+
+		if (!assignment) {
+			throw new AppError('NOT_FOUND', 'Assignment not found.');
+		}
+
+		const submissionByUser = new Map(
+			submissionRows.map((row) => [row.userId, row]),
+		);
+		const students = studentRows
+			.map((student) => {
+				const submission = submissionByUser.get(student.id);
+				return {
+					user: student,
+					status: submission?.status ?? ('pending' as const),
+					completedAt: submission?.completedAt ?? null,
+					xpEarned: submission?.xpEarned ?? 0,
+				};
+			})
+			.sort((a, b) => a.user.displayName.localeCompare(b.user.displayName));
+
+		return {
+			assignmentId: assignment.id,
+			title: assignment.title,
+			deadline: assignment.deadline,
+			totalStudents: students.length,
+			doneCount: students.filter((s) => s.status === 'done').length,
+			students,
+		};
 	},
 
 	/**

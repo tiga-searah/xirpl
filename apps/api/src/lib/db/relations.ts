@@ -8,7 +8,13 @@ import {
 	announcementTodos,
 } from './schema/announcements';
 import { assignmentSubmissions, assignments } from './schema/assignments';
-import { oauthAccounts, sessions, userPermissions, users } from './schema/auth';
+import {
+	classPositions,
+	oauthAccounts,
+	sessions,
+	userPermissions,
+	users,
+} from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import {
 	events,
@@ -33,9 +39,11 @@ import {
 	scheduleSlots,
 } from './schema/schedules';
 import {
+	treasuryDueAllocations,
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
+	treasuryWeekOverrides,
 } from './schema/treasury';
 
 export const relations = defineRelations(
@@ -44,6 +52,7 @@ export const relations = defineRelations(
 		userPermissions,
 		oauthAccounts,
 		sessions,
+		classPositions,
 		userDecorations,
 		userBadges,
 		userAchievements,
@@ -67,8 +76,10 @@ export const relations = defineRelations(
 		pushTokens,
 		notifications,
 		treasurySettings,
+		treasuryWeekOverrides,
 		treasuryTransactions,
 		treasuryDues,
+		treasuryDueAllocations,
 		albums,
 		albumMedia,
 		scheduleSlots,
@@ -194,6 +205,28 @@ export const relations = defineRelations(
 			treasuryDues: r.many.treasuryDues({
 				from: r.users.id,
 				to: r.treasuryDues.userId,
+			}),
+			classPositions: r.many.classPositions({
+				from: r.users.id,
+				to: r.classPositions.userId,
+			}),
+			updatedTreasuryWeekOverrides: r.many.treasuryWeekOverrides({
+				from: r.users.id,
+				to: r.treasuryWeekOverrides.updatedBy,
+			}),
+		},
+		classPositions: {
+			user: r.one.users({
+				from: r.classPositions.userId,
+				to: r.users.id,
+			}),
+			parent: r.one.classPositions({
+				from: r.classPositions.parentId,
+				to: r.classPositions.id,
+			}),
+			children: r.many.classPositions({
+				from: r.classPositions.id,
+				to: r.classPositions.parentId,
 			}),
 		},
 		userPermissions: {
@@ -396,6 +429,12 @@ export const relations = defineRelations(
 				to: r.users.id,
 			}),
 		},
+		treasuryWeekOverrides: {
+			updater: r.one.users({
+				from: r.treasuryWeekOverrides.updatedBy,
+				to: r.users.id,
+			}),
+		},
 		treasuryTransactions: {
 			student: r.one.users({
 				from: r.treasuryTransactions.userId,
@@ -405,9 +444,9 @@ export const relations = defineRelations(
 				from: r.treasuryTransactions.recordedBy,
 				to: r.users.id,
 			}),
-			due: r.one.treasuryDues({
+			allocations: r.many.treasuryDueAllocations({
 				from: r.treasuryTransactions.id,
-				to: r.treasuryDues.transactionId,
+				to: r.treasuryDueAllocations.transactionId,
 			}),
 		},
 		treasuryDues: {
@@ -415,9 +454,19 @@ export const relations = defineRelations(
 				from: r.treasuryDues.userId,
 				to: r.users.id,
 			}),
+			allocations: r.many.treasuryDueAllocations({
+				from: r.treasuryDues.id,
+				to: r.treasuryDueAllocations.dueId,
+			}),
+		},
+		treasuryDueAllocations: {
 			transaction: r.one.treasuryTransactions({
-				from: r.treasuryDues.transactionId,
+				from: r.treasuryDueAllocations.transactionId,
 				to: r.treasuryTransactions.id,
+			}),
+			due: r.one.treasuryDues({
+				from: r.treasuryDueAllocations.dueId,
+				to: r.treasuryDues.id,
 			}),
 		},
 		albums: {

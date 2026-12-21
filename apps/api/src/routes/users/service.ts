@@ -1,6 +1,23 @@
-import { and, asc, count, eq, ilike, isNull, or } from 'drizzle-orm';
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	exists,
+	ilike,
+	inArray,
+	isNull,
+	notExists,
+	or,
+} from 'drizzle-orm';
 import { db } from '../../lib/db';
-import { sessions, userPermissions, users } from '../../lib/db/schema/auth';
+import {
+	classPositions,
+	sessions,
+	userPermissions,
+	users,
+} from '../../lib/db/schema/auth';
 import { evaluateGamification } from '../../lib/gamification/engine';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import {
@@ -8,9 +25,11 @@ import {
 	isValidPermissionScope,
 } from '../../lib/utils/permissions';
 import type {
+	CreatePositionInput,
 	CreateUserInput,
 	ListUsersQuery,
 	UpdateMeInput,
+	UpdatePositionInput,
 	UpdateUserInput,
 } from './model';
 
@@ -18,7 +37,6 @@ export const Users = {
 	/**
 	 * Fetches the authenticated user's profile with equipped decorations and effective permissions.
 	 * @param userId Authenticated user ID.
-	 * @returns User profile, equipped decorations, and computed permission scopes.
 	 */
 	async getMe(userId: string) {
 		const user = await db.query.users.findFirst({
@@ -31,6 +49,7 @@ export const Users = {
 				email: true,
 				username: true,
 				displayName: true,
+				nis: true,
 				role: true,
 				avatarUrl: true,
 				bio: true,
@@ -72,6 +91,7 @@ export const Users = {
 			email: user.email,
 			username: user.username,
 			displayName: user.displayName,
+			nis: user.nis,
 			role: user.role,
 			avatarUrl: user.avatarUrl,
 			bio: user.bio,
@@ -97,7 +117,6 @@ export const Users = {
 	 * Updates editable self-service profile fields for the authenticated user.
 	 * @param userId Authenticated user ID.
 	 * @param input Validated editable profile payload.
-	 * @returns Refreshed user profile with decorations and effective permissions.
 	 */
 	async updateMe(userId: string, input: UpdateMeInput) {
 		const updates: {
@@ -155,7 +174,6 @@ export const Users = {
 	/**
 	 * Fetches a public profile and equipped decorations for an active user by username.
 	 * @param username Target username (case-insensitive).
-	 * @returns Public profile fields and equipped decorations.
 	 */
 	async getByUsername(username: string) {
 		const user = await db.query.users.findFirst({
@@ -167,6 +185,7 @@ export const Users = {
 				id: true,
 				username: true,
 				displayName: true,
+				nis: true,
 				role: true,
 				avatarUrl: true,
 				bio: true,
@@ -194,6 +213,7 @@ export const Users = {
 			id: user.id,
 			username: user.username,
 			displayName: user.displayName,
+			nis: user.nis,
 			role: user.role,
 			avatarUrl: user.avatarUrl,
 			bio: user.bio,
@@ -205,35 +225,74 @@ export const Users = {
 	},
 
 	/**
-	 * Lists users with pagination, search, role, and soft-delete filters.
-	 * @param query Pagination and filter parameters.
-	 * @returns Matching users (without passwordHash) and pagination metadata.
+	 * Permission-tiered Members/Users list.
+	 * Public tier (`users.view`) returns directory fields + officer `positions[]` for active users.
+	 * Privileged tier (`users.list`) adds private/admin fields and `includeDeleted`.
+	 * @param query Pagination, search, role, position, and sort parameters.
+	 * @param isPrivileged Whether the caller holds `users.list`.
 	 */
-	async list(query: ListUsersQuery) {
+	async list(query: ListUsersQuery, isPrivileged: boolean) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
 		const offset = (page - 1) * limit;
 
 		const conditions = [];
-		if (!query.includeDeleted) {
+		if (!isPrivileged || !query.includeDeleted) {
 			conditions.push(isNull(users.deletedAt));
 		}
 		if (query.role) {
 			conditions.push(eq(users.role, query.role));
 		}
+
 		const trimmedSearch = query.search?.trim();
 		if (trimmedSearch) {
 			const pattern = `%${trimmedSearch}%`;
 			conditions.push(
 				or(
-					ilike(users.email, pattern),
 					ilike(users.username, pattern),
 					ilike(users.displayName, pattern),
+					ilike(users.nis, pattern),
+					...(isPrivileged ? [ilike(users.email, pattern)] : []),
 				),
 			);
 		}
 
+		const trimmedPosition = query.position?.trim();
+		if (trimmedPosition) {
+			conditions.push(
+				exists(
+					db
+						.select({ id: classPositions.id })
+						.from(classPositions)
+						.where(
+							and(
+								eq(classPositions.userId, users.id),
+								ilike(classPositions.title, `%${trimmedPosition}%`),
+							),
+						),
+				),
+			);
+		}
+
+		if (typeof query.hasPosition === 'boolean') {
+			const sub = db
+				.select({ id: classPositions.id })
+				.from(classPositions)
+				.where(eq(classPositions.userId, users.id));
+			conditions.push(query.hasPosition ? exists(sub) : notExists(sub));
+		}
+
 		const where = conditions.length > 0 ? and(...conditions) : undefined;
+		const sortColumn =
+			query.sortBy === 'username'
+				? users.username
+				: query.sortBy === 'nis'
+					? users.nis
+					: query.sortBy === 'createdAt'
+						? users.createdAt
+						: users.displayName;
+		const orderExpr =
+			query.sortDir === 'desc' ? desc(sortColumn) : asc(sortColumn);
 
 		const [rows, [countRow]] = await Promise.all([
 			db
@@ -242,6 +301,7 @@ export const Users = {
 					email: users.email,
 					username: users.username,
 					displayName: users.displayName,
+					nis: users.nis,
 					role: users.role,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
@@ -260,14 +320,57 @@ export const Users = {
 				})
 				.from(users)
 				.where(where)
-				.orderBy(asc(users.displayName))
+				.orderBy(orderExpr)
 				.limit(limit)
 				.offset(offset),
 			db.select({ total: count() }).from(users).where(where),
 		]);
 
+		const userIds = rows.map((row) => row.id);
+		const positionRows =
+			userIds.length > 0
+				? await db
+						.select({
+							id: classPositions.id,
+							title: classPositions.title,
+							userId: classPositions.userId,
+						})
+						.from(classPositions)
+						.where(inArray(classPositions.userId, userIds))
+						.orderBy(asc(classPositions.order), asc(classPositions.title))
+				: [];
+
+		const positionsByUser = new Map<
+			string,
+			Array<{ id: string; title: string }>
+		>();
+		for (const pos of positionRows) {
+			if (!pos.userId) continue;
+			const list = positionsByUser.get(pos.userId) ?? [];
+			list.push({ id: pos.id, title: pos.title });
+			positionsByUser.set(pos.userId, list);
+		}
+
 		return {
-			data: rows,
+			data: rows.map((row) => {
+				const positions = positionsByUser.get(row.id) ?? [];
+				if (!isPrivileged) {
+					return {
+						id: row.id,
+						username: row.username,
+						displayName: row.displayName,
+						nis: row.nis,
+						role: row.role,
+						avatarUrl: row.avatarUrl,
+						profileColor: row.profileColor,
+						positions,
+					};
+				}
+				return {
+					...row,
+					positions,
+				};
+			}),
 			meta: {
 				page,
 				limit,
@@ -277,9 +380,187 @@ export const Users = {
 	},
 
 	/**
+	 * Fetches the class structure organization tree ordered by `order ASC, title ASC`.
+	 */
+	async getStructure() {
+		const rows = await db.query.classPositions.findMany({
+			with: {
+				user: {
+					columns: {
+						id: true,
+						username: true,
+						displayName: true,
+						nis: true,
+						role: true,
+						avatarUrl: true,
+						profileColor: true,
+					},
+				},
+			},
+			orderBy: { order: 'asc', title: 'asc' },
+		});
+
+		const nodesById = new Map<string, StructureNode>();
+		for (const row of rows) {
+			nodesById.set(row.id, {
+				id: row.id,
+				title: row.title,
+				userId: row.userId,
+				user: row.user,
+				parentId: row.parentId,
+				order: row.order,
+				createdAt: row.createdAt,
+				updatedAt: row.updatedAt,
+				children: [],
+			});
+		}
+
+		const roots: StructureNode[] = [];
+		for (const node of nodesById.values()) {
+			const parent = node.parentId ? nodesById.get(node.parentId) : undefined;
+			if (parent) {
+				parent.children.push(node);
+			} else {
+				roots.push(node);
+			}
+		}
+
+		return roots;
+	},
+
+	/**
+	 * Creates a new class structure position node.
+	 * @param input Position title, optional assigned user, parent node, and sort order.
+	 */
+	async createPosition(input: CreatePositionInput) {
+		if (input.userId) {
+			const [user] = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(eq(users.id, input.userId), isNull(users.deletedAt)))
+				.limit(1);
+			if (!user) {
+				throw new AppError('NOT_FOUND', 'Assigned user not found.');
+			}
+		}
+
+		if (input.parentId) {
+			const [parent] = await db
+				.select({ id: classPositions.id })
+				.from(classPositions)
+				.where(eq(classPositions.id, input.parentId))
+				.limit(1);
+			if (!parent) {
+				throw new AppError('NOT_FOUND', 'Parent position not found.');
+			}
+		}
+
+		const [created] = await db
+			.insert(classPositions)
+			.values({
+				title: input.title.trim(),
+				userId: input.userId ?? null,
+				parentId: input.parentId ?? null,
+				order: input.order ?? 0,
+			})
+			.returning();
+
+		if (!created) {
+			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to create position.');
+		}
+		return created;
+	},
+
+	/**
+	 * Updates a class structure position node while preventing cycles in `parentId`.
+	 * @param id Target position UUID.
+	 * @param input Partial update payload.
+	 */
+	async updatePosition(id: string, input: UpdatePositionInput) {
+		const [existing] = await db
+			.select()
+			.from(classPositions)
+			.where(eq(classPositions.id, id))
+			.limit(1);
+		if (!existing) {
+			throw new AppError('NOT_FOUND', 'Position not found.');
+		}
+
+		if (input.userId) {
+			const [user] = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(eq(users.id, input.userId), isNull(users.deletedAt)))
+				.limit(1);
+			if (!user) {
+				throw new AppError('NOT_FOUND', 'Assigned user not found.');
+			}
+		}
+
+		if (input.parentId !== undefined && input.parentId !== null) {
+			if (input.parentId === id) {
+				throw new AppError(
+					'BAD_REQUEST',
+					'A position cannot be its own parent.',
+				);
+			}
+
+			const allNodes = await db
+				.select({ id: classPositions.id, parentId: classPositions.parentId })
+				.from(classPositions);
+			const parentMap = new Map(allNodes.map((n) => [n.id, n.parentId]));
+			if (!parentMap.has(input.parentId)) {
+				throw new AppError('NOT_FOUND', 'Parent position not found.');
+			}
+
+			let cursor: string | null | undefined = input.parentId;
+			while (cursor) {
+				if (cursor === id) {
+					throw new AppError(
+						'BAD_REQUEST',
+						'Moving this position would create a cycle.',
+					);
+				}
+				cursor = parentMap.get(cursor);
+			}
+		}
+
+		const [updated] = await db
+			.update(classPositions)
+			.set({
+				...(input.title !== undefined ? { title: input.title.trim() } : {}),
+				...(input.userId !== undefined ? { userId: input.userId } : {}),
+				...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
+				...(input.order !== undefined ? { order: input.order } : {}),
+				updatedAt: new Date(),
+			})
+			.where(eq(classPositions.id, id))
+			.returning();
+
+		if (!updated) {
+			throw new AppError('NOT_FOUND', 'Position not found.');
+		}
+		return updated;
+	},
+
+	/**
+	 * Deletes a class structure position node (child nodes keep their rows with `parentId = null`).
+	 * @param id Target position UUID.
+	 */
+	async deletePosition(id: string) {
+		const [deleted] = await db
+			.delete(classPositions)
+			.where(eq(classPositions.id, id))
+			.returning({ id: classPositions.id });
+		if (!deleted) {
+			throw new AppError('NOT_FOUND', 'Position not found.');
+		}
+		return { id: deleted.id, deleted: true as const };
+	},
+
+	/**
 	 * Provisions a new user account with optional password hashing for OAuth-only users.
 	 * @param input Validated user creation payload.
-	 * @returns Created user record without passwordHash.
 	 */
 	async create(input: CreateUserInput) {
 		const username = input.username.trim().toLowerCase();
@@ -298,6 +579,7 @@ export const Users = {
 					email: input.email.trim().toLowerCase(),
 					username,
 					displayName: input.displayName.trim(),
+					nis: input.nis?.trim() ?? null,
 					passwordHash,
 					role: input.role ?? 'student',
 					avatarUrl: input.avatarUrl ?? null,
@@ -310,6 +592,7 @@ export const Users = {
 					email: users.email,
 					username: users.username,
 					displayName: users.displayName,
+					nis: users.nis,
 					role: users.role,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
@@ -336,7 +619,7 @@ export const Users = {
 			if (isUniqueViolation(error)) {
 				throw new AppError(
 					'CONFLICT',
-					'Email, username, or RFID UID is already in use.',
+					'Email, username, NIS, or RFID UID is already in use.',
 				);
 			}
 			throw error;
@@ -348,13 +631,13 @@ export const Users = {
 	 * @param actorId Authenticated admin performing the update.
 	 * @param userId Target user ID.
 	 * @param input Partial user update payload.
-	 * @returns Updated user record without passwordHash.
 	 */
 	async update(actorId: string, userId: string, input: UpdateUserInput) {
 		const updates: {
 			email?: string;
 			username?: string;
 			displayName?: string;
+			nis?: string | null;
 			passwordHash?: string;
 			role?: 'student' | 'teacher' | 'admin';
 			avatarUrl?: string | null;
@@ -377,6 +660,9 @@ export const Users = {
 		}
 		if (input.displayName !== undefined) {
 			updates.displayName = input.displayName.trim();
+		}
+		if (input.nis !== undefined) {
+			updates.nis = input.nis?.trim() ?? null;
 		}
 		if (input.password !== undefined) {
 			updates.passwordHash = await Bun.password.hash(input.password);
@@ -409,6 +695,7 @@ export const Users = {
 					email: users.email,
 					username: users.username,
 					displayName: users.displayName,
+					nis: users.nis,
 					role: users.role,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
@@ -450,6 +737,7 @@ export const Users = {
 						email: users.email,
 						username: users.username,
 						displayName: users.displayName,
+						nis: users.nis,
 						role: users.role,
 						avatarUrl: users.avatarUrl,
 						bio: users.bio,
@@ -486,7 +774,7 @@ export const Users = {
 			if (isUniqueViolation(error)) {
 				throw new AppError(
 					'CONFLICT',
-					'Email, username, or RFID UID is already in use.',
+					'Email, username, NIS, or RFID UID is already in use.',
 				);
 			}
 			throw error;
@@ -498,7 +786,6 @@ export const Users = {
 	 * @param actorId Authenticated admin performing the deletion.
 	 * @param userId Target user ID.
 	 * @param hard When true, executes a cascading hard delete.
-	 * @returns Deletion outcome summary.
 	 */
 	async remove(actorId: string, userId: string, hard: boolean) {
 		if (userId === actorId) {
@@ -550,7 +837,6 @@ export const Users = {
 	/**
 	 * Returns a user's base role, explicit permission overrides, and effective scopes.
 	 * @param userId Target user ID.
-	 * @returns Role info, override rows, and computed effective permission scopes.
 	 */
 	async getPermissions(userId: string) {
 		const user = await db.query.users.findFirst({
@@ -595,7 +881,6 @@ export const Users = {
 	 * @param userId Target user ID.
 	 * @param rawScope Raw URL-encoded scope path parameter.
 	 * @param allowed Whether the scope override grants or denies access.
-	 * @returns Saved override and recomputed effective permissions.
 	 */
 	async setPermission(userId: string, rawScope: string, allowed: boolean) {
 		let scope: string;
@@ -655,7 +940,6 @@ export const Users = {
 	 * Removes a per-user permission override so evaluation falls back to wildcards or role defaults.
 	 * @param userId Target user ID.
 	 * @param rawScope Raw URL-encoded scope path parameter.
-	 * @returns Deleted scope confirmation and recomputed effective permissions.
 	 */
 	async deletePermission(userId: string, rawScope: string) {
 		let scope: string;
@@ -704,3 +988,23 @@ export const Users = {
 		};
 	},
 };
+
+interface StructureNode {
+	id: string;
+	title: string;
+	userId: string | null;
+	user: {
+		id: string;
+		username: string;
+		displayName: string;
+		nis: string | null;
+		role: 'student' | 'teacher' | 'admin';
+		avatarUrl: string | null;
+		profileColor: string | null;
+	} | null;
+	parentId: string | null;
+	order: number;
+	createdAt: Date;
+	updatedAt: Date;
+	children: StructureNode[];
+}

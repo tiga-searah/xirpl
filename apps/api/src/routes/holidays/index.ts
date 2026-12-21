@@ -91,7 +91,7 @@ export const holidays = new Elysia({ prefix: '/holidays', tags: ['Holidays'] })
 	.patch(
 		'/:id',
 		{
-			permission: 'holidays.edit',
+			permission: 'holidays.update',
 			params: HolidaysModel.idParams,
 			body: HolidaysModel.updateBody,
 			response: {

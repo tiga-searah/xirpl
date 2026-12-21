@@ -69,6 +69,7 @@ export function sortLeaderboardEntries(entries: LeaderboardCandidate[]) {
 
 	return sorted.map((entry, idx) => ({
 		...entry,
+		nis: entry.nis ?? null,
 		rank: idx + 1,
 	}));
 }
@@ -184,6 +185,7 @@ interface LeaderboardCandidate {
 	userId: string;
 	username: string;
 	displayName: string;
+	nis?: string | null;
 	avatarUrl: string | null;
 	score: number;
 	tieBreakerTs: Date;

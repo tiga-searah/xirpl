@@ -25,6 +25,16 @@ export const ActivitiesModel = {
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
 		done: t.Optional(t.BooleanString()),
 		search: t.Optional(t.String({ maxLength: 100 })),
+		sortBy: t.Optional(
+			t.Union([
+				t.Literal('createdAt'),
+				t.Literal('buyerName'),
+				t.Literal('sellerName'),
+				t.Literal('price'),
+				t.Literal('done'),
+			]),
+		),
+		sortDir: t.Optional(t.Union([t.Literal('asc'), t.Literal('desc')])),
 	}),
 	createActivityBody: t.Object({
 		slug: t.String({
@@ -123,6 +133,37 @@ export const ActivitiesModel = {
 			total: t.Integer(),
 			totalPages: t.Integer(),
 			totalRevenue: t.Integer(),
+		}),
+	}),
+	bazaarSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			unitPrice: t.Integer(),
+			totals: t.Object({
+				orders: t.Integer(),
+				doneOrders: t.Integer(),
+				pendingOrders: t.Integer(),
+				revenue: t.Integer(),
+				foodQty: t.Integer(),
+				drinkQty: t.Integer(),
+			}),
+			byItem: t.Array(
+				t.Object({
+					key: t.String(),
+					kind: t.Union([t.Literal('food'), t.Literal('drink')]),
+					qty: t.Integer(),
+				}),
+			),
+			bySeller: t.Array(
+				t.Object({
+					sellerName: t.String(),
+					orders: t.Integer(),
+					doneOrders: t.Integer(),
+					revenue: t.Integer(),
+					foodQty: t.Integer(),
+					drinkQty: t.Integer(),
+				}),
+			),
 		}),
 	}),
 	bazaarOrderResponse: t.Object({

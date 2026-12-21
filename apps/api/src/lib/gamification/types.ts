@@ -149,6 +149,8 @@ export interface EvalContext {
 	hasDueWithin24h: boolean;
 	hasRecentAssignment: boolean;
 	currentDuePaid: boolean;
+	effectiveKasDate: string;
+	dueDeadlineDate: string;
 	hasActiveAnnouncementTodos: boolean;
 	yesterdayCheckinIsLate: boolean;
 }

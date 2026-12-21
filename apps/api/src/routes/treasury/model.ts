@@ -3,7 +3,20 @@ import { GamificationModel } from '../gamification/model';
 
 const enums = {
 	txType: t.Union([t.Literal('income'), t.Literal('expense')]),
-	dueStatus: t.Union([t.Literal('unpaid'), t.Literal('paid')]),
+	dueStatus: t.Union([
+		t.Literal('unpaid'),
+		t.Literal('partial'),
+		t.Literal('paid'),
+	]),
+	dayOfWeek: t.Union([
+		t.Literal('monday'),
+		t.Literal('tuesday'),
+		t.Literal('wednesday'),
+		t.Literal('thursday'),
+		t.Literal('friday'),
+		t.Literal('saturday'),
+		t.Literal('sunday'),
+	]),
 };
 
 export const TreasuryModel = {
@@ -11,18 +24,38 @@ export const TreasuryModel = {
 	idParam: t.Object({
 		id: t.String({ format: 'uuid' }),
 	}),
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
+	}),
+	weekParams: t.Object({
+		year: t.Numeric({ minimum: 2000, maximum: 2100 }),
+		week: t.Numeric({ minimum: 1, maximum: 53 }),
+	}),
 	summaryQuery: t.Object({
-		from: t.Optional(t.String({ description: 'Start date (YYYY-MM-DD).' })),
-		to: t.Optional(t.String({ description: 'End date (YYYY-MM-DD).' })),
+		from: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+				description: 'Optional inclusive start date (YYYY-MM-DD).',
+			}),
+		),
+		to: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+				description: 'Optional inclusive end date (YYYY-MM-DD).',
+			}),
+		),
 	}),
 	listTransactionsQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
 		type: t.Optional(enums.txType),
-		category: t.Optional(t.String({ maxLength: 100 })),
+		category: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
 		userId: t.Optional(t.String({ format: 'uuid' })),
-		from: t.Optional(t.String({ description: 'Start date (YYYY-MM-DD).' })),
-		to: t.Optional(t.String({ description: 'End date (YYYY-MM-DD).' })),
+		from: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
+		to: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
 	}),
 	createTransactionBody: t.Object({
 		type: enums.txType,
@@ -30,7 +63,9 @@ export const TreasuryModel = {
 		category: t.String({ minLength: 1, maxLength: 100 }),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
-		transactionDate: t.String({ description: 'Ledger date (YYYY-MM-DD).' }),
+		transactionDate: t.Optional(
+			t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
+		),
 	}),
 	updateTransactionBody: t.Object({
 		type: t.Optional(enums.txType),
@@ -39,34 +74,55 @@ export const TreasuryModel = {
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
 		transactionDate: t.Optional(
-			t.String({ description: 'Ledger date (YYYY-MM-DD).' }),
+			t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
 		),
 	}),
 	listDuesQuery: t.Object({
-		year: t.Optional(t.Numeric({ minimum: 2000, maximum: 2100 })),
-		week: t.Optional(t.Numeric({ minimum: 1, maximum: 53 })),
+		month: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-(0[1-9]|1[0-2])$',
+				description:
+					'Target month in YYYY-MM format (defaults to current WIB month).',
+			}),
+		),
+		search: t.Optional(t.String({ maxLength: 100 })),
 		status: t.Optional(enums.dueStatus),
-		userId: t.Optional(t.String({ format: 'uuid' })),
 	}),
 	updateSettingsBody: t.Object({
-		weeklyFee: t.Integer({ minimum: 0 }),
+		weeklyFee: t.Optional(t.Integer({ minimum: 0 })),
+		startDate: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
+		kasDay: t.Optional(enums.dayOfWeek),
+	}),
+	upsertWeekOverrideBody: t.Object({
+		kasDate: t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
+		reason: t.Optional(t.Nullable(t.String({ maxLength: 300 }))),
 	}),
 	exportQuery: t.Object({
-		format: t.Literal('xlsx'),
-		from: t.Optional(t.String({ description: 'Start date (YYYY-MM-DD).' })),
-		to: t.Optional(t.String({ description: 'End date (YYYY-MM-DD).' })),
+		from: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
+		to: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
 	}),
 	summaryResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			balance: t.Integer(),
 			totalIncome: t.Integer(),
-			totalExpenses: t.Integer(),
+			duesIncome: t.Integer(),
+			otherIncome: t.Integer(),
+			totalExpense: t.Integer(),
+			balance: t.Integer(),
 			weeklyFee: t.Integer(),
-			period: t.Object({
-				from: t.Nullable(t.String()),
-				to: t.Nullable(t.String()),
+			startDate: t.String(),
+			kasDay: enums.dayOfWeek,
+			currentWeek: t.Object({
+				year: t.Integer(),
+				week: t.Integer(),
+				kasDate: t.String(),
+				deadlineDate: t.String(),
+				paidCount: t.Integer(),
+				partialCount: t.Integer(),
+				unpaidCount: t.Integer(),
 			}),
+			from: t.Nullable(t.String()),
+			to: t.Nullable(t.String()),
 		}),
 	}),
 	listTransactionsResponse: t.Object({
@@ -79,25 +135,23 @@ export const TreasuryModel = {
 				category: t.String(),
 				description: t.Nullable(t.String()),
 				userId: t.Nullable(t.String({ format: 'uuid' })),
+				transactionDate: t.String(),
+				recordedBy: t.Nullable(t.String({ format: 'uuid' })),
+				createdAt: t.Date(),
 				student: t.Nullable(
 					t.Object({
 						id: t.String({ format: 'uuid' }),
 						username: t.String(),
 						displayName: t.String(),
-						avatarUrl: t.Nullable(t.String()),
 					}),
 				),
-				transactionDate: t.String(),
-				recordedBy: t.Nullable(t.String({ format: 'uuid' })),
 				recorder: t.Nullable(
 					t.Object({
 						id: t.String({ format: 'uuid' }),
 						username: t.String(),
 						displayName: t.String(),
-						avatarUrl: t.Nullable(t.String()),
 					}),
 				),
-				createdAt: t.Date(),
 			}),
 		),
 		meta: t.Object({
@@ -116,25 +170,21 @@ export const TreasuryModel = {
 			category: t.String(),
 			description: t.Nullable(t.String()),
 			userId: t.Nullable(t.String({ format: 'uuid' })),
-			student: t.Nullable(
-				t.Object({
-					id: t.String({ format: 'uuid' }),
-					username: t.String(),
-					displayName: t.String(),
-					avatarUrl: t.Nullable(t.String()),
-				}),
-			),
 			transactionDate: t.String(),
 			recordedBy: t.Nullable(t.String({ format: 'uuid' })),
-			recorder: t.Nullable(
-				t.Object({
-					id: t.String({ format: 'uuid' }),
-					username: t.String(),
-					displayName: t.String(),
-					avatarUrl: t.Nullable(t.String()),
-				}),
-			),
 			createdAt: t.Date(),
+			allocations: t.Optional(
+				t.Array(
+					t.Object({
+						dueId: t.String({ format: 'uuid' }),
+						periodYear: t.Integer(),
+						periodWeek: t.Integer(),
+						amount: t.Integer(),
+						status: enums.dueStatus,
+					}),
+				),
+			),
+			creditBalance: t.Optional(t.Integer()),
 		}),
 		gamification: t.Optional(GamificationModel.payloadSchema),
 	}),
@@ -142,81 +192,124 @@ export const TreasuryModel = {
 		success: t.Literal(true),
 		data: t.Object({
 			id: t.String({ format: 'uuid' }),
-			revertedDueId: t.Nullable(t.String({ format: 'uuid' })),
-			reversedXp: t.Integer(),
+			recomputedUserIds: t.Array(t.String({ format: 'uuid' })),
 		}),
 	}),
-	listDuesResponse: t.Object({
+	duesMatrixResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			year: t.Integer(),
-			week: t.Integer(),
-			weekEndDate: t.String(),
+			month: t.String(),
+			startDate: t.String(),
 			weeklyFee: t.Integer(),
-			paidCount: t.Integer(),
-			unpaidCount: t.Integer(),
-			totalCollected: t.Integer(),
-			totalDue: t.Integer(),
-			items: t.Array(
+			kasDay: enums.dayOfWeek,
+			weeks: t.Array(
 				t.Object({
-					id: t.String({ format: 'uuid' }),
-					userId: t.String({ format: 'uuid' }),
-					user: t.Nullable(
+					year: t.Integer(),
+					week: t.Integer(),
+					kasDate: t.String(),
+					deadlineDate: t.String(),
+					isOverride: t.Boolean(),
+					reason: t.Nullable(t.String()),
+				}),
+			),
+			students: t.Array(
+				t.Object({
+					user: t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						nis: t.Nullable(t.String()),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+					creditBalance: t.Integer(),
+					unpaidWeeks: t.Integer(),
+					totalOwed: t.Integer(),
+					dues: t.Array(
 						t.Object({
 							id: t.String({ format: 'uuid' }),
-							username: t.String(),
-							displayName: t.String(),
-							avatarUrl: t.Nullable(t.String()),
+							periodYear: t.Integer(),
+							periodWeek: t.Integer(),
+							amountDue: t.Integer(),
+							amountPaid: t.Integer(),
+							status: enums.dueStatus,
+							paidAt: t.Nullable(t.Date()),
+							xpEarned: t.Integer(),
+							allocations: t.Array(
+								t.Object({
+									transactionId: t.String({ format: 'uuid' }),
+									amount: t.Integer(),
+									transactionDate: t.String(),
+								}),
+							),
 						}),
 					),
-					periodYear: t.Integer(),
-					periodWeek: t.Integer(),
-					amountDue: t.Integer(),
-					status: enums.dueStatus,
-					paidAt: t.Nullable(t.Date()),
-					transactionId: t.Nullable(t.String({ format: 'uuid' })),
-					xpEarned: t.Integer(),
 				}),
 			),
 		}),
 	}),
-	payDueResponse: t.Object({
+	userDuesResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			due: t.Object({
-				id: t.String({ format: 'uuid' }),
-				userId: t.String({ format: 'uuid' }),
-				periodYear: t.Integer(),
-				periodWeek: t.Integer(),
-				amountDue: t.Integer(),
-				status: enums.dueStatus,
-				paidAt: t.Nullable(t.Date()),
-				transactionId: t.Nullable(t.String({ format: 'uuid' })),
-				xpEarned: t.Integer(),
-			}),
-			transaction: t.Object({
-				id: t.String({ format: 'uuid' }),
-				type: enums.txType,
-				amount: t.Integer(),
-				category: t.String(),
-				description: t.Nullable(t.String()),
-				userId: t.Nullable(t.String({ format: 'uuid' })),
-				transactionDate: t.String(),
-				recordedBy: t.Nullable(t.String({ format: 'uuid' })),
-				createdAt: t.Date(),
-			}),
-			xpEarned: t.Integer(),
-			isOnTime: t.Boolean(),
+			startDate: t.String(),
+			weeklyFee: t.Integer(),
+			kasDay: enums.dayOfWeek,
+			creditBalance: t.Integer(),
+			unpaidWeeks: t.Integer(),
+			totalOwed: t.Integer(),
+			dues: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					periodYear: t.Integer(),
+					periodWeek: t.Integer(),
+					kasDate: t.String(),
+					deadlineDate: t.String(),
+					amountDue: t.Integer(),
+					amountPaid: t.Integer(),
+					status: enums.dueStatus,
+					paidAt: t.Nullable(t.Date()),
+					xpEarned: t.Integer(),
+					allocations: t.Array(
+						t.Object({
+							transactionId: t.String({ format: 'uuid' }),
+							amount: t.Integer(),
+							transactionDate: t.String(),
+						}),
+					),
+				}),
+			),
 		}),
-		gamification: t.Optional(GamificationModel.payloadSchema),
+	}),
+	weekOverrideResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			periodYear: t.Integer(),
+			periodWeek: t.Integer(),
+			kasDate: t.String(),
+			deadlineDate: t.String(),
+			reason: t.Nullable(t.String()),
+			updatedBy: t.Nullable(t.String({ format: 'uuid' })),
+			updatedAt: t.Date(),
+		}),
+	}),
+	deleteWeekOverrideResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			periodYear: t.Integer(),
+			periodWeek: t.Integer(),
+			kasDate: t.String(),
+			deadlineDate: t.String(),
+			reset: t.Literal(true),
+		}),
 	}),
 	settingsResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
 			id: t.Integer(),
 			weeklyFee: t.Integer(),
+			startDate: t.String(),
+			kasDay: enums.dayOfWeek,
 			updatedBy: t.Nullable(t.String({ format: 'uuid' })),
-			updatedAt: t.Nullable(t.Date()),
+			updatedAt: t.Date(),
 		}),
 	}),
 	errorResponse: t.Object({
@@ -240,6 +333,12 @@ export type UpdateTransactionInput = UnwrapSchema<
 	typeof TreasuryModel.updateTransactionBody
 >;
 export type ListDuesQuery = UnwrapSchema<typeof TreasuryModel.listDuesQuery>;
+export type UpdateSettingsInput = UnwrapSchema<
+	typeof TreasuryModel.updateSettingsBody
+>;
+export type UpsertWeekOverrideInput = UnwrapSchema<
+	typeof TreasuryModel.upsertWeekOverrideBody
+>;
 export type ExportTreasuryQuery = UnwrapSchema<
 	typeof TreasuryModel.exportQuery
 >;

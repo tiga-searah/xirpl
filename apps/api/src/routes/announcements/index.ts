@@ -100,7 +100,7 @@ export const announcements = new Elysia({
 	.patch(
 		'/:id',
 		{
-			permission: 'announcements.edit',
+			permission: 'announcements.update',
 			params: AnnouncementsModel.idParams,
 			body: AnnouncementsModel.updateBody,
 			response: {

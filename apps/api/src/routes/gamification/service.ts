@@ -1,5 +1,6 @@
 import { and, count, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { db } from '../../lib/db';
+import { users } from '../../lib/db/schema/auth';
 import {
 	userAchievements,
 	userBadges,
@@ -16,7 +17,10 @@ import {
 	decorationBySlug,
 	questBySlug,
 } from '../../lib/gamification/catalog';
-import { evaluateGamification } from '../../lib/gamification/engine';
+import {
+	computeLeaderboard,
+	evaluateGamification,
+} from '../../lib/gamification/engine';
 import { AppError } from '../../lib/utils/errors';
 import { toWibDateString } from '../../lib/utils/time';
 import type { XpLogsQuery } from './model';
@@ -293,17 +297,18 @@ export const Gamification = {
 	},
 
 	/**
-	 * Lists all achievement tiers merged with the authenticated user's progress.
-	 * @param userId Authenticated user UUID.
+	 * Lists achievement tiers merged with the user's progress.
+	 * @param userId Target user UUID.
+	 * @param unlockedOnly When true, returns only unlocked achievements (used for peer views).
 	 */
-	async listAchievements(userId: string) {
+	async listAchievements(userId: string, unlockedOnly = false) {
 		const rows = await db
 			.select()
 			.from(userAchievements)
 			.where(eq(userAchievements.userId, userId));
 		const rowMap = new Map(rows.map((r) => [r.achievementSlug, r]));
 
-		return ACHIEVEMENTS_CATALOG.map((item) => {
+		const items = ACHIEVEMENTS_CATALOG.map((item) => {
 			const row = rowMap.get(item.slug);
 			return {
 				slug: item.slug,
@@ -319,6 +324,117 @@ export const Gamification = {
 				unlockedAt: row?.unlockedAt ?? null,
 			};
 		});
+
+		return unlockedOnly ? items.filter((item) => item.unlocked) : items;
+	},
+
+	/**
+	 * Computes backend-aggregated gamification summary for a user profile.
+	 * @param userId Target user UUID.
+	 * @param includePrivate Whether to include `streakFreezes` and `unseenCount` (self/admin).
+	 */
+	async getSummary(userId: string, includePrivate: boolean) {
+		const periodMonth = toWibDateString().slice(0, 7);
+		const [
+			[userRow],
+			badgeRows,
+			achievementRows,
+			questRows,
+			unseenRows,
+			board,
+		] = await Promise.all([
+			db
+				.select({
+					id: users.id,
+					xp: users.xp,
+					streakCount: users.streakCount,
+					streakFreezes: users.streakFreezes,
+				})
+				.from(users)
+				.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+				.limit(1),
+			db
+				.select({ badgeSlug: userBadges.badgeSlug })
+				.from(userBadges)
+				.where(eq(userBadges.userId, userId)),
+			db
+				.select({ id: userAchievements.id })
+				.from(userAchievements)
+				.where(
+					and(
+						eq(userAchievements.userId, userId),
+						isNotNull(userAchievements.unlockedAt),
+					),
+				),
+			db
+				.select({ status: userQuests.status })
+				.from(userQuests)
+				.where(eq(userQuests.userId, userId)),
+			includePrivate
+				? Promise.all([
+						db
+							.select({ id: userBadges.id })
+							.from(userBadges)
+							.where(
+								and(eq(userBadges.userId, userId), isNull(userBadges.seenAt)),
+							),
+						db
+							.select({ id: userAchievements.id })
+							.from(userAchievements)
+							.where(
+								and(
+									eq(userAchievements.userId, userId),
+									isNotNull(userAchievements.unlockedAt),
+									isNull(userAchievements.seenAt),
+								),
+							),
+						db
+							.select({ id: userDecorations.id })
+							.from(userDecorations)
+							.where(
+								and(
+									eq(userDecorations.userId, userId),
+									isNull(userDecorations.seenAt),
+								),
+							),
+					])
+				: Promise.resolve([[], [], []] as const),
+			computeLeaderboard(periodMonth, 'xp'),
+		]);
+
+		if (!userRow) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		const awardedSlugs = new Set(badgeRows.map((row) => row.badgeSlug));
+		const activeQuests = questRows.filter((q) => q.status === 'active').length;
+		const completedQuests = questRows.filter(
+			(q) => q.status === 'completed',
+		).length;
+		const rankEntry = board.find((entry) => entry.userId === userId);
+		const unseenCount =
+			unseenRows[0].length + unseenRows[1].length + unseenRows[2].length;
+
+		return {
+			xp: userRow.xp,
+			streakCount: userRow.streakCount,
+			...(includePrivate ? { streakFreezes: userRow.streakFreezes } : {}),
+			rank: rankEntry?.rank ?? null,
+			totalStudents: board.length,
+			badges: {
+				awarded: awardedSlugs.size,
+				total: BADGES_CATALOG.length,
+			},
+			achievements: {
+				unlocked: achievementRows.length,
+				total: ACHIEVEMENTS_CATALOG.length,
+			},
+			quests: {
+				active: activeQuests,
+				completed: completedQuests,
+			},
+			...(includePrivate ? { unseenCount } : {}),
+		};
 	},
 
 	/**

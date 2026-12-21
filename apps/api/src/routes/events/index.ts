@@ -64,7 +64,7 @@ export const events = new Elysia({ prefix: '/events', tags: ['Events'] })
 	.patch(
 		'/:id',
 		{
-			permission: 'events.edit',
+			permission: 'events.update',
 			params: EventsModel.idParam,
 			body: EventsModel.updateBody,
 			response: {

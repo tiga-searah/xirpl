@@ -12,7 +12,7 @@ import {
 	assignmentSubmissions,
 	assignments,
 } from './schema/assignments';
-import { sessions, users } from './schema/auth';
+import { classPositions, sessions, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import {
 	events,
@@ -37,13 +37,16 @@ import {
 	scheduleSlots,
 } from './schema/schedules';
 import {
+	treasuryDueAllocations,
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
+	treasuryWeekOverrides,
 } from './schema/treasury';
 
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
+export const classPositionSelectSchema = createSelectSchema(classPositions);
 export const userDecorationSelectSchema = createSelectSchema(userDecorations);
 export const userBadgeSelectSchema = createSelectSchema(userBadges);
 export const userAchievementSelectSchema = createSelectSchema(userAchievements);
@@ -80,9 +83,15 @@ export const pushTokenSelectSchema = createSelectSchema(pushTokens);
 export const notificationSelectSchema = createSelectSchema(notifications);
 export const treasurySettingsSelectSchema =
 	createSelectSchema(treasurySettings);
+export const treasuryWeekOverrideSelectSchema = createSelectSchema(
+	treasuryWeekOverrides,
+);
 export const treasuryTransactionSelectSchema =
 	createSelectSchema(treasuryTransactions);
 export const treasuryDueSelectSchema = createSelectSchema(treasuryDues);
+export const treasuryDueAllocationSelectSchema = createSelectSchema(
+	treasuryDueAllocations,
+);
 export const albumSelectSchema = createSelectSchema(albums);
 export const albumMediaSelectSchema = createSelectSchema(albumMedia);
 export const scheduleSlotSelectSchema = createSelectSchema(scheduleSlots);
@@ -93,6 +102,7 @@ export const bazaarOrderSelectSchema = createSelectSchema(bazaarOrders);
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
+export type ClassPosition = typeof classPositions.$inferSelect;
 export type UserDecoration = typeof userDecorations.$inferSelect;
 export type UserBadge = typeof userBadges.$inferSelect;
 export type UserAchievement = typeof userAchievements.$inferSelect;
@@ -116,8 +126,10 @@ export type AnnouncementRsvp = typeof announcementRsvps.$inferSelect;
 export type PushToken = typeof pushTokens.$inferSelect;
 export type NotificationRow = typeof notifications.$inferSelect;
 export type TreasurySettings = typeof treasurySettings.$inferSelect;
+export type TreasuryWeekOverride = typeof treasuryWeekOverrides.$inferSelect;
 export type TreasuryTransaction = typeof treasuryTransactions.$inferSelect;
 export type TreasuryDue = typeof treasuryDues.$inferSelect;
+export type TreasuryDueAllocation = typeof treasuryDueAllocations.$inferSelect;
 export type Album = typeof albums.$inferSelect;
 export type AlbumMedia = typeof albumMedia.$inferSelect;
 export type ScheduleSlot = typeof scheduleSlots.$inferSelect;

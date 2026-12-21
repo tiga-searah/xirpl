@@ -11,6 +11,12 @@ const enums = {
 
 export const GamificationModel = {
 	enums,
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
+	}),
 	payloadSchema: t.Object({
 		xpGained: t.Integer({
 			description:
@@ -199,6 +205,29 @@ export const GamificationModel = {
 		success: t.Literal(true),
 		data: t.Object({
 			acknowledgedCount: t.Integer(),
+		}),
+	}),
+	summaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			xp: t.Integer(),
+			streakCount: t.Integer(),
+			streakFreezes: t.Optional(t.Integer()),
+			rank: t.Nullable(t.Integer()),
+			totalStudents: t.Integer(),
+			badges: t.Object({
+				awarded: t.Integer(),
+				total: t.Integer(),
+			}),
+			achievements: t.Object({
+				unlocked: t.Integer(),
+				total: t.Integer(),
+			}),
+			quests: t.Object({
+				active: t.Integer(),
+				completed: t.Integer(),
+			}),
+			unseenCount: t.Optional(t.Integer()),
 		}),
 	}),
 	badgesResponse: t.Object({

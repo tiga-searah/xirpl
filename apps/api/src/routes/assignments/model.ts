@@ -13,6 +13,7 @@ const enums = {
 	submissionStatus: t.Union([t.Literal('pending'), t.Literal('done')]),
 	syncStatus: t.Union([
 		t.Literal('synced'),
+		t.Literal('skipped'),
 		t.Literal('skipped_cooldown'),
 		t.Literal('skipped_no_oauth'),
 		t.Literal('failed'),
@@ -23,6 +24,12 @@ export const AssignmentsModel = {
 	enums,
 	idParams: t.Object({
 		id: t.String({ format: 'uuid' }),
+	}),
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
 	}),
 	listQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
@@ -193,6 +200,59 @@ export const AssignmentsModel = {
 			xp: t.Number(),
 		}),
 		gamification: t.Optional(GamificationModel.payloadSchema),
+	}),
+	userSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			total: t.Integer(),
+			done: t.Integer(),
+			pending: t.Integer(),
+			overdue: t.Integer(),
+			completionRate: t.Number(),
+		}),
+	}),
+	classSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			totalAssignments: t.Integer(),
+			activeStudents: t.Integer(),
+			overallCompletionRate: t.Number(),
+			byAssignment: t.Array(
+				t.Object({
+					id: t.String({ format: 'uuid' }),
+					title: t.String(),
+					source: enums.source,
+					deadline: t.Nullable(t.Date()),
+					doneCount: t.Integer(),
+					pendingCount: t.Integer(),
+					completionRate: t.Number(),
+				}),
+			),
+		}),
+	}),
+	rosterResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			assignmentId: t.String({ format: 'uuid' }),
+			title: t.String(),
+			deadline: t.Nullable(t.Date()),
+			totalStudents: t.Integer(),
+			doneCount: t.Integer(),
+			students: t.Array(
+				t.Object({
+					user: t.Object({
+						id: t.String({ format: 'uuid' }),
+						username: t.String(),
+						displayName: t.String(),
+						nis: t.Nullable(t.String()),
+						avatarUrl: t.Nullable(t.String()),
+					}),
+					status: enums.submissionStatus,
+					completedAt: t.Nullable(t.Date()),
+					xpEarned: t.Integer(),
+				}),
+			),
+		}),
 	}),
 	syncResponse: t.Object({
 		success: t.Literal(true),

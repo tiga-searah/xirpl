@@ -5,9 +5,26 @@ import type {
 	UserRole,
 } from '../types';
 
+const MANAGE_ACTIONS = new Set(['view', 'create', 'update', 'delete']);
+
 /**
- * Evaluates whether a user holds a requested `<resource>.<action>` scope.
- * Order: admin bypass, exact override, wildcard override, role defaults.
+ * Builds candidate wildcard scopes ordered from most specific to broadest.
+ * @param scope Exact permission scope string.
+ * @returns Array of `<prefix>.*` wildcards ordered longest-first.
+ */
+function buildWildcardChain(scope: string) {
+	const parts = scope.split('.');
+	const wildcards: string[] = [];
+	for (let length = parts.length - 1; length >= 1; length -= 1) {
+		wildcards.push(`${parts.slice(0, length).join('.')}.*`);
+	}
+	return wildcards;
+}
+
+/**
+ * Evaluates whether a user holds a requested `<resource>[.<subresource>].<action>` scope.
+ * Order: admin bypass, exact override, `<parent>.manage` override (for CRUD actions only),
+ * longest-prefix `<prefix>.*` override, role defaults (exact, `<parent>.manage`, wildcards).
  * @param role User role.
  * @param overrides Per-user permission override records.
  * @param requestedScope Scope string to verify.
@@ -22,7 +39,6 @@ export function evaluatePermission(
 		return true;
 	}
 
-	const wildcardScope = `${requestedScope.split('.')[0]}.*`;
 	const exactOverride = overrides.find(
 		(entry) => entry.scope === requestedScope,
 	);
@@ -30,21 +46,47 @@ export function evaluatePermission(
 		return exactOverride.allowed;
 	}
 
-	const wildcardOverride = overrides.find(
-		(entry) => entry.scope === wildcardScope,
-	);
-	if (wildcardOverride !== undefined) {
-		return wildcardOverride.allowed;
+	const lastDot = requestedScope.lastIndexOf('.');
+	const parentPrefix = lastDot > 0 ? requestedScope.slice(0, lastDot) : '';
+	const action = lastDot > 0 ? requestedScope.slice(lastDot + 1) : '';
+	const manageScope =
+		parentPrefix.length > 0 && MANAGE_ACTIONS.has(action)
+			? `${parentPrefix}.manage`
+			: null;
+
+	if (manageScope !== null) {
+		const manageOverride = overrides.find(
+			(entry) => entry.scope === manageScope,
+		);
+		if (manageOverride !== undefined) {
+			return manageOverride.allowed;
+		}
+	}
+
+	const wildcards = buildWildcardChain(requestedScope);
+	for (const wildcard of wildcards) {
+		const wildcardOverride = overrides.find(
+			(entry) => entry.scope === wildcard,
+		);
+		if (wildcardOverride !== undefined) {
+			return wildcardOverride.allowed;
+		}
 	}
 
 	const defaults: readonly string[] = DEFAULT_ROLE_PERMISSIONS[role];
-	return defaults.includes(requestedScope) || defaults.includes(wildcardScope);
+	if (defaults.includes(requestedScope)) {
+		return true;
+	}
+	if (manageScope !== null && defaults.includes(manageScope)) {
+		return true;
+	}
+	return wildcards.some((wildcard) => defaults.includes(wildcard));
 }
 
 /**
- * Checks whether a scope string is a registered permission or a valid `<resource>.*` wildcard.
+ * Checks whether a scope string is a registered permission or a valid `<prefix>.*` wildcard.
  * @param scope Candidate permission scope string.
- * @returns True when the scope matches `PERMISSION_SCOPES` or wildcards a known resource prefix.
+ * @returns True when the scope matches `PERMISSION_SCOPES` or wildcards a known prefix.
  */
 export function isValidPermissionScope(scope: string) {
 	if (
@@ -57,10 +99,10 @@ export function isValidPermissionScope(scope: string) {
 		return false;
 	}
 
-	const resource = scope.slice(0, -2);
+	const prefix = scope.slice(0, -2);
 	return (
-		resource.length > 0 &&
-		PERMISSION_SCOPES.some((entry) => entry.split('.')[0] === resource)
+		prefix.length > 0 &&
+		PERMISSION_SCOPES.some((entry) => entry.startsWith(`${prefix}.`))
 	);
 }
 

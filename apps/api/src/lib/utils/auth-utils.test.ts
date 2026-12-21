@@ -73,6 +73,73 @@ describe('evaluatePermission', () => {
 		).toBe(false);
 	});
 
+	test('longest-prefix wildcard overrides broader wildcard', () => {
+		expect(
+			evaluatePermission(
+				'student',
+				[
+					{ scope: 'journals.*', allowed: true },
+					{ scope: 'journals.others.*', allowed: false },
+				],
+				'journals.others.view',
+			),
+		).toBe(false);
+		expect(
+			evaluatePermission(
+				'student',
+				[
+					{ scope: 'journals.*', allowed: false },
+					{ scope: 'journals.others.*', allowed: true },
+				],
+				'journals.others.summary',
+			),
+		).toBe(true);
+	});
+
+	test('.manage implies CRUD actions only and respects exact deny', () => {
+		expect(
+			evaluatePermission(
+				'student',
+				[{ scope: 'treasury.manage', allowed: true }],
+				'treasury.update',
+			),
+		).toBe(true);
+		expect(
+			evaluatePermission(
+				'student',
+				[
+					{ scope: 'treasury.manage', allowed: true },
+					{ scope: 'treasury.delete', allowed: false },
+				],
+				'treasury.delete',
+			),
+		).toBe(false);
+		expect(
+			evaluatePermission(
+				'student',
+				[{ scope: 'assignments.manage', allowed: true }],
+				'assignments.class.view',
+			),
+		).toBe(false);
+		expect(
+			evaluatePermission(
+				'student',
+				[{ scope: 'assignments.manage', allowed: true }],
+				'assignments.others.view',
+			),
+		).toBe(false);
+		expect(
+			evaluatePermission(
+				'student',
+				[
+					{ scope: 'journals.*', allowed: false },
+					{ scope: 'journals.manage', allowed: true },
+				],
+				'journals.submit',
+			),
+		).toBe(false);
+	});
+
 	test('falls back to role defaults and denies unknown scopes', () => {
 		expect(evaluatePermission('student', [], 'assignments.view')).toBe(true);
 		expect(evaluatePermission('student', [], 'assignments.create')).toBe(false);
@@ -82,10 +149,13 @@ describe('evaluatePermission', () => {
 });
 
 describe('permission and error helpers', () => {
-	test('isValidPermissionScope validates exact and known wildcard scopes', () => {
+	test('isValidPermissionScope validates exact and multi-level wildcard scopes', () => {
 		expect(isValidPermissionScope('assignments.create')).toBe(true);
-		expect(isValidPermissionScope('users.permissions.edit')).toBe(true);
+		expect(isValidPermissionScope('users.permissions.update')).toBe(true);
 		expect(isValidPermissionScope('assignments.*')).toBe(true);
+		expect(isValidPermissionScope('journals.others.*')).toBe(true);
+		expect(isValidPermissionScope('gamification.others.badges.*')).toBe(true);
+		expect(isValidPermissionScope('users.permissions.edit')).toBe(false);
 		expect(isValidPermissionScope('foo.*')).toBe(false);
 		expect(isValidPermissionScope('a.b.*')).toBe(false);
 		expect(isValidPermissionScope('*')).toBe(false);

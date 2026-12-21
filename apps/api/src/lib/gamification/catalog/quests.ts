@@ -199,7 +199,9 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		triggers: ['treasury.due_paid', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return (
-				(ctx.dayOfWeek === 5 || ctx.dayOfWeek === 6) && !ctx.currentDuePaid
+				!ctx.currentDuePaid &&
+				ctx.today >= ctx.effectiveKasDate &&
+				ctx.today <= ctx.dueDeadlineDate
 			);
 		},
 		progress(event, ctx) {

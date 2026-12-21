@@ -32,6 +32,7 @@ export const LeaderboardsModel = {
 					userId: t.String({ format: 'uuid' }),
 					username: t.String(),
 					displayName: t.String(),
+					nis: t.Nullable(t.String()),
 					avatarUrl: t.Nullable(t.String()),
 					score: t.Integer(),
 					tieBreakerTs: t.Date(),

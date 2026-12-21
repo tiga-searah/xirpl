@@ -64,6 +64,29 @@ export const activities = new Elysia({
 		},
 	)
 
+	// GET /api/activities/bazaar/summary - Get aggregated bazaar sales summary
+	.get(
+		'/bazaar/summary',
+		{
+			permission: 'activities.view',
+			response: {
+				200: ActivitiesModel.bazaarSummaryResponse,
+				401: ActivitiesModel.errorResponse,
+				403: ActivitiesModel.errorResponse,
+			},
+			detail: {
+				summary: 'Get bazaar summary',
+				description:
+					'Returns aggregated bazaar totals, unit price, item/flavor breakdown, and per-seller totals.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async () => ({
+			success: true as const,
+			data: await Activities.getBazaarSummary(),
+		}),
+	)
+
 	// GET /api/activities/bazaar/orders - List paginated bazaar orders
 	.get(
 		'/bazaar/orders',

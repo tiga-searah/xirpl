@@ -103,7 +103,7 @@ export const Storage = {
 	},
 
 	/**
-	 * Verifies ownership or `journals.recap` access and returns a 5-minute presigned GET URL.
+	 * Verifies ownership or `journals.others.view` access and returns a 5-minute presigned GET URL.
 	 * @param user Authenticated user record.
 	 * @param permissions User permission overrides.
 	 * @param rawKey Raw or percent-encoded private object key.
@@ -122,7 +122,7 @@ export const Storage = {
 
 		if (
 			parsed.ownerId !== user.id &&
-			!evaluatePermission(user.role, permissions, 'journals.recap')
+			!evaluatePermission(user.role, permissions, 'journals.others.view')
 		) {
 			throw new AppError(
 				'FORBIDDEN',

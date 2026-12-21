@@ -115,6 +115,39 @@ export const Schedules = {
 	},
 
 	/**
+	 * Lists weekly lesson schedules joined with slots plus summary metadata.
+	 * @param query Optional day filter.
+	 */
+	async listLessonsWithMeta(query: ScheduleDayQuery) {
+		const items = await this.listLessons(query);
+		const subjects = new Set<string>();
+		let startTime: string | null = null;
+		let endTime: string | null = null;
+
+		for (const item of items) {
+			subjects.add(item.subject.trim().toLowerCase());
+			if (
+				item.startTime &&
+				(startTime === null || item.startTime < startTime)
+			) {
+				startTime = item.startTime;
+			}
+			if (item.endTime && (endTime === null || item.endTime > endTime)) {
+				endTime = item.endTime;
+			}
+		}
+
+		return {
+			items,
+			meta: {
+				subjectCount: subjects.size,
+				startTime,
+				endTime,
+			},
+		};
+	},
+
+	/**
 	 * Replaces lesson-to-period mappings for a single day or the entire week.
 	 * Validates non-overlapping period ranges against existing `'lesson'` slots.
 	 * @param userId Authenticated editor UUID.

@@ -3,6 +3,12 @@ import { checkinSelectSchema } from '../../lib/db/types';
 import { GamificationModel } from '../gamification/model';
 
 export const CheckinsModel = {
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
+	}),
 	rfidBody: t.Object({
 		rfidUid: t.String({
 			minLength: 1,
@@ -52,6 +58,48 @@ export const CheckinsModel = {
 			xp: t.Number(),
 		}),
 		gamification: t.Optional(GamificationModel.payloadSchema),
+	}),
+	summaryQuery: t.Object({
+		month: t.Optional(
+			t.String({
+				pattern: '^\\d{4}-\\d{2}$',
+				description: 'Optional month filter in YYYY-MM format.',
+			}),
+		),
+	}),
+	userSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			month: t.Nullable(t.String()),
+			streakCount: t.Integer(),
+			streakFreezes: t.Integer(),
+			xp: t.Integer(),
+			total: t.Integer(),
+			onTime: t.Integer(),
+			late: t.Integer(),
+			freezeUsed: t.Integer(),
+			attendanceRate: t.Number(),
+		}),
+	}),
+	classSummaryResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			month: t.String(),
+			totalStudents: t.Integer(),
+			totalCheckins: t.Integer(),
+			onTimeCount: t.Integer(),
+			lateCount: t.Integer(),
+			freezeUsedCount: t.Integer(),
+			byDate: t.Array(
+				t.Object({
+					date: t.String(),
+					total: t.Integer(),
+					onTime: t.Integer(),
+					late: t.Integer(),
+					freezeUsed: t.Integer(),
+				}),
+			),
+		}),
 	}),
 	historyResponse: t.Object({
 		success: t.Literal(true),

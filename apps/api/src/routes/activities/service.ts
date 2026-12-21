@@ -9,7 +9,7 @@ import {
 	type SQL,
 	sql,
 } from 'drizzle-orm';
-import { BAZAAR_ACTIVITY_SLUG } from '../../lib/constants';
+import { BAZAAR_ACTIVITY_SLUG, BAZAAR_UNIT_PRICE } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { activities, bazaarOrders } from '../../lib/db/schema/activities';
 import { evaluateGamification } from '../../lib/gamification/engine';
@@ -150,6 +150,99 @@ export const Activities = {
 	},
 
 	/**
+	 * Computes backend-aggregated bazaar totals, item/flavor breakdown, and per-seller stats.
+	 */
+	async getBazaarSummary() {
+		const rows = await db
+			.select({
+				sellerName: bazaarOrders.sellerName,
+				foodQty: bazaarOrders.foodQty,
+				drinkQty: bazaarOrders.drinkQty,
+				foodFlavors: bazaarOrders.foodFlavors,
+				price: bazaarOrders.price,
+				done: bazaarOrders.done,
+			})
+			.from(bazaarOrders);
+
+		let doneOrders = 0;
+		let revenue = 0;
+		let foodQty = 0;
+		let drinkQty = 0;
+		const flavorCounts = new Map<string, number>();
+		const sellerMap = new Map<
+			string,
+			{
+				sellerName: string;
+				orders: number;
+				doneOrders: number;
+				revenue: number;
+				foodQty: number;
+				drinkQty: number;
+			}
+		>();
+
+		for (const row of rows) {
+			if (row.done) {
+				doneOrders += 1;
+			}
+			revenue += row.price;
+			foodQty += row.foodQty;
+			drinkQty += row.drinkQty;
+
+			for (const flavor of row.foodFlavors) {
+				const key = flavor.trim().toLowerCase() || 'original';
+				flavorCounts.set(key, (flavorCounts.get(key) ?? 0) + 1);
+			}
+
+			const sellerKey = row.sellerName.trim().toLowerCase();
+			const existing = sellerMap.get(sellerKey) ?? {
+				sellerName: row.sellerName.trim(),
+				orders: 0,
+				doneOrders: 0,
+				revenue: 0,
+				foodQty: 0,
+				drinkQty: 0,
+			};
+			existing.orders += 1;
+			if (row.done) {
+				existing.doneOrders += 1;
+			}
+			existing.revenue += row.price;
+			existing.foodQty += row.foodQty;
+			existing.drinkQty += row.drinkQty;
+			sellerMap.set(sellerKey, existing);
+		}
+
+		const byItem = [
+			...[...flavorCounts.entries()]
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([key, qty]) => ({ key, kind: 'food' as const, qty })),
+			...(drinkQty > 0
+				? [{ key: 'drink', kind: 'drink' as const, qty: drinkQty }]
+				: []),
+		];
+
+		const bySeller = [...sellerMap.values()].sort(
+			(a, b) =>
+				b.revenue - a.revenue || a.sellerName.localeCompare(b.sellerName),
+		);
+
+		return {
+			unitPrice: BAZAAR_UNIT_PRICE,
+			totals: {
+				orders: rows.length,
+				doneOrders,
+				pendingOrders: rows.length - doneOrders,
+				revenue,
+				foodQty,
+				drinkQty,
+			},
+			byItem,
+			bySeller,
+		};
+	},
+
+	/**
 	 * Ensures the `bazaar` activity exists and is currently `active` before allowing mutations.
 	 */
 	async requireActiveBazaar() {
@@ -233,7 +326,9 @@ export const Activities = {
 					: {}),
 				limit,
 				offset,
-				orderBy: { createdAt: 'desc' },
+				orderBy: {
+					[query.sortBy ?? 'createdAt']: query.sortDir ?? 'desc',
+				},
 				with: {
 					recorder: {
 						columns: {

@@ -3,6 +3,7 @@ import { Notifications } from '../../routes/notifications/service';
 import {
 	LEADERBOARD_CATEGORIES,
 	STREAK_FREEZE_MONTHLY_REFILL,
+	TREASURY_DEFAULT_KAS_DAY,
 } from '../constants';
 import { db } from '../db';
 import { announcementTodos } from '../db/schema/announcements';
@@ -18,6 +19,7 @@ import {
 	xpLogs,
 } from '../db/schema/gamification';
 import { journals } from '../db/schema/journals';
+import { treasurySettings, treasuryWeekOverrides } from '../db/schema/treasury';
 import {
 	getPreviousWibMonth,
 	getWibMonthUtcBounds,
@@ -28,7 +30,11 @@ import {
 	shiftDateString,
 	toWibDateString,
 } from '../utils/time';
-import { getIsoWeek } from '../utils/treasury';
+import {
+	getDateForDayInIsoWeek,
+	getDueDeadlineDate,
+	getIsoWeek,
+} from '../utils/treasury';
 import {
 	achievementsByTrigger,
 	badgeBySlug,
@@ -373,6 +379,8 @@ async function loadEvalContext(
 		doneSubmissionIdsRows,
 		currentDueRows,
 		activeTodoRows,
+		treasurySettingsRows,
+		treasuryOverrideRows,
 	] = await Promise.all([
 		db.query.users.findFirst({
 			where: { id: event.userId },
@@ -490,6 +498,25 @@ async function loadEvalContext(
 		needsQuestsOverview
 			? db.select({ id: announcementTodos.id }).from(announcementTodos).limit(1)
 			: Promise.resolve([]),
+		needsQuestsOverview
+			? db
+					.select({ kasDay: treasurySettings.kasDay })
+					.from(treasurySettings)
+					.where(eq(treasurySettings.id, 1))
+					.limit(1)
+			: Promise.resolve([]),
+		needsQuestsOverview
+			? db
+					.select({ kasDate: treasuryWeekOverrides.kasDate })
+					.from(treasuryWeekOverrides)
+					.where(
+						and(
+							eq(treasuryWeekOverrides.periodYear, currentWeek.year),
+							eq(treasuryWeekOverrides.periodWeek, currentWeek.week),
+						),
+					)
+					.limit(1)
+			: Promise.resolve([]),
 	]);
 
 	if (!userRow) {
@@ -560,6 +587,15 @@ async function loadEvalContext(
 	const yesterdayCheckinIsLate = Boolean(
 		recentCheckins.find((c) => c.date === yesterday)?.isLate,
 	);
+	const kasDay = treasurySettingsRows[0]?.kasDay ?? TREASURY_DEFAULT_KAS_DAY;
+	const effectiveKasDate =
+		treasuryOverrideRows[0]?.kasDate ??
+		getDateForDayInIsoWeek(currentWeek.year, currentWeek.week, kasDay);
+	const dueDeadlineDate = getDueDeadlineDate(
+		currentWeek.year,
+		currentWeek.week,
+		effectiveKasDate,
+	);
 
 	return {
 		user: {
@@ -588,6 +624,8 @@ async function loadEvalContext(
 		hasDueWithin24h,
 		hasRecentAssignment,
 		currentDuePaid: currentDueRows.length > 0,
+		effectiveKasDate,
+		dueDeadlineDate,
 		hasActiveAnnouncementTodos: activeTodoRows.length > 0,
 		yesterdayCheckinIsLate,
 	};
@@ -1069,6 +1107,7 @@ export async function computeLeaderboard(
 			id: users.id,
 			username: users.username,
 			displayName: users.displayName,
+			nis: users.nis,
 			avatarUrl: users.avatarUrl,
 			streakCount: users.streakCount,
 			streakUpdatedAt: users.streakUpdatedAt,
@@ -1181,6 +1220,7 @@ export async function computeLeaderboard(
 				userId: student.id,
 				username: student.username,
 				displayName: student.displayName,
+				nis: student.nis,
 				avatarUrl: student.avatarUrl,
 				score: entry?.score ?? 0,
 				tieBreakerTs: entry?.tieBreakerTs ?? student.createdAt,

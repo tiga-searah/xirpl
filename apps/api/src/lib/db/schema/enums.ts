@@ -36,7 +36,11 @@ export const treasuryTxTypeEnum = pgEnum('treasury_tx_type', [
 	'income',
 	'expense',
 ]);
-export const dueStatusEnum = pgEnum('due_status', ['unpaid', 'paid']);
+export const dueStatusEnum = pgEnum('due_status', [
+	'unpaid',
+	'partial',
+	'paid',
+]);
 export const questStatusEnum = pgEnum('quest_status', [
 	'active',
 	'completed',

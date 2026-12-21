@@ -779,6 +779,45 @@ export const Journals = {
 	},
 
 	/**
+	 * Returns a single student's journal summary over a date range.
+	 * Omits private daily entries when `includeDays` is false (peer aggregate view).
+	 * @param userId Target student UUID.
+	 * @param query Optional `from` and `to` bounds.
+	 * @param includeDays Whether to include per-day rows and proof object keys.
+	 */
+	async getUserSummary(
+		userId: string,
+		query: { from?: string; to?: string },
+		includeDays: boolean,
+	) {
+		const recap = await this.getRecap({
+			from: query.from,
+			to: query.to,
+			userId,
+		});
+		const student = recap.students[0];
+		if (!student) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		return {
+			from: recap.from,
+			to: recap.to,
+			daysCount: recap.daysCount,
+			user: student.user,
+			averageScore: student.averageScore,
+			totalScore: student.totalScore,
+			totalModules: student.totalModules,
+			averageModules: student.averageModules,
+			perfectDays: student.perfectDays,
+			lateCount: student.lateCount,
+			absentCount: student.absentCount,
+			maxStreak: student.maxStreak,
+			...(includeDays ? { days: student.days } : {}),
+		};
+	},
+
+	/**
 	 * Generates an XLSX workbook download buffer for a date-range journal recap.
 	 * @param query Optional `from`, `to`, and `userId` filters.
 	 * @returns Download filename and XLSX binary buffer.

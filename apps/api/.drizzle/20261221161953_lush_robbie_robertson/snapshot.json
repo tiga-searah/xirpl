@@ -1,0 +1,940 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0bd67315-7d8d-4475-af22-554200dd7435",
+  "prevIds": [
+    "fc8c3f8a-21c0-42ce-a23b-0163035387de"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "due_status"
+      ],
+      "writes": [
+        "s|enum|public.due_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "class_positions"
+      ],
+      "writes": [
+        "s|tbl|public.class_positions",
+        "n|tbl|public.class_positions",
+        "e|tbl|public.class_positions",
+        "n|rel|public.class_positions",
+        "n|type|public.class_positions",
+        "n|rel|public.class_positions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_due_allocations"
+      ],
+      "writes": [
+        "s|tbl|public.treasury_due_allocations",
+        "n|tbl|public.treasury_due_allocations",
+        "e|tbl|public.treasury_due_allocations",
+        "n|rel|public.treasury_due_allocations",
+        "n|type|public.treasury_due_allocations",
+        "n|rel|public.treasury_due_allocations_pkey",
+        "n|rel|public.treasury_due_allocations_transaction_id_due_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_week_overrides"
+      ],
+      "writes": [
+        "s|tbl|public.treasury_week_overrides",
+        "n|tbl|public.treasury_week_overrides",
+        "e|tbl|public.treasury_week_overrides",
+        "n|rel|public.treasury_week_overrides",
+        "n|type|public.treasury_week_overrides",
+        "n|rel|public.treasury_week_overrides_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_dues"
+      ],
+      "writes": [
+        "s|fk|public.treasury_dues.treasury_dues_transaction_id_treasury_transactions_id_fkey",
+        "n|fk|public.treasury_dues.treasury_dues_transaction_id_treasury_transactions_id_fkey",
+        "e|fk|public.treasury_dues.treasury_dues_transaction_id_treasury_transactions_id_fkey",
+        "n|con|public.treasury_dues.treasury_dues_transaction_id_treasury_transactions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_dues",
+        "n|sch|public",
+        "e|col|public.treasury_dues.transaction_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "nis"
+      ],
+      "writes": [
+        "s|col|public.users.nis",
+        "n|col|public.users.nis",
+        "e|col|public.users.nis"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_dues",
+        "amount_paid"
+      ],
+      "writes": [
+        "s|col|public.treasury_dues.amount_paid",
+        "n|col|public.treasury_dues.amount_paid",
+        "e|col|public.treasury_dues.amount_paid"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_dues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_settings",
+        "start_date"
+      ],
+      "writes": [
+        "s|col|public.treasury_settings.start_date",
+        "n|col|public.treasury_settings.start_date",
+        "e|col|public.treasury_settings.start_date"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_settings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_settings",
+        "kas_day"
+      ],
+      "writes": [
+        "s|col|public.treasury_settings.kas_day",
+        "n|col|public.treasury_settings.kas_day",
+        "e|col|public.treasury_settings.kas_day"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_settings",
+        "n|sch|public",
+        "n|enum|public.day_of_week"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_dues",
+        "transaction_id"
+      ],
+      "writes": [
+        "s|col|public.treasury_dues.transaction_id",
+        "n|col|public.treasury_dues.transaction_id",
+        "e|col|public.treasury_dues.transaction_id"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_dues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_nis_key",
+        "n|uq|public.users.users_nis_key",
+        "e|uq|public.users.users_nis_key",
+        "n|con|public.users.users_nis_key",
+        "n|rel|public.users_nis_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.nis"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "class_positions",
+        "class_positions_parent_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.class_positions_parent_id_idx",
+        "n|idx|public.class_positions_parent_id_idx",
+        "e|idx|public.class_positions_parent_id_idx",
+        "n|rel|public.class_positions_parent_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.class_positions",
+        "n|sch|public",
+        "n|col|public.class_positions.parent_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "class_positions"
+      ],
+      "writes": [
+        "s|fk|public.class_positions.class_positions_user_id_users_id_fkey",
+        "n|fk|public.class_positions.class_positions_user_id_users_id_fkey",
+        "e|fk|public.class_positions.class_positions_user_id_users_id_fkey",
+        "n|con|public.class_positions.class_positions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.class_positions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.class_positions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "class_positions"
+      ],
+      "writes": [
+        "s|fk|public.class_positions.class_positions_parent_id_class_positions_id_fkey",
+        "n|fk|public.class_positions.class_positions_parent_id_class_positions_id_fkey",
+        "e|fk|public.class_positions.class_positions_parent_id_class_positions_id_fkey",
+        "n|con|public.class_positions.class_positions_parent_id_class_positions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.class_positions",
+        "n|sch|public",
+        "n|tbl|public.class_positions",
+        "n|sch|public",
+        "n|col|public.class_positions.parent_id",
+        "n|col|public.class_positions.id",
+        "e|uniqueness|public.class_positions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_due_allocations"
+      ],
+      "writes": [
+        "s|fk|public.treasury_due_allocations.treasury_due_allocations_0LixZ7h2nAEV_fkey",
+        "n|fk|public.treasury_due_allocations.treasury_due_allocations_0LixZ7h2nAEV_fkey",
+        "e|fk|public.treasury_due_allocations.treasury_due_allocations_0LixZ7h2nAEV_fkey",
+        "n|con|public.treasury_due_allocations.treasury_due_allocations_0LixZ7h2nAEV_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_due_allocations",
+        "n|sch|public",
+        "n|tbl|public.treasury_transactions",
+        "n|sch|public",
+        "n|col|public.treasury_due_allocations.transaction_id",
+        "n|col|public.treasury_transactions.id",
+        "e|uniqueness|public.treasury_transactions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_due_allocations"
+      ],
+      "writes": [
+        "s|fk|public.treasury_due_allocations.treasury_due_allocations_due_id_treasury_dues_id_fkey",
+        "n|fk|public.treasury_due_allocations.treasury_due_allocations_due_id_treasury_dues_id_fkey",
+        "e|fk|public.treasury_due_allocations.treasury_due_allocations_due_id_treasury_dues_id_fkey",
+        "n|con|public.treasury_due_allocations.treasury_due_allocations_due_id_treasury_dues_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_due_allocations",
+        "n|sch|public",
+        "n|tbl|public.treasury_dues",
+        "n|sch|public",
+        "n|col|public.treasury_due_allocations.due_id",
+        "n|col|public.treasury_dues.id",
+        "e|uniqueness|public.treasury_dues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "treasury_week_overrides"
+      ],
+      "writes": [
+        "s|fk|public.treasury_week_overrides.treasury_week_overrides_updated_by_users_id_fkey",
+        "n|fk|public.treasury_week_overrides.treasury_week_overrides_updated_by_users_id_fkey",
+        "e|fk|public.treasury_week_overrides.treasury_week_overrides_updated_by_users_id_fkey",
+        "n|con|public.treasury_week_overrides.treasury_week_overrides_updated_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_week_overrides",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.treasury_week_overrides.updated_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "class_positions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "treasury_due_allocations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "treasury_week_overrides",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "parent_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "nis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "transaction_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "due_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "amount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_dues",
+        "name": "amount_paid",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_settings",
+        "name": "start_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "CURRENT_DATE",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_settings",
+        "name": "kas_day",
+        "type": "day_of_week",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'friday'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "period_year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "period_week",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "kas_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "class_positions_parent_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "parent_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "class_positions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "class_positions_parent_id_class_positions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "parent_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "class_positions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "treasury_due_allocations_0LixZ7h2nAEV_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "transaction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "treasury_transactions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "treasury_due_allocations_due_id_treasury_dues_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "due_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "treasury_dues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "treasury_week_overrides_updated_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "updated_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_week_overrides",
+        "name": "treasury_week_overrides_pkey",
+        "columns": [
+          "period_year",
+          "period_week"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_positions",
+        "name": "class_positions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "treasury_due_allocations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_due_allocations",
+        "name": "treasury_due_allocations_transaction_id_due_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "transaction_id",
+          "due_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_nis_key",
+        "nameExplicit": false,
+        "columns": [
+          "nis"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"treasury_dues\",\"transaction_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"treasury_dues\",\"treasury_dues_transaction_id_treasury_transactions_id_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"due_status\"]",
+      "set": {
+        "values": [
+          "unpaid",
+          "partial",
+          "paid"
+        ]
+      }
+    }
+  ]
+}

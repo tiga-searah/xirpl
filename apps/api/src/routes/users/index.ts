@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia';
+import { evaluatePermission } from '../../lib/utils/permissions';
 import { authGuard } from '../../plugins/auth';
 import { UsersModel } from './model';
 import { Users } from './service';
@@ -46,7 +47,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Update current user profile',
 				description:
-					'Updates editable profile fields (username, avatarUrl, bio, profileColor). displayName, role, rfidUid, and deletedAt cannot be edited via this endpoint.',
+					'Updates editable profile fields (username, avatarUrl, bio, profileColor). displayName, nis, role, rfidUid, and deletedAt cannot be edited via this endpoint.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -58,6 +59,111 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 				...(result.gamification ? { gamification: result.gamification } : {}),
 			};
 		},
+	)
+
+	// GET /api/users/structure - Get nested class structure tree
+	.get(
+		'/structure',
+		{
+			permission: 'users.view',
+			response: {
+				200: UsersModel.structureResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Get class structure tree',
+				description:
+					'Returns the nested class organization hierarchy (Walikelas, Ketua Kelas, Bendahara, etc.) with assigned member summaries.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async () => ({
+			success: true as const,
+			data: await Users.getStructure(),
+		}),
+	)
+
+	// POST /api/users/structure - Create a class structure node
+	.post(
+		'/structure',
+		{
+			permission: 'users.structure.manage',
+			body: UsersModel.createPositionBody,
+			response: {
+				201: UsersModel.positionResponse,
+				400: UsersModel.errorResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Create class position',
+				description:
+					'Creates a new node in the class organization tree with optional assigned member and parent position.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => {
+			const created = await Users.createPosition(context.body);
+			context.set.status = 201;
+			return { success: true as const, data: created };
+		},
+	)
+
+	// PATCH /api/users/structure/:id - Update a class structure node
+	.patch(
+		'/structure/:id',
+		{
+			permission: 'users.structure.manage',
+			params: UsersModel.userIdParams,
+			body: UsersModel.updatePositionBody,
+			response: {
+				200: UsersModel.positionResponse,
+				400: UsersModel.errorResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Update class position',
+				description:
+					'Updates title, assigned user, parent position (cycle-checked), or sort order for a class structure node.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.updatePosition(context.params.id, context.body),
+		}),
+	)
+
+	// DELETE /api/users/structure/:id - Delete a class structure node
+	.delete(
+		'/structure/:id',
+		{
+			permission: 'users.structure.manage',
+			params: UsersModel.userIdParams,
+			response: {
+				200: UsersModel.deletePositionResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Delete class position',
+				description:
+					'Deletes a class structure node. Direct child nodes remain with `parentId: null`.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.deletePosition(context.params.id),
+		}),
 	)
 
 	// GET /api/users/:username - Get public profile for an active user
@@ -75,7 +181,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Get public user profile',
 				description:
-					'Returns public profile details and equipped decorations for an active user by username.',
+					'Returns public profile details (including `nis`) and equipped decorations for an active user by username.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -85,11 +191,11 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 		}),
 	)
 
-	// GET /api/users - List users with pagination and filters
+	// GET /api/users - Permission-tiered Members/Users list
 	.get(
 		'/',
 		{
-			permission: 'users.list',
+			permission: 'users.view',
 			query: UsersModel.listQuery,
 			response: {
 				200: UsersModel.listResponse,
@@ -98,15 +204,22 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 				422: UsersModel.errorResponse,
 			},
 			detail: {
-				summary: 'List users',
+				summary: 'List members or users',
 				description:
-					'Returns a paginated list of users with optional search, role, and includeDeleted filters.',
+					'Permission-tiered list: `users.view` returns public directory fields and `positions[]` for active members; `users.list` adds private/admin fields and `includeDeleted`. Supports `?role=`, `?search=`, `?position=`, `?hasPosition=`, `?sortBy=`, and `?sortDir=`.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
 		async (context) => ({
 			success: true as const,
-			...(await Users.list(context.query)),
+			...(await Users.list(
+				context.query,
+				evaluatePermission(
+					context.authUser.role,
+					context.authPermissions,
+					'users.list',
+				),
+			)),
 		}),
 	)
 
@@ -145,7 +258,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.patch(
 		'/:id',
 		{
-			permission: 'users.edit',
+			permission: 'users.update',
 			params: UsersModel.userIdParams,
 			body: UsersModel.updateUserBody,
 			response: {
@@ -160,7 +273,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Update a user',
 				description:
-					'Updates user profile, role, password, rfidUid, or deletedAt (set ISO timestamp to soft-deactivate and revoke sessions, or null to restore).',
+					'Updates user profile, nis, role, password, rfidUid, or deletedAt.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -210,7 +323,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.get(
 		'/:id/permissions',
 		{
-			permission: 'users.permissions.edit',
+			permission: 'users.permissions.update',
 			params: UsersModel.userIdParams,
 			response: {
 				200: UsersModel.permissionsResponse,
@@ -236,7 +349,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.put(
 		'/:id/permissions/:scope',
 		{
-			permission: 'users.permissions.edit',
+			permission: 'users.permissions.update',
 			params: UsersModel.permissionParams,
 			body: UsersModel.setPermissionBody,
 			response: {
@@ -250,7 +363,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Set a user permission override',
 				description:
-					'Creates or updates a per-user override for an exact scope or <resource>.* wildcard and returns the recomputed effective permissions.',
+					'Creates or updates a per-user override for an exact scope or <prefix>.* wildcard and returns the recomputed effective permissions.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -268,7 +381,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.delete(
 		'/:id/permissions/:scope',
 		{
-			permission: 'users.permissions.edit',
+			permission: 'users.permissions.update',
 			params: UsersModel.permissionParams,
 			response: {
 				200: UsersModel.deletePermissionResponse,

@@ -329,6 +329,24 @@ export const UsersModel = {
 			effectivePermissions: t.Array(t.String()),
 		}),
 	}),
+	updateSettingsBody: t.Object({
+		pushCheckinReminder: t.Optional(t.Boolean()),
+		pushJournalReminder: t.Optional(t.Boolean()),
+		pushAnnouncements: t.Optional(t.Boolean()),
+		emailAnnouncements: t.Optional(t.Boolean()),
+		pushAwards: t.Optional(t.Boolean()),
+	}),
+	settingsResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			pushCheckinReminder: t.Boolean(),
+			pushJournalReminder: t.Boolean(),
+			pushAnnouncements: t.Boolean(),
+			emailAnnouncements: t.Boolean(),
+			pushAwards: t.Boolean(),
+			updatedAt: t.Nullable(t.Date()),
+		}),
+	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
 		error: t.Object({
@@ -340,6 +358,9 @@ export const UsersModel = {
 };
 
 export type ListUsersQuery = UnwrapSchema<typeof UsersModel.listQuery>;
+export type UpdateSettingsInput = UnwrapSchema<
+	typeof UsersModel.updateSettingsBody
+>;
 export type UpdateMeInput = UnwrapSchema<typeof UsersModel.updateMeBody>;
 export type CreateUserInput = UnwrapSchema<typeof UsersModel.createUserBody>;
 export type UpdateUserInput = UnwrapSchema<typeof UsersModel.updateUserBody>;

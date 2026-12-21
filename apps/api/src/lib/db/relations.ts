@@ -13,6 +13,7 @@ import {
 	oauthAccounts,
 	sessions,
 	userPermissions,
+	userSettings,
 	users,
 } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
@@ -50,6 +51,7 @@ export const relations = defineRelations(
 	{
 		users,
 		userPermissions,
+		userSettings,
 		oauthAccounts,
 		sessions,
 		classPositions,
@@ -121,6 +123,10 @@ export const relations = defineRelations(
 			stats: r.one.userStats({
 				from: r.users.id,
 				to: r.userStats.userId,
+			}),
+			settings: r.one.userSettings({
+				from: r.users.id,
+				to: r.userSettings.userId,
 			}),
 			createdEvents: r.many.events({
 				from: r.users.id,

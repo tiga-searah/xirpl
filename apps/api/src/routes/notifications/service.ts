@@ -18,6 +18,7 @@ import {
 } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { announcements } from '../../lib/db/schema/announcements';
+import { userSettings } from '../../lib/db/schema/auth';
 import { holidays } from '../../lib/db/schema/checkins';
 import { notifications, pushTokens } from '../../lib/db/schema/notifications';
 import {
@@ -260,13 +261,26 @@ export const Notifications = {
 		);
 
 		const userIds = [...new Set(awards.map((award) => award.userId))];
-		const tokenRows = await db
-			.select({ userId: pushTokens.userId, token: pushTokens.token })
-			.from(pushTokens)
-			.where(inArray(pushTokens.userId, userIds));
+		const [tokenRows, settingsRows] = await Promise.all([
+			db
+				.select({ userId: pushTokens.userId, token: pushTokens.token })
+				.from(pushTokens)
+				.where(inArray(pushTokens.userId, userIds)),
+			db
+				.select({
+					userId: userSettings.userId,
+					pushAwards: userSettings.pushAwards,
+				})
+				.from(userSettings)
+				.where(inArray(userSettings.userId, userIds)),
+		]);
 
+		const mutedAwardsUsers = new Set(
+			settingsRows.filter((row) => !row.pushAwards).map((row) => row.userId),
+		);
 		const tokensByUser = new Map<string, string[]>();
 		for (const row of tokenRows) {
+			if (mutedAwardsUsers.has(row.userId)) continue;
 			const list = tokensByUser.get(row.userId) ?? [];
 			list.push(row.token);
 			tokensByUser.set(row.userId, list);
@@ -311,14 +325,23 @@ export const Notifications = {
 				pushTokens: {
 					columns: { token: true },
 				},
+				settings: {
+					columns: {
+						pushAnnouncements: true,
+						emailAnnouncements: true,
+					},
+				},
 			},
 		});
 
+		const emailRecipients = students.filter(
+			(student) => student.settings?.emailAnnouncements ?? true,
+		);
 		const tokens = [
 			...new Set(
-				students.flatMap((student) =>
-					student.pushTokens.map((entry) => entry.token),
-				),
+				students
+					.filter((student) => student.settings?.pushAnnouncements ?? true)
+					.flatMap((student) => student.pushTokens.map((entry) => entry.token)),
 			),
 		];
 		const titlePrefix = options?.titlePrefix ?? '';
@@ -346,7 +369,7 @@ export const Notifications = {
 
 		const [email, push] = await Promise.all([
 			this.sendEmails(
-				students,
+				emailRecipients,
 				`${subjectPrefix}${announcement.title}`,
 				html,
 				text,
@@ -403,6 +426,7 @@ export const Notifications = {
 			columns: { id: true },
 			with: {
 				pushTokens: { columns: { token: true } },
+				settings: { columns: { pushCheckinReminder: true } },
 				checkins: {
 					where: { date: todayWib },
 					columns: { id: true },
@@ -416,9 +440,9 @@ export const Notifications = {
 		);
 		const tokens = [
 			...new Set(
-				pendingStudents.flatMap((student) =>
-					student.pushTokens.map((entry) => entry.token),
-				),
+				pendingStudents
+					.filter((student) => student.settings?.pushCheckinReminder ?? true)
+					.flatMap((student) => student.pushTokens.map((entry) => entry.token)),
 			),
 		];
 		const isEarlyWake = targetKind === 'weekend_or_holiday';
@@ -468,6 +492,7 @@ export const Notifications = {
 			columns: { id: true },
 			with: {
 				pushTokens: { columns: { token: true } },
+				settings: { columns: { pushJournalReminder: true } },
 				journals: {
 					where: { date: todayWib, type: 'habit' },
 					columns: { id: true },
@@ -486,9 +511,9 @@ export const Notifications = {
 		);
 		const tokens = [
 			...new Set(
-				pendingStudents.flatMap((student) =>
-					student.pushTokens.map((entry) => entry.token),
-				),
+				pendingStudents
+					.filter((student) => student.settings?.pushJournalReminder ?? true)
+					.flatMap((student) => student.pushTokens.map((entry) => entry.token)),
 			),
 		];
 		const title = 'Jangan Lupa Jurnal Harian!';

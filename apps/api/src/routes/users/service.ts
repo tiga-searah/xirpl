@@ -11,11 +11,13 @@ import {
 	notExists,
 	or,
 } from 'drizzle-orm';
+import { DEFAULT_USER_SETTINGS } from '../../lib/constants';
 import { db } from '../../lib/db';
 import {
 	classPositions,
 	sessions,
 	userPermissions,
+	userSettings,
 	users,
 } from '../../lib/db/schema/auth';
 import { evaluateGamification } from '../../lib/gamification/engine';
@@ -30,6 +32,7 @@ import type {
 	ListUsersQuery,
 	UpdateMeInput,
 	UpdatePositionInput,
+	UpdateSettingsInput,
 	UpdateUserInput,
 } from './model';
 
@@ -169,6 +172,81 @@ export const Users = {
 			now: new Date(),
 		});
 		return { data: await this.getMe(userId), gamification };
+	},
+
+	/**
+	 * Fetches notification preferences for the authenticated user, falling back to defaults when unset.
+	 * @param userId Authenticated user ID.
+	 */
+	async getSettings(userId: string) {
+		const row = await db.query.userSettings.findFirst({
+			where: { userId },
+			columns: {
+				pushCheckinReminder: true,
+				pushJournalReminder: true,
+				pushAnnouncements: true,
+				emailAnnouncements: true,
+				pushAwards: true,
+				updatedAt: true,
+			},
+		});
+		if (!row) {
+			return { ...DEFAULT_USER_SETTINGS, updatedAt: null };
+		}
+		return row;
+	},
+
+	/**
+	 * Partially updates notification preferences for the authenticated user.
+	 * @param userId Authenticated user ID.
+	 * @param input Partial settings payload.
+	 */
+	async updateSettings(userId: string, input: UpdateSettingsInput) {
+		const now = new Date();
+		const patch: {
+			pushCheckinReminder?: boolean;
+			pushJournalReminder?: boolean;
+			pushAnnouncements?: boolean;
+			emailAnnouncements?: boolean;
+			pushAwards?: boolean;
+			updatedAt: Date;
+		} = { updatedAt: now };
+		if (input.pushCheckinReminder !== undefined) {
+			patch.pushCheckinReminder = input.pushCheckinReminder;
+		}
+		if (input.pushJournalReminder !== undefined) {
+			patch.pushJournalReminder = input.pushJournalReminder;
+		}
+		if (input.pushAnnouncements !== undefined) {
+			patch.pushAnnouncements = input.pushAnnouncements;
+		}
+		if (input.emailAnnouncements !== undefined) {
+			patch.emailAnnouncements = input.emailAnnouncements;
+		}
+		if (input.pushAwards !== undefined) {
+			patch.pushAwards = input.pushAwards;
+		}
+
+		const [saved] = await db
+			.insert(userSettings)
+			.values({ userId, ...DEFAULT_USER_SETTINGS, ...patch })
+			.onConflictDoUpdate({
+				target: userSettings.userId,
+				set: patch,
+			})
+			.returning({
+				pushCheckinReminder: userSettings.pushCheckinReminder,
+				pushJournalReminder: userSettings.pushJournalReminder,
+				pushAnnouncements: userSettings.pushAnnouncements,
+				emailAnnouncements: userSettings.emailAnnouncements,
+				pushAwards: userSettings.pushAwards,
+				updatedAt: userSettings.updatedAt,
+			});
+
+		if (!saved) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+		return saved;
 	},
 
 	/**

@@ -12,7 +12,7 @@ import {
 	assignmentSubmissions,
 	assignments,
 } from './schema/assignments';
-import { classPositions, sessions, users } from './schema/auth';
+import { classPositions, sessions, userSettings, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import {
 	events,
@@ -47,6 +47,7 @@ import {
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
 export const classPositionSelectSchema = createSelectSchema(classPositions);
+export const userSettingsSelectSchema = createSelectSchema(userSettings);
 export const userDecorationSelectSchema = createSelectSchema(userDecorations);
 export const userBadgeSelectSchema = createSelectSchema(userBadges);
 export const userAchievementSelectSchema = createSelectSchema(userAchievements);

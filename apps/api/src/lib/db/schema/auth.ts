@@ -100,3 +100,15 @@ export const classPositions = pg.table(
 	},
 	(table) => [index('class_positions_parent_id_idx').on(table.parentId)],
 );
+
+export const userSettings = pg.table('user_settings', {
+	userId: uuid()
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	pushCheckinReminder: boolean().default(true).notNull(),
+	pushJournalReminder: boolean().default(true).notNull(),
+	pushAnnouncements: boolean().default(true).notNull(),
+	emailAnnouncements: boolean().default(true).notNull(),
+	pushAwards: boolean().default(true).notNull(),
+	updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});

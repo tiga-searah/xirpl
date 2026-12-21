@@ -61,6 +61,52 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 		},
 	)
 
+	// GET /api/users/me/settings - Get current user notification preferences
+	.get(
+		'/me/settings',
+		{
+			auth: true,
+			response: {
+				200: UsersModel.settingsResponse,
+				401: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Get current user settings',
+				description:
+					'Returns notification delivery preferences for the authenticated user (defaults when unset).',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.getSettings(context.authUser.id),
+		}),
+	)
+
+	// PATCH /api/users/me/settings - Update current user notification preferences
+	.patch(
+		'/me/settings',
+		{
+			auth: true,
+			body: UsersModel.updateSettingsBody,
+			response: {
+				200: UsersModel.settingsResponse,
+				401: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Update current user settings',
+				description:
+					'Partially updates push and email notification preferences for the authenticated user. Muted channels still keep in-app notifications inbox rows.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.updateSettings(context.authUser.id, context.body),
+		}),
+	)
+
 	// GET /api/users/structure - Get nested class structure tree
 	.get(
 		'/structure',

@@ -337,3 +337,11 @@ export const DEFAULT_ROLE_PERMISSIONS = {
 	],
 	admin: [],
 } as const;
+
+export const DEFAULT_USER_SETTINGS = {
+	pushCheckinReminder: true,
+	pushJournalReminder: true,
+	pushAnnouncements: true,
+	emailAnnouncements: true,
+	pushAwards: true,
+} as const;

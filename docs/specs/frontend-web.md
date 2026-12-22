@@ -19,6 +19,7 @@
 | Toasts | **`svelte-sonner`** | XP gain ticks, action confirmations, API errors |
 | Charts | **`layerchart`** | Render-only from backend arrays (zero domain aggregation) |
 | API Client | **`@elysia/eden`** (Eden Treaty) | End-to-end typed against `apps/api` `App` type |
+| Language | **Indonesian (`lang="id"`)** | `id-ID` date/number formatting; all user-facing UI copy, labels, and notifications in Indonesian |
 | Forms | **Plain Svelte 5 `$state`** | Lightweight client hints + API `422` field error mapping (no extra schema library) |
 | PDF Recap | **`@media print` views** | Dedicated print layouts from JSON (no PDF library) |
 | Tests | **Vitest** + **Playwright** | Pure helper unit tests + critical-flow E2E smoke tests |
@@ -34,6 +35,7 @@ Keep the joyful, tactile **Duolingo** shape language already echoed across check
 - Start inside the task; pair every KPI/status with evidence (timestamp, delta, count, or link).
 - No decorative clutter: no eyebrow kickers, no `01/02` numbering, no uppercase tracked mono labels, no card-trio filler, no ambient glow, no blurred drop shadows.
 - All color, border, radius, and ledge values flow from semantic CSS tokens — never raw hex colors or ad-hoc shadow classes inside feature components.
+- Follow `shadcn-svelte` composition rules: `Field.FieldGroup`/`Field.Field` for forms, `Alert` for callouts, `Empty` for empty states, `Spinner` for loading, `ToggleGroup` for 2–7 choice sets, `Tooltip` instead of native `title=` (especially all icon-only buttons), `Separator` instead of border-only dividers, `Badge` instead of custom pills, full `Card` slots, `gap-*` (no `space-x-*`/`space-y-*`), `cn()` for conditionals, `data-icon="inline-start|inline-end"` without explicit icon size classes inside buttons/menus.
 - Sentence case everywhere. Minimum readable font size `14px` body (`12px` reserved for timestamps, axis ticks, and dense table metadata).
 
 ### Elevation & Shape Ladder (3 Levels)
@@ -57,7 +59,7 @@ Support light/dark modes (`mode-watcher`, clip-path View Transition reveal) plus
 - Tuesday (`data-day-theme="green"`): **Emerald Green** (`#169347` light / `#34d399` dark)
 - Friday & Nov 25 (`data-day-theme="yellow"`): **Sun Yellow** (`#facc15`)
 
-Each theme MUST define paired tokens: `--brand`, `--brand-ledge`, `--brand-fg`, `--brand-soft`, `--banner-bg`, `--banner-border`, `--banner-fg`, `--banner-ledge`, `--background`, `--card`, `--foreground`, `--muted`, `--border`, `--ledge`.
+Each theme MUST define paired tokens: `--brand`, `--brand-ledge`, `--brand-fg`, `--brand-soft`, `--brand-ink`, `--banner-bg`, `--banner-border`, `--banner-fg`, `--banner-ledge`, `--banner-pill-bg`, `--banner-pill-fg`, `--banner-highlight`, `--banner-shadow-plate`, `--banner-stripe`, `--banner-ring`, `--background`, `--card`, `--foreground`, `--muted`, `--border`, `--ledge`, plus theme-adaptive text tokens `--{success,warning,danger,xp}-ink` (eliminating manual `dark:text-*` overrides).
 
 > **Contrast requirement:** On `yellow` day theme, banner and primary foreground tokens MUST use dark navy ink (`#0a2540` light / `#181409` dark) — never white text on yellow. All foreground/background pairs MUST meet WCAG AA contrast.
 
@@ -76,13 +78,16 @@ Each theme MUST define paired tokens: `--brand`, `--brand-ledge`, `--brand-fg`, 
 
 ### Icons
 
-- Use `@tabler/icons-svelte-runes` exclusively.
+- Use `@tabler/icons-svelte-runes` exclusively (brand icon/favicon uses `/favicon.ico` from `static/favicon.ico`).
 - Single-color inheriting semantic text tokens.
+- Use `-filled` variants for active/selected nav items, open notification bell, and active streak (`users` and `calendar-off` stay outline with `stroke={2.5}` when active).
 - Stroke width: `2` default, `2.25` inside compact buttons/pills, `1.75` inside dense tables.
 
 ### Motion
 
 - Mechanical press: `80ms ease-out` ledge collapse (`transform` + `box-shadow`).
+- Active nav/tab highlight: shared sliding soft-pill indicator (`ActiveIndicator`) with direct glide for adjacent moves and stepping hop across larger jumps.
+- Theme switch: circular View Transitions `clip-path` reveal from click coordinates (`toggleThemeWithReveal` + `.vt-active`).
 - Reward reveals (badge, achievement, quest completion, level-up): overshoot scale (`cubic-bezier(0.34, 1.56, 0.64, 1)`) on the reward emblem only.
 - `@media (prefers-reduced-motion: reduce)`: skip decorative transitions and overshoot; jump straight to end state.
 
@@ -90,30 +95,34 @@ Each theme MUST define paired tokens: `--brand`, `--brand-ledge`, `--brand-fg`, 
 
 Customize primitives once inside `src/lib/components/ui/*` (never repeat style patches across feature components):
 
-- `Button` — variants `default`, `secondary`, `success`, `warning`, `destructive`, `outline`, `ghost`; level `2` tactile ledge + active press (except `ghost` / `link`).
+- `Button` — variants `default`, `secondary`, `success`, `warning`, `destructive`, `outline`, `ghost`; `relative` base so anchored badges stay contained; level `2` tactile ledge + active press (except `ghost` / `link`).
 - `Card` — level `1` surface, `border-2 rounded-2xl`.
-- `Badge` — `border-2 rounded-full` semantic pill, sentence case, `tabular-nums`.
+- `Badge` — `border-2 rounded-full` semantic pill, sentence case, `tabular-nums`, adaptive `--*-ink` tokens.
 - `Input`, `Textarea`, `Select` — level `0` flat, `border-2 rounded-xl`, crisp `--brand` focus ring.
+- `Command.Input` — `border-2 border-border bg-card rounded-xl` with `focus-within:border-brand` ring and matching icon highlight.
 - `Dialog`, `AlertDialog`, `Sheet` — level `1` surface, `border-2 rounded-3xl`.
-- `Tabs` — chunky pill switcher; active trigger uses level `2` brand ledge.
+- `Tabs` — pill switcher with shared horizontal sliding soft-pill `ActiveIndicator` (`variant="default"`); `variant="line"` stays underline.
 - `Progress` — thick `rounded-full` meter with subtle glossy top inner-highlight stripe (no glow).
 - `Table` — `border-2 rounded-2xl` outer surface with `1px` internal grid dividers for ledger/summary views.
-- `Sidebar` — collapsible desktop rail with level `2` active pill state.
+- `Tooltip` — single root `Tooltip.Provider` (`delayDuration={500}`) in `+layout.svelte`, `sideOffset={6}`, `rounded-xl font-semibold`; replaces native HTML `title=`.
+- `Alert`, `Toggle`, `Spinner`, `Field`, `Empty` — aligned to 2px borders, tactile radius ladder, and Indonesian default labels.
+- `Sidebar` — `collapsible="offcanvas"` desktop drawer (fully hidden when collapsed), no nested `Tooltip.Provider`, sliding vertical soft-pill active state.
 
 ---
 
 ## 3. Shell, Navigation & Responsive Layout
 
-- **Desktop (`≥ md`):** Collapsible `shadcn-svelte` Sidebar (grouped, icon-rail collapsed mode) + slim sticky TopBar (page title/breadcrumb, compact check-in status pill, streak flame, XP chip, notification bell popover, user avatar menu).
-- **Mobile (`< md`):** Slim TopBar + **5-slot tactile bottom bar** (`Home`, `Journals`, `Tasks`, `Kas`, `More` sheet containing full navigation).
-- **Command Palette (`Cmd+K` / `Ctrl+K`):** `shadcn-svelte` Command dialog for route jumps, member search (`@username` / NIS via `GET /api/users?search=`), and permission-gated quick actions (check in, record payment, log bazaar order).
+- **Page container:** consistent `mx-auto w-full max-w-360 px-4` (`1440px`) across `TopBar`, `<main>`, and `AppShellSkeleton`.
+- **Desktop (`≥ md`):** Offcanvas `shadcn-svelte` Sidebar (`collapsible="offcanvas"` — brand header + close button, `Cari... Ctrl+K` trigger at top of `Sidebar.Content`, grouped nav) + slim sticky TopBar (left side smoothly slides in `[SidebarTrigger + /favicon.ico + XI RPL]` when sidebar is collapsed; right side holds streak flame, XP chip, theme toggle, notification bell popover, avatar menu).
+- **Mobile (`< md`):** Slim TopBar + **5-slot tactile bottom bar** (`Beranda`, `Jurnal`, `Tugas`, `Kas`, `Lainnya` sheet containing full navigation).
+- **Command Palette (`Cmd+K` / `Ctrl+K`):** `shadcn-svelte` Command dialog opened from the sidebar search trigger or keyboard shortcut for route jumps, member search (`@username` / NIS via `GET /api/users?search=`), and permission-gated quick actions.
 
-**Sidebar Groups:**
+**Sidebar Groups (Indonesian UI copy):**
 
-- **Daily:** Home (`/`), Journals (`/journals`), Assignments (`/assignments`), Schedules (`/schedules`)
-- **Class:** Announcements (`/announcements`), Treasury (`/treasury`), Activities (`/activities`), Albums (`/albums`), Members (`/members`)
-- **Progress:** Leaderboards (`/leaderboards`), Quests (`/quests`), Events (`/events`)
-- **Manage** *(shown only if user holds at least one matching scope)*: Class Summary (`/journals/summary`), Holidays (`/settings/holidays`), Permissions (`/settings/permissions`)
+- **Main *(no category label)*:** Beranda (`/`), Jurnal (`/journals`), Tugas (`/assignments`), Jadwal (`/schedules`)
+- **Kelas:** Pengumuman (`/announcements`), Kas (`/treasury`), Aktivitas (`/activities`), Album (`/albums`), Anggota (`/members`)
+- **Progres:** Peringkat (`/leaderboards`), Misi (`/quests`), Event (`/events`)
+- **Kelola *(shown only if user holds at least one matching scope)*:** Rekap Kelas (`/journals/summary`), Hari Libur (`/settings/holidays`), Izin (`/settings/permissions`)
 
 ---
 
@@ -155,23 +164,25 @@ All routes use English, API-aligned paths (no `/admin/*` URLs — management tab
 
 ### Eden Treaty Clients
 
-- **`src/lib/api/server.ts`** — Factory taking SvelteKit `event.cookies` / `event.request` and forwarding incoming cookies to `apps/api` during SSR (`+layout.server.ts`, `+page.server.ts`). Never shares mutable client state across requests.
 - **`src/lib/api/client.ts`** — Browser singleton configured with `credentials: 'include'` and automatic single-flight `POST /api/auth/refresh` on `401` (retries original request once, otherwise redirects to `/login?next=<sanitizedPath>`).
+- **Environment & dev proxy:** `src/env.ts` declares `PUBLIC_API_URL` (empty in local dev to hit Vite's `/api` proxy). `vite.config.ts` loads `.env` via `loadEnv` and proxies `/api` to `API_INTERNAL_URL` with `changeOrigin: true` and an IPv4 `keepAlive` HTTP(S) agent to avoid `.local` loopbacks and IPv6 DNS timeouts.
+- **Client-first loading + skeletons:** Prefer immediate shell rendering with matching `<Skeleton />` placeholders and client-side `api.*` fetches over blocking SSR `+layout.server.ts` / `+page.server.ts` `load` calls so initial paint and client navigation feel instant. Only add server `load` when SEO or non-JS responses are required.
 - **Single envelope helper (`unwrapApi`):** Validates `{ success, data, meta?, gamification? }`, returns typed data/meta, pushes non-empty `gamification` payload into the global reward queue, and normalizes API errors into `{ status, code, message, fieldErrors? }`.
 
 ### Auth & Permission Helper
 
-- Root authenticated layout (`+layout.server.ts`) calls `GET /api/users/me` once and exposes `user` + `permissions` to all child routes.
+- Root authenticated layout (`(app)/+layout.svelte`) renders `AppShellSkeleton` immediately while `AuthState.load()` calls `GET /api/users/me` on the client, then mounts the shell with `user` + `effectivePermissions`.
 - `src/lib/utils/permissions.ts` implements `can(scope)` mirroring the backend longest-prefix wildcard + `.manage` rules strictly for **UI visibility** (API remains the source of truth for enforcement).
-- Unauthenticated visits under `(app)` redirect to `/login?next=<sanitizedPath>` (reject external/protocol-relative redirects).
+- Unauthenticated responses (`401` after refresh fails) redirect to `/login?next=<sanitizedPath>` (reject external/protocol-relative redirects).
 
 ### Minimal Rune Stores (`src/lib/stores/`)
 
-Use native SvelteKit `load` + `invalidate()` for server data (no TanStack Query). Keep only three small rune modules:
+Prefer client fetches with matching skeletons (no TanStack Query). Keep four small context-safe rune modules (using Svelte 5 `createContext` to avoid SSR cross-user leaks):
 
-1. **`gamification.svelte.ts`** — Manages XP toast dispatch and a sequential modal queue for `badges`, `achievements`, `decorations`, and completed `quests`. On authenticated app boot, calls `GET /api/gamification/unseen` (surfaces monthly cron awards such as `wong-jago` / `pemalas`), then calls `POST /api/gamification/unseen/ack` once dismissed.
-2. **`ui.svelte.ts`** — Desktop sidebar collapsed preference, mobile `More` sheet state, command palette open state.
-3. **`notifications.svelte.ts`** — Lightweight `unreadCount` + latest inbox items synced from TopBar bell popover and `/notifications`.
+1. **`auth.svelte.ts`** — Single-flight `GET /api/users/me` loader, `user`, `loading`, `error`, `401` redirect, and `clear()` on logout.
+2. **`gamification.svelte.ts`** — Manages XP toast dispatch and a sequential modal queue for `badges`, `achievements`, `decorations`, and completed `quests`. On authenticated app boot, calls `GET /api/gamification/unseen` (surfaces monthly cron awards such as `wong-jago` / `pemalas`), then calls `POST /api/gamification/unseen/ack` once dismissed.
+3. **`ui.svelte.ts`** — Desktop sidebar collapsed preference, mobile `More` sheet state, command palette open state, active day theme.
+4. **`notifications.svelte.ts`** — Lightweight `unreadCount` + latest inbox items synced from TopBar bell popover and `/notifications`.
 
 ### Storage Upload Flow (RustFS Direct Presign)
 
@@ -212,45 +223,48 @@ Never proxy binary uploads through SvelteKit server routes:
 ## 7. Directory Structure
 
 ```text
-apps/web/src/
-├── app.html
-├── app.d.ts
-├── routes/
-│   ├── layout.css                  # Tailwind v4 + tactile Duolingo tokens + day themes
-│   ├── +layout.svelte              # Fonts, mode-watcher, Toaster, GamificationQueue
-│   ├── +error.svelte
-│   ├── (auth)/
-│   │   ├── login/+page.svelte
-│   │   └── error/+page.svelte
-│   └── (app)/
-│       ├── +layout.server.ts       # Auth gate, GET /api/users/me, permissions
-│       ├── +layout.svelte          # Sidebar, TopBar, BottomNav, CommandPalette
-│       ├── +page.svelte            # Today Dashboard
-│       ├── journals/               # Logger, summary, summary/print
-│       ├── assignments/            # List, [id] detail + submissions roster
-│       ├── schedules/              # Lessons & Picket tabs + manage drawer
-│       ├── announcements/          # Feed, checklist, RSVP
-│       ├── treasury/               # Monthly grid, ledger, print
-│       ├── activities/             # Hub + bazaar/
-│       ├── albums/                 # Gallery + [id] lightbox
-│       ├── members/                # Directory + Structure tabs
-│       ├── leaderboards/           # Podium + monthly archive
-│       ├── quests/
-│       ├── events/
-│       ├── profile/
-│       ├── users/[username]/
-│       ├── notifications/
-│       └── settings/               # holidays/, permissions/
-└── lib/
-    ├── api/                        # client.ts, server.ts, envelope.ts, upload.ts
-    ├── components/
-    │   ├── ui/                     # Customized shadcn-svelte primitives
-    │   ├── layout/                 # AppSidebar, TopBar, BottomNav, CommandPalette, NotificationBell
-    │   ├── shared/                 # UserAvatar, PermissionGate, GamificationQueue, StatusPill, EmptyState, PrintShell
-    │   └── charts/                 # layerchart render-only wrappers (Heatmap, DailyTrend, ScoreBuckets, ModuleProgress)
-    ├── features/                   # Route-matching domain components
-    ├── stores/                     # gamification.svelte.ts, ui.svelte.ts, notifications.svelte.ts
-    └── utils/                      # format.ts (WIB dates, Rp currency), permissions.ts, day-theme.ts
+apps/web/
+├── static/
+│   └── favicon.ico                 # App icon & favicon from xirpl.old
+└── src/
+    ├── app.html
+    ├── env.ts                      # SvelteKit 3 explicit env vars (PUBLIC_API_URL)
+    ├── routes/
+    │   ├── layout.css              # Tailwind v4 + tactile Duolingo tokens + day themes + @custom-variant bits-ui aliases
+    │   ├── +layout.svelte          # Fonts, mode-watcher, Toaster, GamificationQueue, Tooltip.Provider (500ms)
+    │   ├── +error.svelte
+    │   ├── (auth)/
+    │   │   ├── login/+page.svelte
+    │   │   └── error/+page.svelte
+    │   └── (app)/
+    │       ├── +layout.svelte      # AppShellSkeleton + client auth gate + Sidebar, TopBar, BottomNav, CommandPalette
+    │       ├── +page.svelte        # Today Dashboard
+    │       ├── journals/           # Logger, summary, summary/print
+    │       ├── assignments/        # List, [id] detail + submissions roster
+    │       ├── schedules/          # Lessons & Picket tabs + manage drawer
+    │       ├── announcements/      # Feed, checklist, RSVP
+    │       ├── treasury/           # Monthly grid, ledger, print
+    │       ├── activities/         # Hub + bazaar/
+    │       ├── albums/             # Gallery + [id] lightbox
+    │       ├── members/            # Directory + Structure tabs
+    │       ├── leaderboards/       # Podium + monthly archive
+    │       ├── quests/
+    │       ├── events/
+    │       ├── profile/
+    │       ├── users/[username]/
+    │       ├── notifications/
+    │       └── settings/           # holidays/, permissions/
+    └── lib/
+        ├── api/                    # client.ts, envelope.ts, types.ts, upload.ts
+        ├── assets/images/          # banner-1.jpg, banner-2.jpg
+        ├── components/
+        │   ├── ui/                 # Customized shadcn-svelte primitives
+        │   ├── layout/             # AppShellSkeleton, AppSidebar, TopBar, BottomNav, CommandPalette, NotificationBell, nav-config.ts
+        │   ├── shared/             # ActiveIndicator, XiRplMascot, PageHero, UserAvatar, GamificationQueue (+ planned PermissionGate, StatusPill, EmptyState, PrintShell)
+        │   └── charts/             # layerchart render-only wrappers (Heatmap, DailyTrend, ScoreBuckets, ModuleProgress)
+        ├── features/               # Route-matching domain components (home/HomeBanner.svelte, ...)
+        ├── stores/                 # auth.svelte.ts, gamification.svelte.ts, ui.svelte.ts, notifications.svelte.ts
+        └── utils/                  # cn.ts, format.ts (WIB dates, Rp currency), permissions.ts, day-theme.ts, theme.ts
 ```
 
 ---

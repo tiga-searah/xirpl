@@ -4,7 +4,7 @@ import {
 	validateDutyEntries,
 	validateLessonMappings,
 	validateScheduleSlots,
-} from './schedules';
+} from '../../src/lib/utils/schedules';
 
 describe('isValidClockTime', () => {
 	test('accepts valid 24-hour HH:mm times and rejects invalid values', () => {

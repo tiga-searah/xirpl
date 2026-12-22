@@ -3,14 +3,14 @@ import {
 	achievementsByTrigger,
 	badgesByTrigger,
 	questsByTrigger,
-} from './catalog';
+} from '../../src/lib/gamification/catalog';
 import {
 	applyStatsDelta,
 	computeStatsDelta,
 	isGamificationPayloadEmpty,
-} from './engine';
-import { invalidateMultiplierCache } from './multiplier-cache';
-import type { StatsSnapshot } from './types';
+} from '../../src/lib/gamification/engine';
+import { invalidateMultiplierCache } from '../../src/lib/gamification/multiplier-cache';
+import type { StatsSnapshot } from '../../src/lib/gamification/types';
 
 const baseStats: StatsSnapshot = {
 	onTimeCheckins: 1,

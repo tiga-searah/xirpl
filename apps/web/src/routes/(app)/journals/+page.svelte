@@ -1,0 +1,72 @@
+<script lang="ts">
+	import IconChartPie from '@tabler/icons-svelte-runes/icons/chart-pie';
+	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import JournalCalendarPanel from '#lib/features/journals/JournalCalendarPanel.svelte';
+	import JournalEditor from '#lib/features/journals/JournalEditor.svelte';
+	import {
+		isValidDateString,
+		toWibDateString,
+	} from '#lib/features/journals/journal-dates.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { can } from '#lib/utils/permissions.js';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+
+	const auth = getAuthContext();
+	const todayWib = toWibDateString();
+
+	let refreshKey = $state(0);
+	let selectedDate = $derived.by(() => {
+		const raw = page.url.searchParams.get('date');
+		if (isValidDateString(raw) && raw <= todayWib) {
+			return raw;
+		}
+		return todayWib;
+	});
+	let canViewSummary = $derived(
+		can(
+			auth.user?.role,
+			auth.user?.effectivePermissions,
+			'journals.class.summary',
+		),
+	);
+
+	async function selectDate(nextDate: string) {
+		const params = new URLSearchParams(page.url.search);
+		if (nextDate === todayWib) params.delete('date');
+		else params.set('date', nextDate);
+		const query = params.toString();
+		await goto(query ? `/journals?${query}` : '/journals', {
+			replaceState: true,
+		});
+	}
+</script>
+
+<svelte:head>
+	<title>Jurnal · XI RPL</title>
+</svelte:head>
+
+<div class="flex flex-col gap-6">
+	<PageHero
+		pill="Jurnal Harian"
+		title="Jurnal Kebiasaan"
+		desc="Catat ibadah, olahraga, dan belajar harianmu. Tanggal kemarin bisa diedit sebelum pukul 03:00 WIB."
+	>
+		{#if canViewSummary}
+			<Button variant="secondary" href="/journals/summary" class="shrink-0">
+				<IconChartPie data-icon="inline-start" stroke={2} />
+				Rekap Kelas
+			</Button>
+		{/if}
+	</PageHero>
+
+	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+		<JournalEditor date={selectedDate} onSaved={() => (refreshKey += 1)} />
+		<JournalCalendarPanel
+			{selectedDate}
+			{refreshKey}
+			onSelectDate={(date) => void selectDate(date)}
+		/>
+	</div>
+</div>

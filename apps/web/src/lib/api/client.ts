@@ -45,7 +45,15 @@ export async function refreshSessionOnce() {
 	return refreshPromise;
 }
 
-async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit) {
+/**
+ * Fetches an API endpoint with credentials and single-flight 401 session refresh.
+ * @param input Request URL or Request instance.
+ * @param init Optional fetch configuration.
+ */
+export async function fetchWithRefresh(
+	input: RequestInfo | URL,
+	init?: RequestInit,
+) {
 	const response = await fetch(input, {
 		...init,
 		credentials: 'include',

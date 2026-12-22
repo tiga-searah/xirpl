@@ -2,6 +2,9 @@
 	"name": "@xirpl/api",
 	"version": "0.0.1",
 	"module": "src/index.js",
+	"exports": {
+		"./app": "./src/app.ts"
+	},
 	"scripts": {
 		"dev": "portless api.xirpl bun run --watch src/index.ts",
 		"build": "bun build src/index.ts --outdir dist --target bun",

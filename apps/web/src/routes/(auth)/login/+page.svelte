@@ -1,0 +1,155 @@
+<script lang="ts">
+	import IconAlertCircle from '@tabler/icons-svelte-runes/icons/alert-circle';
+	import IconBrandGoogle from '@tabler/icons-svelte-runes/icons/brand-google';
+	import { api } from '#lib/api/client.js';
+	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { sanitizeNextPath } from '#lib/utils/format.js';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+
+	let nextPath = $derived(sanitizeNextPath(page.url.searchParams.get('next')));
+	let googleHref = $derived(
+		`/api/auth/google?redirect=${encodeURIComponent(nextPath)}`,
+	);
+
+	let identifier = $state('');
+	let password = $state('');
+	let submitting = $state(false);
+	let errorMessage = $state('');
+	let fieldErrors = $state<Record<string, string>>({});
+
+	async function handleLogin(event: SubmitEvent): Promise<void> {
+		event.preventDefault();
+		errorMessage = '';
+		fieldErrors = {};
+
+		if (!identifier.trim() || !password) {
+			if (!identifier.trim()) fieldErrors.identifier = 'Wajib diisi.';
+			if (!password) fieldErrors.password = 'Wajib diisi.';
+			errorMessage = 'Masukkan email/username dan kata sandi.';
+			return;
+		}
+
+		submitting = true;
+		try {
+			const response = await api.auth.login.post({
+				identifier: identifier.trim(),
+				password,
+			});
+			unwrapApi(response);
+			await goto(nextPath);
+		} catch (error) {
+			if (error instanceof ApiError) {
+				errorMessage = error.message;
+				fieldErrors = error.fieldErrors ?? {};
+			} else {
+				errorMessage = 'Gagal masuk. Silakan coba lagi.';
+			}
+		} finally {
+			submitting = false;
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>Masuk · XI RPL</title>
+</svelte:head>
+
+<main class="flex min-h-svh items-center justify-center p-4">
+	<Card.Root class="w-full max-w-sm">
+		<Card.Header class="justify-items-center text-center">
+			<XiRplMascot pose="happy" size={116} withLaptop class="shrink-0" />
+			<Card.Title class="font-display text-2xl font-bold">
+				<h1>XI RPL</h1>
+			</Card.Title>
+			<Card.Description>Masuk menggunakan akun kelasmu.</Card.Description>
+		</Card.Header>
+
+		<Card.Content class="flex flex-col gap-5">
+			<Button href={googleHref} size="lg" class="w-full">
+				<IconBrandGoogle data-icon="inline-start" stroke={2.25} />
+				Lanjutkan dengan Google
+			</Button>
+
+			<div class="flex items-center gap-3">
+				<Separator class="flex-1" />
+				<span class="text-muted-foreground text-xs font-semibold">atau</span>
+				<Separator class="flex-1" />
+			</div>
+
+			<form class="flex flex-col gap-4" onsubmit={handleLogin}>
+				<Field.FieldGroup>
+					<Field.Field
+						data-invalid={fieldErrors.identifier ? true : undefined}
+						data-disabled={submitting || undefined}
+					>
+						<Field.FieldLabel for="identifier">
+							Email atau username
+						</Field.FieldLabel>
+						<Input
+							id="identifier"
+							name="identifier"
+							autocomplete="username"
+							placeholder="kamu@contoh.com"
+							aria-invalid={fieldErrors.identifier ? true : undefined}
+							bind:value={identifier}
+							disabled={submitting}
+						/>
+						{#if fieldErrors.identifier}
+							<Field.FieldError>{fieldErrors.identifier}</Field.FieldError>
+						{/if}
+					</Field.Field>
+
+					<Field.Field
+						data-invalid={fieldErrors.password ? true : undefined}
+						data-disabled={submitting || undefined}
+					>
+						<Field.FieldLabel for="password">Kata sandi</Field.FieldLabel>
+						<Input
+							id="password"
+							name="password"
+							type="password"
+							autocomplete="current-password"
+							placeholder="••••••••"
+							aria-invalid={fieldErrors.password ? true : undefined}
+							bind:value={password}
+							disabled={submitting}
+						/>
+						{#if fieldErrors.password}
+							<Field.FieldError>{fieldErrors.password}</Field.FieldError>
+						{/if}
+					</Field.Field>
+				</Field.FieldGroup>
+
+				{#if errorMessage}
+					<Alert.Root variant="destructive">
+						<IconAlertCircle stroke={2} />
+						<Alert.Description>{errorMessage}</Alert.Description>
+					</Alert.Root>
+				{/if}
+
+				<Button
+					type="submit"
+					variant="secondary"
+					class="w-full"
+					disabled={submitting}
+				>
+					{#if submitting}
+						<Spinner data-icon="inline-start" />
+						Sedang masuk...
+					{:else}
+						Masuk dengan kata sandi
+					{/if}
+				</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
+</main>

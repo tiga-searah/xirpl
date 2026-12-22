@@ -1,9 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="text-scale" content="scale">
+		<script>
+			(() => {
+				try {
+					const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+					const day = now.getUTCDay();
+					const month = now.getUTCMonth() + 1;
+					const date = now.getUTCDate();
+					let theme = 'blue';
+					if (day === 5 || (month === 11 && date === 25)) theme = 'yellow';
+					else if (day === 2) theme = 'green';
+					document.documentElement.dataset.dayTheme = theme;
+				} catch {}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

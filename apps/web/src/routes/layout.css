@@ -1,2 +1,487 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Map shadcn-svelte v4 shorthand variants onto bits-ui data-state/data-orientation attributes */
+@custom-variant data-open (
+	&:where([data-state="open"], [data-open]:not([data-open="false"]))
+);
+@custom-variant data-closed (
+	&:where([data-state="closed"], [data-closed]:not([data-closed="false"]))
+);
+@custom-variant data-active (
+	&:where([data-state="active"], [data-active]:not([data-active="false"]))
+);
+@custom-variant data-checked (
+	&:where([data-state="checked"], [data-checked]:not([data-checked="false"]))
+);
+@custom-variant data-unchecked (
+	&:where(
+		[data-state="unchecked"],
+		[data-unchecked]:not([data-unchecked="false"])
+	)
+);
+@custom-variant data-horizontal (
+	&:where([data-orientation="horizontal"], [data-horizontal])
+);
+@custom-variant data-vertical (
+	&:where([data-orientation="vertical"], [data-vertical])
+);
+
+@theme inline {
+	--font-sans: var(--font-dm-sans);
+	--font-display: var(--font-fredoka);
+	--font-mono: var(--font-dm-sans);
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-ledge: var(--ledge);
+
+	--color-brand: var(--brand);
+	--color-brand-ledge: var(--brand-ledge);
+	--color-brand-fg: var(--brand-fg);
+	--color-brand-soft: var(--brand-soft);
+	--color-brand-ink: var(--brand-ink);
+
+	--color-banner-bg: var(--banner-bg);
+	--color-banner-border: var(--banner-border);
+	--color-banner-fg: var(--banner-fg);
+	--color-banner-ledge: var(--banner-ledge);
+
+	--color-success: var(--success);
+	--color-success-ledge: var(--success-ledge);
+	--color-success-fg: var(--success-fg);
+	--color-success-soft: var(--success-soft);
+	--color-success-ink: var(--success-ink);
+
+	--color-warning: var(--warning);
+	--color-warning-ledge: var(--warning-ledge);
+	--color-warning-fg: var(--warning-fg);
+	--color-warning-soft: var(--warning-soft);
+	--color-warning-ink: var(--warning-ink);
+
+	--color-danger: var(--danger);
+	--color-danger-ledge: var(--danger-ledge);
+	--color-danger-fg: var(--danger-fg);
+	--color-danger-soft: var(--danger-soft);
+	--color-danger-ink: var(--danger-ink);
+
+	--color-streak: var(--streak);
+	--color-streak-ledge: var(--streak-ledge);
+	--color-xp: var(--xp);
+	--color-xp-ledge: var(--xp-ledge);
+	--color-xp-ink: var(--xp-ink);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--color-chart-1: var(--brand);
+	--color-chart-2: var(--success);
+	--color-chart-3: var(--warning);
+	--color-chart-4: var(--streak);
+	--color-chart-5: var(--danger);
+
+	--radius-sm: 0.5rem;
+	--radius-md: 0.625rem;
+	--radius-lg: 0.75rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-3xl: 1.5rem;
+}
+
+/* Default day theme: XI RPL Blue (Mon / Wed / Thu / Weekend) */
+:root {
+	color-scheme: light;
+	--font-dm-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-fredoka: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
+	--radius: 0.75rem;
+
+	--brand: #1e88e5;
+	--brand-ledge: #1262aa;
+	--brand-fg: #ffffff;
+	--brand-soft: #e6f3ff;
+	--brand-ink: #0f5fa8;
+
+	--banner-bg: #1e88e5;
+	--banner-border: #1262aa;
+	--banner-fg: #ffffff;
+	--banner-ledge: #0b4174;
+	--banner-pill-bg: #ffc93c;
+	--banner-pill-fg: #0a2540;
+	--banner-highlight: #ffc93c;
+	--banner-shadow-plate: #0c3e70;
+	--banner-stripe: rgba(255, 255, 255, 0.16);
+	--banner-ring: rgba(255, 255, 255, 0.12);
+
+	--background: #fffdf7;
+	--foreground: #0a2540;
+	--card: #ffffff;
+	--card-foreground: #0a2540;
+	--popover: #ffffff;
+	--popover-foreground: #0a2540;
+	--primary: var(--brand);
+	--primary-foreground: var(--brand-fg);
+	--secondary: #f3ede0;
+	--secondary-foreground: #0a2540;
+	--muted: #f5f0e5;
+	--muted-foreground: #52677d;
+	--accent: var(--brand-soft);
+	--accent-foreground: var(--brand-ink);
+	--destructive: #ef4444;
+	--destructive-foreground: #ffffff;
+	--border: #dfd6c3;
+	--input: #dfd6c3;
+	--ring: var(--brand);
+	--ledge: #cfc3ab;
+
+	/* Shared semantic tokens (invariant across day themes) */
+	--success: #22c55e;
+	--success-ledge: #15803d;
+	--success-fg: #052e16;
+	--success-soft: #e7f9ed;
+	--success-ink: var(--success-ledge);
+
+	--warning: #f59e0b;
+	--warning-ledge: #b45309;
+	--warning-fg: #2b1700;
+	--warning-soft: #fef5e0;
+	--warning-ink: var(--warning-ledge);
+
+	--danger: #ef4444;
+	--danger-ledge: #b91c1c;
+	--danger-fg: #ffffff;
+	--danger-soft: #feecec;
+	--danger-ink: var(--danger-ledge);
+
+	--streak: #ff9600;
+	--streak-ledge: #c26a00;
+	--xp: #ffc800;
+	--xp-ledge: #c29100;
+	--xp-ink: var(--xp-ledge);
+
+	--sidebar: #ffffff;
+	--sidebar-foreground: #0a2540;
+	--sidebar-primary: var(--brand);
+	--sidebar-primary-foreground: var(--brand-fg);
+	--sidebar-accent: var(--brand-soft);
+	--sidebar-accent-foreground: var(--brand-ink);
+	--sidebar-border: #dfd6c3;
+	--sidebar-ring: var(--brand);
+}
+
+.dark {
+	color-scheme: dark;
+	--brand: #3fa9f5;
+	--brand-ledge: #196aa8;
+	--brand-fg: #061829;
+	--brand-soft: #162a3d;
+	--brand-ink: #7cc4fa;
+
+	--banner-bg: #1565c0;
+	--banner-border: #0e478a;
+	--banner-fg: #f8fafc;
+	--banner-ledge: #082b52;
+	--banner-pill-bg: #ffc93c;
+	--banner-pill-fg: #0a2540;
+	--banner-highlight: #ffc93c;
+	--banner-shadow-plate: #092b54;
+	--banner-stripe: rgba(255, 255, 255, 0.12);
+	--banner-ring: rgba(255, 255, 255, 0.09);
+
+	--background: #0f141b;
+	--foreground: #edf2f7;
+	--card: #161e28;
+	--card-foreground: #edf2f7;
+	--popover: #161e28;
+	--popover-foreground: #edf2f7;
+	--secondary: #1f2936;
+	--secondary-foreground: #edf2f7;
+	--muted: #1e2733;
+	--muted-foreground: #96a7ba;
+	--destructive: #f05252;
+	--destructive-foreground: #ffffff;
+	--border: #283444;
+	--input: #2c394a;
+	--ledge: #090d12;
+
+	--success-soft: #12291c;
+	--success-fg: #052010;
+	--success-ink: var(--success);
+	--warning-soft: #2e220b;
+	--warning-fg: #261400;
+	--warning-ink: var(--warning);
+	--danger-soft: #2f1414;
+	--danger-ink: var(--danger);
+	--xp-ink: var(--xp);
+
+	--sidebar: #131922;
+	--sidebar-foreground: #edf2f7;
+	--sidebar-border: #24303e;
+}
+
+/* Tuesday: Emerald Green uniform theme */
+html[data-day-theme="green"] {
+	--brand: #169347;
+	--brand-ledge: #0e6631;
+	--brand-fg: #ffffff;
+	--brand-soft: #e3f7e8;
+	--brand-ink: #0f6b33;
+
+	--banner-bg: #169347;
+	--banner-border: #0e6631;
+	--banner-fg: #ffffff;
+	--banner-ledge: #09401f;
+	--banner-pill-bg: #ffc93c;
+	--banner-pill-fg: #0a2540;
+	--banner-highlight: #ffc93c;
+	--banner-shadow-plate: #0a4220;
+	--banner-stripe: rgba(255, 255, 255, 0.16);
+	--banner-ring: rgba(255, 255, 255, 0.12);
+
+	--background: #f7fcf8;
+	--secondary: #e7f4e9;
+	--muted: #e9f4eb;
+	--muted-foreground: #446450;
+	--border: #c1dec6;
+	--input: #c1dec6;
+	--ledge: #a6caa9;
+	--sidebar-border: #c1dec6;
+}
+
+html.dark[data-day-theme="green"] {
+	--brand: #34d399;
+	--brand-ledge: #137a55;
+	--brand-fg: #042116;
+	--brand-soft: #133124;
+	--brand-ink: #6ee7b7;
+
+	--banner-bg: #116e37;
+	--banner-border: #0b4f27;
+	--banner-fg: #f8fafc;
+	--banner-ledge: #062b15;
+	--banner-pill-bg: #ffc93c;
+	--banner-pill-fg: #0a2540;
+	--banner-highlight: #ffc93c;
+	--banner-shadow-plate: #073319;
+	--banner-stripe: rgba(255, 255, 255, 0.12);
+	--banner-ring: rgba(255, 255, 255, 0.09);
+
+	--background: #0d1512;
+	--card: #151f1b;
+	--popover: #151f1b;
+	--secondary: #1d2b25;
+	--muted: #1b2822;
+	--muted-foreground: #94afa0;
+	--border: #253a30;
+	--input: #2b4237;
+	--ledge: #070d0b;
+	--sidebar: #111a16;
+	--sidebar-border: #22352c;
+}
+
+/* Friday & Nov 25: Sun Yellow uniform theme (dark navy ink for AA/AAA contrast) */
+html[data-day-theme="yellow"] {
+	--brand: #facc15;
+	--brand-ledge: #b88a04;
+	--brand-fg: #0a2540;
+	--brand-soft: #fef3b8;
+	--brand-ink: #785500;
+
+	--banner-bg: #facc15;
+	--banner-border: #ca9a04;
+	--banner-fg: #0a2540;
+	--banner-ledge: #856000;
+	--banner-pill-bg: #0a2540;
+	--banner-pill-fg: #facc15;
+	--banner-highlight: #785500;
+	--banner-shadow-plate: #854d0e;
+	--banner-stripe: rgba(10, 37, 64, 0.08);
+	--banner-ring: rgba(10, 37, 64, 0.09);
+
+	--background: #fffef6;
+	--secondary: #faf2cc;
+	--muted: #faf3d4;
+	--muted-foreground: #5e542a;
+	--border: #e3d38b;
+	--input: #e3d38b;
+	--ledge: #cbb966;
+	--sidebar-border: #e3d38b;
+}
+
+html.dark[data-day-theme="yellow"] {
+	--brand: #facc15;
+	--brand-ledge: #9a7403;
+	--brand-fg: #181409;
+	--brand-soft: #2e2912;
+	--brand-ink: #fde047;
+
+	--banner-bg: #facc15;
+	--banner-border: #ca9a04;
+	--banner-fg: #181409;
+	--banner-ledge: #7d5c00;
+	--banner-pill-bg: #181409;
+	--banner-pill-fg: #facc15;
+	--banner-highlight: #5e4400;
+	--banner-shadow-plate: #6b4c00;
+	--banner-stripe: rgba(24, 20, 9, 0.09);
+	--banner-ring: rgba(24, 20, 9, 0.1);
+
+	--background: #121210;
+	--card: #1b1a16;
+	--popover: #1b1a16;
+	--secondary: #26241d;
+	--muted: #24221b;
+	--muted-foreground: #b0a990;
+	--border: #363224;
+	--input: #3d3828;
+	--ledge: #0b0a08;
+	--sidebar: #161512;
+	--sidebar-border: #2e2b20;
+}
+
+/* Tactile 3-level elevation ladder (solid blur-free bottom ledges) */
+@utility elevation-0 {
+	border-width: 2px;
+	box-shadow: none;
+}
+
+@utility elevation-1 {
+	border-width: 2px;
+	box-shadow: 0 3px 0 0 var(--ledge-color, var(--ledge));
+}
+
+@utility elevation-2 {
+	border-width: 2px;
+	box-shadow: 0 4px 0 0 var(--ledge-color, var(--ledge));
+	transition:
+		transform 80ms ease-out,
+		box-shadow 80ms ease-out,
+		background-color 120ms ease;
+
+	&:active:not(:disabled):not([aria-disabled="true"]) {
+		transform: translateY(3px);
+		box-shadow: 0 1px 0 0 var(--ledge-color, var(--ledge));
+	}
+}
+
+@utility banner-stripes {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		var(--banner-stripe) 0,
+		var(--banner-stripe) 1px,
+		transparent 2px,
+		transparent 26px
+	);
+}
+
+@utility page-hero-stripes {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		color-mix(in srgb, var(--brand) 10%, transparent) 0,
+		color-mix(in srgb, var(--brand) 10%, transparent) 1px,
+		transparent 2px,
+		transparent 26px
+	);
+}
+
+@utility tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+@keyframes reward-pop {
+	0% {
+		opacity: 0;
+		transform: scale(0.75);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@utility animate-reward-pop {
+	animation: reward-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@layer base {
+	html {
+		min-height: 100%;
+		scroll-behavior: smooth;
+	}
+
+	* {
+		@apply border-border outline-ring/50;
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in srgb, var(--brand) 38%, transparent)
+			transparent;
+	}
+
+	body {
+		@apply bg-background text-foreground font-sans text-[14px] antialiased;
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply font-display tracking-tight;
+	}
+}
+
+/* View Transition theme toggle reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+.vt-active,
+.vt-active * {
+	/* biome-ignore lint/complexity/noImportantStyles: must freeze color transitions during snapshot */
+	transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore-start lint/complexity/noImportantStyles: must override Tailwind animations */
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+		/* biome-ignore-end lint/complexity/noImportantStyles: done */
+	}
+}
+
+@media print {
+	body {
+		/* biome-ignore-start lint/complexity/noImportantStyles: print sheet overrides theme */
+		background: #ffffff !important;
+		color: #000000 !important;
+		/* biome-ignore-end lint/complexity/noImportantStyles: done */
+	}
+}

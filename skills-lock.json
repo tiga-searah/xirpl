@@ -1,7 +1,7 @@
 {
   "skills": {
     "commit-style": {
-      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "commit": "fa152618aa8de9d8535d99eb5bdacdbaf8fee6bf",
       "computedHash": "9af252b2d967d5a98be117a21637b5c5b0ddc4620a9bdbb3c15afe42baab1439",
       "skillPath": "skills/commit-style/SKILL.md",
       "source": "aryareal1/personal-skills",
@@ -118,15 +118,15 @@
       "sourceType": "local"
     },
     "drizzle-style": {
-      "commit": "895dd63e9a7704464a70b99a60d5c4780001b63e",
+      "commit": "fa152618aa8de9d8535d99eb5bdacdbaf8fee6bf",
       "computedHash": "9d058fd62e54b0535bebbd6bbdfd92e036e70fd4eabab3980aae3e983c1a4d06",
       "skillPath": "skills/drizzle-style/SKILL.md",
       "source": "aryareal1/personal-skills",
       "sourceType": "github"
     },
     "elysia-v2-style": {
-      "commit": "3eb61fddc1b0679e00d28c9e261da6e38a3d463e",
-      "computedHash": "cde7db262dc006d5912956306abbfa0837bec0f4a4b9983b5425a57c4d8d9a4b",
+      "commit": "e5a19b41fa7236beaef55d5941136d0f51c5b9b2",
+      "computedHash": "3d06db92961145abf2be3563aac7200064b0eb361c5bea429a7e51d984691f29",
       "skillPath": "skills/elysia-v2-style/SKILL.md",
       "source": "aryareal1/personal-skills",
       "sourceType": "github"
@@ -222,8 +222,15 @@
       "source": "sveltejs/ai-tools",
       "sourceType": "github"
     },
+    "testing-style": {
+      "commit": "fa152618aa8de9d8535d99eb5bdacdbaf8fee6bf",
+      "computedHash": "1024d5c18ae8b8c7f318730986e63b9c209fe83f83e1c788540e6a75eb9f322b",
+      "skillPath": "skills/testing-style/SKILL.md",
+      "source": "aryareal1/personal-skills",
+      "sourceType": "github"
+    },
     "ts-style": {
-      "commit": "8c51829de833fdbda88ba0a63e7dd72aff020c98",
+      "commit": "fa152618aa8de9d8535d99eb5bdacdbaf8fee6bf",
       "computedHash": "5d4d48b2888c8b6017765026bd6d7e2f9bbed8b2dbf7e556fcdedce5ccc2247d",
       "skillPath": "skills/ts-style/SKILL.md",
       "source": "aryareal1/personal-skills",

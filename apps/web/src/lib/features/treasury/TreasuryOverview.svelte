@@ -1,0 +1,259 @@
+<script lang="ts">
+	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
+	import { toast } from 'svelte-sonner';
+	import { api } from '#lib/api/client.js';
+	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { formatRupiah, formatWibShortDate } from '#lib/utils/format.js';
+	import { can } from '#lib/utils/permissions.js';
+	import type { DayOfWeek, TreasurySummary } from './types.js';
+
+	const DAY_OPTIONS: { value: DayOfWeek; label: string }[] = [
+		{ value: 'monday', label: 'Senin' },
+		{ value: 'tuesday', label: 'Selasa' },
+		{ value: 'wednesday', label: 'Rabu' },
+		{ value: 'thursday', label: 'Kamis' },
+		{ value: 'friday', label: 'Jumat' },
+		{ value: 'saturday', label: 'Sabtu' },
+		{ value: 'sunday', label: 'Minggu' },
+	];
+
+	let {
+		refreshKey = 0,
+		onUpdated,
+	}: { refreshKey?: number; onUpdated?: () => void } = $props();
+
+	const auth = getAuthContext();
+
+	let summary = $state<TreasurySummary | null>(null);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+	let settingsOpen = $state(false);
+	let weeklyFee = $state('0');
+	let startDate = $state('');
+	let kasDay = $state<DayOfWeek>('friday');
+	let saving = $state(false);
+
+	let canUpdateSettings = $derived(
+		can(
+			auth.user?.role,
+			auth.user?.effectivePermissions,
+			'treasury.settings.update',
+		),
+	);
+
+	async function load() {
+		loading = true;
+		error = null;
+		try {
+			const response = await api.treasury.summary.get();
+			summary = unwrapApi(response).data as TreasurySummary;
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 401) return;
+			error =
+				err instanceof ApiError
+					? err.message
+					: 'Ringkasan kas belum bisa dimuat.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	function openSettings() {
+		if (!summary) return;
+		weeklyFee = String(summary.weeklyFee);
+		startDate = summary.startDate;
+		kasDay = summary.kasDay;
+		settingsOpen = true;
+	}
+
+	async function saveSettings(event: SubmitEvent) {
+		event.preventDefault();
+		saving = true;
+		try {
+			unwrapApi(
+				await api.treasury.settings.patch({
+					weeklyFee: Number(weeklyFee),
+					startDate,
+					kasDay,
+				}),
+			);
+			toast.success('Pengaturan kas diperbarui.');
+			settingsOpen = false;
+			await load();
+			onUpdated?.();
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError
+					? err.message
+					: 'Pengaturan kas gagal disimpan.',
+			);
+		} finally {
+			saving = false;
+		}
+	}
+
+	$effect(() => {
+		void refreshKey;
+		void load();
+	});
+</script>
+
+{#if error}
+	<Alert.Root variant="destructive">
+		<Alert.Description
+			class="flex flex-wrap items-center justify-between gap-2"
+		>
+			<span>{error}</span>
+			<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+		</Alert.Description>
+	</Alert.Root>
+{:else if loading && !summary}
+	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<Skeleton class="h-28 w-full rounded-2xl" />
+		<Skeleton class="h-28 w-full rounded-2xl" />
+		<Skeleton class="h-28 w-full rounded-2xl" />
+		<Skeleton class="h-28 w-full rounded-2xl" />
+	</div>
+{:else if summary}
+	<div class="flex flex-col gap-4">
+		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<Card.Root>
+				<Card.Header class="pb-1">
+					<Card.Description>Saldo Kelas</Card.Description>
+					<Card.Title class="font-display text-2xl text-brand-ink tabular-nums">
+						{formatRupiah(summary.balance)}
+					</Card.Title>
+				</Card.Header>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header class="pb-1">
+					<Card.Description>Total Pemasukan</Card.Description>
+					<Card.Title
+						class="font-display text-2xl text-success-ink tabular-nums"
+					>
+						{formatRupiah(summary.totalIncome)}
+					</Card.Title>
+				</Card.Header>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header class="pb-1">
+					<Card.Description>Total Pengeluaran</Card.Description>
+					<Card.Title
+						class="font-display text-2xl text-danger-ink tabular-nums"
+					>
+						{formatRupiah(summary.totalExpense)}
+					</Card.Title>
+				</Card.Header>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header class="pb-1">
+					<Card.Description>Iuran Mingguan</Card.Description>
+					<Card.Title class="font-display text-2xl tabular-nums">
+						{formatRupiah(summary.weeklyFee)}
+					</Card.Title>
+				</Card.Header>
+			</Card.Root>
+		</div>
+
+		<div
+			class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3"
+		>
+			<div class="flex flex-wrap items-center gap-2 text-sm">
+				<span class="font-bold text-foreground">
+					Minggu {summary.currentWeek.week} ({formatWibShortDate(
+						summary.currentWeek.kasDate,
+					)})
+				</span>
+				<Badge variant="success">{summary.currentWeek.paidCount} lunas</Badge>
+				<Badge variant="warning"
+					>{summary.currentWeek.partialCount} cicil</Badge
+				>
+				<Badge variant="outline">{summary.currentWeek.unpaidCount} belum</Badge>
+			</div>
+
+			{#if canUpdateSettings}
+				<Button variant="outline" size="sm" onclick={openSettings}>
+					<IconSettings data-icon="inline-start" />
+					Atur Kas
+				</Button>
+			{/if}
+		</div>
+	</div>
+{/if}
+
+<Dialog.Root bind:open={settingsOpen}>
+	<Dialog.Content class="sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>Pengaturan Kas</Dialog.Title>
+			<Dialog.Description>
+				Atur nominal iuran mingguan, tanggal mulai, dan hari penagihan rutin.
+			</Dialog.Description>
+		</Dialog.Header>
+
+		<form class="flex flex-col gap-4" onsubmit={saveSettings}>
+			<Field.FieldGroup>
+				<Field.Field>
+					<Field.FieldLabel for="kas-fee">Iuran Mingguan (Rp)</Field.FieldLabel>
+					<Input
+						id="kas-fee"
+						type="number"
+						min={0}
+						bind:value={weeklyFee}
+						required
+					/>
+				</Field.Field>
+				<Field.Field>
+					<Field.FieldLabel for="kas-start">Tanggal Mulai</Field.FieldLabel>
+					<Input id="kas-start" type="date" bind:value={startDate} required />
+				</Field.Field>
+				<Field.Field>
+					<Field.FieldLabel for="kas-day">Hari Kas Rutin</Field.FieldLabel>
+					<Select.Root type="single" bind:value={kasDay}>
+						<Select.Trigger id="kas-day" class="w-full">
+							{DAY_OPTIONS.find((item) => item.value === kasDay)?.label ??
+								kasDay}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{#each DAY_OPTIONS as option (option.value)}
+									<Select.Item value={option.value}>{option.label}</Select.Item>
+								{/each}
+							</Select.Group>
+						</Select.Content>
+					</Select.Root>
+				</Field.Field>
+			</Field.FieldGroup>
+
+			<Dialog.Footer>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={saving}
+					onclick={() => (settingsOpen = false)}
+				>
+					Batal
+				</Button>
+				<Button type="submit" disabled={saving}>
+					{#if saving}
+						<Spinner data-icon="inline-start" />
+					{/if}
+					Simpan
+				</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

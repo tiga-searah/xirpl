@@ -1,0 +1,381 @@
+<script lang="ts">
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+	import { toast } from 'svelte-sonner';
+	import { api } from '#lib/api/client.js';
+	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Empty from '#lib/components/ui/empty/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { formatRupiah, formatWibShortDate } from '#lib/utils/format.js';
+	import { can } from '#lib/utils/permissions.js';
+	import type { SimpleStudent, TreasuryTransaction } from './types.js';
+
+	let {
+		refreshKey = 0,
+		onUpdated,
+	}: { refreshKey?: number; onUpdated?: () => void } = $props();
+
+	const auth = getAuthContext();
+	const gamification = getGamificationContext();
+	const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000)
+		.toISOString()
+		.slice(0, 10);
+
+	let typeFilter = $state('all');
+	let transactions = $state<TreasuryTransaction[]>([]);
+	let students = $state<SimpleStudent[]>([]);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+
+	let createOpen = $state(false);
+	let txType = $state<'income' | 'expense'>('income');
+	let category = $state('Kas Mingguan');
+	let amount = $state('5000');
+	let userId = $state('');
+	let transactionDate = $state(todayWib);
+	let description = $state('');
+	let saving = $state(false);
+	let deletingId = $state<string | null>(null);
+
+	let canCreate = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'treasury.create'),
+	);
+	let canDelete = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'treasury.delete'),
+	);
+
+	async function load() {
+		loading = true;
+		error = null;
+		try {
+			const response = await api.treasury.transactions.get({
+				query: {
+					page: 1,
+					limit: 50,
+					...(typeFilter !== 'all'
+						? { type: typeFilter as 'income' | 'expense' }
+						: {}),
+				},
+			});
+			transactions = unwrapApi(response).data as TreasuryTransaction[];
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 401) return;
+			error =
+				err instanceof ApiError ? err.message : 'Buku kas belum bisa dimuat.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function openCreate() {
+		txType = 'income';
+		category = 'Kas Mingguan';
+		amount = '5000';
+		userId = '';
+		transactionDate = todayWib;
+		description = '';
+		createOpen = true;
+		if (students.length === 0) {
+			try {
+				const response = await api.users.get({
+					query: { limit: 100, role: 'student' },
+				});
+				students = unwrapApi(response).data as SimpleStudent[];
+			} catch {
+				students = [];
+			}
+		}
+	}
+
+	async function submitTransaction(event: SubmitEvent) {
+		event.preventDefault();
+		saving = true;
+		try {
+			const result = unwrapApi(
+				await api.treasury.transactions.post({
+					type: txType,
+					amount: Number(amount),
+					category: category.trim(),
+					description: description.trim() || null,
+					userId: txType === 'income' && userId ? userId : null,
+					transactionDate,
+				}),
+			);
+			if (result.gamification) gamification.enqueue(result.gamification);
+			toast.success('Transaksi kas tercatat.');
+			createOpen = false;
+			await load();
+			onUpdated?.();
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Transaksi gagal dicatat.',
+			);
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function deleteTx(id: string) {
+		deletingId = id;
+		try {
+			unwrapApi(await api.treasury.transactions({ id }).delete());
+			toast.success('Transaksi dihapus dan alokasi dihitung ulang.');
+			await load();
+			onUpdated?.();
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Transaksi gagal dihapus.',
+			);
+		} finally {
+			deletingId = null;
+		}
+	}
+
+	$effect(() => {
+		void typeFilter;
+		void refreshKey;
+		void load();
+	});
+</script>
+
+<div class="flex flex-col gap-4">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<ToggleGroup.Root
+			type="single"
+			value={typeFilter}
+			onValueChange={(value) => {
+				if (value) typeFilter = value;
+			}}
+			variant="outline"
+			size="sm"
+			spacing={1}
+		>
+			<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
+			<ToggleGroup.Item value="income">Pemasukan</ToggleGroup.Item>
+			<ToggleGroup.Item value="expense">Pengeluaran</ToggleGroup.Item>
+		</ToggleGroup.Root>
+
+		{#if canCreate}
+			<Button size="sm" onclick={openCreate}>
+				<IconPlus data-icon="inline-start" />
+				Catat Transaksi
+			</Button>
+		{/if}
+	</div>
+
+	{#if error}
+		<Alert.Root variant="destructive">
+			<Alert.Description
+				class="flex flex-wrap items-center justify-between gap-2"
+			>
+				<span>{error}</span>
+				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+			</Alert.Description>
+		</Alert.Root>
+	{:else if loading && transactions.length === 0}
+		<Skeleton class="h-64 w-full rounded-2xl" />
+	{:else if transactions.length === 0}
+		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-10">
+			<Empty.Header>
+				<Empty.Title>Belum ada transaksi</Empty.Title>
+				<Empty.Description>
+					Riwayat pemasukan dan pengeluaran kas akan muncul di sini.
+				</Empty.Description>
+			</Empty.Header>
+		</Empty.Root>
+	{:else}
+		<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
+			<Table.Root>
+				<Table.Header>
+					<Table.Row>
+						<Table.Head>Tanggal</Table.Head>
+						<Table.Head>Kategori</Table.Head>
+						<Table.Head>Keterangan</Table.Head>
+						<Table.Head>Siswa</Table.Head>
+						<Table.Head class="text-right">Nominal</Table.Head>
+						{#if canDelete}
+							<Table.Head class="w-12"></Table.Head>
+						{/if}
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{#each transactions as tx (tx.id)}
+						<Table.Row>
+							<Table.Cell
+								class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+							>
+								{formatWibShortDate(tx.transactionDate)}
+							</Table.Cell>
+							<Table.Cell>
+								<Badge
+									variant={tx.type === 'income' ? 'success' : 'destructive'}
+								>
+									{tx.category}
+								</Badge>
+							</Table.Cell>
+							<Table.Cell class="max-w-64 truncate text-sm">
+								{tx.description ?? '—'}
+							</Table.Cell>
+							<Table.Cell class="text-sm">
+								{#if tx.student}
+									<a
+										href={`/users/${tx.student.username}`}
+										class="font-semibold hover:text-brand-ink"
+									>
+										{tx.student.displayName}
+									</a>
+								{:else}
+									—
+								{/if}
+							</Table.Cell>
+							<Table.Cell
+								class={`text-right font-bold tabular-nums ${
+									tx.type === 'income' ? 'text-success-ink' : 'text-danger-ink'
+								}`}
+							>
+								{tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
+							</Table.Cell>
+							{#if canDelete}
+								<Table.Cell>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label="Hapus transaksi"
+										disabled={deletingId === tx.id}
+										onclick={() => deleteTx(tx.id)}
+									>
+										<IconTrash />
+									</Button>
+								</Table.Cell>
+							{/if}
+						</Table.Row>
+					{/each}
+				</Table.Body>
+			</Table.Root>
+		</div>
+	{/if}
+</div>
+
+<Dialog.Root bind:open={createOpen}>
+	<Dialog.Content class="sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>Catat Transaksi Kas</Dialog.Title>
+			<Dialog.Description>
+				Pembayaran kategori "Kas Mingguan" dengan nama siswa otomatis
+				dialokasikan secara FIFO.
+			</Dialog.Description>
+		</Dialog.Header>
+
+		<form class="flex flex-col gap-4" onsubmit={submitTransaction}>
+			<ToggleGroup.Root
+				type="single"
+				value={txType}
+				onValueChange={(value) => {
+					if (value === 'income' || value === 'expense') {
+						txType = value;
+						if (value === 'expense' && category === 'Kas Mingguan') {
+							category = 'Operasional';
+						} else if (value === 'income' && category === 'Operasional') {
+							category = 'Kas Mingguan';
+						}
+					}
+				}}
+				variant="outline"
+				class="w-full"
+				spacing={1}
+			>
+				<ToggleGroup.Item value="income" class="flex-1"
+					>Pemasukan</ToggleGroup.Item
+				>
+				<ToggleGroup.Item value="expense" class="flex-1"
+					>Pengeluaran</ToggleGroup.Item
+				>
+			</ToggleGroup.Root>
+
+			<Field.FieldGroup>
+				<Field.Field>
+					<Field.FieldLabel for="tx-category">Kategori</Field.FieldLabel>
+					<Input id="tx-category" bind:value={category} required />
+				</Field.Field>
+				<Field.Field>
+					<Field.FieldLabel for="tx-amount">Nominal (Rp)</Field.FieldLabel>
+					<Input
+						id="tx-amount"
+						type="number"
+						min={1}
+						bind:value={amount}
+						required
+					/>
+				</Field.Field>
+				{#if txType === 'income'}
+					<Field.Field>
+						<Field.FieldLabel for="tx-student"
+							>Siswa (opsional)</Field.FieldLabel
+						>
+						<Select.Root type="single" bind:value={userId}>
+							<Select.Trigger id="tx-student" class="w-full">
+								{students.find((s) => s.id === userId)?.displayName ??
+									'Tidak terkait siswa'}
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									<Select.Item value="">Tidak terkait siswa</Select.Item>
+									{#each students as student (student.id)}
+										<Select.Item value={student.id}>
+											{student.displayName}
+										</Select.Item>
+									{/each}
+								</Select.Group>
+							</Select.Content>
+						</Select.Root>
+					</Field.Field>
+				{/if}
+				<Field.Field>
+					<Field.FieldLabel for="tx-date">Tanggal</Field.FieldLabel>
+					<Input
+						id="tx-date"
+						type="date"
+						bind:value={transactionDate}
+						required
+					/>
+				</Field.Field>
+				<Field.Field>
+					<Field.FieldLabel for="tx-desc"
+						>Keterangan (opsional)</Field.FieldLabel
+					>
+					<Textarea id="tx-desc" bind:value={description} rows={2} />
+				</Field.Field>
+			</Field.FieldGroup>
+
+			<Dialog.Footer>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={saving}
+					onclick={() => (createOpen = false)}
+				>
+					Batal
+				</Button>
+				<Button type="submit" disabled={saving}>
+					{#if saving}
+						<Spinner data-icon="inline-start" />
+					{/if}
+					Simpan Transaksi
+				</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

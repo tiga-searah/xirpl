@@ -1,25 +1,5 @@
 import type { GamificationPayload } from './types';
 
-export interface ApiEnvelope<T, M = unknown> {
-	success: true;
-	data: T;
-	meta?: M;
-	gamification?: GamificationPayload;
-}
-
-export interface ApiResult<T, M = unknown> {
-	data: T;
-	meta?: M;
-	gamification?: GamificationPayload;
-}
-
-export interface ApiErrorShape {
-	status: number;
-	code: string;
-	message: string;
-	fieldErrors?: Record<string, string>;
-}
-
 /**
  * Normalized API error carrying HTTP status, backend error code, and optional field errors.
  */
@@ -59,10 +39,7 @@ export function hasGamificationEvents(
  * @param status HTTP status code returned by the API.
  * @param errorValue Raw error payload from Eden or `response.json()`.
  */
-export function normalizeApiError(
-	status: number,
-	errorValue: unknown,
-): ApiError {
+export function normalizeApiError(status: number, errorValue: unknown) {
 	if (typeof errorValue === 'object' && errorValue !== null) {
 		const rawNested =
 			'error' in errorValue &&
@@ -124,11 +101,7 @@ export function normalizeApiError(
  * @param onGamification Optional callback receiving non-empty gamification updates.
  */
 export function unwrapApi<T, M = undefined>(
-	result: {
-		data: ApiEnvelope<T, M> | null | undefined;
-		error: { status: number; value: unknown } | null | undefined;
-		status: number;
-	},
+	result: EdenResponse<T, M>,
 	onGamification?: (payload: GamificationPayload) => void,
 ): ApiResult<T, M> {
 	if (result.error) {
@@ -154,4 +127,30 @@ export function unwrapApi<T, M = undefined>(
 		meta: body.meta,
 		gamification: body.gamification,
 	};
+}
+
+export interface ApiEnvelope<T, M = unknown> {
+	success: true;
+	data: T;
+	meta?: M;
+	gamification?: GamificationPayload;
+}
+
+export interface ApiResult<T, M = unknown> {
+	data: T;
+	meta?: M;
+	gamification?: GamificationPayload;
+}
+
+export interface ApiErrorShape {
+	status: number;
+	code: string;
+	message: string;
+	fieldErrors?: Record<string, string>;
+}
+
+interface EdenResponse<T, M> {
+	data: ApiEnvelope<T, M> | null | undefined;
+	error: { status: number; value: unknown } | null | undefined;
+	status: number;
 }

@@ -2,9 +2,17 @@ import { treaty } from '@elysia/eden';
 import type { App } from '@xirpl/api/app';
 import { PUBLIC_API_URL } from '$app/env/public';
 
+const fetcher: typeof fetch = Object.assign(fetchWithRefresh, {
+	preconnect: fetch.preconnect,
+});
+
+export const api = treaty<App>(resolveBrowserOrigin(), {
+	fetcher,
+}).api;
+
 let refreshPromise: Promise<boolean> | null = null;
 
-function resolveBrowserOrigin(): string {
+function resolveBrowserOrigin() {
 	if (PUBLIC_API_URL) {
 		return PUBLIC_API_URL.replace(/\/$/, '');
 	}
@@ -19,7 +27,7 @@ function resolveBrowserOrigin(): string {
  * share one atomic refresh token rotation instead of invalidating each other.
  * @returns True when the session was refreshed successfully.
  */
-export async function refreshSessionOnce(): Promise<boolean> {
+export async function refreshSessionOnce() {
 	if (refreshPromise) {
 		return refreshPromise;
 	}
@@ -37,10 +45,7 @@ export async function refreshSessionOnce(): Promise<boolean> {
 	return refreshPromise;
 }
 
-async function fetchWithRefresh(
-	input: RequestInfo | URL,
-	init?: RequestInit,
-): Promise<Response> {
+async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit) {
 	const response = await fetch(input, {
 		...init,
 		credentials: 'include',
@@ -55,8 +60,7 @@ async function fetchWithRefresh(
 		return response;
 	}
 
-	const refreshed = await refreshSessionOnce();
-	if (!refreshed) {
+	if (!(await refreshSessionOnce())) {
 		return response;
 	}
 
@@ -65,15 +69,3 @@ async function fetchWithRefresh(
 		credentials: 'include',
 	});
 }
-
-/**
- * Browser Eden Treaty client typed against `@xirpl/api/app`.
- * Uses same-origin `/api` proxy in dev when `PUBLIC_API_URL` is empty.
- */
-const fetcher: typeof fetch = Object.assign(fetchWithRefresh, {
-	preconnect: fetch.preconnect,
-});
-
-export const api = treaty<App>(resolveBrowserOrigin(), {
-	fetcher,
-}).api;

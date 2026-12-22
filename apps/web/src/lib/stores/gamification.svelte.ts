@@ -11,20 +11,6 @@ import type {
 	UnseenGamificationAwards,
 } from '#lib/api/types.js';
 
-export type RewardModalItem =
-	| { kind: 'badge'; data: GamificationBadgeUnlock; fromUnseen?: boolean }
-	| {
-			kind: 'achievement';
-			data: GamificationAchievementUnlock;
-			fromUnseen?: boolean;
-	  }
-	| {
-			kind: 'decoration';
-			data: GamificationDecorationUnlock;
-			fromUnseen?: boolean;
-	  }
-	| { kind: 'quest'; data: GamificationQuestUpdate };
-
 export class GamificationState {
 	queue = $state<RewardModalItem[]>([]);
 	#unseenPendingAck = false;
@@ -33,8 +19,9 @@ export class GamificationState {
 
 	/**
 	 * Routes an inline mutation gamification payload into XP toasts and the modal queue.
+	 * @param payload Gamification delta returned by a mutating API endpoint.
 	 */
-	enqueue(payload: GamificationPayload): void {
+	enqueue(payload: GamificationPayload) {
 		if (payload.xpGained > 0) {
 			toast.success(`+${payload.xpGained} XP didapat`);
 		}
@@ -63,7 +50,7 @@ export class GamificationState {
 	/**
 	 * Fetches unseen cron-awarded items on authenticated app boot and queues them.
 	 */
-	async loadUnseen(): Promise<void> {
+	async loadUnseen() {
 		try {
 			const response = await api.gamification.unseen.get();
 			const awards = unwrapApi(response).data as UnseenGamificationAwards;
@@ -97,7 +84,7 @@ export class GamificationState {
 	/**
 	 * Dismisses the active reward modal and acknowledges unseen awards once all are cleared.
 	 */
-	async dismissCurrent(): Promise<void> {
+	async dismissCurrent() {
 		this.queue = this.queue.slice(1);
 		const hasRemainingUnseen = this.queue.some(
 			(item) => 'fromUnseen' in item && item.fromUnseen,
@@ -115,3 +102,17 @@ export class GamificationState {
 
 export const [getGamificationContext, setGamificationContext] =
 	createContext<GamificationState>();
+
+export type RewardModalItem =
+	| { kind: 'badge'; data: GamificationBadgeUnlock; fromUnseen?: boolean }
+	| {
+			kind: 'achievement';
+			data: GamificationAchievementUnlock;
+			fromUnseen?: boolean;
+	  }
+	| {
+			kind: 'decoration';
+			data: GamificationDecorationUnlock;
+			fromUnseen?: boolean;
+	  }
+	| { kind: 'quest'; data: GamificationQuestUpdate };

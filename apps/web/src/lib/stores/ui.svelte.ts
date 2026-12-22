@@ -10,7 +10,7 @@ export class UiState {
 		this.dayTheme = initialTheme;
 	}
 
-	setDayTheme(theme: DayTheme): void {
+	setDayTheme(theme: DayTheme) {
 		this.dayTheme = theme;
 		applyDayTheme(theme);
 	}

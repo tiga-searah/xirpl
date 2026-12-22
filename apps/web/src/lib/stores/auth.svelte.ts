@@ -17,7 +17,7 @@ export class AuthState {
 	 * Deduplicates concurrent calls and redirects to `/login?next=...` on `401`.
 	 * @param options Pass `{ force: true }` to refetch after profile mutations.
 	 */
-	async load(options?: { force?: boolean }): Promise<AuthUser | null> {
+	async load(options?: AuthLoadOptions): Promise<AuthUser | null> {
 		if (this.user && !options?.force) {
 			this.loading = false;
 			return this.user;
@@ -64,7 +64,7 @@ export class AuthState {
 	/**
 	 * Clears cached user state (used on logout or account switch).
 	 */
-	clear(): void {
+	clear() {
 		this.user = null;
 		this.error = null;
 		this.loading = true;
@@ -72,3 +72,7 @@ export class AuthState {
 }
 
 export const [getAuthContext, setAuthContext] = createContext<AuthState>();
+
+interface AuthLoadOptions {
+	force?: boolean;
+}

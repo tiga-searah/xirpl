@@ -31,27 +31,27 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
  * @param amount Amount in Indonesian Rupiah.
  * @returns Formatted currency string.
  */
-export function formatRupiah(amount: number): string {
+export function formatRupiah(amount: number) {
 	return rupiahFormatter.format(amount).replace(/\s+/g, '');
 }
 
 /**
- * Formats a date or ISO string in WIB (`Asia/Jakarta`), e.g. `22 Dec 2026`.
+ * Formats a date or ISO string in WIB (`Asia/Jakarta`), e.g. `22 Des 2026`.
  * @param value Date instance or ISO timestamp string.
  * @returns Formatted WIB date string.
  */
-export function formatWibDate(value: Date | string): string {
+export function formatWibDate(value: Date | string) {
 	return dateFormatter.format(
 		typeof value === 'string' ? new Date(value) : value,
 	);
 }
 
 /**
- * Formats a short WIB date without year, e.g. `22 Dec`.
+ * Formats a short WIB date without year, e.g. `22 Des`.
  * @param value Date instance or ISO timestamp string.
  * @returns Formatted short WIB date string.
  */
-export function formatWibShortDate(value: Date | string): string {
+export function formatWibShortDate(value: Date | string) {
 	return shortDateFormatter.format(
 		typeof value === 'string' ? new Date(value) : value,
 	);
@@ -62,7 +62,7 @@ export function formatWibShortDate(value: Date | string): string {
  * @param value Date instance or ISO timestamp string.
  * @returns Formatted WIB time string.
  */
-export function formatWibTime(value: Date | string): string {
+export function formatWibTime(value: Date | string) {
 	return `${timeFormatter.format(typeof value === 'string' ? new Date(value) : value)} WIB`;
 }
 
@@ -76,7 +76,7 @@ export function formatWibTime(value: Date | string): string {
 export function sanitizeNextPath(
 	raw: string | null | undefined,
 	fallback = '/',
-): string {
+) {
 	if (!raw) return fallback;
 	const trimmed = raw.trim();
 	if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
@@ -96,7 +96,7 @@ export function sanitizeNextPath(
  * @param name Full display name.
  * @returns Uppercase initials fallback for avatars.
  */
-export function getInitials(name: string): string {
+export function getInitials(name: string) {
 	const parts = name.trim().split(/\s+/).filter(Boolean);
 	if (parts.length === 0) return '?';
 	if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();

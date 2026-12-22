@@ -8,7 +8,7 @@ export class NotificationsState {
 	unreadCount = $state(0);
 	loading = $state(false);
 
-	async refresh(): Promise<void> {
+	async refresh() {
 		this.loading = true;
 		try {
 			const response = await api.notifications.get({
@@ -27,7 +27,7 @@ export class NotificationsState {
 		}
 	}
 
-	async markRead(id: string): Promise<void> {
+	async markRead(id: string) {
 		try {
 			await api.notifications({ id }).read.patch();
 			this.items = this.items.map((item) =>
@@ -39,7 +39,7 @@ export class NotificationsState {
 		}
 	}
 
-	async markAllRead(): Promise<void> {
+	async markAllRead() {
 		try {
 			await api.notifications['read-all'].post();
 			const now = new Date().toISOString();

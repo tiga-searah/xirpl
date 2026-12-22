@@ -4,8 +4,9 @@ import { flushSync } from 'svelte';
 /**
  * Resolves the circle reveal center from a click event, falling back to the
  * target element's bounding-rect center for keyboard activations (`0, 0`).
+ * @param event Optional mouse event from the theme toggle trigger.
  */
-function resolveOrigin(event?: MouseEvent): { x: number; y: number } | null {
+function resolveOrigin(event?: MouseEvent) {
 	if (!event) return null;
 	if (event.clientX !== 0 || event.clientY !== 0) {
 		return { x: event.clientX, y: event.clientY };
@@ -24,21 +25,22 @@ function resolveOrigin(event?: MouseEvent): { x: number; y: number } | null {
  * Toggles light/dark mode with a circular View Transitions clip-path reveal
  * originating from the trigger button. Falls back to an instant switch when
  * View Transitions are unavailable or reduced motion is requested.
+ * @param event Optional mouse event from the theme toggle trigger.
  */
-export function toggleThemeWithReveal(event?: MouseEvent): void {
-	const next = mode.current === 'dark' ? 'light' : 'dark';
+export function toggleThemeWithReveal(event?: MouseEvent) {
 	const apply = () => {
 		flushSync(() => {
-			setMode(next);
+			setMode(mode.current === 'dark' ? 'light' : 'dark');
 		});
 	};
 
 	const origin = resolveOrigin(event);
-	const prefersReduced =
-		typeof window !== 'undefined' &&
-		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	if (!origin || prefersReduced || !document.startViewTransition) {
+	if (
+		!origin ||
+		(typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+		!document.startViewTransition
+	) {
 		apply();
 		return;
 	}

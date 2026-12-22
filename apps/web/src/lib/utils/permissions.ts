@@ -1,16 +1,16 @@
-const MANAGE_ACTIONS: Readonly<Record<string, true>> = {
+const MANAGE_ACTIONS = {
 	view: true,
 	create: true,
 	update: true,
 	delete: true,
-};
+} as const;
 
 /**
  * Builds candidate `<prefix>.*` wildcards ordered from longest prefix to shortest.
  * @param scope Exact permission scope string.
  * @returns Wildcard chain ordered most-specific first.
  */
-function buildWildcardChain(scope: string): string[] {
+function buildWildcardChain(scope: string) {
 	const parts = scope.split('.');
 	const wildcards: string[] = [];
 	for (let length = parts.length - 1; length >= 1; length -= 1) {
@@ -32,7 +32,7 @@ export function can(
 	role: string | undefined,
 	effectivePermissions: readonly string[] | undefined,
 	scope: string,
-): boolean {
+) {
 	if (role === 'admin') {
 		return true;
 	}
@@ -46,12 +46,12 @@ export function can(
 	}
 
 	const lastDot = scope.lastIndexOf('.');
-	if (lastDot > 0) {
-		const parentPrefix = scope.slice(0, lastDot);
-		const action = scope.slice(lastDot + 1);
-		if (MANAGE_ACTIONS[action] && granted.has(`${parentPrefix}.manage`)) {
-			return true;
-		}
+	if (
+		lastDot > 0 &&
+		scope.slice(lastDot + 1) in MANAGE_ACTIONS &&
+		granted.has(`${scope.slice(0, lastDot)}.manage`)
+	) {
+		return true;
 	}
 
 	return buildWildcardChain(scope).some((wildcard) => granted.has(wildcard));
@@ -68,6 +68,6 @@ export function canAny(
 	role: string | undefined,
 	effectivePermissions: readonly string[] | undefined,
 	scopes: readonly string[],
-): boolean {
+) {
 	return scopes.some((scope) => can(role, effectivePermissions, scope));
 }

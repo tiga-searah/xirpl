@@ -1,23 +1,11 @@
 import { api } from './client';
 import { unwrapApi } from './envelope';
 
-export type PublicUploadPurpose = 'avatar' | 'banner' | 'album' | 'attachment';
-
-export interface PresignedUploadResult {
-	objectKey: string;
-	publicUrl?: string | null;
-}
-
-export interface UploadOptions {
-	onProgress?: (percent: number) => void;
-	signal?: AbortSignal;
-}
-
 function putFileWithProgress(
 	uploadUrl: string,
 	file: File,
 	options?: UploadOptions,
-): Promise<void> {
+) {
 	const { promise, resolve, reject } = Promise.withResolvers<void>();
 	const xhr = new XMLHttpRequest();
 	xhr.open('PUT', uploadUrl);
@@ -62,7 +50,7 @@ function putFileWithProgress(
  */
 export async function uploadPublicFile(
 	file: File,
-	purpose: PublicUploadPurpose,
+	purpose: 'avatar' | 'banner' | 'album' | 'attachment',
 	options?: UploadOptions,
 ): Promise<PresignedUploadResult> {
 	const response = await api.storage.public.presign.post({
@@ -99,4 +87,14 @@ export async function uploadPrivateProof(
 	};
 	await putFileWithProgress(presign.uploadUrl, file, options);
 	return { objectKey: presign.objectKey };
+}
+
+export interface PresignedUploadResult {
+	objectKey: string;
+	publicUrl?: string | null;
+}
+
+export interface UploadOptions {
+	onProgress?: (percent: number) => void;
+	signal?: AbortSignal;
 }

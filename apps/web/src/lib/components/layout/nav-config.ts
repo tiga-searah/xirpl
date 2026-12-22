@@ -30,21 +30,6 @@ import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 import type { Component } from 'svelte';
 import { canAny } from '#lib/utils/permissions.js';
 
-export interface NavItem {
-	label: string;
-	href: string;
-	icon: Component<{ class?: string; stroke?: number }>;
-	iconFilled?: Component<{ class?: string }>;
-	scopes?: readonly string[];
-	matchExact?: boolean;
-}
-
-export interface NavGroup {
-	id: string;
-	label?: string;
-	items: readonly NavItem[];
-}
-
 export const NAV_GROUPS: readonly NavGroup[] = [
 	{
 		id: 'main',
@@ -202,13 +187,21 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 	},
 ];
 
+export const QUICK_LINKS = [
+	{ label: 'Profil', href: '/profile', icon: IconUsers },
+	{ label: 'Notifikasi', href: '/notifications', icon: IconCalendarEvent },
+] as const;
+
 /**
  * Filters navigation groups to items visible for the active user's role/permissions.
+ * @param role Active user's role string.
+ * @param effectivePermissions Precomputed effective permission scopes.
+ * @returns Groups containing at least one accessible item.
  */
 export function getVisibleNavGroups(
 	role: string | undefined,
 	effectivePermissions: readonly string[] | undefined,
-): NavGroup[] {
+) {
 	const result: NavGroup[] = [];
 	for (const group of NAV_GROUPS) {
 		const items = group.items.filter(
@@ -223,15 +216,27 @@ export function getVisibleNavGroups(
 
 /**
  * Checks whether a navigation item matches the current pathname.
+ * @param item Navigation item definition.
+ * @param pathname Current route pathname.
  */
-export function isNavActive(item: NavItem, pathname: string): boolean {
+export function isNavActive(item: NavItem, pathname: string) {
 	if (item.matchExact) {
 		return pathname === item.href;
 	}
 	return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export const QUICK_LINKS = [
-	{ label: 'Profil', href: '/profile', icon: IconUsers },
-	{ label: 'Notifikasi', href: '/notifications', icon: IconCalendarEvent },
-] as const;
+export interface NavItem {
+	label: string;
+	href: string;
+	icon: Component<{ class?: string; stroke?: number }>;
+	iconFilled?: Component<{ class?: string }>;
+	scopes?: readonly string[];
+	matchExact?: boolean;
+}
+
+export interface NavGroup {
+	id: string;
+	label?: string;
+	items: readonly NavItem[];
+}

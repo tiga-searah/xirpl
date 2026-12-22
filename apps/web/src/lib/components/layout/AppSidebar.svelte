@@ -1,26 +1,37 @@
 <script lang="ts">
 	import IconLayoutSidebarLeftCollapse from '@tabler/icons-svelte-runes/icons/layout-sidebar-left-collapse';
 	import IconSearch from '@tabler/icons-svelte-runes/icons/search';
-	import type { AuthUser } from '#lib/api/types.js';
 	import ActiveIndicator from '#lib/components/shared/ActiveIndicator.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { page } from '$app/state';
-	import { getVisibleNavGroups, isNavActive } from './nav-config.js';
+	import {
+		getVisibleNavGroups,
+		isNavActive,
+		NAV_GROUPS,
+	} from './nav-config.js';
 
-	let { user }: { user: AuthUser } = $props();
+	const auth = getAuthContext();
+	const sidebar = Sidebar.useSidebar();
+	const ui = getUiContext();
 
 	let contentEl = $state<HTMLDivElement | null>(null);
 	let pillVisible = $state(false);
 	let pathname = $derived(page.url.pathname);
 	let groups = $derived(
-		getVisibleNavGroups(user.role, user.effectivePermissions),
+		(auth.user
+			? getVisibleNavGroups(auth.user.role, auth.user.effectivePermissions)
+			: NAV_GROUPS
+		).map((group) => ({
+			...group,
+			hasVisibleItems: group.items.some((item) => !item.scopes || auth.user),
+		})),
 	);
-	const sidebar = Sidebar.useSidebar();
-	const ui = getUiContext();
 </script>
 
 <Sidebar.Root collapsible="offcanvas" class="border-sidebar-border border-r-2">
@@ -90,62 +101,73 @@
 
 		<ActiveIndicator
 			container={contentEl}
-			activeKey={`${pathname}:${sidebar.state}:${sidebar.isMobile}`}
+			activeKey={`${pathname}:${sidebar.state}:${sidebar.isMobile}:${Boolean(auth.user)}`}
 			activeSelector='[data-sidebar="menu-button"][data-active="true"], [data-sidebar="menu-sub-button"][data-active="true"]'
 			itemSelector='[data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]'
 			orientation="vertical"
 			bind:visible={pillVisible}
 		/>
 		{#each groups as group (group.id)}
-			<Sidebar.Group class="p-0 pb-2">
-				{#if group.label}
-					<Sidebar.GroupLabel
-						class="text-muted-foreground px-2.5 pb-1 text-xs font-semibold"
-					>
-						{group.label}
-					</Sidebar.GroupLabel>
-				{/if}
-				<Sidebar.GroupContent>
-					<Sidebar.Menu class="gap-1">
-						{#each group.items as item (item.href)}
-							<Sidebar.MenuItem class="relative">
-								<Sidebar.MenuButton
-									isActive={isNavActive(item, pathname)}
-									tooltipContent={item.label}
-									class={cn(
-										'relative z-10 h-10 rounded-xl border-2 px-2.5 font-semibold transition-colors duration-200 active:bg-transparent',
-										isNavActive(item, pathname)
-											? pillVisible
-												? 'border-transparent bg-transparent text-brand-ink hover:bg-transparent hover:text-brand-ink data-active:bg-transparent data-active:text-brand-ink'
-												: 'elevation-1 border-brand/50 bg-brand-soft text-brand-ink hover:bg-brand-soft hover:text-brand-ink data-active:bg-brand-soft data-active:text-brand-ink [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
-											: 'border-transparent text-foreground hover:bg-muted/70 hover:text-foreground',
-									)}
-								>
-									{#snippet child({ props })}
-										<a
-											href={item.href}
-											aria-current={isNavActive(item, pathname)
-												? 'page'
-												: undefined}
-											onclick={() => sidebar.setOpenMobile(false)}
-											{...props}
+			{#if group.hasVisibleItems || auth.loading}
+				<Sidebar.Group class="p-0 pb-2">
+					{#if group.label}
+						<Sidebar.GroupLabel
+							class="text-muted-foreground px-2.5 pb-1 text-xs font-semibold"
+						>
+							{group.label}
+						</Sidebar.GroupLabel>
+					{/if}
+					<Sidebar.GroupContent>
+						<Sidebar.Menu class="gap-1">
+							{#each group.items as item (item.href)}
+								{#if !item.scopes || auth.user}
+									<Sidebar.MenuItem class="relative">
+										<Sidebar.MenuButton
+											isActive={isNavActive(item, pathname)}
+											tooltipContent={item.label}
+											class={cn(
+												'relative z-10 h-10 rounded-xl border-2 px-2.5 font-semibold transition-colors duration-200 active:bg-transparent',
+												isNavActive(item, pathname)
+													? pillVisible
+														? 'border-transparent bg-transparent text-brand-ink hover:bg-transparent hover:text-brand-ink data-active:bg-transparent data-active:text-brand-ink'
+														: 'elevation-1 border-brand/50 bg-brand-soft text-brand-ink hover:bg-brand-soft hover:text-brand-ink data-active:bg-brand-soft data-active:text-brand-ink [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
+													: 'border-transparent text-foreground hover:bg-muted/70 hover:text-foreground',
+											)}
 										>
-											{#if isNavActive(item, pathname) && item.iconFilled}
-												<item.iconFilled />
-											{:else}
-												<item.icon
-													stroke={isNavActive(item, pathname) ? 2.5 : 2}
-												/>
-											{/if}
-											<span>{item.label}</span>
-										</a>
-									{/snippet}
-								</Sidebar.MenuButton>
-							</Sidebar.MenuItem>
-						{/each}
-					</Sidebar.Menu>
-				</Sidebar.GroupContent>
-			</Sidebar.Group>
+											{#snippet child({ props })}
+												<a
+													href={item.href}
+													aria-current={isNavActive(item, pathname)
+														? 'page'
+														: undefined}
+													onclick={() => sidebar.setOpenMobile(false)}
+													{...props}
+												>
+													{#if isNavActive(item, pathname) && item.iconFilled}
+														<item.iconFilled />
+													{:else}
+														<item.icon
+															stroke={isNavActive(item, pathname) ? 2.5 : 2}
+														/>
+													{/if}
+													<span>{item.label}</span>
+												</a>
+											{/snippet}
+										</Sidebar.MenuButton>
+									</Sidebar.MenuItem>
+								{:else if auth.loading}
+									<Sidebar.MenuItem>
+										<div class="flex h-10 items-center gap-2.5 px-2.5">
+											<Skeleton class="size-4 shrink-0 rounded-md" />
+											<Skeleton class="h-4 flex-1 rounded-md" />
+										</div>
+									</Sidebar.MenuItem>
+								{/if}
+							{/each}
+						</Sidebar.Menu>
+					</Sidebar.GroupContent>
+				</Sidebar.Group>
+			{/if}
 		{/each}
 	</Sidebar.Content>
 </Sidebar.Root>

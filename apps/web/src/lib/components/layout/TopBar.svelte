@@ -9,7 +9,6 @@
 	import { mergeProps } from 'bits-ui';
 	import { mode } from 'mode-watcher';
 	import { api } from '#lib/api/client.js';
-	import type { AuthUser } from '#lib/api/types.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -18,6 +17,7 @@
 		SidebarTrigger,
 		useSidebar,
 	} from '#lib/components/ui/sidebar/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
@@ -25,13 +25,11 @@
 	import { goto } from '$app/navigation';
 	import NotificationBell from './NotificationBell.svelte';
 
-	let { user }: { user: AuthUser } = $props();
-
 	const auth = getAuthContext();
 	const sidebar = useSidebar();
 	let expanded = $derived(sidebar.isMobile ? sidebar.openMobile : sidebar.open);
 
-	async function handleLogout(): Promise<void> {
+	async function handleLogout() {
 		try {
 			await api.auth.logout.post();
 		} finally {
@@ -74,33 +72,38 @@
 		</div>
 
 		<div class="flex items-center gap-2">
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<Badge {...props} variant="warning" class="h-8">
-							{#if user.streakCount > 0}
-								<IconFlameFilled />
-							{:else}
-								<IconFlame stroke={2.25} />
-							{/if}
-							{user.streakCount}
-						</Badge>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content>Streak saat ini</Tooltip.Content>
-			</Tooltip.Root>
+			{#if auth.user}
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Badge {...props} variant="warning" class="h-8">
+								{#if auth.user && auth.user.streakCount > 0}
+									<IconFlameFilled />
+								{:else}
+									<IconFlame stroke={2.25} />
+								{/if}
+								{auth.user?.streakCount}
+							</Badge>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Streak saat ini</Tooltip.Content>
+				</Tooltip.Root>
 
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<Badge {...props} variant="outline" class="h-8">
-							<IconSparkles class="text-xp-ink" stroke={2.25} />
-							{user.xp}
-						</Badge>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content>Total XP</Tooltip.Content>
-			</Tooltip.Root>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Badge {...props} variant="outline" class="h-8">
+								<IconSparkles class="text-xp-ink" stroke={2.25} />
+								{auth.user?.xp}
+							</Badge>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Total XP</Tooltip.Content>
+				</Tooltip.Root>
+			{:else if auth.loading}
+				<Skeleton class="h-8 w-14 rounded-full" />
+				<Skeleton class="h-8 w-16 rounded-full" />
+			{/if}
 
 			<Tooltip.Root>
 				<Tooltip.Trigger>
@@ -127,61 +130,65 @@
 
 			<NotificationBell />
 
-			<DropdownMenu.Root>
-				<Tooltip.Root>
-					<Tooltip.Trigger>
-						{#snippet child({ props: tooltipProps })}
-							<DropdownMenu.Trigger>
-								{#snippet child({ props: menuProps })}
-									<button
-										type="button"
-										{...mergeProps(tooltipProps, menuProps)}
-										class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-										aria-label="Menu akun"
-									>
-										<UserAvatar
-											name={user.displayName}
-											src={user.avatarUrl}
-											color={user.profileColor}
-											size="sm"
-										/>
-									</button>
-								{/snippet}
-							</DropdownMenu.Trigger>
-						{/snippet}
-					</Tooltip.Trigger>
-					<Tooltip.Content>Menu akun</Tooltip.Content>
-				</Tooltip.Root>
-				<DropdownMenu.Content align="end" class="w-52">
-					<DropdownMenu.Group>
-						<DropdownMenu.Label class="flex flex-col gap-0.5">
-							<span class="truncate text-sm font-semibold text-foreground">
-								{user.displayName}
-							</span>
-							<span class="text-muted-foreground truncate text-xs">
-								@{user.username}
-							</span>
-						</DropdownMenu.Label>
-					</DropdownMenu.Group>
-					<DropdownMenu.Separator />
-					<DropdownMenu.Group>
-						<DropdownMenu.Item onclick={() => void goto('/profile')}>
-							<IconUser stroke={2} />
-							Profil
-						</DropdownMenu.Item>
-					</DropdownMenu.Group>
-					<DropdownMenu.Separator />
-					<DropdownMenu.Group>
-						<DropdownMenu.Item
-							variant="destructive"
-							onclick={() => void handleLogout()}
-						>
-							<IconLogout stroke={2} />
-							Keluar
-						</DropdownMenu.Item>
-					</DropdownMenu.Group>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
+			{#if auth.user}
+				<DropdownMenu.Root>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props: tooltipProps })}
+								<DropdownMenu.Trigger>
+									{#snippet child({ props: menuProps })}
+										<button
+											type="button"
+											{...mergeProps(tooltipProps, menuProps)}
+											class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+											aria-label="Menu akun"
+										>
+											<UserAvatar
+												name={auth.user?.displayName ?? ''}
+												src={auth.user?.avatarUrl ?? null}
+												color={auth.user?.profileColor ?? null}
+												size="sm"
+											/>
+										</button>
+									{/snippet}
+								</DropdownMenu.Trigger>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>Menu akun</Tooltip.Content>
+					</Tooltip.Root>
+					<DropdownMenu.Content align="end" class="w-52">
+						<DropdownMenu.Group>
+							<DropdownMenu.Label class="flex flex-col gap-0.5">
+								<span class="truncate text-sm font-semibold text-foreground">
+									{auth.user.displayName}
+								</span>
+								<span class="text-muted-foreground truncate text-xs">
+									@{auth.user.username}
+								</span>
+							</DropdownMenu.Label>
+						</DropdownMenu.Group>
+						<DropdownMenu.Separator />
+						<DropdownMenu.Group>
+							<DropdownMenu.Item onclick={() => void goto('/profile')}>
+								<IconUser stroke={2} />
+								Profil
+							</DropdownMenu.Item>
+						</DropdownMenu.Group>
+						<DropdownMenu.Separator />
+						<DropdownMenu.Group>
+							<DropdownMenu.Item
+								variant="destructive"
+								onclick={() => void handleLogout()}
+							>
+								<IconLogout stroke={2} />
+								Keluar
+							</DropdownMenu.Item>
+						</DropdownMenu.Group>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
+			{:else}
+				<Skeleton class="size-8.5 shrink-0 rounded-full" />
+			{/if}
 		</div>
 	</div>
 </header>

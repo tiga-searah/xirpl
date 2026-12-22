@@ -1,0 +1,248 @@
+<script lang="ts">
+	import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
+	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+	import IconFlameFilled from '@tabler/icons-svelte-runes/icons/flame-filled';
+	import IconSnowflake from '@tabler/icons-svelte-runes/icons/snowflake';
+	import IconSparklesFilled from '@tabler/icons-svelte-runes/icons/sparkles-filled';
+	import { onMount } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import { api } from '#lib/api/client.js';
+	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { formatWibTime } from '#lib/utils/format.js';
+	import {
+		formatShortClock,
+		getCountdownLabel,
+		getWibClockMinutes,
+		parseTimeMinutes,
+	} from './schedule-clock.js';
+	import type { CheckinTodayData } from './types.js';
+
+	let { onCheckedIn }: { onCheckedIn?: () => void } = $props();
+
+	const auth = getAuthContext();
+	const gamification = getGamificationContext();
+
+	let data = $state.raw<CheckinTodayData | null>(null);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+	let submitting = $state(false);
+	let nowMinutes = $state(getWibClockMinutes());
+
+	let mascotPose = $derived.by(() => {
+		if (!data) return 'happy' as const;
+		if (data.checkin) return 'cheer' as const;
+		if (data.streakAlert.kind === 'lost') return 'cold' as const;
+		if (!data.isOpen) return 'sleep' as const;
+		return 'happy' as const;
+	});
+
+	let cutoffPassed = $derived.by(() => {
+		if (!data) return false;
+		const cutoff = parseTimeMinutes(data.lateAfter);
+		return cutoff !== null && nowMinutes >= cutoff;
+	});
+
+	let openCountdown = $derived(
+		data && !data.isOpen ? getCountdownLabel(data.opensAt, nowMinutes) : null,
+	);
+	let lateCountdown = $derived(
+		data?.isOpen && !data.checkin
+			? getCountdownLabel(data.lateAfter, nowMinutes)
+			: null,
+	);
+
+	async function load() {
+		loading = true;
+		error = null;
+		try {
+			const response = await api.checkins.today.get();
+			data = unwrapApi(response).data as CheckinTodayData;
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 401) return;
+			error =
+				err instanceof ApiError
+					? err.message
+					: 'Status absen belum bisa dimuat.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function handleCheckin() {
+		submitting = true;
+		try {
+			const response = await api.checkins.post();
+			unwrapApi(response, (payload) => gamification.enqueue(payload));
+			toast.success('Absen hari ini berhasil dicatat!');
+			await Promise.all([load(), auth.load({ force: true })]);
+			onCheckedIn?.();
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError
+					? err.message
+					: 'Gagal melakukan absen. Coba lagi.',
+			);
+		} finally {
+			submitting = false;
+		}
+	}
+
+	onMount(() => {
+		void load();
+		const timer = setInterval(() => {
+			nowMinutes = getWibClockMinutes();
+		}, 30_000);
+		return () => clearInterval(timer);
+	});
+</script>
+
+<Card.Root class="flex h-full flex-col justify-between">
+	{#if loading}
+		<Card.Header>
+			<div class="flex items-start justify-between gap-4">
+				<div class="flex flex-1 flex-col gap-2">
+					<Skeleton class="h-6 w-36 rounded-full" />
+					<Skeleton class="h-8 w-52 rounded-xl" />
+					<Skeleton class="h-4 w-64 rounded-lg" />
+				</div>
+				<Skeleton class="hidden size-24 shrink-0 rounded-2xl sm:block" />
+			</div>
+		</Card.Header>
+		<Card.Footer>
+			<Skeleton class="h-11 w-full rounded-2xl sm:w-48" />
+		</Card.Footer>
+	{:else if error || !data}
+		<Card.Header>
+			<Card.Title class="font-display text-xl font-bold">
+				Absen Hari Ini
+			</Card.Title>
+			<Card.Description>
+				{error ?? 'Status absen belum bisa dimuat.'}
+			</Card.Description>
+		</Card.Header>
+		<Card.Footer>
+			<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
+		</Card.Footer>
+	{:else}
+		<Card.Header class="gap-4">
+			<div class="flex items-start justify-between gap-4">
+				<div class="flex min-w-0 flex-1 flex-col gap-2">
+					<div class="flex flex-wrap items-center gap-2">
+						<Badge variant={data.mode === 'early_wake' ? 'warning' : 'default'}>
+							<IconClock stroke={2.25} />
+							{data.mode === 'early_wake' ? 'Bangun Pagi' : 'Kehadiran'}
+						</Badge>
+						{#if data.isHoliday && data.holidayName}
+							<Badge variant="outline">{data.holidayName}</Badge>
+						{/if}
+						{#if data.checkin}
+							<Badge variant={data.checkin.isLate ? 'warning' : 'success'}>
+								<IconCheck stroke={2.5} />
+								{data.checkin.isLate ? 'Terlambat' : 'Tepat waktu'}
+							</Badge>
+						{/if}
+					</div>
+
+					<Card.Title class="font-display text-2xl font-bold">
+						{data.label}
+					</Card.Title>
+
+					<Card.Description class="text-sm">
+						{#if data.checkin}
+							Dicatat pukul {formatWibTime(data.checkin.checkedInAt)} lewat
+							{data.checkin.method === 'rfid' ? 'kartu RFID' : 'aplikasi'}.
+						{:else if !data.isOpen}
+							Dibuka pukul
+							{formatShortClock(data.opensAt)} WIB{#if openCountdown}
+								· {openCountdown}
+							{/if}.
+						{:else if cutoffPassed}
+							Batas tepat waktu {formatShortClock(data.lateAfter)} WIB sudah
+							lewat, tetap bisa absen.
+						{:else}
+							Batas tepat waktu pukul
+							{formatShortClock(data.lateAfter)} WIB{#if lateCountdown}
+								· {lateCountdown}
+							{/if}.
+						{/if}
+					</Card.Description>
+				</div>
+
+				<XiRplMascot
+					pose={mascotPose}
+					size={96}
+					class="hidden shrink-0 sm:block"
+				/>
+			</div>
+
+			{#if data.streakAlert.kind === 'frozen'}
+				<Alert.Root>
+					<IconSnowflake stroke={2} />
+					<Alert.Title>Streak Freeze terpakai</Alert.Title>
+					<Alert.Description>
+						{data.streakAlert.freezesUsed} freeze menyelamatkan streak
+						{data.streakAlert.previousStreak} harimu (sisa
+						{data.streakAlert.freezesRemaining}).
+					</Alert.Description>
+				</Alert.Root>
+			{:else if data.streakAlert.kind === 'lost'}
+				<Alert.Root variant="destructive">
+					<IconAlertTriangle stroke={2} />
+					<Alert.Title>
+						Streak {data.streakAlert.previousStreak} hari terputus
+					</Alert.Title>
+					<Alert.Description>
+						Absen hari ini untuk mulai membangun streak baru.
+					</Alert.Description>
+				</Alert.Root>
+			{/if}
+		</Card.Header>
+
+		<Card.Footer class="flex flex-wrap items-center justify-between gap-3">
+			{#if data.checkin}
+				<div class="flex flex-wrap items-center gap-2">
+					<Badge variant="outline" class="h-9 px-3 text-sm">
+						<IconSparklesFilled class="text-xp-ink" />
+						+{data.checkin.xpEarned} XP
+					</Badge>
+					<Badge variant="warning" class="h-9 px-3 text-sm">
+						<IconFlameFilled />
+						Streak aman hari ini
+					</Badge>
+				</div>
+				<Button variant="outline" href="/journals">Isi jurnal harian</Button>
+			{:else if data.isOpen}
+				<Button
+					variant={cutoffPassed ? 'warning' : 'success'}
+					size="lg"
+					class="w-full sm:w-auto"
+					disabled={submitting}
+					onclick={() => void handleCheckin()}
+				>
+					{#if submitting}
+						<Spinner data-icon="inline-start" />
+						Menyimpan...
+					{:else}
+						<IconCheck data-icon="inline-start" stroke={2.5} />
+						Absen sekarang
+					{/if}
+				</Button>
+			{:else}
+				<Button variant="outline" size="lg" disabled class="w-full sm:w-auto">
+					<IconClock data-icon="inline-start" stroke={2} />
+					Belum dibuka ({formatShortClock(data.opensAt)} WIB)
+				</Button>
+			{/if}
+		</Card.Footer>
+	{/if}
+</Card.Root>

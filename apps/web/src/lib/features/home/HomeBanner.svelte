@@ -117,7 +117,7 @@
 	aria-label="Banner utama XI RPL"
 	onpointermove={handlePointerMove}
 	onpointerleave={handlePointerLeave}
-	class="elevation-1 relative overflow-hidden rounded-3xl border-[var(--banner-border)] bg-[var(--banner-bg)] px-6 py-10 text-[var(--banner-fg)] transition-colors duration-300 [--ledge-color:var(--banner-ledge)] sm:px-10 sm:py-12 lg:px-12 lg:py-14"
+	class="relative w-full overflow-hidden border-b-4 border-[var(--banner-border)] bg-[var(--banner-bg)] py-14 text-[var(--banner-fg)] transition-colors duration-300 sm:py-18 md:py-20 lg:py-22"
 >
 	<div
 		class="banner-stripes pointer-events-none absolute -inset-8 will-change-transform"
@@ -163,7 +163,7 @@
 	></div>
 
 	<div
-		class="relative z-10 grid items-center gap-10 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-12"
+		class="relative z-10 mx-auto grid w-full max-w-360 items-center gap-10 px-4 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-12"
 	>
 		<div
 			class="flex flex-col items-center text-center will-change-transform md:items-start md:text-left"
@@ -181,21 +181,21 @@
 			</div>
 
 			<p
-				class="banner-item font-display text-lg font-bold tracking-tight sm:text-xl lg:text-2xl"
+				class="banner-item font-display text-lg font-bold tracking-tight sm:text-xl lg:text-[1.7rem]"
 				style="--delay: 100ms;"
 			>
 				Selamat datang di kelas
 			</p>
 
 			<h1
-				class="banner-item font-display my-1.5 text-6xl leading-none font-bold tracking-tight sm:text-7xl lg:text-8xl"
+				class="banner-item font-display my-2 text-6xl leading-none font-bold tracking-tight sm:text-7xl md:text-[5.5rem] lg:text-[6.75rem]"
 				style="--delay: 180ms;"
 			>
 				XI RPL
 			</h1>
 
 			<p
-				class="banner-item font-display text-lg font-bold sm:text-xl lg:text-2xl"
+				class="banner-item font-display text-lg font-bold sm:text-xl lg:text-[1.7rem]"
 				style="--delay: 260ms;"
 			>
 				<strong class="font-bold text-[var(--banner-highlight)]">
@@ -209,7 +209,7 @@
 			style="--delay: 340ms;"
 		>
 			<div
-				class="relative w-full max-w-85 will-change-transform sm:max-w-100 lg:max-w-110"
+				class="relative w-full max-w-90 will-change-transform sm:max-w-105 lg:max-w-120"
 				style={layerStyle(-0.06, 8, 6)}
 			>
 				<div class="polaroid-float relative">

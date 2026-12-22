@@ -1,8 +1,9 @@
 <script lang="ts">
 	import IconDots from '@tabler/icons-svelte-runes/icons/dots';
-	import type { AuthUser } from '#lib/api/types.js';
 	import ActiveIndicator from '#lib/components/shared/ActiveIndicator.svelte';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { page } from '$app/state';
@@ -10,16 +11,18 @@
 		getVisibleNavGroups,
 		isNavActive,
 		MOBILE_PRIMARY_NAV,
+		NAV_GROUPS,
 	} from './nav-config.js';
 
-	let { user }: { user: AuthUser } = $props();
-
+	const auth = getAuthContext();
 	const ui = getUiContext();
 	let navGridEl = $state<HTMLDivElement | null>(null);
 	let pillVisible = $state(false);
 	let pathname = $derived(page.url.pathname);
 	let groups = $derived(
-		getVisibleNavGroups(user.role, user.effectivePermissions),
+		auth.user
+			? getVisibleNavGroups(auth.user.role, auth.user.effectivePermissions)
+			: NAV_GROUPS,
 	);
 </script>
 
@@ -95,26 +98,30 @@
 					{/if}
 					<div class="grid grid-cols-2 gap-2">
 						{#each group.items as item (item.href)}
-							<a
-								href={item.href}
-								onclick={() => (ui.moreOpen = false)}
-								class={cn(
-									'flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold transition-colors',
-									isNavActive(item, pathname)
-										? 'elevation-1 border-brand/50 bg-brand-soft text-brand-ink [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
-										: 'elevation-0 border-border bg-card text-foreground hover:bg-muted',
-								)}
-							>
-								{#if isNavActive(item, pathname) && item.iconFilled}
-									<item.iconFilled class="size-4 shrink-0" />
-								{:else}
-									<item.icon
-										class="size-4 shrink-0"
-										stroke={isNavActive(item, pathname) ? 2.5 : 2}
-									/>
-								{/if}
-								<span class="truncate">{item.label}</span>
-							</a>
+							{#if !item.scopes || auth.user}
+								<a
+									href={item.href}
+									onclick={() => (ui.moreOpen = false)}
+									class={cn(
+										'flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold transition-colors',
+										isNavActive(item, pathname)
+											? 'elevation-1 border-brand/50 bg-brand-soft text-brand-ink [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
+											: 'elevation-0 border-border bg-card text-foreground hover:bg-muted',
+									)}
+								>
+									{#if isNavActive(item, pathname) && item.iconFilled}
+										<item.iconFilled class="size-4 shrink-0" />
+									{:else}
+										<item.icon
+											class="size-4 shrink-0"
+											stroke={isNavActive(item, pathname) ? 2.5 : 2}
+										/>
+									{/if}
+									<span class="truncate">{item.label}</span>
+								</a>
+							{:else if auth.loading}
+								<Skeleton class="h-11 rounded-xl" />
+							{/if}
 						{/each}
 					</div>
 				</div>

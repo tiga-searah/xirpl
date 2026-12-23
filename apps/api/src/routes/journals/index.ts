@@ -246,6 +246,76 @@ export const journals = new Elysia({ tags: ['Journals'] })
 							: {}),
 					};
 				},
+			)
+
+			// DELETE /api/journals/:date/exercise - Clear exercise module entry (+0 points)
+			.delete(
+				'/:date/exercise',
+				{
+					permission: 'journals.submit',
+					params: JournalsModel.dateParams,
+					response: {
+						200: JournalsModel.journalMutateResponse,
+						400: JournalsModel.errorResponse,
+						401: JournalsModel.errorResponse,
+						403: JournalsModel.errorResponse,
+						422: JournalsModel.errorResponse,
+					},
+					detail: {
+						summary: 'Clear exercise module',
+						description:
+							'Removes the exercise module entry for an editable date, resetting it to null (+0 points) and recomputing total points and delta XP.',
+						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+					},
+				},
+				async (context) => {
+					const result = await Journals.clearExercise(
+						context.authUser.id,
+						context.params.date,
+					);
+					return {
+						success: true as const,
+						data: result.data,
+						...(result.gamification
+							? { gamification: result.gamification }
+							: {}),
+					};
+				},
+			)
+
+			// DELETE /api/journals/:date/study - Clear study module entry (+0 points)
+			.delete(
+				'/:date/study',
+				{
+					permission: 'journals.submit',
+					params: JournalsModel.dateParams,
+					response: {
+						200: JournalsModel.journalMutateResponse,
+						400: JournalsModel.errorResponse,
+						401: JournalsModel.errorResponse,
+						403: JournalsModel.errorResponse,
+						422: JournalsModel.errorResponse,
+					},
+					detail: {
+						summary: 'Clear study module',
+						description:
+							'Removes the study module entry for an editable date, resetting it to null (+0 points) and recomputing total points and delta XP.',
+						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+					},
+				},
+				async (context) => {
+					const result = await Journals.clearStudy(
+						context.authUser.id,
+						context.params.date,
+					);
+					return {
+						success: true as const,
+						data: result.data,
+						...(result.gamification
+							? { gamification: result.gamification }
+							: {}),
+					};
+				},
 			),
 	)
 

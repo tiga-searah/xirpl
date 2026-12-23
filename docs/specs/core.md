@@ -111,7 +111,7 @@ Two daily journal types are planned:
 
 - **Ideal points:** `25` | **Skipped points:** `3`
 - **Fields & Scoring:**
-  - Performed (`yes`/`no` checkbox): `yes` (`+3`) / `no` (`+1`).
+  - Performed (`yes`/`no`/unselected `null`): `null` (`+0`, clears entry via `DELETE /api/journals/:date/exercise`) / `yes` (`+3`) / `no` (`+1`).
   - If `no`: show required textarea _Reason_ (`+2`).
   - If `yes`:
     - **Exercise Type** (categorized Strava-like dropdown grouped by intensity):
@@ -130,7 +130,7 @@ Two daily journal types are planned:
 
 - **Ideal points:** `25` | **Skipped points:** `3`
 - **Fields & Scoring:**
-  - Performed (`yes`/`no` checkbox): `yes` (`+3`) / `no` (`+1`).
+  - Performed (`yes`/`no`/unselected `null`): `null` (`+0`, clears entry via `DELETE /api/journals/:date/study`) / `yes` (`+3`) / `no` (`+1`).
   - If `no`: show required textarea _Reason_ (`+2`).
   - If `yes`:
     - **Topic** (text input): `+4`

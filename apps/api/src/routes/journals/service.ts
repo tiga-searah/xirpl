@@ -415,6 +415,88 @@ export const Journals = {
 	},
 
 	/**
+	 * Removes the Exercise module entry for an editable date, resetting its points to 0.
+	 * @param userId Authenticated user ID.
+	 * @param date Target calendar date (`YYYY-MM-DD`).
+	 * @returns Updated hydrated journal payload.
+	 */
+	async clearExercise(userId: string, date: string) {
+		this.assertEditable(date);
+
+		const { journalId, before } = await db.transaction(async (tx) => {
+			const id = await this.ensureJournalRow(tx, userId, date);
+			const prev = await this.snapshotJournalCounters(tx, id);
+			await tx
+				.delete(journalExerciseEntries)
+				.where(eq(journalExerciseEntries.journalId, id));
+			await this.recomputeTotals(tx, userId, id, date);
+			return { journalId: id, before: prev };
+		});
+
+		const hydrated = await db.query.journals.findFirst({
+			where: { id: journalId },
+			with: {
+				checkin: true,
+				worshipEntries: true,
+				exerciseEntry: true,
+				studyEntry: true,
+			},
+		});
+		if (!hydrated) {
+			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to load journal.');
+		}
+
+		const gamification = await this.evaluateJournalUpdate(
+			userId,
+			date,
+			before,
+			hydrated,
+		);
+		return { data: this.formatHydrated(hydrated, true), gamification };
+	},
+
+	/**
+	 * Removes the Study module entry for an editable date, resetting its points to 0.
+	 * @param userId Authenticated user ID.
+	 * @param date Target calendar date (`YYYY-MM-DD`).
+	 * @returns Updated hydrated journal payload.
+	 */
+	async clearStudy(userId: string, date: string) {
+		this.assertEditable(date);
+
+		const { journalId, before } = await db.transaction(async (tx) => {
+			const id = await this.ensureJournalRow(tx, userId, date);
+			const prev = await this.snapshotJournalCounters(tx, id);
+			await tx
+				.delete(journalStudyEntries)
+				.where(eq(journalStudyEntries.journalId, id));
+			await this.recomputeTotals(tx, userId, id, date);
+			return { journalId: id, before: prev };
+		});
+
+		const hydrated = await db.query.journals.findFirst({
+			where: { id: journalId },
+			with: {
+				checkin: true,
+				worshipEntries: true,
+				exerciseEntry: true,
+				studyEntry: true,
+			},
+		});
+		if (!hydrated) {
+			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to load journal.');
+		}
+
+		const gamification = await this.evaluateJournalUpdate(
+			userId,
+			date,
+			before,
+			hydrated,
+		);
+		return { data: this.formatHydrated(hydrated, true), gamification };
+	},
+
+	/**
 	 * Captures cumulative counter contributions of a journal row before mutating its modules.
 	 * @param tx Active Drizzle transaction.
 	 * @param journalId Journal row UUID.

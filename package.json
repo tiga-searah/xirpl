@@ -27,6 +27,6 @@
 		"turbo": "^2.11.17"
 	},
 	"peerDependencies": {
-		"typescript": "^7"
+		"typescript": "^7.1.2"
 	}
 }

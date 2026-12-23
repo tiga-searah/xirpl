@@ -1,6 +1,6 @@
 # Web Frontend Specification (`frontend-web.md`)
 
-> Rewrite specification for `apps/web` (SvelteKit + Svelte 5). Uses `../xirpl.old/apps/web` strictly as a domain/UX reference, not a codebase to refactor.
+> Rewrite specification for `apps/web` (SvelteKit + Svelte 5). Uses the legacy `refactor/frontend-sveltekit` branch (`apps/web`) strictly as a domain/UX reference, not a codebase to refactor.
 > All dates, deadlines, reset windows, and timestamps MUST display in **WIB (`Asia/Jakarta`, UTC+7)**.
 > All domain aggregations, totals, ranks, streaks, scores, and groupings come from `apps/api`; the frontend MUST only render and format server data (no recalculation of domain math).
 
@@ -225,7 +225,7 @@ Never proxy binary uploads through SvelteKit server routes:
 ```text
 apps/web/
 ├── static/
-│   └── favicon.ico                 # App icon & favicon from xirpl.old
+│   └── favicon.ico                 # App icon & favicon from refactor/frontend-sveltekit
 └── src/
     ├── app.html
     ├── env.ts                      # SvelteKit 3 explicit env vars (PUBLIC_API_URL)

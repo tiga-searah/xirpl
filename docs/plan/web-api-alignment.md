@@ -1,6 +1,6 @@
 # Web Frontend & API Alignment Plan
 
-Working doc tracking gaps between `../xirpl.old/apps/web/src` and current `apps/api/src/routes`.
+Working doc tracking gaps between legacy frontend (`refactor/frontend-sveltekit` branch, `apps/web/src`) and current `apps/api/src/routes`.
 Goal: keep all data aggregation on the backend; frontend renders charts, stats, and lists without recalculating domain data.
 
 ## Status
@@ -122,7 +122,7 @@ None — all alignment decisions locked and synced into `docs/specs/{core,databa
 
 ## Decision Log
 
-- Initial draft created from `../xirpl.old/apps/web/src` vs `apps/api/src/routes` analysis.
+- Initial draft created from legacy frontend (`refactor/frontend-sveltekit` branch, `apps/web/src`) vs `apps/api/src/routes` analysis.
 - Decided: prefer `/api/users/:id/<feature>` over `?userId=` / `?scope=` ownership query params; keep mutations self-only for journals, check-ins, and assignment submissions; include teacher views (`GET /api/assignments/:id/submissions`, per-user journal/check-in detail).
 - Decided: peer `GET /api/users/:id/journals/summary` returns aggregate only; peer `GET /api/users/:id/gamification/achievements` returns unlocked only; treasury per-user dues move from `?userId=` to `GET /api/users/:id/treasury/dues`.
 - Decided: Option A for journals summary — `GET /api/journals/summary` (class), `GET /api/journals/summary/export` (class XLSX), `GET /api/users/me/journals/summary` (self, reuses `/api/users/:id/journals/summary`).

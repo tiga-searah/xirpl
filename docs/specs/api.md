@@ -45,7 +45,7 @@
 
   ```
 
-### Global Error Handling (`error`)
+### Global Error Handling (`onError`)
 
 - `400 BAD_REQUEST` — Malformed request or domain rule violation.
 - `401 UNAUTHORIZED` — Missing, invalid, or expired session/token.

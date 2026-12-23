@@ -3,7 +3,6 @@ import { Agent as HttpsAgent } from 'node:https';
 import adapter from '@sveltejs/adapter-bun';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
 import { loadEnv } from 'vite';
@@ -18,7 +17,6 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
-			svelteDevtools(),
 			tailwindcss(),
 			enhancedImages(),
 			sveltekit({
@@ -70,6 +68,5 @@ export default defineConfig(({ mode }) => {
 				},
 			],
 		},
-		devtools: { apply: 'serve', clientAuth: true },
 	};
 });

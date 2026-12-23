@@ -75,7 +75,7 @@ Stack context, installed add-ons, and required skills/MCP tools for each app.
 
 - **Language:** TypeScript
 - **Package Manager:** `bun`
-- **Add-ons:** `ai-tools`, `sveltekit-adapter` (`@sveltejs/adapter-bun`), `enhanced-img`, `tailwindcss`, `vitest`, `playwright`, `devtools`
+- **Add-ons:** `ai-tools`, `sveltekit-adapter` (`@sveltejs/adapter-bun`), `enhanced-img`, `tailwindcss`, `vitest`, `playwright`
 - **Skills:** Use `svelte-code-writer` and `svelte-core-bestpractices` for Svelte work, plus `unslop`, `design-taste-frontend`, and `taste-copywriting` for UI and copy.
 
 #### Svelte MCP Tools

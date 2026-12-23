@@ -55,10 +55,37 @@ Always refer to the relevant spec file before designing, writing, refactoring, o
 
 Always follow and load the matching project skill before editing, reviewing, or drafting commits:
 
-- **`ts-style`** — TypeScript (`.ts`) file layout, naming, typing, constants, and syntax conventions.
+- **`ts-style`** — TypeScript (`.ts`) file layout, naming, typing, constants, and syntax conventions. Every `.ts` file must follow these rules; verify each file.
 - **`elysia-v2-style`** — ElysiaJS v2 backend (`apps/api`) feature-based structure (`route`/`model`/`service`/`repository`/`plugin`) and v2 API rules.
 - **`drizzle-style`** — Drizzle ORM RC PostgreSQL (`apps/api/src/lib/db/`) folder layout, `snakeCase.table`, inline constraints, `defineRelations`, and `drizzle-orm/typebox` reuse.
+- **`testing-style`** — Test directory layout and organization conventions. Applies to every app in this monorepo.
 - **`commit-style`** — Git commit messages using lowercase Conventional Commits.
+
+## AI Tools
+
+Stack context, installed add-ons, and required skills/MCP tools for each app.
+
+### Backend (`apps/api`)
+
+- **Language & Runtime:** TypeScript on Bun
+- **Official Elysia Plugins:** `@elysia/cors`, `@elysia/openapi`, `@elysia/jwt`
+- **Skills:** Use `elysiajs` and `drizzle` paired with `elysia-v2-style` and `drizzle-style`.
+
+### Frontend (`apps/web`)
+
+- **Language:** TypeScript
+- **Package Manager:** `bun`
+- **Add-ons:** `ai-tools`, `sveltekit-adapter` (`@sveltejs/adapter-bun`), `enhanced-img`, `tailwindcss`, `vitest`, `playwright`, `devtools`
+- **Skills:** Use `svelte-code-writer` and `svelte-core-bestpractices` for Svelte work, plus `unslop`, `design-taste-frontend`, and `taste-copywriting` for UI and copy.
+
+#### Svelte MCP Tools
+
+When working on Svelte 5 or SvelteKit code in `apps/web`, use the Svelte MCP server tools:
+
+1. **`list-sections`** — Call first to discover all available documentation sections (titles, `use_cases`, paths).
+2. **`get-documentation`** — Fetch full documentation for every section relevant to the task after analyzing `list-sections`.
+3. **`svelte-autofixer`** — Run on written Svelte code and resolve all issues/suggestions before finishing.
+4. **`playground-link`** — Only call after explicit user confirmation, and never for code already written to project files.
 
 ## Useful Scripts
 
@@ -79,18 +106,5 @@ Always follow and load the matching project skill before editing, reviewing, or 
 - Run `bun typecheck` and `bun lint` after making significant changes.
 - Keep Flutter/Dart code inside `apps/mobile` separate from Biome/TypeScript tooling.
 - Follow existing conventions in each workspace before introducing new dependencies or patterns.
-
-## Web Frontend (`apps/web`)
-
-- **Language:** TypeScript
-- **Package Manager:** `bun`
-- **Add-ons:** `ai-tools`, `sveltekit-adapter` (`@sveltejs/adapter-bun`), `enhanced-img`, `tailwindcss`, `vitest`, `playwright`, `devtools`
-
-### Svelte MCP Tools
-
-When working on Svelte 5 or SvelteKit code in `apps/web`, use the Svelte MCP server tools:
-
-1. **`list-sections`** — Call first to discover all available documentation sections (titles, `use_cases`, paths).
-2. **`get-documentation`** — Fetch full documentation for every section relevant to the task after analyzing `list-sections`.
-3. **`svelte-autofixer`** — Run on written Svelte code and resolve all issues/suggestions before finishing.
-4. **`playground-link`** — Only call after explicit user confirmation, and never for code already written to project files.
+- When writing and after modifying code, verify it matches the relevant style skills.
+- Keep `docs/` updated to reflect every change agreed upon during discussions.

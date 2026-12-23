@@ -6,6 +6,8 @@ import { sanitizeNextPath } from '#lib/utils/format.js';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 
+export const [getAuthContext, setAuthContext] = createContext<AuthState>();
+
 export class AuthState {
 	user = $state.raw<AuthUser | null>(null);
 	loading = $state(true);
@@ -70,8 +72,6 @@ export class AuthState {
 		this.loading = true;
 	}
 }
-
-export const [getAuthContext, setAuthContext] = createContext<AuthState>();
 
 interface AuthLoadOptions {
 	force?: boolean;

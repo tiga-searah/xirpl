@@ -1,6 +1,8 @@
 import { createContext } from 'svelte';
 import { applyDayTheme, type DayTheme } from '#lib/utils/day-theme.js';
 
+export const [getUiContext, setUiContext] = createContext<UiState>();
+
 export class UiState {
 	commandOpen = $state(false);
 	moreOpen = $state(false);
@@ -15,5 +17,3 @@ export class UiState {
 		applyDayTheme(theme);
 	}
 }
-
-export const [getUiContext, setUiContext] = createContext<UiState>();

@@ -11,6 +11,9 @@ import type {
 	UnseenGamificationAwards,
 } from '#lib/api/types.js';
 
+export const [getGamificationContext, setGamificationContext] =
+	createContext<GamificationState>();
+
 export class GamificationState {
 	queue = $state<RewardModalItem[]>([]);
 	#unseenPendingAck = false;
@@ -99,9 +102,6 @@ export class GamificationState {
 		}
 	}
 }
-
-export const [getGamificationContext, setGamificationContext] =
-	createContext<GamificationState>();
 
 export type RewardModalItem =
 	| { kind: 'badge'; data: GamificationBadgeUnlock; fromUnseen?: boolean }

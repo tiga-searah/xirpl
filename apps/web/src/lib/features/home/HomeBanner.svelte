@@ -230,7 +230,7 @@
 						).toFixed(2)}deg) rotateY({(pointerX * 5.5).toFixed(2)}deg);"
 					>
 						<div
-							class="relative aspect-16/11 w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-slate-900"
+							class="relative aspect-16/11 w-full overflow-hidden rounded-2xl border-2 border-[#0a2540] bg-[#0a2540]"
 						>
 							<enhanced:img
 								src={banner1}

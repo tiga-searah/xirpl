@@ -3,6 +3,9 @@ import { api } from '#lib/api/client.js';
 import { unwrapApi } from '#lib/api/envelope.js';
 import type { NotificationItem } from '#lib/api/types.js';
 
+export const [getNotificationsContext, setNotificationsContext] =
+	createContext<NotificationsState>();
+
 export class NotificationsState {
 	items = $state.raw<NotificationItem[]>([]);
 	unreadCount = $state(0);
@@ -53,6 +56,3 @@ export class NotificationsState {
 		}
 	}
 }
-
-export const [getNotificationsContext, setNotificationsContext] =
-	createContext<NotificationsState>();

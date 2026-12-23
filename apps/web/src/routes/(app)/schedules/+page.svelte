@@ -3,6 +3,7 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import DutySchedulePanel from '#lib/features/schedules/DutySchedulePanel.svelte';
 	import LessonsSchedulePanel from '#lib/features/schedules/LessonsSchedulePanel.svelte';
+	import ScheduleSlotsPanel from '#lib/features/schedules/ScheduleSlotsPanel.svelte';
 
 	let activeTab = $state('lessons');
 </script>
@@ -15,13 +16,14 @@
 	<PageHero
 		pill="Jadwal"
 		title="Jadwal Kelas"
-		desc="Jadwal pelajaran mingguan dan pembagian regu piket kebersihan kelas."
+		desc="Jadwal pelajaran mingguan, pembagian regu piket, dan template jam bel kelas."
 	/>
 
 	<Tabs.Root bind:value={activeTab} class="gap-6">
 		<Tabs.List>
 			<Tabs.Trigger value="lessons">Pelajaran</Tabs.Trigger>
 			<Tabs.Trigger value="duty">Piket</Tabs.Trigger>
+			<Tabs.Trigger value="slots">Jam Bel</Tabs.Trigger>
 		</Tabs.List>
 
 		<Tabs.Content value="lessons">
@@ -30,6 +32,10 @@
 
 		<Tabs.Content value="duty">
 			<DutySchedulePanel />
+		</Tabs.Content>
+
+		<Tabs.Content value="slots">
+			<ScheduleSlotsPanel />
 		</Tabs.Content>
 	</Tabs.Root>
 </div>

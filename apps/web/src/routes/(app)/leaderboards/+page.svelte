@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
+	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
@@ -8,9 +9,67 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+
+	const CURRENT_MONTH = 'current';
+	const CATEGORIES = [
+		{ value: 'xp', label: 'XP', unit: 'XP' },
+		{ value: 'journal', label: 'Jurnal', unit: 'poin' },
+		{ value: 'assignments', label: 'Tugas', unit: 'selesai' },
+		{ value: 'streaks', label: 'Streak', unit: 'hari' },
+	] as const;
+
+	let category = $state<Category>('xp');
+	let selectedMonth = $state(CURRENT_MONTH);
+	let archivedMonths = $state<string[]>([]);
+	let board = $state<LeaderboardData | null>(null);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+
+	let activeUnit = $derived(
+		CATEGORIES.find((item) => item.value === category)?.unit ?? '',
+	);
+	let monthLabel = $derived(
+		selectedMonth === CURRENT_MONTH ? 'Bulan ini (Live)' : selectedMonth,
+	);
+
+	async function loadMonths() {
+		try {
+			const result = unwrapApi(await api.leaderboards.months.get());
+			archivedMonths = result.data;
+		} catch {
+			archivedMonths = [];
+		}
+	}
+
+	async function load(cat: Category, month: string) {
+		loading = true;
+		error = null;
+		try {
+			const response =
+				month === CURRENT_MONTH
+					? await api.leaderboards.get({ query: { category: cat } })
+					: await api.leaderboards({ month }).get({ query: { category: cat } });
+			board = unwrapApi(response).data;
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 401) return;
+			error =
+				err instanceof ApiError ? err.message : 'Peringkat belum bisa dimuat.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(() => {
+		void loadMonths();
+	});
+
+	$effect(() => {
+		void load(category, selectedMonth);
+	});
 
 	type Category = 'xp' | 'assignments' | 'journal' | 'streaks';
 
@@ -19,6 +78,7 @@
 		userId: string;
 		username: string;
 		displayName: string;
+		nis: string | null;
 		avatarUrl: string | null;
 		score: number;
 	}
@@ -29,43 +89,6 @@
 		archived: boolean;
 		entries: LeaderboardEntry[];
 	}
-
-	const CATEGORIES: { value: Category; label: string; unit: string }[] = [
-		{ value: 'xp', label: 'XP', unit: 'XP' },
-		{ value: 'journal', label: 'Jurnal', unit: 'poin' },
-		{ value: 'assignments', label: 'Tugas', unit: 'selesai' },
-		{ value: 'streaks', label: 'Streak', unit: 'hari' },
-	];
-
-	let category = $state<Category>('xp');
-	let board = $state<LeaderboardData | null>(null);
-	let loading = $state(true);
-	let error = $state<string | null>(null);
-
-	let activeUnit = $derived(
-		CATEGORIES.find((item) => item.value === category)?.unit ?? '',
-	);
-
-	async function load(cat: Category) {
-		loading = true;
-		error = null;
-		try {
-			const response = await api.leaderboards.get({
-				query: { category: cat },
-			});
-			board = unwrapApi(response).data as LeaderboardData;
-		} catch (err) {
-			if (err instanceof ApiError && err.status === 401) return;
-			error =
-				err instanceof ApiError ? err.message : 'Peringkat belum bisa dimuat.';
-		} finally {
-			loading = false;
-		}
-	}
-
-	$effect(() => {
-		void load(category);
-	});
 </script>
 
 <svelte:head>
@@ -94,9 +117,37 @@
 				<ToggleGroup.Item value={cat.value}>{cat.label}</ToggleGroup.Item>
 			{/each}
 		</ToggleGroup.Root>
-		{#if board}
-			<Badge variant="outline">Periode {board.periodMonth}</Badge>
-		{/if}
+		<div class="flex flex-wrap items-center gap-2">
+			<Select.Root
+				type="single"
+				value={selectedMonth}
+				onValueChange={(value) => {
+					if (value) selectedMonth = value;
+				}}
+			>
+				<Select.Trigger class="w-44">
+					{monthLabel}
+				</Select.Trigger>
+				<Select.Content>
+					<Select.Group>
+						<Select.Item value={CURRENT_MONTH} label="Bulan ini (Live)">
+							Bulan ini (Live)
+						</Select.Item>
+						{#each archivedMonths as month (month)}
+							<Select.Item value={month} label={month}>
+								{month}
+							</Select.Item>
+						{/each}
+					</Select.Group>
+				</Select.Content>
+			</Select.Root>
+
+			{#if board?.archived}
+				<Badge variant="secondary">Arsip {board.periodMonth}</Badge>
+			{:else if board}
+				<Badge variant="outline">Periode {board.periodMonth}</Badge>
+			{/if}
+		</div>
 	</div>
 
 	{#if error}
@@ -105,7 +156,11 @@
 				class="flex flex-wrap items-center justify-between gap-2"
 			>
 				<span>{error}</span>
-				<Button variant="outline" size="sm" onclick={() => load(category)}>
+				<Button
+					variant="outline"
+					size="sm"
+					onclick={() => load(category, selectedMonth)}
+				>
 					Coba lagi
 				</Button>
 			</Alert.Description>

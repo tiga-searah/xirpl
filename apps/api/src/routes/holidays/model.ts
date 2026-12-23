@@ -9,7 +9,7 @@ export const HolidaysModel = {
 				description: 'Filter holidays by 4-digit year.',
 			}),
 		),
-		source: t.Optional(t.Union([t.Literal('api'), t.Literal('manual')])),
+		source: t.Optional(t.UnionEnum(['api', 'manual'])),
 	}),
 	idParams: t.Object({
 		id: t.String({ format: 'uuid' }),

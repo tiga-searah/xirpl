@@ -53,9 +53,7 @@ export const JournalsModel = {
 		skipReason: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		exerciseType: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
 		intensity: t.Optional(
-			t.Nullable(
-				t.Union([t.Literal('light'), t.Literal('medium'), t.Literal('heavy')]),
-			),
+			t.Nullable(t.UnionEnum(['light', 'medium', 'heavy'])),
 		),
 		durationMinutes: t.Optional(
 			t.Nullable(t.Integer({ minimum: 1, maximum: 1440 })),

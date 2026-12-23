@@ -1,7 +1,7 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	mediaType: t.Union([t.Literal('image'), t.Literal('video')]),
+	mediaType: t.UnionEnum(['image', 'video']),
 };
 
 export const AlbumsModel = {

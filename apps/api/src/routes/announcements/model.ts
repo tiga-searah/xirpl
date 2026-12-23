@@ -2,12 +2,12 @@ import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '../gamification/model';
 
 const enums = {
-	deliveryStatus: t.Union([
-		t.Literal('sent'),
-		t.Literal('partial'),
-		t.Literal('failed'),
-		t.Literal('skipped_unconfigured'),
-		t.Literal('skipped_no_recipients'),
+	deliveryStatus: t.UnionEnum([
+		'sent',
+		'partial',
+		'failed',
+		'skipped_unconfigured',
+		'skipped_no_recipients',
 	]),
 };
 

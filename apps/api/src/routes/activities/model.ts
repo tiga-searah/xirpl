@@ -2,7 +2,7 @@ import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '../gamification/model';
 
 const enums = {
-	status: t.Union([t.Literal('active'), t.Literal('archived')]),
+	status: t.UnionEnum(['active', 'archived']),
 };
 
 export const ActivitiesModel = {
@@ -26,15 +26,9 @@ export const ActivitiesModel = {
 		done: t.Optional(t.BooleanString()),
 		search: t.Optional(t.String({ maxLength: 100 })),
 		sortBy: t.Optional(
-			t.Union([
-				t.Literal('createdAt'),
-				t.Literal('buyerName'),
-				t.Literal('sellerName'),
-				t.Literal('price'),
-				t.Literal('done'),
-			]),
+			t.UnionEnum(['createdAt', 'buyerName', 'sellerName', 'price', 'done']),
 		),
-		sortDir: t.Optional(t.Union([t.Literal('asc'), t.Literal('desc')])),
+		sortDir: t.Optional(t.UnionEnum(['asc', 'desc'])),
 	}),
 	createActivityBody: t.Object({
 		slug: t.String({
@@ -150,7 +144,7 @@ export const ActivitiesModel = {
 			byItem: t.Array(
 				t.Object({
 					key: t.String(),
-					kind: t.Union([t.Literal('food'), t.Literal('drink')]),
+					kind: t.UnionEnum(['food', 'drink']),
 					qty: t.Integer(),
 				}),
 			),

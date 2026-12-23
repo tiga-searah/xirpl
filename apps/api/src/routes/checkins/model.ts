@@ -29,7 +29,7 @@ export const CheckinsModel = {
 		success: t.Literal(true),
 		data: t.Object({
 			date: t.String(),
-			mode: t.Union([t.Literal('attendance'), t.Literal('early_wake')]),
+			mode: t.UnionEnum(['attendance', 'early_wake']),
 			label: t.String(),
 			isHoliday: t.Boolean(),
 			holidayName: t.Nullable(t.String()),
@@ -38,11 +38,7 @@ export const CheckinsModel = {
 			lateAfter: t.String(),
 			checkin: t.Nullable(checkinSelectSchema),
 			streakAlert: t.Object({
-				kind: t.Union([
-					t.Literal('none'),
-					t.Literal('frozen'),
-					t.Literal('lost'),
-				]),
+				kind: t.UnionEnum(['none', 'frozen', 'lost']),
 				previousStreak: t.Number(),
 				freezesUsed: t.Number(),
 				freezesRemaining: t.Number(),

@@ -1,20 +1,16 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	dayOfWeek: t.Union([
-		t.Literal('monday'),
-		t.Literal('tuesday'),
-		t.Literal('wednesday'),
-		t.Literal('thursday'),
-		t.Literal('friday'),
-		t.Literal('saturday'),
-		t.Literal('sunday'),
+	dayOfWeek: t.UnionEnum([
+		'monday',
+		'tuesday',
+		'wednesday',
+		'thursday',
+		'friday',
+		'saturday',
+		'sunday',
 	]),
-	slotType: t.Union([
-		t.Literal('lesson'),
-		t.Literal('break'),
-		t.Literal('activity'),
-	]),
+	slotType: t.UnionEnum(['lesson', 'break', 'activity']),
 };
 
 export const SchedulesModel = {

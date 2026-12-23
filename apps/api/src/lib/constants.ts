@@ -102,6 +102,7 @@ export const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 export const FCM_TOKEN_REFRESH_BUFFER_MS = 60_000;
 
 // -- Treasury ------------------------
+export const TREASURY_DUES_CATEGORY = 'Kas Mingguan';
 export const TREASURY_DEFAULT_WEEKLY_FEE = 5_000;
 export const TREASURY_DEFAULT_KAS_DAY = 'friday' as const;
 export const TREASURY_XP_ON_TIME = 15;

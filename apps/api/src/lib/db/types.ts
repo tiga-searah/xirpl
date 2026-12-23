@@ -8,7 +8,7 @@ import {
 	announcementTodos,
 } from './schema/announcements';
 import {
-	type AssignmentAttachment,
+	type AssignmentAttachment as AssignmentAttachmentType,
 	assignmentSubmissions,
 	assignments,
 } from './schema/assignments';
@@ -138,4 +138,4 @@ export type LessonSchedule = typeof lessonSchedules.$inferSelect;
 export type DutySchedule = typeof dutySchedules.$inferSelect;
 export type Activity = typeof activities.$inferSelect;
 export type BazaarOrder = typeof bazaarOrders.$inferSelect;
-export type { AssignmentAttachment };
+export type AssignmentAttachment = AssignmentAttachmentType;

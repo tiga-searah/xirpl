@@ -2,20 +2,6 @@ import { QUEST_XP_DAILY, QUEST_XP_WEEKLY } from '../../constants';
 import { shiftDateString } from '../../utils/time';
 import type { EvalContext, QuestDef } from '../types';
 
-/**
- * Checks whether the student logged performed exercise in the 3 days before today.
- * @param ctx Evaluation context containing recent journal snapshots.
- */
-function hasExerciseLast3Days(ctx: EvalContext) {
-	const threeDaysAgo = shiftDateString(ctx.today, -2);
-	return ctx.recentJournals.some(
-		(j) =>
-			j.date >= threeDaysAgo &&
-			j.date < ctx.today &&
-			j.exerciseEntry?.performed === true,
-	);
-}
-
 export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'kejar-deadline',
@@ -230,3 +216,17 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		},
 	},
 ];
+
+/**
+ * Checks whether the student logged performed exercise in the 3 days before today.
+ * @param ctx Evaluation context containing recent journal snapshots.
+ */
+function hasExerciseLast3Days(ctx: EvalContext) {
+	const threeDaysAgo = shiftDateString(ctx.today, -2);
+	return ctx.recentJournals.some(
+		(j) =>
+			j.date >= threeDaysAgo &&
+			j.date < ctx.today &&
+			j.exerciseEntry?.performed === true,
+	);
+}

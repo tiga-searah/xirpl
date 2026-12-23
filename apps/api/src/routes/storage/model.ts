@@ -1,13 +1,14 @@
 import { t, type UnwrapSchema } from 'elysia';
 
+const enums = {
+	bucket: t.UnionEnum(['public', 'private']),
+	publicPurpose: t.UnionEnum(['avatar', 'banner', 'album', 'attachment']),
+};
+
 export const StorageModel = {
+	enums,
 	publicPresignBody: t.Object({
-		purpose: t.Union([
-			t.Literal('avatar'),
-			t.Literal('banner'),
-			t.Literal('album'),
-			t.Literal('attachment'),
-		]),
+		purpose: enums.publicPurpose,
 		contentType: t.String({
 			minLength: 3,
 			maxLength: 100,
@@ -45,7 +46,7 @@ export const StorageModel = {
 		}),
 	}),
 	deleteParams: t.Object({
-		bucket: t.Union([t.Literal('public'), t.Literal('private')]),
+		bucket: enums.bucket,
 		'*': t.String({
 			minLength: 1,
 			description: 'Object key inside the target bucket (raw or URL-encoded).',
@@ -75,7 +76,7 @@ export const StorageModel = {
 	deleteResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
-			bucket: t.Union([t.Literal('public'), t.Literal('private')]),
+			bucket: enums.bucket,
 			objectKey: t.String(),
 			deleted: t.Literal(true),
 		}),

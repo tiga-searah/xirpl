@@ -1,13 +1,14 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	notificationType: t.Union([
-		t.Literal('announcement'),
-		t.Literal('announcement_reminder'),
-		t.Literal('checkin_reminder'),
-		t.Literal('journal_reminder'),
-		t.Literal('badge_awarded'),
+	notificationType: t.UnionEnum([
+		'announcement',
+		'announcement_reminder',
+		'checkin_reminder',
+		'journal_reminder',
+		'badge_awarded',
 	]),
+	platform: t.UnionEnum(['android', 'ios']),
 };
 
 export const NotificationsModel = {
@@ -26,7 +27,7 @@ export const NotificationsModel = {
 			maxLength: 4096,
 			description: 'FCM device registration token from Flutter client.',
 		}),
-		platform: t.Union([t.Literal('android'), t.Literal('ios')]),
+		platform: enums.platform,
 	}),
 	deleteTokenBody: t.Object({
 		token: t.String({
@@ -41,7 +42,7 @@ export const NotificationsModel = {
 			id: t.String({ format: 'uuid' }),
 			userId: t.String({ format: 'uuid' }),
 			token: t.String(),
-			platform: t.Union([t.Literal('android'), t.Literal('ios')]),
+			platform: enums.platform,
 			updatedAt: t.Date(),
 		}),
 	}),

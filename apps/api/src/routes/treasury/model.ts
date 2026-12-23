@@ -2,20 +2,16 @@ import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '../gamification/model';
 
 const enums = {
-	txType: t.Union([t.Literal('income'), t.Literal('expense')]),
-	dueStatus: t.Union([
-		t.Literal('unpaid'),
-		t.Literal('partial'),
-		t.Literal('paid'),
-	]),
-	dayOfWeek: t.Union([
-		t.Literal('monday'),
-		t.Literal('tuesday'),
-		t.Literal('wednesday'),
-		t.Literal('thursday'),
-		t.Literal('friday'),
-		t.Literal('saturday'),
-		t.Literal('sunday'),
+	txType: t.UnionEnum(['income', 'expense']),
+	dueStatus: t.UnionEnum(['unpaid', 'partial', 'paid']),
+	dayOfWeek: t.UnionEnum([
+		'monday',
+		'tuesday',
+		'wednesday',
+		'thursday',
+		'friday',
+		'saturday',
+		'sunday',
 	]),
 };
 

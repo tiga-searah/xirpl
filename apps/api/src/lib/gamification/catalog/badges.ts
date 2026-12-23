@@ -6,44 +6,6 @@ import {
 } from '../../utils/time';
 import type { BadgeDef } from '../types';
 
-/**
- * Counts consecutive calendar dates backwards from `today` present in `dateSet`.
- * @param dateSet Set of `YYYY-MM-DD` strings.
- * @param today Anchor date string (`YYYY-MM-DD`).
- */
-function countTrailingStreak(dateSet: Set<string>, today: string) {
-	let count = 0;
-	let cursor = today;
-	while (dateSet.has(cursor)) {
-		count += 1;
-		cursor = shiftDateString(cursor, -1);
-	}
-	return count;
-}
-
-/**
- * Counts consecutive Mon–Fri weekdays backwards from `today` present in `dateSet`.
- * @param dateSet Set of `YYYY-MM-DD` weekday strings.
- * @param today Anchor date string (`YYYY-MM-DD`).
- */
-function countTrailingWeekdays(dateSet: Set<string>, today: string) {
-	let count = 0;
-	let cursor = today;
-	for (let i = 0; i < 30; i++) {
-		const dow = getWibDayOfWeek(cursor);
-		if (dow === 0 || dow === 6) {
-			cursor = shiftDateString(cursor, -1);
-			continue;
-		}
-		if (!dateSet.has(cursor)) {
-			break;
-		}
-		count += 1;
-		cursor = shiftDateString(cursor, -1);
-	}
-	return count;
-}
-
 export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'detik-detik-terakhir',
@@ -270,3 +232,41 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 		},
 	},
 ];
+
+/**
+ * Counts consecutive calendar dates backwards from `today` present in `dateSet`.
+ * @param dateSet Set of `YYYY-MM-DD` strings.
+ * @param today Anchor date string (`YYYY-MM-DD`).
+ */
+function countTrailingStreak(dateSet: Set<string>, today: string) {
+	let count = 0;
+	let cursor = today;
+	while (dateSet.has(cursor)) {
+		count += 1;
+		cursor = shiftDateString(cursor, -1);
+	}
+	return count;
+}
+
+/**
+ * Counts consecutive Mon–Fri weekdays backwards from `today` present in `dateSet`.
+ * @param dateSet Set of `YYYY-MM-DD` weekday strings.
+ * @param today Anchor date string (`YYYY-MM-DD`).
+ */
+function countTrailingWeekdays(dateSet: Set<string>, today: string) {
+	let count = 0;
+	let cursor = today;
+	for (let i = 0; i < 30; i++) {
+		const dow = getWibDayOfWeek(cursor);
+		if (dow === 0 || dow === 6) {
+			cursor = shiftDateString(cursor, -1);
+			continue;
+		}
+		if (!dateSet.has(cursor)) {
+			break;
+		}
+		count += 1;
+		cursor = shiftDateString(cursor, -1);
+	}
+	return count;
+}

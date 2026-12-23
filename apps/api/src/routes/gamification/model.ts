@@ -1,12 +1,10 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	decorationType: t.Union([
-		t.Literal('frame'),
-		t.Literal('banner'),
-		t.Literal('title'),
-		t.Literal('color'),
-	]),
+	decorationType: t.UnionEnum(['frame', 'banner', 'title', 'color']),
+	questKind: t.UnionEnum(['daily', 'weekly']),
+	achievementTier: t.UnionEnum(['bronze', 'silver', 'gold']),
+	questStatus: t.UnionEnum(['active', 'completed', 'expired']),
 };
 
 export const GamificationModel = {
@@ -27,7 +25,7 @@ export const GamificationModel = {
 				slug: t.String(),
 				name: t.String(),
 				description: t.String(),
-				kind: t.Union([t.Literal('daily'), t.Literal('weekly')]),
+				kind: enums.questKind,
 				progress: t.Integer(),
 				target: t.Integer(),
 				completed: t.Boolean(),
@@ -39,11 +37,7 @@ export const GamificationModel = {
 				slug: t.String(),
 				name: t.String(),
 				description: t.String(),
-				tier: t.Union([
-					t.Literal('bronze'),
-					t.Literal('silver'),
-					t.Literal('gold'),
-				]),
+				tier: enums.achievementTier,
 				rewardXp: t.Integer(),
 				decorationSlug: t.Nullable(t.String()),
 			}),
@@ -122,7 +116,7 @@ export const GamificationModel = {
 						slug: t.String(),
 						name: t.String(),
 						description: t.String(),
-						kind: t.Union([t.Literal('daily'), t.Literal('weekly')]),
+						kind: enums.questKind,
 						progress: t.Integer(),
 						target: t.Integer(),
 						completed: t.Boolean(),
@@ -134,11 +128,7 @@ export const GamificationModel = {
 						slug: t.String(),
 						name: t.String(),
 						description: t.String(),
-						tier: t.Union([
-							t.Literal('bronze'),
-							t.Literal('silver'),
-							t.Literal('gold'),
-						]),
+						tier: enums.achievementTier,
 						rewardXp: t.Integer(),
 						decorationSlug: t.Nullable(t.String()),
 					}),
@@ -180,11 +170,7 @@ export const GamificationModel = {
 					slug: t.String(),
 					name: t.String(),
 					description: t.String(),
-					tier: t.Union([
-						t.Literal('bronze'),
-						t.Literal('silver'),
-						t.Literal('gold'),
-					]),
+					tier: enums.achievementTier,
 					rewardXp: t.Integer(),
 					decorationSlug: t.Nullable(t.String()),
 					unlockedAt: t.Date(),
@@ -282,11 +268,7 @@ export const GamificationModel = {
 				assignedDate: t.String(),
 				expiresAt: t.Date(),
 				progress: t.Integer(),
-				status: t.Union([
-					t.Literal('active'),
-					t.Literal('completed'),
-					t.Literal('expired'),
-				]),
+				status: enums.questStatus,
 				completedAt: t.Nullable(t.Date()),
 			}),
 		),

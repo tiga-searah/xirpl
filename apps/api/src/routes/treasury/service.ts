@@ -13,6 +13,7 @@ import {
 import {
 	TREASURY_DEFAULT_KAS_DAY,
 	TREASURY_DEFAULT_WEEKLY_FEE,
+	TREASURY_DUES_CATEGORY,
 } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { users } from '../../lib/db/schema/auth';
@@ -53,8 +54,6 @@ import type {
 	UpsertWeekOverrideInput,
 } from './model';
 import { buildTreasuryWorkbook } from './xlsx/treasury-recap';
-
-const DUES_CATEGORY = 'Kas Mingguan';
 
 export const Treasury = {
 	/**
@@ -115,7 +114,7 @@ export const Treasury = {
 	) {
 		return (
 			type === 'income' &&
-			category.trim().toLowerCase() === DUES_CATEGORY.toLowerCase() &&
+			category.trim().toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase() &&
 			Boolean(userId)
 		);
 	},
@@ -185,7 +184,7 @@ export const Treasury = {
 					and(
 						eq(treasuryTransactions.userId, userId),
 						eq(treasuryTransactions.type, 'income'),
-						sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+						sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
 					),
 				)
 				.orderBy(
@@ -633,7 +632,7 @@ export const Treasury = {
 		const normalizedCategory = input.category.trim();
 		const isDuesCategory =
 			input.type === 'income' &&
-			normalizedCategory.toLowerCase() === DUES_CATEGORY.toLowerCase();
+			normalizedCategory.toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase();
 
 		if (isDuesCategory && !input.userId) {
 			throw new AppError(
@@ -659,7 +658,9 @@ export const Treasury = {
 				.values({
 					type: input.type,
 					amount: input.amount,
-					category: isDuesCategory ? DUES_CATEGORY : normalizedCategory,
+					category: isDuesCategory
+						? TREASURY_DUES_CATEGORY
+						: normalizedCategory,
 					description: input.description?.trim() ?? null,
 					userId: input.userId ?? null,
 					transactionDate: txDate,
@@ -804,7 +805,7 @@ export const Treasury = {
 
 			const nextIsDues =
 				nextType === 'income' &&
-				nextCategory.toLowerCase() === DUES_CATEGORY.toLowerCase();
+				nextCategory.toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase();
 			if (nextIsDues && !nextUserId) {
 				throw new AppError(
 					'BAD_REQUEST',
@@ -818,7 +819,7 @@ export const Treasury = {
 					...(input.type !== undefined ? { type: input.type } : {}),
 					...(input.amount !== undefined ? { amount: input.amount } : {}),
 					...(input.category !== undefined
-						? { category: nextIsDues ? DUES_CATEGORY : nextCategory }
+						? { category: nextIsDues ? TREASURY_DUES_CATEGORY : nextCategory }
 						: {}),
 					...(input.description !== undefined
 						? { description: input.description?.trim() ?? null }
@@ -972,7 +973,7 @@ export const Treasury = {
 				.where(
 					and(
 						eq(treasuryTransactions.type, 'income'),
-						sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+						sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
 					),
 				),
 		]);
@@ -1206,7 +1207,7 @@ export const Treasury = {
 						and(
 							eq(treasuryTransactions.userId, userId),
 							eq(treasuryTransactions.type, 'income'),
-							sql`lower(trim(${treasuryTransactions.category})) = ${DUES_CATEGORY.toLowerCase()}`,
+							sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
 						),
 					),
 			]);

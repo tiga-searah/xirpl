@@ -1,12 +1,7 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	targetModule: t.Union([
-		t.Literal('journal'),
-		t.Literal('checkin'),
-		t.Literal('assignment'),
-		t.Literal('all'),
-	]),
+	targetModule: t.UnionEnum(['journal', 'checkin', 'assignment', 'all']),
 };
 
 export const EventsModel = {

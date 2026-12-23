@@ -2,21 +2,15 @@ import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '../gamification/model';
 
 const enums = {
-	attachmentType: t.Union([
-		t.Literal('link'),
-		t.Literal('file'),
-		t.Literal('drive'),
-		t.Literal('youtube'),
-		t.Literal('form'),
-	]),
-	source: t.Union([t.Literal('internal'), t.Literal('classroom')]),
-	submissionStatus: t.Union([t.Literal('pending'), t.Literal('done')]),
-	syncStatus: t.Union([
-		t.Literal('synced'),
-		t.Literal('skipped'),
-		t.Literal('skipped_cooldown'),
-		t.Literal('skipped_no_oauth'),
-		t.Literal('failed'),
+	attachmentType: t.UnionEnum(['link', 'file', 'drive', 'youtube', 'form']),
+	source: t.UnionEnum(['internal', 'classroom']),
+	submissionStatus: t.UnionEnum(['pending', 'done']),
+	syncStatus: t.UnionEnum([
+		'synced',
+		'skipped',
+		'skipped_cooldown',
+		'skipped_no_oauth',
+		'failed',
 	]),
 };
 

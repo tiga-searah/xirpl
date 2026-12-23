@@ -1,12 +1,7 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	category: t.Union([
-		t.Literal('xp'),
-		t.Literal('assignments'),
-		t.Literal('journal'),
-		t.Literal('streaks'),
-	]),
+	category: t.UnionEnum(['xp', 'assignments', 'journal', 'streaks']),
 };
 
 export const LeaderboardsModel = {

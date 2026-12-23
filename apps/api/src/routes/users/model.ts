@@ -6,18 +6,9 @@ import {
 import { GamificationModel } from '../gamification/model';
 
 const enums = {
-	role: t.Union([
-		t.Literal('student'),
-		t.Literal('teacher'),
-		t.Literal('admin'),
-	]),
-	sortBy: t.Union([
-		t.Literal('displayName'),
-		t.Literal('username'),
-		t.Literal('nis'),
-		t.Literal('createdAt'),
-	]),
-	sortDir: t.Union([t.Literal('asc'), t.Literal('desc')]),
+	role: t.UnionEnum(['student', 'teacher', 'admin']),
+	sortBy: t.UnionEnum(['displayName', 'username', 'nis', 'createdAt']),
+	sortDir: t.UnionEnum(['asc', 'desc']),
 };
 
 export const UsersModel = {

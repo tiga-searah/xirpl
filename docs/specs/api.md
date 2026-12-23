@@ -133,7 +133,7 @@ Given a requested `permission`:
 
 ### Users, Profile, Members & Structure (`/api/users`)
 
-Nested `/api/users/:id/<feature>` routes accept UUID `:id` (and `'me'` where supported) to inspect another user's resources without `?userId=` / `?scope=` ownership query params. Single-segment `GET /api/users/:username` serves profile lookups (frontend URLs always use `:username`).
+All `/api/users/:id` and nested `/api/users/:id/<feature>` routes share the `:id` param name (avoiding Eden Treaty type collision) and resolve `'me'`, UUID, or username via `resolveTargetUser` (admin mutations keep UUID validation). Frontend URLs always use `:username`.
 
 | Method   | Endpoint                                      | Access                                                   | Description                                                                                                                                    |
 | -------- | --------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,7 +145,7 @@ Nested `/api/users/:id/<feature>` routes accept UUID `:id` (and `'me'` where sup
 | `POST`   | `/api/users/structure`                        | `permission: 'users.structure.manage'`                   | Create a class position seat (`201`)                                                                                                           |
 | `PATCH`  | `/api/users/structure/:id`                    | `permission: 'users.structure.manage'`                   | Rename, assign `userId`, reorder `sortOrder`, or move `parentId` (cycle-checked)                                                               |
 | `DELETE` | `/api/users/structure/:id`                    | `permission: 'users.structure.manage'`                   | Delete a class position seat (`SET NULL` on child seats)                                                                                       |
-| `GET`    | `/api/users/:username`                        | `permission: 'users.view'`                               | View public profile details (incl. `nis`, `positions[]`) and equipped decorations for an active user                                           |
+| `GET`    | `/api/users/:id`                              | `permission: 'users.view'`                               | View public profile details (incl. `nis`, `positions[]`) and equipped decorations for an active user (`me`, UUID, or username)                 |
 | `GET`    | `/api/users`                                  | `permission: 'users.view'` (tiered)                      | List members with `positions[]` (`?role=`, `?search=` name/username/nis, `?position=`, `?hasPosition=`, `?sortBy=`, `?sortDir=`). `users.view`: public fields, active only. `users.list`: adds private/admin fields & `includeDeleted` |
 | `POST`   | `/api/users`                                  | `permission: 'users.create'`                             | Provision a new user (`201`, optional `nis` & password, `409` on duplicate email/username/`nis`/`rfidUid`)                                     |
 | `PATCH`  | `/api/users/:id`                              | `permission: 'users.update'`                             | Update user data (incl. `nis`), role, password, `rfidUid`, or `deletedAt` (ISO soft-deactivates + revokes sessions; `null` restores)           |

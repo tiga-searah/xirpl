@@ -99,8 +99,11 @@ export const UsersModel = {
 		parentId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
 		order: t.Optional(t.Integer({ minimum: 0, maximum: 1000 })),
 	}),
-	usernameParams: t.Object({
-		username: t.String({ minLength: 1 }),
+	userTargetParams: t.Object({
+		id: t.String({
+			minLength: 1,
+			description: 'Target user UUID, username, or "me".',
+		}),
 	}),
 	userIdParams: t.Object({
 		id: t.String({ format: 'uuid' }),

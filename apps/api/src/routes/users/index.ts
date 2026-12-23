@@ -212,12 +212,12 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 		}),
 	)
 
-	// GET /api/users/:username - Get public profile for an active user
+	// GET /api/users/:id - Get public profile for an active user
 	.get(
-		'/:username',
+		'/:id',
 		{
 			permission: 'users.view',
-			params: UsersModel.usernameParams,
+			params: UsersModel.userTargetParams,
 			response: {
 				200: UsersModel.publicProfileResponse,
 				401: UsersModel.errorResponse,
@@ -227,13 +227,13 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Get public user profile',
 				description:
-					'Returns public profile details (including `nis`) and equipped decorations for an active user by username.',
+					'Returns public profile details (including `nis`) and equipped decorations for an active user by `me`, UUID, or username.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
 		async (context) => ({
 			success: true as const,
-			data: await Users.getByUsername(context.params.username),
+			data: await Users.getByTarget(context.params.id, context.authUser.id),
 		}),
 	)
 

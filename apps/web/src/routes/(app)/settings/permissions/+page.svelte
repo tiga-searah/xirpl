@@ -2,7 +2,7 @@
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { api, fetchWithRefresh } from '#lib/api/client.js';
+	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
@@ -116,13 +116,10 @@
 	async function selectUser(member: MemberItem) {
 		selected = member;
 		try {
-			const response = await fetchWithRefresh(
-				`/api/users/${encodeURIComponent(member.id)}/permissions`,
+			const result = unwrapApi(
+				await api.users({ id: member.id }).permissions.get(),
 			);
-			const body = await response.json();
-			effective = Array.isArray(body?.data?.effectivePermissions)
-				? [...body.data.effectivePermissions]
-				: [];
+			effective = [...result.data.effectivePermissions];
 		} catch {
 			effective = [];
 		}
@@ -132,23 +129,13 @@
 		if (!selected) return;
 		busyScope = scope;
 		try {
-			const response = await fetchWithRefresh(
-				`/api/users/${encodeURIComponent(selected.id)}/permissions/${encodeURIComponent(scope)}`,
-				{
-					method: 'PUT',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ allowed }),
-				},
+			const result = unwrapApi(
+				await api
+					.users({ id: selected.id })
+					.permissions({ scope })
+					.put({ allowed }),
 			);
-			const body = await response.json().catch(() => null);
-			const result = unwrapApi({
-				data: response.ok ? body : null,
-				error: response.ok ? null : { status: response.status, value: body },
-				status: response.status,
-			}).data as { effectivePermissions?: string[] };
-			if (Array.isArray(result.effectivePermissions)) {
-				effective = result.effectivePermissions;
-			}
+			effective = [...result.data.effectivePermissions];
 			toast.success(`${scope} diperbarui.`);
 		} catch (err) {
 			toast.error(

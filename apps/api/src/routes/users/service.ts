@@ -26,6 +26,7 @@ import {
 	computeEffectivePermissions,
 	isValidPermissionScope,
 } from '../../lib/utils/permissions';
+import { resolveTargetUser } from '../../lib/utils/user-scope';
 import type {
 	CreatePositionInput,
 	CreateUserInput,
@@ -250,13 +251,15 @@ export const Users = {
 	},
 
 	/**
-	 * Fetches a public profile and equipped decorations for an active user by username.
-	 * @param username Target username (case-insensitive).
+	 * Fetches a public profile and equipped decorations for an active user by `'me'`, UUID, or username.
+	 * @param target Target user identifier (`me`, UUID, or username).
+	 * @param authUserId Authenticated caller UUID.
 	 */
-	async getByUsername(username: string) {
+	async getByTarget(target: string, authUserId: string) {
+		const resolved = await resolveTargetUser(target, authUserId);
 		const user = await db.query.users.findFirst({
 			where: {
-				username: username.trim().toLowerCase(),
+				id: resolved.userId,
 				deletedAt: { isNull: true },
 			},
 			columns: {

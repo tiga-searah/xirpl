@@ -1,7 +1,7 @@
 <script lang="ts">
 	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
-	import { fetchWithRefresh } from '#lib/api/client.js';
+	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -74,17 +74,11 @@
 	async function load(year: number, month: number) {
 		loading = true;
 		error = null;
-		const params = new URLSearchParams(getMonthRange(year, month));
 		try {
-			const response = await fetchWithRefresh(
-				`/api/users/me/journals/summary?${params.toString()}`,
-			);
-			const body = await response.json().catch(() => null);
-			summary = unwrapApi({
-				data: response.ok ? body : null,
-				error: response.ok ? null : { status: response.status, value: body },
-				status: response.status,
-			}).data as UserJournalSummary;
+			const response = await api.users({ id: 'me' }).journals.summary.get({
+				query: getMonthRange(year, month),
+			});
+			summary = unwrapApi(response).data as UserJournalSummary;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =

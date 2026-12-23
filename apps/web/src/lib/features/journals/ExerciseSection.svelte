@@ -29,7 +29,7 @@
 
 	const gamification = getGamificationContext();
 
-	let performed = $state<'yes' | 'no'>('yes');
+	let performed = $state<'yes' | 'no' | null>(null);
 	let skipReason = $state('');
 	let exerciseType = $state('');
 	let intensity = $state<'light' | 'medium' | 'heavy'>('medium');
@@ -40,7 +40,7 @@
 	$effect(() => {
 		const entry = journal.exerciseEntry;
 		if (!entry) {
-			performed = 'yes';
+			performed = null;
 			skipReason = '';
 			exerciseType = '';
 			intensity = 'medium';
@@ -59,27 +59,38 @@
 	});
 
 	async function handleSave() {
+		if (performed === null && !journal.exerciseEntry) {
+			toast.info('Status masih kosong (+0 poin).');
+			return;
+		}
 		saving = true;
 		try {
-			const parsedDuration = durationMinutes.trim()
-				? Number.parseInt(durationMinutes, 10)
-				: null;
-			const response = await api.journals({ date }).exercise.put({
-				performed: performed === 'yes',
-				skipReason: performed === 'no' ? skipReason.trim() || null : null,
-				exerciseType: performed === 'yes' ? exerciseType.trim() || null : null,
-				intensity: performed === 'yes' ? intensity : null,
-				durationMinutes:
-					performed === 'yes' && parsedDuration && !Number.isNaN(parsedDuration)
-						? parsedDuration
-						: null,
-				proofUrl: performed === 'yes' ? proofUrl : null,
-			});
+			const response =
+				performed === null
+					? await api.journals({ date }).exercise.delete()
+					: await api.journals({ date }).exercise.put({
+							performed: performed === 'yes',
+							skipReason: performed === 'no' ? skipReason.trim() || null : null,
+							exerciseType:
+								performed === 'yes' ? exerciseType.trim() || null : null,
+							intensity: performed === 'yes' ? intensity : null,
+							durationMinutes:
+								performed === 'yes' &&
+								durationMinutes.trim() &&
+								!Number.isNaN(Number.parseInt(durationMinutes, 10))
+									? Number.parseInt(durationMinutes, 10)
+									: null,
+							proofUrl: performed === 'yes' ? proofUrl : null,
+						});
 			const updated = unwrapApi(response, (payload) =>
 				gamification.enqueue(payload),
 			).data as JournalDetail;
 			onSaved(updated);
-			toast.success('Catatan olahraga disimpan.');
+			toast.success(
+				performed === null
+					? 'Catatan olahraga dikosongkan (+0 poin).'
+					: 'Catatan olahraga disimpan.',
+			);
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal menyimpan olahraga.',
@@ -116,11 +127,11 @@
 				<Field.FieldLabel>Status hari ini</Field.FieldLabel>
 				<ToggleGroup.Root
 					type="single"
-					value={performed}
+					value={performed ?? ''}
 					spacing={2}
 					disabled={!journal.isEditable}
 					onValueChange={(value) => {
-						if (value === 'yes' || value === 'no') performed = value;
+						performed = value === 'yes' || value === 'no' ? value : null;
 					}}
 				>
 					<ToggleGroup.Item value="yes" class="flex-1">
@@ -130,9 +141,20 @@
 						Tidak sempat
 					</ToggleGroup.Item>
 				</ToggleGroup.Root>
+				{#if journal.isEditable}
+					<Field.FieldDescription>
+						{performed === null
+							? 'Belum diisi (+0 poin).'
+							: 'Klik ulang pilihan aktif untuk mengosongkan (+0 poin).'}
+					</Field.FieldDescription>
+				{/if}
 			</Field.Field>
 
-			{#if performed === 'no'}
+			{#if performed === null}
+				<p class="text-muted-foreground text-sm">
+					Status belum dipilih. Modul ini bernilai 0 poin.
+				</p>
+			{:else if performed === 'no'}
 				<Field.Field>
 					<Field.FieldLabel for="exercise-skip-reason">
 						Alasan tidak berolahraga
@@ -237,7 +259,7 @@
 					Menyimpan...
 				{:else}
 					<IconCheck data-icon="inline-start" stroke={2.5} />
-					Simpan olahraga
+					Simpan
 				{/if}
 			</Button>
 		</Card.Footer>

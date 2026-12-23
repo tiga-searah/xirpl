@@ -1,7 +1,6 @@
 <script lang="ts">
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import AssignmentFormDialog from '#lib/features/assignments/AssignmentFormDialog.svelte';
 	import AssignmentsBoard from '#lib/features/assignments/AssignmentsBoard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -26,17 +25,14 @@
 		pill="Tugas"
 		title="Daftar Tugas"
 		desc="Pantau tugas internal dan Google Classroom, tandai selesai untuk klaim XP."
-	>
-		{#if canCreate}
-			<Button onclick={() => (createOpen = true)}>
-				<IconPlus data-icon="inline-start" />
-				Tambah Tugas
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	<AssignmentsBoard {refreshKey} />
 </div>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}
 
 <AssignmentFormDialog
 	bind:open={createOpen}

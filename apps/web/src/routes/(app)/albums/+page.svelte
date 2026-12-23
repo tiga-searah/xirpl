@@ -1,11 +1,12 @@
 <script lang="ts">
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -96,14 +97,7 @@
 		pill="Album"
 		title="Galeri Kelas"
 		desc="Dokumentasi foto dan video kegiatan kelas XI RPL."
-	>
-		{#if canCreate}
-			<Button onclick={() => (createOpen = true)}>
-				<IconPlus data-icon="inline-start" />
-				Buat Album
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -123,7 +117,7 @@
 	{:else if albums.length === 0}
 		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
 			<Empty.Header>
-				<Empty.Media variant="icon"><IconPhoto /></Empty.Media>
+				<XiRplMascot pose="search" size={140} class="h-auto w-full max-w-36" />
 				<Empty.Title>Belum ada album</Empty.Title>
 				<Empty.Description
 					>Dokumentasi kelas akan tampil di sini.</Empty.Description
@@ -214,3 +208,7 @@
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}

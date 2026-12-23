@@ -11,6 +11,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -24,6 +25,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import {
 		formatRupiah,
@@ -286,14 +288,26 @@
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<Button variant="ghost" size="sm" href="/members">
-			<IconArrowLeft data-icon="inline-start" />
-			Semua Anggota
-		</Button>
+		<Tooltip.Root>
+			<Tooltip.Trigger>
+				{#snippet child({ props })}
+					<Button
+						{...props}
+						variant="ghost"
+						size="icon-sm"
+						href="/members"
+						aria-label="Kembali ke daftar anggota"
+					>
+						<IconArrowLeft stroke={2.25} />
+					</Button>
+				{/snippet}
+			</Tooltip.Trigger>
+			<Tooltip.Content>Anggota</Tooltip.Content>
+		</Tooltip.Root>
 		{#if isSelf}
 			<Button variant="outline" size="sm" onclick={openEdit}>
 				<IconPencil data-icon="inline-start" />
-				Edit Profil
+				Edit
 			</Button>
 		{/if}
 	</div>
@@ -402,7 +416,7 @@
 						class="rounded-2xl border-2 border-dashed border-border py-10"
 					>
 						<Empty.Header>
-							<Empty.Media variant="icon"><IconAward /></Empty.Media>
+							<XiRplMascot pose="cozy" size={120} class="h-auto w-30" />
 							<Empty.Title>Belum ada pencapaian terbuka</Empty.Title>
 						</Empty.Header>
 					</Empty.Root>

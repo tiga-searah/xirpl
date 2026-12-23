@@ -255,7 +255,7 @@
 					Menyimpan...
 				{:else}
 					<IconCheck data-icon="inline-start" stroke={2.5} />
-					Simpan ibadah
+					Simpan
 				{/if}
 			</Button>
 		</Card.Footer>

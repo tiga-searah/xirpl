@@ -3,6 +3,8 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DatePicker from '#lib/components/shared/DatePicker.svelte';
+	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -160,10 +162,9 @@
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex flex-wrap items-center gap-2">
-			<Input
-				type="month"
+			<MonthPicker
 				bind:value={month}
-				aria-label="Pilih bulan kas"
+				ariaLabel="Pilih bulan kas"
 				class="w-44"
 			/>
 			<Input
@@ -282,12 +283,7 @@
 			<Field.FieldGroup>
 				<Field.Field>
 					<Field.FieldLabel for="override-date">Tanggal Kas</Field.FieldLabel>
-					<Input
-						id="override-date"
-						type="date"
-						bind:value={overrideDate}
-						required
-					/>
+					<DatePicker id="override-date" bind:value={overrideDate} />
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="override-reason"

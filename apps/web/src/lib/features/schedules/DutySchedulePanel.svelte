@@ -6,6 +6,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -167,7 +168,13 @@
 						{#if day.items.length === 0}
 							<Empty.Root class="py-4">
 								<Empty.Header>
-									<Empty.Media variant="icon"><IconSparkles /></Empty.Media>
+									<XiRplMascot
+										pose="cheer"
+										tool="broom"
+										toolRight="bucket"
+										size={88}
+										class="h-auto w-22"
+									/>
 									<Empty.Description
 										>Belum ada petugas piket.</Empty.Description
 									>
@@ -249,7 +256,7 @@
 				{#if saving}
 					<Spinner data-icon="inline-start" />
 				{/if}
-				Simpan Piket
+				Simpan
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

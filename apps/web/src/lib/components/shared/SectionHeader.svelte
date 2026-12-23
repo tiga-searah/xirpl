@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 
 	let {
 		title,
@@ -30,9 +31,22 @@
 	</div>
 
 	{#if href}
-		<Button variant="ghost" size="sm" {href}>
-			{linkLabel}
-			<IconArrowRight data-icon="inline-end" stroke={2} />
-		</Button>
+		<Tooltip.Root>
+			<Tooltip.Trigger>
+				{#snippet child({ props })}
+					<Button
+						{...props}
+						variant="ghost"
+						size="icon"
+						{href}
+						aria-label={linkLabel}
+						class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-5"
+					>
+						<IconArrowRight stroke={2.25} />
+					</Button>
+				{/snippet}
+			</Tooltip.Trigger>
+			<Tooltip.Content>{linkLabel}</Tooltip.Content>
+		</Tooltip.Root>
 	{/if}
 </header>

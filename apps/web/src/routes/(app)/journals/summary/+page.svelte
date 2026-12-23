@@ -1,10 +1,10 @@
 <script lang="ts">
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import IconPrinter from '@tabler/icons-svelte-runes/icons/printer';
+	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import JournalClassSummary from '#lib/features/journals/JournalClassSummary.svelte';
 	import {
 		getMonthRange,
@@ -65,27 +65,23 @@
 	</PageHero>
 
 	<div class="flex flex-wrap items-end gap-3">
-		<Field.Field class="w-auto">
+		<Field.Field class="w-44">
 			<Field.FieldLabel for="summary-from">Dari tanggal</Field.FieldLabel>
-			<Input
+			<DatePicker
 				id="summary-from"
-				type="date"
 				value={from}
-				onchange={(event: Event) => {
-					const val = (event.currentTarget as HTMLInputElement).value;
+				onValueChange={(val) => {
 					if (isValidDateString(val)) void updateRange(val, to);
 				}}
 			/>
 		</Field.Field>
 
-		<Field.Field class="w-auto">
+		<Field.Field class="w-44">
 			<Field.FieldLabel for="summary-to">Sampai tanggal</Field.FieldLabel>
-			<Input
+			<DatePicker
 				id="summary-to"
-				type="date"
 				value={to}
-				onchange={(event: Event) => {
-					const val = (event.currentTarget as HTMLInputElement).value;
+				onValueChange={(val) => {
 					if (isValidDateString(val)) void updateRange(from, val);
 				}}
 			/>

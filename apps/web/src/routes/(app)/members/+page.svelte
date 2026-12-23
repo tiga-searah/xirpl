@@ -3,12 +3,12 @@
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconRestore from '@tabler/icons-svelte-runes/icons/restore';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
-	import IconUserPlus from '@tabler/icons-svelte-runes/icons/user-plus';
 	import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
@@ -214,19 +214,7 @@
 		pill="Anggota"
 		title="Struktur & Anggota Kelas"
 		desc="Pengurus kelas, wali kelas, dan seluruh siswa XI RPL beserta profil dan pencapaiannya."
-	>
-		{#if canCreateUser}
-			<Button
-				onclick={() => {
-					editingMember = null;
-					memberDialogOpen = true;
-				}}
-			>
-				<IconUserPlus data-icon="inline-start" />
-				Tambah Anggota
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -261,7 +249,7 @@
 							}}
 						>
 							<IconPlus data-icon="inline-start" />
-							Tambah Jabatan
+							Tambah
 						</Button>
 					{/if}
 				</div>
@@ -503,6 +491,16 @@
 		</section>
 	{/if}
 </div>
+
+{#if canCreateUser}
+	<FloatingActionButton
+		label="Tambah"
+		onclick={() => {
+			editingMember = null;
+			memberDialogOpen = true;
+		}}
+	/>
+{/if}
 
 <MemberFormDialog
 	bind:open={memberDialogOpen}

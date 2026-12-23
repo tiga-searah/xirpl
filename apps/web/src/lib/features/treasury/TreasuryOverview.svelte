@@ -3,6 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -218,7 +219,7 @@
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="kas-start">Tanggal Mulai</Field.FieldLabel>
-					<Input id="kas-start" type="date" bind:value={startDate} required />
+					<DatePicker id="kas-start" bind:value={startDate} />
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="kas-day">Hari Kas Rutin</Field.FieldLabel>

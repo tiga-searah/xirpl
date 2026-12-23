@@ -1,11 +1,11 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -99,18 +99,14 @@
 	{:else if items.length === 0}
 		<Empty.Root class="border-border rounded-3xl border-2 border-dashed p-8">
 			<Empty.Header>
-				<Empty.Media variant="icon">
-					<IconClock stroke={2} />
-				</Empty.Media>
+				<XiRplMascot pose="sleep" size={148} class="h-auto w-full max-w-40" />
 				<Empty.Title>Tidak ada pelajaran hari ini</Empty.Title>
 				<Empty.Description>
 					Jadwal {dayLabel} kosong atau hari libur sekolah.
 				</Empty.Description>
 			</Empty.Header>
 			<Empty.Content>
-				<Button variant="outline" href="/schedules">
-					Buka jadwal mingguan
-				</Button>
+				<Button variant="outline" href="/schedules">Buka jadwal</Button>
 			</Empty.Content>
 		</Empty.Root>
 	{:else}

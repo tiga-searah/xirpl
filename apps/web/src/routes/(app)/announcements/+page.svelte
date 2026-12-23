@@ -1,7 +1,6 @@
 <script lang="ts">
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import AnnouncementFormDialog from '#lib/features/announcements/AnnouncementFormDialog.svelte';
 	import AnnouncementsFeed from '#lib/features/announcements/AnnouncementsFeed.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -30,17 +29,14 @@
 		pill="Pengumuman"
 		title="Informasi Kelas"
 		desc="Pengumuman terbaru, ceklis persiapan pribadi, dan konfirmasi kehadiran kegiatan."
-	>
-		{#if canCreate}
-			<Button onclick={() => (createOpen = true)}>
-				<IconPlus data-icon="inline-start" />
-				Buat Pengumuman
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	<AnnouncementsFeed {refreshKey} />
 </div>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}
 
 <AnnouncementFormDialog
 	bind:open={createOpen}

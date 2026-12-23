@@ -3,6 +3,7 @@
 	import IconBrandGoogle from '@tabler/icons-svelte-runes/icons/brand-google';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import PasswordInput from '#lib/components/shared/PasswordInput.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -113,13 +114,12 @@
 						data-disabled={submitting || undefined}
 					>
 						<Field.FieldLabel for="password">Kata sandi</Field.FieldLabel>
-						<Input
+						<PasswordInput
 							id="password"
 							name="password"
-							type="password"
 							autocomplete="current-password"
 							placeholder="••••••••"
-							aria-invalid={fieldErrors.password ? true : undefined}
+							ariaInvalid={Boolean(fieldErrors.password)}
 							bind:value={password}
 							disabled={submitting}
 						/>

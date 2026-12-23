@@ -2,6 +2,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import PasswordInput from '#lib/components/shared/PasswordInput.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -226,9 +227,8 @@
 					<Field.FieldLabel for="usr-password">
 						Kata Sandi {isEdit ? '(opsional)' : '(min. 8 karakter)'}
 					</Field.FieldLabel>
-					<Input
+					<PasswordInput
 						id="usr-password"
-						type="password"
 						minlength={8}
 						bind:value={password}
 						placeholder={isEdit ? 'Biarkan kosong' : 'Opsional untuk OAuth'}

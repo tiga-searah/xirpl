@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -150,11 +151,7 @@
 					<Field.FieldLabel for="assignment-deadline">
 						Tenggat (WIB)
 					</Field.FieldLabel>
-					<Input
-						id="assignment-deadline"
-						type="datetime-local"
-						bind:value={deadlineLocal}
-					/>
+					<DateTimePicker id="assignment-deadline" bind:value={deadlineLocal} />
 				</Field.Field>
 
 				<Field.Field>
@@ -225,7 +222,7 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{/if}
-					{assignment ? 'Simpan Perubahan' : 'Buat Tugas'}
+					{assignment ? 'Simpan' : 'Buat'}
 				</Button>
 			</Dialog.Footer>
 		</form>

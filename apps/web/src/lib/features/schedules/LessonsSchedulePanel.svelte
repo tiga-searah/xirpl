@@ -305,7 +305,7 @@
 				onclick={addDraftRow}
 			>
 				<IconPlus data-icon="inline-start" />
-				Tambah Pelajaran
+				Tambah
 			</Button>
 
 			<Dialog.Footer>
@@ -321,7 +321,7 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{/if}
-					Simpan Jadwal
+					Simpan
 				</Button>
 			</Dialog.Footer>
 		</form>

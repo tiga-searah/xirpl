@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import IconClipboardList from '@tabler/icons-svelte-runes/icons/clipboard-list';
 	import IconExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
@@ -12,11 +13,11 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
@@ -32,6 +33,17 @@
 
 	const auth = getAuthContext();
 	const gamification = getGamificationContext();
+
+	const STATUS_LABELS: Record<string, string> = {
+		all: 'Semua',
+		pending: 'Belum',
+		done: 'Selesai',
+	};
+	const SOURCE_LABELS: Record<string, string> = {
+		all: 'Semua',
+		internal: 'Internal',
+		classroom: 'Classroom',
+	};
 
 	let statusFilter = $state('all');
 	let sourceFilter = $state('all');
@@ -152,40 +164,64 @@
 
 <div class="flex flex-col gap-8">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-3">
-			<ToggleGroup.Root
-				type="single"
-				value={statusFilter}
-				onValueChange={(value) => {
-					if (!value) return;
-					statusFilter = value;
-					void load();
-				}}
-				variant="outline"
-				size="sm"
-				spacing={1}
-			>
-				<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
-				<ToggleGroup.Item value="pending">Belum</ToggleGroup.Item>
-				<ToggleGroup.Item value="done">Selesai</ToggleGroup.Item>
-			</ToggleGroup.Root>
+		<div class="flex flex-wrap items-center gap-2">
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline" size="sm">
+							Status: {STATUS_LABELS[statusFilter] ?? 'Semua'}
+							<IconChevronDown data-icon="inline-end" stroke={2} />
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="start" class="w-40">
+					<DropdownMenu.RadioGroup
+						value={statusFilter}
+						onValueChange={(value) => {
+							if (!value) return;
+							statusFilter = value;
+							void load();
+						}}
+					>
+						<DropdownMenu.RadioItem value="all">Semua</DropdownMenu.RadioItem>
+						<DropdownMenu.RadioItem value="pending"
+							>Belum</DropdownMenu.RadioItem
+						>
+						<DropdownMenu.RadioItem value="done"
+							>Selesai</DropdownMenu.RadioItem
+						>
+					</DropdownMenu.RadioGroup>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 
-			<ToggleGroup.Root
-				type="single"
-				value={sourceFilter}
-				onValueChange={(value) => {
-					if (!value) return;
-					sourceFilter = value;
-					void load();
-				}}
-				variant="outline"
-				size="sm"
-				spacing={1}
-			>
-				<ToggleGroup.Item value="all">Semua sumber</ToggleGroup.Item>
-				<ToggleGroup.Item value="internal">Internal</ToggleGroup.Item>
-				<ToggleGroup.Item value="classroom">Classroom</ToggleGroup.Item>
-			</ToggleGroup.Root>
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline" size="sm">
+							Sumber: {SOURCE_LABELS[sourceFilter] ?? 'Semua'}
+							<IconChevronDown data-icon="inline-end" stroke={2} />
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="start" class="w-44">
+					<DropdownMenu.RadioGroup
+						value={sourceFilter}
+						onValueChange={(value) => {
+							if (!value) return;
+							sourceFilter = value;
+							void load();
+						}}
+					>
+						<DropdownMenu.RadioItem value="all">Semua</DropdownMenu.RadioItem>
+						<DropdownMenu.RadioItem value="internal"
+							>Internal</DropdownMenu.RadioItem
+						>
+						<DropdownMenu.RadioItem value="classroom"
+							>Classroom</DropdownMenu.RadioItem
+						>
+					</DropdownMenu.RadioGroup>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		</div>
 
 		<Button

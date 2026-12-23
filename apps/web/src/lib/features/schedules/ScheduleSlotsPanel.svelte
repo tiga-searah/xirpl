@@ -10,6 +10,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import TimePicker from '#lib/components/shared/TimePicker.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -369,10 +370,8 @@
 									<Field.FieldLabel for={`slot-start-${row.key}`}>
 										Mulai
 									</Field.FieldLabel>
-									<Input
+									<TimePicker
 										id={`slot-start-${row.key}`}
-										type="time"
-										required
 										bind:value={row.startTime}
 									/>
 								</Field.Field>
@@ -381,10 +380,8 @@
 									<Field.FieldLabel for={`slot-end-${row.key}`}>
 										Selesai
 									</Field.FieldLabel>
-									<Input
+									<TimePicker
 										id={`slot-end-${row.key}`}
-										type="time"
-										required
 										bind:value={row.endTime}
 									/>
 								</Field.Field>
@@ -473,7 +470,7 @@
 				onclick={addRow}
 			>
 				<IconPlus data-icon="inline-start" />
-				Tambah Slot
+				Tambah
 			</Button>
 
 			<Dialog.Footer>
@@ -491,7 +488,7 @@
 					{:else}
 						<IconDeviceFloppy data-icon="inline-start" />
 					{/if}
-					Simpan Template
+					Simpan
 				</Button>
 			</Dialog.Footer>
 		</form>

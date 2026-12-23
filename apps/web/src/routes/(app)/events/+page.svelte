@@ -1,11 +1,12 @@
 <script lang="ts">
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -142,14 +143,7 @@
 		pill="Event"
 		title="Event Bonus XP"
 		desc="Jadwal multiplier XP khusus untuk jurnal, absen, dan tugas kelas."
-	>
-		{#if canCreate}
-			<Button onclick={() => (createOpen = true)}>
-				<IconPlus data-icon="inline-start" />
-				Buat Event
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -269,21 +263,15 @@
 				</div>
 				<Field.Field>
 					<Field.FieldLabel for="ev-start">Mulai (WIB)</Field.FieldLabel>
-					<Input
+					<DateTimePicker
 						id="ev-start"
-						type="datetime-local"
 						bind:value={startsAt}
-						required
+						clearable={false}
 					/>
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="ev-end">Selesai (WIB)</Field.FieldLabel>
-					<Input
-						id="ev-end"
-						type="datetime-local"
-						bind:value={endsAt}
-						required
-					/>
+					<DateTimePicker id="ev-end" bind:value={endsAt} clearable={false} />
 				</Field.Field>
 			</Field.FieldGroup>
 			<Dialog.Footer>
@@ -299,9 +287,13 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{/if}
-					Buat Event
+					Buat
 				</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}

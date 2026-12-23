@@ -159,13 +159,13 @@
 						{:else}
 							<IconUpload data-icon="inline-start" />
 						{/if}
-						Unggah Media
+						Unggah
 					</Button>
 				{/if}
 				{#if canDelete}
 					<Button variant="destructive" size="sm" onclick={deleteAlbum}>
 						<IconTrash data-icon="inline-start" />
-						Hapus Album
+						Hapus
 					</Button>
 				{/if}
 			</div>

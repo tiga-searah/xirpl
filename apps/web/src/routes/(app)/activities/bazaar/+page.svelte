@@ -1,12 +1,15 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
+	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
+	import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -20,6 +23,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { formatRupiah } from '#lib/utils/format.js';
@@ -197,14 +201,7 @@
 		pill="Bazar"
 		title="Bazar XI RPL"
 		desc="Rekap pesanan makanan & minuman, status pengantaran, serta total omzet kelas."
-	>
-		{#if canCreate}
-			<Button onclick={() => (createOpen = true)}>
-				<IconPlus data-icon="inline-start" />
-				Tambah Pesanan
-			</Button>
-		{/if}
-	</PageHero>
+	/>
 
 	{#if summary}
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -264,11 +261,38 @@
 				}}
 				variant="outline"
 				size="sm"
-				spacing={1}
+				aria-label="Filter status pesanan"
 			>
-				<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
-				<ToggleGroup.Item value="pending">Proses</ToggleGroup.Item>
-				<ToggleGroup.Item value="done">Selesai</ToggleGroup.Item>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<ToggleGroup.Item {...props} value="all" aria-label="Semua">
+								<IconLayoutList stroke={2} />
+							</ToggleGroup.Item>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Semua</Tooltip.Content>
+				</Tooltip.Root>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<ToggleGroup.Item {...props} value="pending" aria-label="Proses">
+								<IconClock stroke={2} />
+							</ToggleGroup.Item>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Proses</Tooltip.Content>
+				</Tooltip.Root>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<ToggleGroup.Item {...props} value="done" aria-label="Selesai">
+								<IconCheck stroke={2} />
+							</ToggleGroup.Item>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Selesai</Tooltip.Content>
+				</Tooltip.Root>
 			</ToggleGroup.Root>
 		</div>
 	</div>
@@ -287,6 +311,7 @@
 	{:else if orders.length === 0}
 		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-10">
 			<Empty.Header>
+				<XiRplMascot pose="cozy" size={140} class="h-auto w-full max-w-36" />
 				<Empty.Title>Belum ada pesanan</Empty.Title>
 				<Empty.Description
 					>Pesanan bazar akan tampil di sini.</Empty.Description
@@ -431,9 +456,13 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{/if}
-					Simpan Pesanan
+					Simpan
 				</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}

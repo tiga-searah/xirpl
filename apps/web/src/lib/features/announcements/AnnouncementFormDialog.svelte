@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -167,11 +168,7 @@
 					<Field.FieldLabel for="ann-reminder">
 						Pengingat (WIB, opsional)
 					</Field.FieldLabel>
-					<Input
-						id="ann-reminder"
-						type="datetime-local"
-						bind:value={reminderLocal}
-					/>
+					<DateTimePicker id="ann-reminder" bind:value={reminderLocal} />
 				</Field.Field>
 
 				<Field.Field orientation="horizontal">

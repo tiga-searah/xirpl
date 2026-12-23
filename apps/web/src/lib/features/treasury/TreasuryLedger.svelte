@@ -1,9 +1,10 @@
 <script lang="ts">
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DatePicker from '#lib/components/shared/DatePicker.svelte';
+	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -167,13 +168,6 @@
 			<ToggleGroup.Item value="income">Pemasukan</ToggleGroup.Item>
 			<ToggleGroup.Item value="expense">Pengeluaran</ToggleGroup.Item>
 		</ToggleGroup.Root>
-
-		{#if canCreate}
-			<Button size="sm" onclick={openCreate}>
-				<IconPlus data-icon="inline-start" />
-				Catat Transaksi
-			</Button>
-		{/if}
 	</div>
 
 	{#if error}
@@ -345,12 +339,7 @@
 				{/if}
 				<Field.Field>
 					<Field.FieldLabel for="tx-date">Tanggal</Field.FieldLabel>
-					<Input
-						id="tx-date"
-						type="date"
-						bind:value={transactionDate}
-						required
-					/>
+					<DatePicker id="tx-date" bind:value={transactionDate} />
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="tx-desc"
@@ -373,9 +362,13 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{/if}
-					Simpan Transaksi
+					Simpan
 				</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={openCreate} />
+{/if}

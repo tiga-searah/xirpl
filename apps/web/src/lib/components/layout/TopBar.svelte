@@ -27,7 +27,7 @@
 
 	const auth = getAuthContext();
 	const sidebar = useSidebar();
-	let expanded = $derived(sidebar.isMobile ? sidebar.openMobile : sidebar.open);
+	let hideDesktopBrand = $derived(!sidebar.isMobile && sidebar.open);
 
 	async function handleLogout() {
 		try {
@@ -43,13 +43,13 @@
 	class="bg-card/95 border-border sticky top-0 z-30 h-15 border-b-2 backdrop-blur"
 >
 	<div
-		class="mx-auto flex h-full w-full max-w-360 items-center justify-between gap-2 px-4"
+		class="mx-auto grid h-full w-full max-w-360 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:flex md:justify-between"
 	>
 		<div
 			class={cn(
-				'flex items-center gap-2 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-				expanded
-					? 'pointer-events-none -translate-y-5 opacity-0'
+				'flex items-center justify-self-start gap-2 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+				hideDesktopBrand
+					? 'md:pointer-events-none md:-translate-y-5 md:opacity-0'
 					: 'translate-y-0 opacity-100',
 			)}
 		>
@@ -65,68 +65,92 @@
 					height="30"
 					class="size-7.5 shrink-0 rounded-lg"
 				>
-				<span class="font-display text-lg font-bold text-foreground">
+				<span
+					class="font-display text-lg font-bold whitespace-nowrap text-foreground"
+				>
 					XI RPL
 				</span>
 			</a>
 		</div>
 
-		<div class="flex items-center gap-2">
+		<div class="flex items-center justify-center gap-1.5 md:hidden">
 			{#if auth.user}
-				<Tooltip.Root>
-					<Tooltip.Trigger>
-						{#snippet child({ props })}
-							<Badge {...props} variant="warning" class="h-8">
-								{#if auth.user && auth.user.streakCount > 0}
-									<IconFlameFilled />
-								{:else}
-									<IconFlame stroke={2.25} />
-								{/if}
-								{auth.user?.streakCount}
-							</Badge>
-						{/snippet}
-					</Tooltip.Trigger>
-					<Tooltip.Content>Streak saat ini</Tooltip.Content>
-				</Tooltip.Root>
-
-				<Tooltip.Root>
-					<Tooltip.Trigger>
-						{#snippet child({ props })}
-							<Badge {...props} variant="outline" class="h-8">
-								<IconSparkles class="text-xp-ink" stroke={2.25} />
-								{auth.user?.xp}
-							</Badge>
-						{/snippet}
-					</Tooltip.Trigger>
-					<Tooltip.Content>Total XP</Tooltip.Content>
-				</Tooltip.Root>
+				<Badge variant="warning" class="h-8 px-2.5 tabular-nums">
+					{#if auth.user.streakCount > 0}
+						<IconFlameFilled />
+					{:else}
+						<IconFlame stroke={2.25} />
+					{/if}
+					{auth.user.streakCount}
+				</Badge>
+				<Badge variant="outline" class="h-8 px-2.5 tabular-nums">
+					<IconSparkles class="text-xp-ink" stroke={2.25} />
+					{auth.user.xp}
+				</Badge>
 			{:else if auth.loading}
+				<Skeleton class="h-8 w-12 rounded-full" />
 				<Skeleton class="h-8 w-14 rounded-full" />
-				<Skeleton class="h-8 w-16 rounded-full" />
 			{/if}
+		</div>
 
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<Button
-							{...props}
-							variant="outline"
-							size="icon-sm"
-							aria-label="Ganti tema warna"
-							onclick={(event: MouseEvent) => toggleThemeWithReveal(event)}
-						>
-							{#if mode.current === 'dark'}
-								<IconSun stroke={2} />
-							{:else}
-								<IconMoon stroke={2} />
-							{/if}
-						</Button>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content>
-					{mode.current === 'dark' ? 'Mode terang' : 'Mode gelap'}
-				</Tooltip.Content>
-			</Tooltip.Root>
+		<div class="flex items-center justify-self-end gap-2">
+			<div class="hidden items-center gap-2 md:flex">
+				{#if auth.user}
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<Badge {...props} variant="warning" class="h-8">
+									{#if auth.user && auth.user.streakCount > 0}
+										<IconFlameFilled />
+									{:else}
+										<IconFlame stroke={2.25} />
+									{/if}
+									{auth.user?.streakCount}
+								</Badge>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>Streak saat ini</Tooltip.Content>
+					</Tooltip.Root>
+
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<Badge {...props} variant="outline" class="h-8">
+									<IconSparkles class="text-xp-ink" stroke={2.25} />
+									{auth.user?.xp}
+								</Badge>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>Total XP</Tooltip.Content>
+					</Tooltip.Root>
+				{:else if auth.loading}
+					<Skeleton class="h-8 w-14 rounded-full" />
+					<Skeleton class="h-8 w-16 rounded-full" />
+				{/if}
+
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="outline"
+								size="icon-sm"
+								aria-label="Ganti tema warna"
+								onclick={(event: MouseEvent) => toggleThemeWithReveal(event)}
+							>
+								{#if mode.current === 'dark'}
+									<IconSun stroke={2} />
+								{:else}
+									<IconMoon stroke={2} />
+								{/if}
+							</Button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>
+						{mode.current === 'dark' ? 'Mode terang' : 'Mode gelap'}
+					</Tooltip.Content>
+				</Tooltip.Root>
+			</div>
 
 			<NotificationBell />
 

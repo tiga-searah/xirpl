@@ -1,11 +1,17 @@
 <script lang="ts">
 	import IconDots from '@tabler/icons-svelte-runes/icons/dots';
+	import IconMoon from '@tabler/icons-svelte-runes/icons/moon';
+	import IconSun from '@tabler/icons-svelte-runes/icons/sun';
+	import { mode } from 'mode-watcher';
 	import ActiveIndicator from '#lib/components/shared/ActiveIndicator.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { toggleThemeWithReveal } from '#lib/utils/theme.js';
 	import { page } from '$app/state';
 	import {
 		getVisibleNavGroups,
@@ -83,11 +89,25 @@
 
 <Sheet.Root bind:open={ui.moreOpen}>
 	<Sheet.Content side="bottom" class="max-h-[82vh] overflow-y-auto p-5">
-		<Sheet.Header class="pb-2">
-			<Sheet.Title class="font-display text-lg font-bold">
-				Semua halaman
-			</Sheet.Title>
+		<Sheet.Header class="flex flex-row items-center justify-between gap-3 pb-2">
+			<Sheet.Title class="font-display text-lg font-bold"> Menu </Sheet.Title>
+			<Button
+				type="button"
+				variant="outline"
+				size="sm"
+				aria-label="Ganti tema warna"
+				onclick={(event: MouseEvent) => toggleThemeWithReveal(event)}
+			>
+				{#if mode.current === 'dark'}
+					<IconSun data-icon="inline-start" stroke={2} />
+					Terang
+				{:else}
+					<IconMoon data-icon="inline-start" stroke={2} />
+					Gelap
+				{/if}
+			</Button>
 		</Sheet.Header>
+		<Separator class="mb-3" />
 		<div class="flex flex-col gap-4">
 			{#each groups as group (group.id)}
 				<div class="flex flex-col gap-1.5">

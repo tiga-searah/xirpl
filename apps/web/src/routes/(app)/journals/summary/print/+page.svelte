@@ -67,7 +67,7 @@
 		</Button>
 		<Button disabled={loading || !data} onclick={() => window.print()}>
 			<IconPrinter data-icon="inline-start" stroke={2} />
-			Cetak / Simpan PDF
+			Cetak
 		</Button>
 	</div>
 

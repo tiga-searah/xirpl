@@ -29,7 +29,7 @@
 				data-slot="sidebar-trigger"
 				variant="ghost"
 				size="icon-sm"
-				class={cn(className)}
+				class={cn('hidden md:inline-flex', className)}
 				type="button"
 				onclick={(e: MouseEvent) => {
 					onclick?.(e);

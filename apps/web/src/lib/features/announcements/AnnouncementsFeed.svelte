@@ -15,6 +15,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
@@ -23,7 +24,7 @@
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 	import AnnouncementFormDialog from './AnnouncementFormDialog.svelte';
-	import type { AnnouncementItem } from './types.js';
+	import type { AnnouncementDetail, AnnouncementItem } from './types.js';
 
 	let { refreshKey = 0 }: { refreshKey?: number } = $props();
 
@@ -38,6 +39,29 @@
 	let editOpen = $state(false);
 	let deleteTarget = $state<AnnouncementItem | null>(null);
 	let deleting = $state(false);
+	let attendeesOpen = $state(false);
+	let attendeesLoading = $state(false);
+	let attendeesDetail = $state<AnnouncementDetail | null>(null);
+
+	async function openAttendees(item: AnnouncementItem) {
+		attendeesOpen = true;
+		attendeesLoading = true;
+		attendeesDetail = null;
+		try {
+			attendeesDetail = unwrapApi(
+				await api.announcements({ id: item.id }).get(),
+			).data;
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError
+					? err.message
+					: 'Daftar peserta belum bisa dimuat.',
+			);
+			attendeesOpen = false;
+		} finally {
+			attendeesLoading = false;
+		}
+	}
 
 	let canUpdate = $derived(
 		can(
@@ -294,10 +318,16 @@
 						<Card.Footer
 							class="flex flex-wrap items-center justify-between gap-2"
 						>
-							<Badge variant="secondary" class="tabular-nums">
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								class="tabular-nums"
+								onclick={() => openAttendees(item)}
+							>
 								<IconUsers data-icon="inline-start" />
 								{item.rsvpCount} ikut
-							</Badge>
+							</Button>
 
 							<Button
 								variant={item.myRsvp ? 'outline' : 'success'}
@@ -325,6 +355,60 @@
 	announcement={editing}
 	onSaved={() => void load()}
 />
+
+<Dialog.Root bind:open={attendeesOpen}>
+	<Dialog.Content class="max-h-[80svh] overflow-y-auto sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>Daftar Peserta</Dialog.Title>
+			<Dialog.Description>
+				{attendeesDetail?.title ?? 'Anggota yang mengonfirmasi kehadiran.'}
+			</Dialog.Description>
+		</Dialog.Header>
+
+		{#if attendeesLoading}
+			<div class="flex flex-col gap-2">
+				<Skeleton class="h-12 w-full rounded-xl" />
+				<Skeleton class="h-12 w-full rounded-xl" />
+			</div>
+		{:else if !attendeesDetail || attendeesDetail.attendees.length === 0}
+			<Empty.Root class="rounded-xl border-2 border-dashed border-border py-8">
+				<Empty.Header>
+					<Empty.Media variant="icon"><IconUsers /></Empty.Media>
+					<Empty.Title>Belum ada peserta</Empty.Title>
+				</Empty.Header>
+			</Empty.Root>
+		{:else}
+			<div class="flex flex-col gap-2">
+				{#each attendeesDetail.attendees as attendee (attendee.id)}
+					<a
+						href={`/users/${attendee.username}`}
+						onclick={() => (attendeesOpen = false)}
+						class="flex items-center gap-3 rounded-xl border-2 border-border bg-card px-3 py-2.5 transition-colors hover:border-brand"
+					>
+						<UserAvatar
+							name={attendee.displayName}
+							src={attendee.avatarUrl}
+							size="sm"
+						/>
+						<div class="min-w-0 flex-1">
+							<p class="truncate text-sm font-semibold text-foreground">
+								{attendee.displayName}
+							</p>
+							<p class="truncate text-xs text-muted-foreground">
+								@{attendee.username}
+							</p>
+						</div>
+						<span
+							class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+						>
+							{formatWibShortDate(attendee.rsvpedAt)}
+						</span>
+					</a>
+				{/each}
+			</div>
+		{/if}
+	</Dialog.Content>
+</Dialog.Root>
 
 <AlertDialog.Root
 	open={deleteTarget !== null}

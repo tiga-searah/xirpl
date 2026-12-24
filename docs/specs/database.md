@@ -50,6 +50,7 @@ export const users = pg.table('users', {
 ## 2. PostgreSQL Enums
 
 - `user_role`: `'student' | 'teacher' | 'admin'`
+- `user_gender`: `'male' | 'female'`
 - `holiday_source`: `'api' | 'manual'`
 - `checkin_mode`: `'attendance' | 'early_wake'`
 - `checkin_method`: `'app' | 'rfid'`
@@ -86,6 +87,7 @@ Core user account, profile, and aggregate gamification stats.
 - `nis` `text UNIQUE NULL` _(student ID display metadata; routes still use UUID `:id` or `:username`)_
 - `password_hash` `text NULL` _(optional for Google OAuth-only users)_
 - `role` `user_role NOT NULL DEFAULT 'student'`
+- `gender` `user_gender NULL`
 - `avatar_url` `text NULL`
 - `bio` `text NULL`
 - `profile_color` `text NULL`

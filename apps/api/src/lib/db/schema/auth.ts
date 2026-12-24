@@ -9,7 +9,7 @@ import {
 	unique,
 	uuid,
 } from 'drizzle-orm/pg-core';
-import { userRoleEnum } from './enums';
+import { userGenderEnum, userRoleEnum } from './enums';
 
 export const users = pg.table('users', {
 	id: uuid().defaultRandom().primaryKey(),
@@ -19,6 +19,7 @@ export const users = pg.table('users', {
 	nis: text().unique(),
 	passwordHash: text(),
 	role: userRoleEnum().default('student').notNull(),
+	gender: userGenderEnum(),
 	avatarUrl: text(),
 	bio: text(),
 	profileColor: text(),

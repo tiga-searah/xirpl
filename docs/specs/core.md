@@ -33,7 +33,7 @@ There are 3 primary user roles:
 - **`.others.*` & `.class.*` placement:**
   - `.others.*` is added only on user-owned resources where visibility differs (`journals`, `checkins`, `assignments`, `gamification`).
   - `.class.*` is applied narrowly where class-wide views are restricted (`journals.class.*`, `assignments.class.view`, `checkins.class.summary`). Transparent class resources (`treasury.view`, `activities.view`, `holidays`, `events`, `announcements`, `albums`, `schedules`, `leaderboards`, `storage`) remain flat.
-- **Members & Class Structure:** `GET /api/users` is permission-tiered (`users.view` returns public fields + `positions[]` for active users; `users.list` adds private/admin fields and `includeDeleted`). Optional `nis` is stored as display metadata (profile, lists, leaderboard); API routes accept UUID `:id` or `:username`, and frontend URLs always use `:username`.
+- **Members & Class Structure:** `GET /api/users` is permission-tiered (`users.view` returns public fields + `positions[]` for active users; `users.list` adds private/admin fields and `includeDeleted`). Optional `nis` and `gender` (`'male' | 'female'`) are stored as display metadata; API routes accept UUID `:id` or `:username`, and frontend URLs always use `:username`.
 - **Self-only mutations:** Journal writes, check-ins, and assignment submissions remain strictly self-only; teachers and admins have read-only inspection views.
 - Available permissions are **hardcoded** in the codebase to stay aligned with implemented features.
 - Admins bypass scope checks as super users.

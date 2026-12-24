@@ -7,6 +7,7 @@ import { GamificationModel } from '../gamification/model';
 
 const enums = {
 	role: t.UnionEnum(['student', 'teacher', 'admin']),
+	gender: t.UnionEnum(['male', 'female']),
 	sortBy: t.UnionEnum(['displayName', 'username', 'nis', 'createdAt']),
 	sortDir: t.UnionEnum(['asc', 'desc']),
 };
@@ -49,6 +50,7 @@ export const UsersModel = {
 		nis: t.Optional(t.Nullable(t.String({ minLength: 1, maxLength: 32 }))),
 		password: t.Optional(t.String({ minLength: 8 })),
 		role: t.Optional(enums.role),
+		gender: t.Optional(t.Nullable(enums.gender)),
 		avatarUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		bio: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		profileColor: t.Optional(
@@ -63,6 +65,7 @@ export const UsersModel = {
 		nis: t.Optional(t.Nullable(t.String({ minLength: 1, maxLength: 32 }))),
 		password: t.Optional(t.String({ minLength: 8 })),
 		role: t.Optional(enums.role),
+		gender: t.Optional(t.Nullable(enums.gender)),
 		avatarUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		bio: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		profileColor: t.Optional(
@@ -126,6 +129,7 @@ export const UsersModel = {
 				'displayName',
 				'nis',
 				'role',
+				'gender',
 				'avatarUrl',
 				'bio',
 				'profileColor',
@@ -161,6 +165,7 @@ export const UsersModel = {
 				'displayName',
 				'nis',
 				'role',
+				'gender',
 				'avatarUrl',
 				'bio',
 				'profileColor',
@@ -196,6 +201,7 @@ export const UsersModel = {
 				'displayName',
 				'nis',
 				'role',
+				'gender',
 				'avatarUrl',
 				'bio',
 				'profileColor',
@@ -222,6 +228,7 @@ export const UsersModel = {
 				displayName: t.String(),
 				nis: t.Nullable(t.String()),
 				role: enums.role,
+				gender: t.Nullable(enums.gender),
 				avatarUrl: t.Nullable(t.String()),
 				profileColor: t.Nullable(t.String()),
 				positions: t.Array(

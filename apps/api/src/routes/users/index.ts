@@ -47,7 +47,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Update current user profile',
 				description:
-					'Updates editable profile fields (username, avatarUrl, bio, profileColor). displayName, nis, role, rfidUid, and deletedAt cannot be edited via this endpoint.',
+					'Updates editable profile fields (username, avatarUrl, bio, profileColor). displayName, nis, role, gender, rfidUid, and deletedAt cannot be edited via this endpoint.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -319,7 +319,7 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 			detail: {
 				summary: 'Update a user',
 				description:
-					'Updates user profile, nis, role, password, rfidUid, or deletedAt.',
+					'Updates user profile, nis, role, gender, password, rfidUid, or deletedAt.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},

@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9fa191ad-43b6-4d06-a5cc-ccf04c14de77",
+  "prevIds": [
+    "918c7dab-b728-4867-a544-65f17aa49347"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "user_gender"
+      ],
+      "writes": [
+        "s|enum|public.user_gender",
+        "n|enum|public.user_gender",
+        "e|enum|public.user_gender",
+        "n|type|public.user_gender"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "gender"
+      ],
+      "writes": [
+        "s|col|public.users.gender",
+        "n|col|public.users.gender",
+        "e|col|public.users.gender"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|enum|public.user_gender"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_gender",
+        "values": [
+          "male",
+          "female"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "gender",
+        "type": "user_gender",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -55,6 +55,7 @@ export const Users = {
 				displayName: true,
 				nis: true,
 				role: true,
+				gender: true,
 				avatarUrl: true,
 				bio: true,
 				profileColor: true,
@@ -97,6 +98,7 @@ export const Users = {
 			displayName: user.displayName,
 			nis: user.nis,
 			role: user.role,
+			gender: user.gender,
 			avatarUrl: user.avatarUrl,
 			bio: user.bio,
 			profileColor: user.profileColor,
@@ -268,6 +270,7 @@ export const Users = {
 				displayName: true,
 				nis: true,
 				role: true,
+				gender: true,
 				avatarUrl: true,
 				bio: true,
 				profileColor: true,
@@ -296,6 +299,7 @@ export const Users = {
 			displayName: user.displayName,
 			nis: user.nis,
 			role: user.role,
+			gender: user.gender,
 			avatarUrl: user.avatarUrl,
 			bio: user.bio,
 			profileColor: user.profileColor,
@@ -384,6 +388,7 @@ export const Users = {
 					displayName: users.displayName,
 					nis: users.nis,
 					role: users.role,
+					gender: users.gender,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
@@ -442,6 +447,7 @@ export const Users = {
 						displayName: row.displayName,
 						nis: row.nis,
 						role: row.role,
+						gender: row.gender,
 						avatarUrl: row.avatarUrl,
 						profileColor: row.profileColor,
 						positions,
@@ -663,6 +669,7 @@ export const Users = {
 					nis: input.nis?.trim() ?? null,
 					passwordHash,
 					role: input.role ?? 'student',
+					gender: input.gender ?? null,
 					avatarUrl: input.avatarUrl ?? null,
 					bio: input.bio ?? null,
 					profileColor: input.profileColor ?? null,
@@ -675,6 +682,7 @@ export const Users = {
 					displayName: users.displayName,
 					nis: users.nis,
 					role: users.role,
+					gender: users.gender,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
@@ -721,6 +729,7 @@ export const Users = {
 			nis?: string | null;
 			passwordHash?: string;
 			role?: 'student' | 'teacher' | 'admin';
+			gender?: 'male' | 'female' | null;
 			avatarUrl?: string | null;
 			bio?: string | null;
 			profileColor?: string | null;
@@ -749,6 +758,7 @@ export const Users = {
 			updates.passwordHash = await Bun.password.hash(input.password);
 		}
 		if (input.role !== undefined) updates.role = input.role;
+		if (input.gender !== undefined) updates.gender = input.gender;
 		if (input.avatarUrl !== undefined) updates.avatarUrl = input.avatarUrl;
 		if (input.bio !== undefined) updates.bio = input.bio;
 		if (input.profileColor !== undefined) {
@@ -778,6 +788,7 @@ export const Users = {
 					displayName: users.displayName,
 					nis: users.nis,
 					role: users.role,
+					gender: users.gender,
 					avatarUrl: users.avatarUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
@@ -820,6 +831,7 @@ export const Users = {
 						displayName: users.displayName,
 						nis: users.nis,
 						role: users.role,
+						gender: users.gender,
 						avatarUrl: users.avatarUrl,
 						bio: users.bio,
 						profileColor: users.profileColor,

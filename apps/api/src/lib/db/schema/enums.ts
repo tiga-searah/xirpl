@@ -5,6 +5,7 @@ export const userRoleEnum = pgEnum('user_role', [
 	'teacher',
 	'admin',
 ]);
+export const userGenderEnum = pgEnum('user_gender', ['male', 'female']);
 export const decorationTypeEnum = pgEnum('decoration_type', [
 	'frame',
 	'banner',

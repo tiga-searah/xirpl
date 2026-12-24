@@ -1,99 +1,27 @@
-export type DayOfWeek =
-	| 'monday'
-	| 'tuesday'
-	| 'wednesday'
-	| 'thursday'
-	| 'friday'
-	| 'saturday'
-	| 'sunday';
+import type { Treaty } from '@elysia/eden';
+import type { api } from '#lib/api/client.js';
 
-export interface TreasurySummary {
-	totalIncome: number;
-	duesIncome: number;
-	otherIncome: number;
-	totalExpense: number;
-	balance: number;
-	weeklyFee: number;
-	startDate: string;
-	kasDay: DayOfWeek;
-	currentWeek: {
-		year: number;
-		week: number;
-		kasDate: string;
-		deadlineDate: string;
-		paidCount: number;
-		partialCount: number;
-		unpaidCount: number;
-	};
-	from: string | null;
-	to: string | null;
-}
+export type TreasurySummary = Treaty.Data<
+	typeof api.treasury.summary.get
+>['data'];
 
-export interface TreasuryTransaction {
-	id: string;
-	type: 'income' | 'expense';
-	amount: number;
-	category: string;
-	description: string | null;
-	userId: string | null;
-	transactionDate: string;
-	recordedBy: string | null;
-	createdAt: string | Date;
-	student: { id: string; username: string; displayName: string } | null;
-	recorder: { id: string; username: string; displayName: string } | null;
-}
+export type DayOfWeek = TreasurySummary['kasDay'];
 
-export interface TreasuryMatrixWeek {
-	year: number;
-	week: number;
-	kasDate: string;
-	deadlineDate: string;
-	isOverride: boolean;
-	reason: string | null;
-}
+export type TreasuryTransaction = Treaty.Data<
+	typeof api.treasury.transactions.get
+>['data'][number];
 
-export interface TreasuryDueEntry {
-	id: string;
-	periodYear: number;
-	periodWeek: number;
-	amountDue: number;
-	amountPaid: number;
-	status: 'unpaid' | 'partial' | 'paid';
-	paidAt: string | Date | null;
-	xpEarned: number;
-	allocations: {
-		transactionId: string;
-		amount: number;
-		transactionDate: string;
-	}[];
-}
+export type TreasuryDuesMatrix = Treaty.Data<
+	typeof api.treasury.dues.get
+>['data'];
 
-export interface TreasuryMatrixStudent {
-	user: {
-		id: string;
-		username: string;
-		displayName: string;
-		nis: string | null;
-		avatarUrl: string | null;
-	};
-	creditBalance: number;
-	unpaidWeeks: number;
-	totalOwed: number;
-	dues: TreasuryDueEntry[];
-}
+export type TreasuryMatrixWeek = TreasuryDuesMatrix['weeks'][number];
 
-export interface TreasuryDuesMatrix {
-	month: string;
-	startDate: string;
-	weeklyFee: number;
-	kasDay: DayOfWeek;
-	weeks: TreasuryMatrixWeek[];
-	students: TreasuryMatrixStudent[];
-}
+export type TreasuryMatrixStudent = TreasuryDuesMatrix['students'][number];
 
-export interface SimpleStudent {
-	id: string;
-	username: string;
-	displayName: string;
-	avatarUrl: string | null;
-}
+export type TreasuryDueEntry = TreasuryMatrixStudent['dues'][number];
+
+export type SimpleStudent = Pick<
+	TreasuryMatrixStudent['user'],
+	'id' | 'username' | 'displayName' | 'avatarUrl'
+>;

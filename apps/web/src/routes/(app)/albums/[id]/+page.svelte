@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
@@ -18,23 +19,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
-	interface AlbumMedia {
-		id: string;
-		type: 'image' | 'video';
-		objectKey: string;
-		url: string | null;
-		caption: string | null;
-		createdAt: string | Date;
-	}
-
-	interface AlbumDetail {
-		id: string;
-		title: string;
-		description: string | null;
-		coverUrl: string | null;
-		mediaCount: number;
-		media: AlbumMedia[];
-	}
+	type AlbumDetail = Treaty.Data<ReturnType<typeof api.albums>['get']>['data'];
+	type AlbumMedia = AlbumDetail['media'][number];
 
 	const auth = getAuthContext();
 

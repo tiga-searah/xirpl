@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -15,14 +16,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 
-	interface MemberItem {
-		id: string;
-		username: string;
-		displayName: string;
-		role: string;
-		avatarUrl: string | null;
-		positions: { id: string; title: string }[];
-	}
+	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
 	const SCOPE_GROUPS = [
 		{

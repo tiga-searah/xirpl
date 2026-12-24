@@ -1,53 +1,18 @@
-export type DayOfWeek =
-	| 'monday'
-	| 'tuesday'
-	| 'wednesday'
-	| 'thursday'
-	| 'friday'
-	| 'saturday'
-	| 'sunday';
+import type { Treaty } from '@elysia/eden';
+import type { api } from '#lib/api/client.js';
 
-export interface ScheduleSlot {
-	id: string;
-	day: DayOfWeek;
-	slotType: 'lesson' | 'break' | 'activity';
-	periodNumber: number | null;
-	label: string;
-	startTime: string;
-	endTime: string;
-	note: string | null;
-	sortOrder: number;
-}
+export type ScheduleSlot = Treaty.Data<
+	typeof api.schedules.slots.get
+>['data'][number];
 
-export interface ScheduleLesson {
-	id: string;
-	day: DayOfWeek;
-	startPeriod: number;
-	endPeriod: number;
-	subject: string;
-	teacherName: string | null;
-	room: string | null;
-	startTime: string | null;
-	endTime: string | null;
-	slots: Omit<ScheduleSlot, 'day'>[];
-}
+export type DayOfWeek = ScheduleSlot['day'];
 
-export interface ScheduleDutyItem {
-	id: string;
-	day: DayOfWeek;
-	userId: string;
-	user: {
-		id: string;
-		username: string;
-		displayName: string;
-		avatarUrl: string | null;
-	} | null;
-	notes: string | null;
-}
+export type ScheduleLesson = Treaty.Data<
+	typeof api.schedules.lessons.get
+>['data'][number];
 
-export interface SimpleMemberOption {
-	id: string;
-	username: string;
-	displayName: string;
-	avatarUrl: string | null;
-}
+export type ScheduleDutyItem = Treaty.Data<
+	typeof api.schedules.duty.get
+>['data'][number];
+
+export type SimpleMemberOption = NonNullable<ScheduleDutyItem['user']>;

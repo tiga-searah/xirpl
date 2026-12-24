@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconCalendarOff from '@tabler/icons-svelte-runes/icons/calendar-off';
 	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
@@ -21,12 +22,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { formatWibShortDate } from '#lib/utils/format.js';
 
-	interface HolidayItem {
-		id: string;
-		date: string;
-		name: string;
-		source: 'api' | 'manual';
-	}
+	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
 
 	const currentYear = String(new Date().getFullYear());
 
@@ -45,7 +41,7 @@
 		error = null;
 		try {
 			const response = await api.holidays.get({ query: { year } });
-			holidays = unwrapApi(response).data as HolidayItem[];
+			holidays = unwrapApi(response).data;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =

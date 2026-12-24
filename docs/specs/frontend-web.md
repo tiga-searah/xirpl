@@ -172,6 +172,7 @@ All routes use English, API-aligned paths (no `/admin/*` URLs — management tab
 - **Environment & dev proxy:** `src/env.ts` declares `PUBLIC_API_URL` (empty in local dev to hit Vite's `/api` proxy). `vite.config.ts` loads `.env` via `loadEnv` and proxies `/api` to `API_INTERNAL_URL` with `changeOrigin: true` and an IPv4 `keepAlive` HTTP(S) agent to avoid `.local` loopbacks and IPv6 DNS timeouts.
 - **Client-first loading + skeletons:** Prefer immediate shell rendering with matching `<Skeleton />` placeholders and client-side `api.*` fetches over blocking SSR `+layout.server.ts` / `+page.server.ts` `load` calls so initial paint and client navigation feel instant. Only add server `load` when SEO or non-JS responses are required.
 - **Single envelope helper (`unwrapApi`):** Validates `{ success, data, meta?, gamification? }`, returns typed data/meta, pushes non-empty `gamification` payload into the global reward queue, and normalizes API errors into `{ status, code, message, fieldErrors? }`.
+- **No duplicated API entity types:** Derive response/entity types directly from Eden via `Treaty.Data<typeof api...>` (and `ReturnType<typeof api.resource>['get']` for dynamic `:id` routes) in `src/lib/api/types.ts`, `src/lib/features/*/types.ts`, and routes. Keep local interfaces only for endpoints returning `t.Any()` (currently `GET /api/users/structure`).
 
 ### Auth & Permission Helper
 

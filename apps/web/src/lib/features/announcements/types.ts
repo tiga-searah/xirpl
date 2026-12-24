@@ -1,41 +1,16 @@
-export interface AnnouncementTodo {
-	id: string;
-	label: string;
-	sortOrder: number;
-	checked: boolean;
-	checkedAt: string | Date | null;
-}
+import type { Treaty } from '@elysia/eden';
+import type { api } from '#lib/api/client.js';
 
-export interface AnnouncementCreator {
-	id: string;
-	username: string;
-	displayName: string;
-	avatarUrl: string | null;
-}
+export type AnnouncementItem = Treaty.Data<
+	typeof api.announcements.get
+>['data'][number];
 
-export interface AnnouncementItem {
-	id: string;
-	title: string;
-	content: string;
-	reminderAt: string | Date | null;
-	rsvpEnabled: boolean;
-	createdBy: string | null;
-	creator: AnnouncementCreator | null;
-	createdAt: string | Date;
-	updatedAt: string | Date;
-	todos: AnnouncementTodo[];
-	rsvpCount: number;
-	myRsvp: boolean;
-}
+export type AnnouncementTodo = AnnouncementItem['todos'][number];
 
-export interface AnnouncementAttendee {
-	id: string;
-	username: string;
-	displayName: string;
-	avatarUrl: string | null;
-	rsvpedAt: string | Date;
-}
+export type AnnouncementCreator = NonNullable<AnnouncementItem['creator']>;
 
-export interface AnnouncementDetail extends AnnouncementItem {
-	attendees: AnnouncementAttendee[];
-}
+export type AnnouncementDetail = Treaty.Data<
+	ReturnType<typeof api.announcements>['get']
+>['data'];
+
+export type AnnouncementAttendee = AnnouncementDetail['attendees'][number];

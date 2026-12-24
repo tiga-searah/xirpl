@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
@@ -217,68 +218,27 @@
 		void load(targetUsername);
 	});
 
-	interface ProfileData {
-		id: string;
-		username: string;
-		displayName: string;
-		nis: string | null;
-		role: string;
-		avatarUrl: string | null;
-		bio: string | null;
-		profileColor: string | null;
-		xp: number;
-		streakCount: number;
-		equippedDecorations: {
-			decorationSlug: string;
-			decorationType: 'frame' | 'banner' | 'title' | 'color';
-			unlockedAt: string | Date;
-		}[];
-	}
+	type ProfileData = Treaty.Data<ReturnType<typeof api.users>['get']>['data'];
+	type AchievementItem = Treaty.Data<
+		ReturnType<typeof api.users>['gamification']['achievements']['get']
+	>['data'][number];
+	type XpLogItem = Treaty.Data<
+		ReturnType<typeof api.users>['gamification']['xp-logs']['get']
+	>['data'][number];
+	type DecorationItem = Treaty.Data<
+		typeof api.gamification.decorations.get
+	>['data'][number];
 
 	interface UserSummary {
-		journals?: { averageScore: number; perfectDays: number };
-		assignments?: {
-			total: number;
-			done: number;
-			pending: number;
-			completionRate: number;
-		};
-		treasury?: {
-			unpaidWeeks: number;
-			totalOwed: number;
-			creditBalance: number;
-		};
-	}
-
-	interface AchievementItem {
-		slug: string;
-		name: string;
-		description: string;
-		tier: string;
-		target: number;
-		xpReward: number;
-		progress: number;
-		unlocked: boolean;
-		unlockedAt: string | Date | null;
-	}
-
-	interface XpLogItem {
-		id: string;
-		sourceType: string;
-		amount: number;
-		description: string | null;
-		createdAt: string | Date;
-	}
-
-	interface DecorationItem {
-		slug: string;
-		name: string;
-		type: 'frame' | 'banner' | 'title' | 'color';
-		description: string;
-		unlockHint: string;
-		owned: boolean;
-		isEquipped: boolean;
-		unlockedAt: string | Date | null;
+		journals?: Treaty.Data<
+			ReturnType<typeof api.users>['journals']['summary']['get']
+		>['data'];
+		assignments?: Treaty.Data<
+			ReturnType<typeof api.users>['assignments']['summary']['get']
+		>['data'];
+		treasury?: Treaty.Data<
+			ReturnType<typeof api.users>['treasury']['dues']['get']
+		>['data'];
 	}
 </script>
 

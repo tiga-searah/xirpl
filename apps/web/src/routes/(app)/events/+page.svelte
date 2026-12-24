@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
@@ -24,18 +25,8 @@
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 
+	type EventItem = Treaty.Data<typeof api.events.get>['data'][number];
 	type TargetModule = 'all' | 'journal' | 'checkin' | 'assignment';
-
-	interface EventItem {
-		id: string;
-		name: string;
-		description: string | null;
-		multiplier: number;
-		targetModule: string;
-		startsAt: string | Date;
-		endsAt: string | Date;
-		isActive: boolean;
-	}
 
 	const MODULE_LABELS: Record<TargetModule, string> = {
 		all: 'Semua Modul',

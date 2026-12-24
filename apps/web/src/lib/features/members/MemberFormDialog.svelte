@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -17,6 +18,12 @@
 		{ value: 'admin', label: 'Admin' },
 	] as const;
 
+	const GENDER_OPTIONS = [
+		{ value: '', label: 'Tidak diatur' },
+		{ value: 'male', label: 'Laki-laki' },
+		{ value: 'female', label: 'Perempuan' },
+	] as const;
+
 	let {
 		open = $bindable(false),
 		member = null,
@@ -32,6 +39,7 @@
 	let displayName = $state('');
 	let nis = $state('');
 	let role = $state<'student' | 'teacher' | 'admin'>('student');
+	let gender = $state<'' | 'male' | 'female'>('');
 	let password = $state('');
 	let rfidUid = $state('');
 	let saving = $state(false);
@@ -40,6 +48,10 @@
 	let isEdit = $derived(member !== null);
 	let roleLabel = $derived(
 		ROLE_OPTIONS.find((item) => item.value === role)?.label ?? role,
+	);
+	let genderLabel = $derived(
+		GENDER_OPTIONS.find((item) => item.value === gender)?.label ??
+			'Tidak diatur',
 	);
 
 	$effect(() => {
@@ -51,6 +63,7 @@
 			displayName = member.displayName;
 			nis = member.nis ?? '';
 			role = member.role;
+			gender = member.gender ?? '';
 			password = '';
 			rfidUid = member.rfidUid ?? '';
 		} else {
@@ -59,6 +72,7 @@
 			displayName = '';
 			nis = '';
 			role = 'student';
+			gender = '';
 			password = '';
 			rfidUid = '';
 		}
@@ -76,6 +90,7 @@
 					displayName?: string;
 					nis?: string | null;
 					role?: 'student' | 'teacher' | 'admin';
+					gender?: 'male' | 'female' | null;
 					password?: string;
 					rfidUid?: string | null;
 				} = {
@@ -83,6 +98,7 @@
 					displayName: displayName.trim(),
 					nis: nis.trim() || null,
 					role,
+					gender: gender || null,
 					rfidUid: rfidUid.trim() || null,
 				};
 				if (email.trim()) body.email = email.trim();
@@ -97,6 +113,7 @@
 						displayName: displayName.trim(),
 						nis: nis.trim() || null,
 						role,
+						gender: gender || null,
 						...(password.trim() ? { password } : {}),
 						rfidUid: rfidUid.trim() || null,
 					}),
@@ -113,16 +130,9 @@
 		}
 	}
 
-	export interface EditableMember {
-		id: string;
-		username: string;
-		displayName: string;
-		email?: string;
-		nis: string | null;
-		role: 'student' | 'teacher' | 'admin';
-		rfidUid?: string | null;
-		deletedAt?: string | Date | null;
-	}
+	export type EditableMember = Treaty.Data<
+		typeof api.users.get
+	>['data'][number];
 </script>
 
 <Dialog.Root bind:open>
@@ -207,6 +217,32 @@
 						bind:value={email}
 						placeholder="budi@sekolah.sch.id"
 					/>
+				</Field.Field>
+
+				<Field.Field>
+					<Field.FieldLabel for="usr-gender">
+						Jenis Kelamin (opsional)
+					</Field.FieldLabel>
+					<Select.Root
+						type="single"
+						value={gender}
+						onValueChange={(value) => {
+							if (value === '' || value === 'male' || value === 'female') {
+								gender = value;
+							}
+						}}
+					>
+						<Select.Trigger id="usr-gender">{genderLabel}</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{#each GENDER_OPTIONS as opt (opt.value)}
+									<Select.Item value={opt.value} label={opt.label}>
+										{opt.label}
+									</Select.Item>
+								{/each}
+							</Select.Group>
+						</Select.Content>
+					</Select.Root>
 				</Field.Field>
 
 				<div class="grid gap-3 sm:grid-cols-2">

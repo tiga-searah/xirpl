@@ -34,8 +34,7 @@ export class AuthState {
 		const request = api.users.me
 			.get()
 			.then(async (response) => {
-				const result = unwrapApi(response);
-				const user = result.data as AuthUser;
+				const user = unwrapApi(response).data;
 				this.user = user;
 				return user;
 			})

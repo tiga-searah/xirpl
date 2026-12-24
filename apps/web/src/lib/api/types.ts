@@ -1,87 +1,32 @@
-export type UserRole = 'student' | 'teacher' | 'admin';
+import type { Treaty } from '@elysia/eden';
+import type { api } from './client.js';
 
-export interface EquippedDecoration {
-	decorationSlug: string;
-	decorationType: 'frame' | 'banner' | 'title' | 'color';
-	unlockedAt: string | Date;
-}
+export type AuthUser = Treaty.Data<typeof api.users.me.get>['data'];
 
-export interface AuthUser {
-	id: string;
-	email: string;
-	username: string;
-	displayName: string;
-	nis: string | null;
-	role: UserRole;
-	avatarUrl: string | null;
-	bio: string | null;
-	profileColor: string | null;
-	xp: number;
-	streakCount: number;
-	streakUpdatedAt: string | Date | null;
-	streakFreezes: number;
-	lastClassroomSyncAt: string | Date | null;
-	lastSeenAt: string | Date | null;
-	lastSignedInAt: string | Date | null;
-	createdAt: string | Date;
-	updatedAt: string | Date;
-	equippedDecorations: EquippedDecoration[];
-	effectivePermissions: string[];
-}
+export type UserRole = AuthUser['role'];
 
-export interface GamificationQuestUpdate {
-	slug: string;
-	name: string;
-	description: string;
-	kind: 'daily' | 'weekly';
-	progress: number;
-	target: number;
-	completed: boolean;
-	rewardXp: number;
-}
+export type UserGender = NonNullable<AuthUser['gender']>;
 
-export interface GamificationAchievementUnlock {
-	slug: string;
-	name: string;
-	description: string;
-	tier: 'bronze' | 'silver' | 'gold';
-	rewardXp: number;
-	decorationSlug: string | null;
-}
+export type EquippedDecoration = AuthUser['equippedDecorations'][number];
 
-export interface GamificationBadgeUnlock {
-	slug: string;
-	name: string;
-	description: string;
-	periodMonth: string | null;
-}
+export type GamificationPayload = NonNullable<
+	Treaty.Data<typeof api.checkins.post>['gamification']
+>;
 
-export interface GamificationDecorationUnlock {
-	slug: string;
-	name: string;
-	type: 'frame' | 'banner' | 'title' | 'color';
-}
+export type GamificationQuestUpdate = GamificationPayload['quests'][number];
 
-export interface GamificationPayload {
-	xpGained: number;
-	quests: GamificationQuestUpdate[];
-	achievements: GamificationAchievementUnlock[];
-	badges: GamificationBadgeUnlock[];
-	decorations: GamificationDecorationUnlock[];
-}
+export type GamificationAchievementUnlock =
+	GamificationPayload['achievements'][number];
 
-export interface UnseenGamificationAwards {
-	badges: GamificationBadgeUnlock[];
-	achievements: GamificationAchievementUnlock[];
-	decorations: GamificationDecorationUnlock[];
-}
+export type GamificationBadgeUnlock = GamificationPayload['badges'][number];
 
-export interface NotificationItem {
-	id: string;
-	type: string;
-	title: string;
-	body: string;
-	data: Record<string, unknown> | null;
-	readAt: string | Date | null;
-	createdAt: string | Date;
-}
+export type GamificationDecorationUnlock =
+	GamificationPayload['decorations'][number];
+
+export type UnseenGamificationAwards = Treaty.Data<
+	typeof api.gamification.unseen.get
+>['data'];
+
+export type NotificationItem = Treaty.Data<
+	typeof api.notifications.get
+>['data']['items'][number];

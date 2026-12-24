@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -21,14 +22,7 @@
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
 
-	interface AlbumItem {
-		id: string;
-		title: string;
-		description: string | null;
-		coverUrl: string | null;
-		mediaCount: number;
-		createdAt: string | Date;
-	}
+	type AlbumItem = Treaty.Data<typeof api.albums.get>['data'][number];
 
 	const auth = getAuthContext();
 
@@ -49,7 +43,7 @@
 		error = null;
 		try {
 			const response = await api.albums.get({ query: { page: 1, limit: 50 } });
-			albums = unwrapApi(response).data as AlbumItem[];
+			albums = unwrapApi(response).data;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -82,24 +83,8 @@
 		void load(category, selectedMonth);
 	});
 
-	type Category = 'xp' | 'assignments' | 'journal' | 'streaks';
-
-	interface LeaderboardEntry {
-		rank: number;
-		userId: string;
-		username: string;
-		displayName: string;
-		nis: string | null;
-		avatarUrl: string | null;
-		score: number;
-	}
-
-	interface LeaderboardData {
-		periodMonth: string;
-		category: Category;
-		archived: boolean;
-		entries: LeaderboardEntry[];
-	}
+	type LeaderboardData = Treaty.Data<typeof api.leaderboards.get>['data'];
+	type Category = LeaderboardData['category'];
 </script>
 
 <svelte:head>

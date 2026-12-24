@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -101,11 +102,10 @@
 		order: number;
 	}
 
-	interface MemberOption {
-		id: string;
-		displayName: string;
-		username: string;
-	}
+	type MemberOption = Pick<
+		Treaty.Data<typeof api.users.get>['data'][number],
+		'id' | 'displayName' | 'username'
+	>;
 
 	interface NodeOption {
 		id: string;

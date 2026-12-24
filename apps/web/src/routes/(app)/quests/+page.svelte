@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
@@ -87,56 +88,20 @@
 		void loadXpLogs(1);
 	});
 
-	interface QuestItem {
-		id: string;
-		slug: string;
-		name: string;
-		description: string;
-		kind: string;
-		xpReward: number;
-		progress: number;
-		target: number;
-		status: 'active' | 'completed' | 'expired';
-		completedAt: string | Date | null;
-	}
-
-	interface BadgeItem {
-		slug: string;
-		name: string;
-		description: string;
-		category: string;
-		awarded: boolean;
-		awardCount: number;
-	}
-
-	interface AchievementItem {
-		slug: string;
-		family: string;
-		name: string;
-		description: string;
-		tier: string;
-		target: number;
-		xpReward: number;
-		decorationSlug: string | null;
-		progress: number;
-		unlocked: boolean;
-		unlockedAt: string | Date | null;
-	}
-
-	interface XpLogItem {
-		id: string;
-		sourceType: string;
-		amount: number;
-		description: string | null;
-		createdAt: string | Date;
-	}
-
-	interface XpLogMeta {
-		page: number;
-		limit: number;
-		total: number;
-		totalPages: number;
-	}
+	type QuestItem = Treaty.Data<
+		typeof api.gamification.quests.get
+	>['data'][number];
+	type BadgeItem = Treaty.Data<
+		typeof api.gamification.badges.get
+	>['data'][number];
+	type AchievementItem = Treaty.Data<
+		typeof api.gamification.achievements.get
+	>['data'][number];
+	type XpLogsResponse = Treaty.Data<
+		(typeof api.gamification)['xp-logs']['get']
+	>;
+	type XpLogItem = XpLogsResponse['data'][number];
+	type XpLogMeta = XpLogsResponse['meta'];
 </script>
 
 <svelte:head>

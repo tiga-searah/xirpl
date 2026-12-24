@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconBolt from '@tabler/icons-svelte-runes/icons/bolt';
 	import { onMount } from 'svelte';
@@ -12,14 +13,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 
-	interface ActivityItem {
-		id: string;
-		slug: string;
-		name: string;
-		status: 'active' | 'archived';
-		orderCount: number;
-		createdAt: string | Date;
-	}
+	type ActivityItem = Treaty.Data<typeof api.activities.get>['data'][number];
 
 	let activities = $state<ActivityItem[]>([]);
 	let loading = $state(true);
@@ -30,7 +24,7 @@
 		error = null;
 		try {
 			const response = await api.activities.get();
-			activities = unwrapApi(response).data as ActivityItem[];
+			activities = unwrapApi(response).data;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =

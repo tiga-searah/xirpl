@@ -17,10 +17,7 @@ export class NotificationsState {
 			const response = await api.notifications.get({
 				query: { page: 1, limit: 8 },
 			});
-			const result = unwrapApi(response).data as {
-				items: NotificationItem[];
-				unreadCount: number;
-			};
+			const result = unwrapApi(response).data;
 			this.items = result.items;
 			this.unreadCount = result.unreadCount;
 		} catch {
@@ -34,7 +31,7 @@ export class NotificationsState {
 		try {
 			await api.notifications({ id }).read.patch();
 			this.items = this.items.map((item) =>
-				item.id === id ? { ...item, readAt: new Date().toISOString() } : item,
+				item.id === id ? { ...item, readAt: new Date() } : item,
 			);
 			this.unreadCount = Math.max(0, this.unreadCount - 1);
 		} catch {
@@ -45,7 +42,7 @@ export class NotificationsState {
 	async markAllRead() {
 		try {
 			await api.notifications['read-all'].post();
-			const now = new Date().toISOString();
+			const now = new Date();
 			this.items = this.items.map((item) => ({
 				...item,
 				readAt: item.readAt ?? now,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconRestore from '@tabler/icons-svelte-runes/icons/restore';
@@ -170,25 +171,7 @@
 		void load();
 	});
 
-	interface PositionRef {
-		id: string;
-		title: string;
-	}
-
-	interface MemberItem {
-		id: string;
-		username: string;
-		displayName: string;
-		nis: string | null;
-		role: 'student' | 'teacher' | 'admin';
-		avatarUrl: string | null;
-		positions: PositionRef[];
-		email?: string;
-		rfidUid?: string | null;
-		xp?: number;
-		streakCount?: number;
-		deletedAt?: string | Date | null;
-	}
+	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
 	interface StructureNode {
 		id: string;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
@@ -29,31 +30,12 @@
 	import { formatRupiah } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 
-	interface BazaarOrder {
-		id: string;
-		buyerName: string;
-		sellerName: string;
-		foodQty: number;
-		drinkQty: number;
-		foodFlavors: string[];
-		price: number;
-		location: string | null;
-		notes: string | null;
-		done: boolean;
-		createdAt: string | Date;
-	}
-
-	interface BazaarSummary {
-		unitPrice: number;
-		totals: {
-			orders: number;
-			doneOrders: number;
-			pendingOrders: number;
-			revenue: number;
-			foodQty: number;
-			drinkQty: number;
-		};
-	}
+	type BazaarOrder = Treaty.Data<
+		typeof api.activities.bazaar.orders.get
+	>['data'][number];
+	type BazaarSummary = Treaty.Data<
+		typeof api.activities.bazaar.summary.get
+	>['data'];
 
 	const auth = getAuthContext();
 	const gamification = getGamificationContext();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -11,16 +12,11 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 
-	interface UserSettings {
-		pushCheckinReminder: boolean;
-		pushJournalReminder: boolean;
-		pushAnnouncements: boolean;
-		emailAnnouncements: boolean;
-		pushAwards: boolean;
-	}
+	type UserSettings = Treaty.Data<typeof api.users.me.settings.get>['data'];
+	type SettingKey = Exclude<keyof UserSettings, 'userId' | 'updatedAt'>;
 
 	const ITEMS: {
-		key: keyof UserSettings;
+		key: SettingKey;
 		label: string;
 		desc: string;
 	}[] = [
@@ -61,7 +57,7 @@
 		error = null;
 		try {
 			const response = await api.users.me.settings.get();
-			settings = unwrapApi(response).data as UserSettings;
+			settings = unwrapApi(response).data;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =
@@ -71,12 +67,12 @@
 		}
 	}
 
-	async function updateSetting(key: keyof UserSettings, value: boolean) {
+	async function updateSetting(key: SettingKey, value: boolean) {
 		if (!settings) return;
 		savingKey = key;
 		try {
 			const response = await api.users.me.settings.patch({ [key]: value });
-			settings = unwrapApi(response).data as UserSettings;
+			settings = unwrapApi(response).data;
 			toast.success('Preferensi notifikasi disimpan.');
 		} catch (err) {
 			toast.error(

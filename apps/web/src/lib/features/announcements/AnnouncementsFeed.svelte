@@ -196,13 +196,9 @@
 	{/if}
 
 	{#if loading && items.length === 0}
-		<div class="divide-y divide-dashed divide-border">
-			<div class="py-6 first:pt-0">
-				<Skeleton class="h-32 w-full rounded-xl" />
-			</div>
-			<div class="py-6">
-				<Skeleton class="h-32 w-full rounded-xl" />
-			</div>
+		<div class="flex flex-col gap-4">
+			<Skeleton class="h-40 w-full rounded-2xl" />
+			<Skeleton class="h-40 w-full rounded-2xl" />
 		</div>
 	{:else if items.length === 0}
 		<Empty.Root class="rounded-xl border border-dashed border-border py-12">
@@ -215,11 +211,11 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div
-			class="elevation-1 divide-y divide-dashed divide-border rounded-2xl border-border bg-card px-5 sm:px-6"
-		>
+		<div class="flex flex-col gap-4">
 			{#each items as item (item.id)}
-				<article class="flex flex-col gap-4 py-6">
+				<article
+					class="elevation-1 flex flex-col gap-4 rounded-2xl border-border bg-card p-5 sm:p-6"
+				>
 					<div class="flex flex-col gap-3">
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex min-w-0 items-center gap-2.5">

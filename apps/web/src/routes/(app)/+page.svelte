@@ -20,12 +20,12 @@
 <div
 	class="anim-stagger mx-auto flex w-full max-w-360 flex-col gap-10 px-4 pt-8 pb-16 sm:px-6 lg:px-8"
 >
-	<TodayScheduleCard />
-
 	<section class="grid gap-6 lg:grid-cols-2">
 		<CheckinCard onCheckedIn={() => (refreshKey += 1)} />
 		<JournalScoreCard {refreshKey} />
 	</section>
+
+	<TodayScheduleCard />
 
 	<AlbumPreviewCard />
 

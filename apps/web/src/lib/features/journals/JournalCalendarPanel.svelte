@@ -334,15 +334,15 @@
 
 		<div class="flex flex-col gap-5">
 			{#if loading}
-				<div class="grid grid-cols-2 gap-4">
-					<Skeleton class="h-14 rounded-lg" />
-					<Skeleton class="h-14 rounded-lg" />
+				<div class="grid grid-cols-2 gap-2.5">
+					<Skeleton class="h-[68px] rounded-xl" />
+					<Skeleton class="h-[68px] rounded-xl" />
 				</div>
 				<Skeleton class="h-28 w-full rounded-xl" />
 				<Skeleton class="h-14 w-full rounded-xl" />
 			{:else if summary}
-				<div class="grid grid-cols-2 divide-x divide-dashed divide-border/70">
-					<div class="pr-4">
+				<div class="grid grid-cols-2 gap-2.5">
+					<div class="rounded-xl border-2 border-border px-3.5 py-2.5">
 						<span class="text-2xl font-semibold text-foreground tabular-nums">
 							{summary.totalScore}
 							<span class="text-sm font-medium text-muted-foreground">
@@ -359,7 +359,7 @@
 							/>
 						</p>
 					</div>
-					<div class="pl-4">
+					<div class="rounded-xl border-2 border-border px-3.5 py-2.5">
 						<span class="text-2xl font-semibold text-foreground tabular-nums">
 							{summary.averageScore}%
 						</span>

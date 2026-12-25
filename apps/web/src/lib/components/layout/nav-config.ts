@@ -19,14 +19,18 @@ import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 import IconPhotoFilled from '@tabler/icons-svelte-runes/icons/photo-filled';
 import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
 import IconShieldLockFilled from '@tabler/icons-svelte-runes/icons/shield-lock-filled';
-import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
-import IconSparklesFilled from '@tabler/icons-svelte-runes/icons/sparkles-filled';
 import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 import IconTargetFilled from '@tabler/icons-svelte-runes/icons/target-filled';
 import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 import IconTrophyFilled from '@tabler/icons-svelte-runes/icons/trophy-filled';
 import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 import type { Component } from 'svelte';
+import EventIcon from '#lib/components/shared/EventIcon.svelte';
+import EventIconFilled from '#lib/components/shared/EventIconFilled.svelte';
+import HabitIcon from '#lib/components/shared/HabitIcon.svelte';
+import HabitIconFilled from '#lib/components/shared/HabitIconFilled.svelte';
+import RamadanIcon from '#lib/components/shared/RamadanIcon.svelte';
+import RamadanIconFilled from '#lib/components/shared/RamadanIconFilled.svelte';
 import { canAny } from '#lib/utils/permissions.js';
 
 export const NAV_GROUPS: readonly NavGroup[] = [
@@ -42,11 +46,27 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 			},
 			{
 				label: 'Jurnal',
-				href: '/journals',
+				href: '/journals/habit',
 				icon: IconBook2,
 				iconFilled: IconBook2Filled,
 				scopes: ['journals.view'],
 				matchExact: true,
+				children: [
+					{
+						label: 'Kebiasaan',
+						href: '/journals/habit',
+						icon: HabitIcon,
+						iconFilled: HabitIconFilled,
+						matchExact: true,
+					},
+					{
+						label: 'Ramadhan',
+						href: '/journals/ramadan',
+						icon: RamadanIcon,
+						iconFilled: RamadanIconFilled,
+						locked: true,
+					},
+				],
 			},
 			{
 				label: 'Tugas',
@@ -123,8 +143,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 			{
 				label: 'Event',
 				href: '/events',
-				icon: IconSparkles,
-				iconFilled: IconSparklesFilled,
+				icon: EventIcon,
+				iconFilled: EventIconFilled,
 				scopes: ['events.view'],
 			},
 		],
@@ -135,7 +155,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 		items: [
 			{
 				label: 'Rekap Kelas',
-				href: '/journals/summary',
+				href: '/journals/habit/summary',
 				icon: IconChartPie,
 				iconFilled: IconChartPieFilled,
 				scopes: ['journals.class.summary'],
@@ -167,7 +187,7 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 	},
 	{
 		label: 'Jurnal',
-		href: '/journals',
+		href: '/journals/habit',
 		icon: IconBook2,
 		iconFilled: IconBook2Filled,
 		matchExact: true,
@@ -217,11 +237,34 @@ export function getVisibleNavGroups(
  * @param item Navigation item definition.
  * @param pathname Current route pathname.
  */
-export function isNavActive(item: NavItem, pathname: string) {
+export function isNavActive(
+	item: Pick<NavItem, 'href' | 'matchExact'>,
+	pathname: string,
+) {
 	if (item.matchExact) {
 		return pathname === item.href;
 	}
 	return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+export function isNavGroupActive(item: NavItem, pathname: string) {
+	if (
+		item.children?.some(
+			(child) => !child.locked && isNavActive(child, pathname),
+		)
+	) {
+		return true;
+	}
+	return isNavActive(item, pathname);
+}
+
+export interface NavChildItem {
+	label: string;
+	href: string;
+	icon?: Component<{ class?: string; stroke?: number }>;
+	iconFilled?: Component<{ class?: string }>;
+	locked?: boolean;
+	matchExact?: boolean;
 }
 
 export interface NavItem {
@@ -231,6 +274,7 @@ export interface NavItem {
 	iconFilled?: Component<{ class?: string }>;
 	scopes?: readonly string[];
 	matchExact?: boolean;
+	children?: readonly NavChildItem[];
 }
 
 export interface NavGroup {

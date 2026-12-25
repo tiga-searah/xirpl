@@ -115,7 +115,7 @@
 					<Progress
 						value={Math.min(quest.target, quest.progress)}
 						max={Math.max(1, quest.target)}
-						class="h-1.5"
+						class="h-3"
 					/>
 				</div>
 			{/each}

@@ -72,7 +72,7 @@
 
 	let exportUrl = $derived(getSummaryExportUrl(from, to));
 	let printUrl = $derived(
-		`/journals/summary/print?${new URLSearchParams({ from, to }).toString()}`,
+		`/journals/habit/summary/print?${new URLSearchParams({ from, to }).toString()}`,
 	);
 	let activePreset = $derived(
 		to !== todayWib
@@ -93,7 +93,7 @@
 	) {
 		const params = new URLSearchParams({ from: nextFrom, to: nextTo });
 		if (nextMember) params.set('member', nextMember);
-		return `/journals/summary?${params.toString()}`;
+		return `/journals/habit/summary?${params.toString()}`;
 	}
 
 	async function updateRange(nextFrom: string, nextTo: string) {

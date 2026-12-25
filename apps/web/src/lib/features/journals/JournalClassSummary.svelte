@@ -116,12 +116,16 @@
 		const byDate = new Map<string, { sum: number; count: number }>();
 		for (const student of data?.students ?? []) {
 			for (const day of student.days) {
-				const entry = byDate.get(day.date);
+				const key =
+					(day.date as unknown) instanceof Date
+						? (day.date as unknown as Date).toISOString().slice(0, 10)
+						: String(day.date).slice(0, 10);
+				const entry = byDate.get(key);
 				if (entry) {
 					entry.sum += day.totalPoints;
 					entry.count += 1;
 				} else {
-					byDate.set(day.date, { sum: day.totalPoints, count: 1 });
+					byDate.set(key, { sum: day.totalPoints, count: 1 });
 				}
 			}
 		}
@@ -191,7 +195,19 @@
 				query: { from: rangeFrom, to: rangeTo },
 			});
 			const result = unwrapApi(response).data as ClassJournalSummary;
-			data = result;
+			data = {
+				...result,
+				students: result.students.map((student) => ({
+					...student,
+					days: student.days.map((day) => ({
+						...day,
+						date:
+							(day.date as unknown) instanceof Date
+								? (day.date as unknown as Date).toISOString().slice(0, 10)
+								: String(day.date).slice(0, 10),
+					})),
+				})),
+			};
 			onMeta?.({
 				studentCount: result.studentCount,
 				daysCount: result.daysCount,

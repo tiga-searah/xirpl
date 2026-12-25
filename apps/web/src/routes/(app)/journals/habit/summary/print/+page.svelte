@@ -61,7 +61,10 @@
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
-		<Button variant="outline" href={`/journals/summary?from=${from}&to=${to}`}>
+		<Button
+			variant="outline"
+			href={`/journals/habit/summary?from=${from}&to=${to}`}
+		>
 			<IconArrowLeft data-icon="inline-start" stroke={2} />
 			Kembali
 		</Button>

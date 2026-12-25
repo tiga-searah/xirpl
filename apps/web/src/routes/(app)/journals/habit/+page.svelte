@@ -38,7 +38,7 @@
 		if (nextDate === todayWib) params.delete('date');
 		else params.set('date', nextDate);
 		const query = params.toString();
-		await goto(query ? `/journals?${query}` : '/journals', {
+		await goto(query ? `/journals/habit?${query}` : '/journals/habit', {
 			replaceState: true,
 		});
 	}
@@ -56,7 +56,11 @@
 			desc={formatJournalDateHeading(selectedDate)}
 		>
 			{#if canViewSummary}
-				<Button variant="secondary" href="/journals/summary" class="shrink-0">
+				<Button
+					variant="secondary"
+					href="/journals/habit/summary"
+					class="shrink-0"
+				>
 					<IconChartPie data-icon="inline-start" stroke={2} />
 					Rekap Kelas
 				</Button>

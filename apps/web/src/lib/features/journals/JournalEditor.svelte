@@ -216,8 +216,7 @@
 						{journal.checkin.isLate ? 'Terlambat' : 'Tepat waktu'}
 					</span>
 					<span class="text-muted-foreground">
-						{' '}pada {formatWibTime(journal.checkin.checkedInAt)} lewat
-						{journal.checkin.method === 'rfid' ? 'RFID' : 'aplikasi'}
+						{' '}pada {formatWibTime(journal.checkin.checkedInAt)}
 					</span>
 				</p>
 			{/if}

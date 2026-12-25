@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
+	import EventIcon from '#lib/components/shared/EventIcon.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -170,7 +170,7 @@
 	{:else if events.length === 0}
 		<Empty.Root class="rounded-2xl border border-dashed border-border py-12">
 			<Empty.Header>
-				<Empty.Media variant="icon"><IconSparkles /></Empty.Media>
+				<Empty.Media variant="icon"><EventIcon /></Empty.Media>
 				<Empty.Title>Belum ada event XP</Empty.Title>
 				<Empty.Description>
 					Event bonus XP yang dijadwalkan akan muncul di sini.

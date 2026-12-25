@@ -107,37 +107,39 @@
 	});
 </script>
 
-<Card.Root class="flex h-full flex-col justify-between">
+<Card.Root class="flex h-full flex-col justify-between gap-3 py-4">
 	{#if loading}
-		<Card.Header>
+		<Card.Header class="gap-2 px-5">
 			<div class="flex items-start justify-between gap-4">
-				<div class="flex flex-1 flex-col gap-2">
-					<Skeleton class="h-6 w-36 rounded-full" />
-					<Skeleton class="h-8 w-52 rounded-xl" />
-					<Skeleton class="h-4 w-64 rounded-lg" />
+				<div class="flex flex-1 flex-col gap-1.5">
+					<Skeleton class="h-4 w-24 rounded-full" />
+					<Skeleton class="h-6 w-36 rounded-lg" />
+					<Skeleton class="h-3.5 w-48 rounded-md" />
 				</div>
-				<Skeleton class="hidden size-24 shrink-0 rounded-2xl sm:block" />
+				<Skeleton class="hidden size-16 shrink-0 rounded-2xl sm:block" />
 			</div>
 		</Card.Header>
-		<Card.Footer>
-			<Skeleton class="h-11 w-full rounded-2xl sm:w-48" />
+		<Card.Footer class="px-5">
+			<Skeleton class="h-9 w-full rounded-xl sm:w-40" />
 		</Card.Footer>
 	{:else if error || !data}
-		<Card.Header>
-			<Card.Title class="font-display text-xl font-bold">
+		<Card.Header class="gap-1.5 px-5">
+			<Card.Title class="font-display text-lg font-semibold">
 				Absen Hari Ini
 			</Card.Title>
 			<Card.Description>
 				{error ?? 'Status absen belum bisa dimuat.'}
 			</Card.Description>
 		</Card.Header>
-		<Card.Footer>
-			<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
+		<Card.Footer class="px-5">
+			<Button variant="outline" size="sm" onclick={() => void load()}>
+				Coba lagi
+			</Button>
 		</Card.Footer>
 	{:else}
-		<Card.Header class="gap-3">
-			<div class="flex items-start justify-between gap-4">
-				<div class="flex min-w-0 flex-1 flex-col gap-1.5">
+		<Card.Header class="gap-2 px-5">
+			<div class="flex items-center justify-between gap-4">
+				<div class="flex min-w-0 flex-1 flex-col gap-1">
 					<div class="flex flex-wrap items-center gap-2">
 						{#if data.checkin}
 							<span
@@ -163,14 +165,13 @@
 						{/if}
 					</div>
 
-					<Card.Title class="font-display text-2xl font-semibold">
+					<Card.Title class="font-display text-xl font-semibold">
 						{data.label}
 					</Card.Title>
 
-					<Card.Description class="text-sm tabular-nums">
+					<Card.Description class="text-xs tabular-nums">
 						{#if data.checkin}
-							Dicatat {formatWibTime(data.checkin.checkedInAt)} WIB ·
-							{data.checkin.method === 'rfid' ? 'Kartu RFID' : 'Aplikasi'}
+							Dicatat {formatWibTime(data.checkin.checkedInAt)}
 						{:else if !data.isOpen}
 							Dibuka pukul
 							{formatShortClock(data.opensAt)} WIB{#if openCountdown}
@@ -190,7 +191,7 @@
 
 				<XiRplMascot
 					pose={mascotPose}
-					size={80}
+					size={64}
 					class="hidden shrink-0 sm:block"
 				/>
 			</div>
@@ -218,10 +219,12 @@
 			{/if}
 		</Card.Header>
 
-		<Card.Footer class="flex flex-wrap items-center justify-between gap-3 pt-0">
+		<Card.Footer
+			class="flex flex-wrap items-center justify-between gap-3 px-5 pt-0"
+		>
 			{#if data.checkin}
 				<div
-					class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-dashed border-border/80 pt-3 text-sm w-full"
+					class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-border/80 pt-2.5 text-xs"
 				>
 					<span
 						class="inline-flex items-center gap-1.5 font-semibold text-xp-ink tabular-nums"
@@ -239,7 +242,7 @@
 			{:else if data.isOpen}
 				<Button
 					variant={cutoffPassed ? 'warning' : 'success'}
-					size="lg"
+					size="default"
 					class="w-full sm:w-auto"
 					disabled={submitting}
 					onclick={() => void handleCheckin()}
@@ -253,7 +256,12 @@
 					{/if}
 				</Button>
 			{:else}
-				<Button variant="outline" size="lg" disabled class="w-full sm:w-auto">
+				<Button
+					variant="outline"
+					size="default"
+					disabled
+					class="w-full sm:w-auto"
+				>
 					<IconClock data-icon="inline-start" stroke={2} />
 					Belum dibuka ({formatShortClock(data.opensAt)} WIB)
 				</Button>

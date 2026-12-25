@@ -46,8 +46,12 @@
 		if (elRect.width === 0 || elRect.height === 0) return null;
 
 		return {
-			top: elRect.top - containerRect.top + target.scrollTop,
-			left: elRect.left - containerRect.left + target.scrollLeft,
+			top: elRect.top - containerRect.top - target.clientTop + target.scrollTop,
+			left:
+				elRect.left -
+				containerRect.left -
+				target.clientLeft +
+				target.scrollLeft,
 			width: elRect.width,
 			height: elRect.height,
 		};

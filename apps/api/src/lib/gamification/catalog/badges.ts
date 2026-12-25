@@ -10,7 +10,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'detik-detik-terakhir',
 		name: 'Detik-detik Terakhir',
-		description: 'Submit an assignment within 1 hour of its deadline.',
+		description: 'Kumpulkan tugas kurang dari 1 jam sebelum tenggat.',
 		category: 'deadlines',
 		triggers: ['assignment.completed'],
 		check(event) {
@@ -24,7 +24,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'clutch-player',
 		name: 'Clutch Player',
-		description: 'Submit an assignment within 5 minutes of its deadline.',
+		description: 'Kumpulkan tugas kurang dari 5 menit sebelum tenggat.',
 		category: 'deadlines',
 		triggers: ['assignment.completed'],
 		check(event) {
@@ -38,7 +38,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'jalur-langit',
 		name: 'Jalur Langit',
-		description: 'Check in during the final minute before the late cutoff.',
+		description: 'Check-in di menit terakhir sebelum batas terlambat.',
 		category: 'deadlines',
 		triggers: ['checkin.submitted'],
 		check(event) {
@@ -55,7 +55,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'burung-hantu',
 		name: 'Burung Hantu',
-		description: 'Update a Daily Journal between 01:00 and 02:59 WIB.',
+		description: 'Isi jurnal harian antara pukul 01.00 sampai 02.59 WIB.',
 		category: 'habits',
 		triggers: ['journal.updated'],
 		check(event) {
@@ -69,7 +69,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'kalong-rpl',
 		name: 'Kalong RPL',
-		description: 'Update a Daily Journal past midnight for 5 consecutive days.',
+		description: 'Isi jurnal lewat tengah malam selama 5 hari beruntun.',
 		category: 'habits',
 		triggers: ['journal.updated'],
 		check(event, ctx) {
@@ -93,8 +93,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'early-bird',
 		name: 'Early Bird',
-		description:
-			'Check in between 06:00 and 06:10 WIB on 5 consecutive weekdays.',
+		description: 'Check-in pukul 06.00–06.10 WIB selama 5 hari kerja beruntun.',
 		category: 'habits',
 		triggers: ['checkin.submitted'],
 		check(event, ctx) {
@@ -125,7 +124,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'no-skip-day',
 		name: 'No Skip Day',
-		description: 'Submit journals with no skip reasons for 7 consecutive days.',
+		description: 'Isi jurnal tanpa alasan skip selama 7 hari beruntun.',
 		category: 'habits',
 		triggers: ['journal.updated'],
 		check(_event, ctx) {
@@ -148,7 +147,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'pemalas',
 		name: 'Pemalas',
-		description: 'Log zero journal points across an entire calendar month.',
+		description: 'Nol poin jurnal selama satu bulan penuh.',
 		category: 'habits',
 		triggers: [],
 		check() {
@@ -158,7 +157,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'atlet-rebahan',
 		name: 'Atlet Rebahan',
-		description: 'Record "No Exercise" for 7 consecutive days.',
+		description: 'Catat tidak olahraga selama 7 hari beruntun.',
 		category: 'habits',
 		triggers: ['journal.updated'],
 		check(_event, ctx) {
@@ -174,7 +173,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'wong-jago',
 		name: 'Wong Jago',
-		description: 'Finish Rank #1 on the monthly XP Leaderboard.',
+		description: 'Peringkat 1 di papan XP bulanan.',
 		category: 'social',
 		triggers: [],
 		check() {
@@ -184,7 +183,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'sultan-kelas',
 		name: 'Sultan Kelas',
-		description: 'Pre-pay treasury dues for a full semester (24+ paid weeks).',
+		description: 'Bayar kas di muka untuk 24 minggu atau lebih.',
 		category: 'social',
 		triggers: ['treasury.due_paid'],
 		check(_event, _ctx, nextStats) {
@@ -194,7 +193,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'bendahara-paling-sabar',
 		name: 'Bendahara Paling Sabar',
-		description: 'Log 20 or more class treasury transactions.',
+		description: 'Catat 20 transaksi kas kelas atau lebih.',
 		category: 'social',
 		triggers: ['treasury.transaction_recorded'],
 		check(_event, _ctx, nextStats) {
@@ -204,7 +203,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'anti-ketinggalan',
 		name: 'Anti Ketinggalan',
-		description: 'Complete 5 announcement checklists before H-0.',
+		description: 'Selesaikan 5 daftar tugas pengumuman sebelum hari H.',
 		category: 'social',
 		triggers: ['announcement.todo_checked'],
 		check(_event, _ctx, nextStats) {
@@ -214,7 +213,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'pejuang-bazar',
 		name: 'Pejuang Bazar',
-		description: 'Record a class bazaar order.',
+		description: 'Catat satu pesanan bazaar kelas.',
 		category: 'misc',
 		triggers: ['bazaar.order_recorded'],
 		check() {
@@ -224,7 +223,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'collector',
 		name: 'Collector',
-		description: 'Unlock 10 badges.',
+		description: 'Kumpulkan 10 lencana.',
 		category: 'misc',
 		triggers: [],
 		check(_event, ctx) {

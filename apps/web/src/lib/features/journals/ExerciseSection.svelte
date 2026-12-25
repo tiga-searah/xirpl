@@ -4,15 +4,15 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { SPORT_SUGGESTIONS } from './journal-dates.js';
 	import ProofUploadField from './ProofUploadField.svelte';
 	import type { JournalDetail } from './types.js';
@@ -101,100 +101,128 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header class="flex flex-row items-center justify-between gap-3">
-		<div class="flex items-center gap-2.5">
-			<div
-				class="bg-success-soft text-success-ink flex size-9 shrink-0 items-center justify-center rounded-xl"
+<section class="border-b border-dashed border-border/70 py-8">
+	<h2 class="mb-4 flex items-center gap-2.5">
+		<IconBarbell class="size-6 shrink-0 text-emerald-500" stroke={2} />
+		<span class="font-display text-xl font-semibold text-foreground">
+			Olahraga
+		</span>
+		<InfoHint
+			label="Olahraga"
+			text="Catat aktivitas fisik, intensitas, durasi, dan foto bukti untuk mendapatkan poin olahraga."
+		/>
+		{#if performed !== null}
+			<span
+				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
-				<IconBarbell class="size-5" stroke={2} />
-			</div>
-			<div>
-				<Card.Title class="font-display text-lg font-bold">Olahraga</Card.Title>
-				<Card.Description>
-					Catat aktivitas fisik, intensitas, durasi, dan foto bukti.
-				</Card.Description>
-			</div>
+				<IconCheck class="size-3.5" stroke={3} />
+				<span class="sr-only">Selesai</span>
+			</span>
+		{/if}
+	</h2>
+
+	<div class="flex flex-col gap-5">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<p class="text-sm font-medium text-foreground">
+				Apakah kamu berolahraga hari ini?
+			</p>
+			<fieldset
+				aria-label="Apakah kamu berolahraga hari ini?"
+				class="border-border flex shrink-0 overflow-hidden rounded-lg border"
+			>
+				{#each ['yes', 'no'] as const as choice (choice)}
+					<button
+						type="button"
+						disabled={!journal.isEditable}
+						aria-pressed={performed === choice}
+						onclick={() => {
+							performed = performed === choice ? null : choice;
+						}}
+						class={cn(
+							'px-3 py-1.5 text-xs font-semibold transition-colors',
+							choice === 'yes' && 'border-border border-r',
+							journal.isEditable
+								? 'cursor-pointer'
+								: 'cursor-not-allowed opacity-60',
+							performed === choice &&
+								choice === 'yes' &&
+								'bg-emerald-500 text-white',
+							performed === choice &&
+								choice === 'no' &&
+								'bg-muted-foreground text-white',
+							performed !== choice &&
+								'bg-transparent text-muted-foreground hover:bg-secondary',
+						)}
+					>
+						{choice === 'yes' ? 'Ya' : 'Tidak'}
+					</button>
+				{/each}
+			</fieldset>
 		</div>
-		<Badge variant="secondary" class="shrink-0 tabular-nums">
-			{journal.breakdown.exercise} poin
-		</Badge>
-	</Card.Header>
 
-	<Card.Content>
-		<Field.FieldGroup>
-			<Field.Field>
-				<Field.FieldLabel>Status hari ini</Field.FieldLabel>
-				<ToggleGroup.Root
-					type="single"
-					value={performed ?? ''}
-					spacing={2}
-					disabled={!journal.isEditable}
-					onValueChange={(value) => {
-						performed = value === 'yes' || value === 'no' ? value : null;
-					}}
-				>
-					<ToggleGroup.Item value="yes" class="flex-1">
-						Ya, berolahraga
-					</ToggleGroup.Item>
-					<ToggleGroup.Item value="no" class="flex-1">
-						Tidak sempat
-					</ToggleGroup.Item>
-				</ToggleGroup.Root>
-				{#if journal.isEditable}
-					<Field.FieldDescription>
-						{performed === null
-							? 'Belum diisi (+0 poin).'
-							: 'Klik ulang pilihan aktif untuk mengosongkan (+0 poin).'}
-					</Field.FieldDescription>
-				{/if}
-			</Field.Field>
+		{#if performed !== null}
+			<Field.FieldGroup>
+				{#if performed === null}
+					<p class="text-muted-foreground text-sm">
+						Status belum dipilih. Modul ini bernilai 0 poin.
+					</p>
+				{:else if performed === 'no'}
+					<Field.Field>
+						<Field.FieldLabel for="exercise-skip-reason">
+							Alasan tidak berolahraga
+						</Field.FieldLabel>
+						<Textarea
+							id="exercise-skip-reason"
+							placeholder="Contoh: Sedang kurang sehat atau cuaca hujan."
+							rows={3}
+							disabled={!journal.isEditable}
+							bind:value={skipReason}
+						/>
+					</Field.Field>
+				{:else}
+					<div class="grid gap-4 sm:grid-cols-2">
+						<Field.Field>
+							<Field.FieldLabel for="exercise-type">
+								Olahraga apa yang kamu lakukan?
+							</Field.FieldLabel>
+							<Input
+								id="exercise-type"
+								placeholder="Contoh: Lari / Jogging"
+								disabled={!journal.isEditable}
+								bind:value={exerciseType}
+							/>
+							{#if journal.isEditable}
+								<div class="flex flex-wrap gap-1.5 pt-1">
+									{#each SPORT_SUGGESTIONS as sport (sport)}
+										<Button
+											type="button"
+											variant="outline"
+											size="xs"
+											onclick={() => (exerciseType = sport)}
+										>
+											{sport}
+										</Button>
+									{/each}
+								</div>
+							{/if}
+						</Field.Field>
 
-			{#if performed === null}
-				<p class="text-muted-foreground text-sm">
-					Status belum dipilih. Modul ini bernilai 0 poin.
-				</p>
-			{:else if performed === 'no'}
-				<Field.Field>
-					<Field.FieldLabel for="exercise-skip-reason">
-						Alasan tidak berolahraga
-					</Field.FieldLabel>
-					<Textarea
-						id="exercise-skip-reason"
-						placeholder="Contoh: Sedang kurang sehat atau cuaca hujan."
-						rows={3}
-						disabled={!journal.isEditable}
-						bind:value={skipReason}
-					/>
-				</Field.Field>
-			{:else}
-				<Field.Field>
-					<Field.FieldLabel for="exercise-type">
-						Jenis olahraga
-					</Field.FieldLabel>
-					<Input
-						id="exercise-type"
-						placeholder="Contoh: Lari / Jogging"
-						disabled={!journal.isEditable}
-						bind:value={exerciseType}
-					/>
-					{#if journal.isEditable}
-						<div class="flex flex-wrap gap-1.5 pt-1">
-							{#each SPORT_SUGGESTIONS as sport (sport)}
-								<Button
-									type="button"
-									variant="outline"
-									size="xs"
-									onclick={() => (exerciseType = sport)}
-								>
-									{sport}
-								</Button>
-							{/each}
-						</div>
-					{/if}
-				</Field.Field>
+						<Field.Field>
+							<Field.FieldLabel for="exercise-duration">
+								Berapa menit kamu berolahraga?
+							</Field.FieldLabel>
+							<Input
+								id="exercise-duration"
+								type="number"
+								min="1"
+								max="1440"
+								placeholder="30"
+								disabled={!journal.isEditable}
+								bind:value={durationMinutes}
+							/>
+						</Field.Field>
+					</div>
 
-				<div class="grid gap-4 sm:grid-cols-2">
 					<Field.Field>
 						<Field.FieldLabel>Intensitas</Field.FieldLabel>
 						<ToggleGroup.Root
@@ -224,35 +252,21 @@
 						</ToggleGroup.Root>
 					</Field.Field>
 
-					<Field.Field>
-						<Field.FieldLabel for="exercise-duration">
-							Durasi (menit)
-						</Field.FieldLabel>
-						<Input
-							id="exercise-duration"
-							type="number"
-							min="1"
-							max="1440"
-							placeholder="30"
-							disabled={!journal.isEditable}
-							bind:value={durationMinutes}
-						/>
-					</Field.Field>
-				</div>
+					<ProofUploadField
+						id="exercise-proof"
+						label="Mana bukti olahragamu?"
+						value={proofUrl}
+						disabled={!journal.isEditable}
+						onChange={(key) => (proofUrl = key)}
+					/>
+				{/if}
+			</Field.FieldGroup>
+		{/if}
+	</div>
 
-				<ProofUploadField
-					id="exercise-proof"
-					label="Foto bukti olahraga"
-					value={proofUrl}
-					disabled={!journal.isEditable}
-					onChange={(key) => (proofUrl = key)}
-				/>
-			{/if}
-		</Field.FieldGroup>
-	</Card.Content>
-
-	{#if journal.isEditable}
-		<Card.Footer class="justify-end">
+	{#if journal.isEditable &&
+		(performed !== null || journal.exerciseEntry !== null)}
+		<div class="mt-5 flex justify-end">
 			<Button disabled={saving} onclick={() => void handleSave()}>
 				{#if saving}
 					<Spinner data-icon="inline-start" />
@@ -262,6 +276,6 @@
 					Simpan
 				{/if}
 			</Button>
-		</Card.Footer>
+		</div>
 	{/if}
-</Card.Root>
+</section>

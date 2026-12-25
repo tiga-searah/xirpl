@@ -1,21 +1,25 @@
 <script lang="ts">
+	import IconAlertCircle from '@tabler/icons-svelte-runes/icons/alert-circle';
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconFlame from '@tabler/icons-svelte-runes/icons/flame';
+	import IconClipboardCheck from '@tabler/icons-svelte-runes/icons/clipboard-check';
+	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
 	import IconPalette from '@tabler/icons-svelte-runes/icons/palette';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
 	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+	import IconTrendingUp from '@tabler/icons-svelte-runes/icons/trending-up';
+	import IconWallet from '@tabler/icons-svelte-runes/icons/wallet';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -59,6 +63,19 @@
 	let isSelf = $derived(
 		Boolean(auth.user && profile && auth.user.id === profile.id),
 	);
+	let decorationNames = $derived(
+		new Map(decorations.map((item) => [item.slug, item.name])),
+	);
+
+	function formatDecorationLabel(slug: string): string {
+		const loadedName = decorationNames.get(slug);
+		if (loadedName) return loadedName;
+		return slug
+			.split(/[-_]+/)
+			.filter(Boolean)
+			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+			.join(' ');
+	}
 
 	async function load(username: string) {
 		if (!username) return;
@@ -313,54 +330,90 @@
 	</div>
 
 	{#if loading && !profile}
-		<Skeleton class="h-44 w-full rounded-3xl" />
+		<div
+			class="flex flex-col gap-6"
+			role="status"
+			aria-label="Memuat profil pengguna"
+		>
+			<Skeleton class="h-56 w-full rounded-3xl" />
+			<Skeleton class="h-26 w-full rounded-2xl" />
+		</div>
 	{:else if error}
 		<Alert.Root variant="destructive">
 			<Alert.Description>{error}</Alert.Description>
 		</Alert.Root>
 	{:else if profile}
-		<Card.Root>
-			<Card.Header class="flex flex-col gap-4 sm:flex-row sm:items-center">
+		<section
+			class="anim-enter elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+		>
+			<div
+				class="h-24 w-full sm:h-28"
+				style:background-color={profile.profileColor ?? 'var(--brand-soft)'}
+				aria-hidden="true"
+			></div>
+			<div
+				class="-mt-11 flex flex-col gap-4 px-5 sm:flex-row sm:items-end sm:px-6"
+			>
 				<UserAvatar
 					name={profile.displayName}
 					src={profile.avatarUrl}
+					color={profile.profileColor}
 					size="lg"
+					class="ring-4 ring-card"
 				/>
-				<div class="min-w-0 flex-1">
-					<div class="flex flex-wrap items-center gap-2">
-						<Card.Title class="font-display text-2xl sm:text-3xl">
+				<div class="min-w-0 flex-1 space-y-1 pb-1">
+					<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+						<h1
+							class="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+						>
 							{profile.displayName}
-						</Card.Title>
-						<Badge variant="outline">{profile.role}</Badge>
-						{#if profile.nis}
-							<Badge variant="secondary" class="tabular-nums">
-								NIS {profile.nis}
-							</Badge>
-						{/if}
+						</h1>
+						<span class="text-sm font-medium text-muted-foreground">
+							@{profile.username}
+						</span>
 					</div>
-					<Card.Description>@{profile.username}</Card.Description>
-					{#if profile.bio}
-						<p class="mt-2 text-sm text-foreground">{profile.bio}</p>
-					{/if}
+					<p class="text-xs font-medium text-muted-foreground tabular-nums">
+						{profile.role}
+						{#if profile.nis}
+							· NIS {profile.nis}
+						{/if}
+					</p>
 				</div>
-			</Card.Header>
-			<Card.Content class="flex flex-wrap gap-2">
-				<Badge variant="secondary" class="tabular-nums">
-					<IconSparkles data-icon="inline-start" />
+			</div>
+
+			{#if profile.bio}
+				<p
+					class="mt-4 max-w-2xl px-4 text-sm leading-relaxed whitespace-pre-line text-foreground/90 sm:px-5"
+				>
+					{profile.bio}
+				</p>
+			{/if}
+
+			<div
+				class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-border/70 px-5 py-3.5 text-sm sm:px-6"
+			>
+				<span
+					class="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums"
+				>
+					<XpIcon class="size-4" />
 					{profile.xp} XP
-				</Badge>
-				<Badge variant="warning" class="tabular-nums">
-					<IconFlame data-icon="inline-start" />
+				</span>
+				<span
+					class="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums"
+				>
+					<StreakIcon state="active" class="size-4" />
 					Streak {profile.streakCount} hari
-				</Badge>
+				</span>
 				{#each profile.equippedDecorations as dec (dec.decorationSlug)}
-					<Badge variant="success">
-						<IconAward data-icon="inline-start" />
-						{dec.decorationSlug}
-					</Badge>
+					<span
+						class="inline-flex items-center gap-1.5 text-xs font-medium text-success-ink"
+					>
+						<IconAward class="size-3.5" aria-hidden="true" />
+						{formatDecorationLabel(dec.decorationSlug)}
+					</span>
 				{/each}
-			</Card.Content>
-		</Card.Root>
+			</div>
+		</section>
 
 		<Tabs.Root value="summary" class="gap-4">
 			<Tabs.List>
@@ -378,42 +431,80 @@
 			</Tabs.List>
 
 			<Tabs.Content value="summary">
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					<Card.Root>
-						<Card.Header class="pb-1">
-							<Card.Description>Rata-rata Jurnal</Card.Description>
-							<Card.Title class="font-display text-2xl tabular-nums">
+				<div class="grid gap-3 sm:grid-cols-3">
+					<div
+						class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+					>
+						<div class="min-w-0">
+							<p class="text-xs font-medium text-muted-foreground">
+								Rata-rata Jurnal
+							</p>
+							<p
+								class="font-display mt-1 truncate text-2xl font-semibold text-foreground tabular-nums"
+							>
 								{summaries.journals
 									? `${Math.round(summaries.journals.averageScore)} poin`
 									: '—'}
-							</Card.Title>
-						</Card.Header>
-					</Card.Root>
-					<Card.Root>
-						<Card.Header class="pb-1">
-							<Card.Description>Hari Sempurna</Card.Description>
-							<Card.Title class="font-display text-2xl tabular-nums">
+							</p>
+						</div>
+						<IconTrendingUp
+							class="size-5 shrink-0 text-brand-ink/80"
+							stroke={2}
+							aria-hidden="true"
+						/>
+					</div>
+					<div
+						class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+					>
+						<div class="min-w-0">
+							<p class="text-xs font-medium text-muted-foreground">
+								Hari Sempurna
+							</p>
+							<p
+								class="font-display mt-1 truncate text-2xl font-semibold text-foreground tabular-nums"
+							>
 								{summaries.journals?.perfectDays ?? '—'}
-							</Card.Title>
-						</Card.Header>
-					</Card.Root>
-					<Card.Root>
-						<Card.Header class="pb-1">
-							<Card.Description>Tugas Selesai</Card.Description>
-							<Card.Title class="font-display text-2xl tabular-nums">
+							</p>
+						</div>
+						<IconSparkles
+							class="size-5 shrink-0 text-warning-ink/80"
+							stroke={2}
+							aria-hidden="true"
+						/>
+					</div>
+					<div
+						class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+					>
+						<div class="min-w-0">
+							<p class="text-xs font-medium text-muted-foreground">
+								Tugas Selesai
+							</p>
+							<p
+								class="font-display mt-1 truncate text-2xl font-semibold text-foreground tabular-nums"
+							>
 								{summaries.assignments
 									? `${summaries.assignments.done}/${summaries.assignments.total}`
 									: '—'}
-							</Card.Title>
-						</Card.Header>
-					</Card.Root>
+							</p>
+							{#if summaries.assignments}
+								<p class="mt-0.5 text-xs text-muted-foreground tabular-nums">
+									{Math.round(summaries.assignments.completionRate)}% selesai
+								</p>
+							{/if}
+						</div>
+						<IconClipboardCheck
+							class="size-5 shrink-0 text-success-ink/80"
+							stroke={2}
+							aria-hidden="true"
+						/>
+					</div>
 				</div>
 			</Tabs.Content>
 
 			<Tabs.Content value="achievements">
 				{#if achievements.length === 0}
 					<Empty.Root
-						class="rounded-2xl border-2 border-dashed border-border py-10"
+						class="rounded-2xl border border-dashed border-border py-10"
 					>
 						<Empty.Header>
 							<XiRplMascot pose="cozy" size={120} class="h-auto w-30" />
@@ -421,54 +512,73 @@
 						</Empty.Header>
 					</Empty.Root>
 				{:else}
-					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div
+						class="elevation-1 divide-y divide-dashed divide-border/70 overflow-hidden rounded-2xl border-border bg-card"
+					>
 						{#each achievements as item (item.slug)}
-							<Card.Root class={item.unlocked ? '' : 'opacity-75'}>
-								<Card.Header>
-									<div class="flex items-center justify-between gap-2">
-										<Badge variant="outline">{item.tier}</Badge>
-										{#if item.unlocked}
-											<Badge variant="success">
-												<IconCheck data-icon="inline-start" />
-												Terbuka
-											</Badge>
-										{:else}
-											<Badge variant="secondary" class="tabular-nums">
-												+{item.xpReward} XP
-											</Badge>
-										{/if}
-									</div>
-									<Card.Title class="font-display mt-2 text-base">
-										{item.name}
-									</Card.Title>
-									<Card.Description>{item.description}</Card.Description>
-								</Card.Header>
-								{#if isSelf}
-									<Card.Content class="flex flex-col gap-2">
-										<Progress
-											value={item.target > 0
-												? Math.min(
-														100,
-														Math.round((item.progress / item.target) * 100),
-													)
-												: 0}
-										/>
-										<span
-											class="text-muted-foreground text-xs font-semibold tabular-nums"
+							<div
+								class={`flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${item.unlocked ? '' : 'opacity-70'}`}
+							>
+								<div class="min-w-0 flex-1 space-y-0.5">
+									<div class="flex flex-wrap items-center gap-2">
+										<p
+											class="font-display text-base font-semibold text-foreground"
 										>
-											{item.progress} / {item.target}
+											{item.name}
+										</p>
+										<span class="text-xs font-medium text-muted-foreground">
+											{item.tier}
 										</span>
-									</Card.Content>
-								{:else if item.unlockedAt}
-									<Card.Content>
+									</div>
+									<p class="text-sm text-muted-foreground">
+										{item.description}
+									</p>
+								</div>
+
+								<div
+									class="flex shrink-0 flex-col items-start gap-1.5 sm:items-end"
+								>
+									{#if item.unlocked}
 										<span
-											class="text-muted-foreground text-xs font-semibold tabular-nums"
+											class="inline-flex items-center gap-1 text-xs font-semibold text-success-ink"
+										>
+											<IconCheck class="size-3.5" aria-hidden="true" />
+											Terbuka
+										</span>
+									{:else}
+										<span
+											class="text-xs font-semibold text-muted-foreground tabular-nums"
+										>
+											+{item.xpReward} XP
+										</span>
+									{/if}
+
+									{#if isSelf}
+										<div class="flex items-center gap-2.5">
+											<Progress
+												class="w-28"
+												value={item.target > 0
+													? Math.min(
+															100,
+															Math.round((item.progress / item.target) * 100),
+														)
+													: 0}
+											/>
+											<span
+												class="text-muted-foreground text-xs font-medium tabular-nums"
+											>
+												{item.progress}/{item.target}
+											</span>
+										</div>
+									{:else if item.unlockedAt}
+										<span
+											class="text-muted-foreground text-xs font-medium tabular-nums"
 										>
 											Diraih {formatWibShortDate(item.unlockedAt)}
 										</span>
-									</Card.Content>
-								{/if}
-							</Card.Root>
+									{/if}
+								</div>
+							</div>
 						{/each}
 					</div>
 				{/if}
@@ -477,54 +587,52 @@
 			{#if xpLogs !== null}
 				<Tabs.Content value="xp-logs">
 					{#if xpLogs.length === 0}
-						<Empty.Root
-							class="rounded-2xl border-2 border-dashed border-border py-10"
-						>
+						<Empty.Root class="border-y border-dashed border-border py-10">
 							<Empty.Header>
 								<Empty.Media variant="icon"><IconHistory /></Empty.Media>
 								<Empty.Title>Belum ada riwayat XP</Empty.Title>
 							</Empty.Header>
 						</Empty.Root>
 					{:else}
-						<div
-							class="overflow-x-auto rounded-2xl border-2 border-border bg-card"
-						>
-							<Table.Root>
-								<Table.Header>
-									<Table.Row>
-										<Table.Head>Sumber</Table.Head>
-										<Table.Head>Keterangan</Table.Head>
-										<Table.Head>Waktu</Table.Head>
-										<Table.Head class="text-right">XP</Table.Head>
+						<Table.Root>
+							<Table.Header>
+								<Table.Row
+									class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
+								>
+									<Table.Head>Sumber</Table.Head>
+									<Table.Head>Keterangan</Table.Head>
+									<Table.Head>Waktu</Table.Head>
+									<Table.Head class="text-right">XP</Table.Head>
+								</Table.Row>
+							</Table.Header>
+							<Table.Body class="divide-y divide-dashed divide-border/60">
+								{#each xpLogs as log (log.id)}
+									<Table.Row class="transition-colors hover:bg-muted/35">
+										<Table.Cell
+											class="text-xs font-medium text-muted-foreground"
+										>
+											{log.sourceType}
+										</Table.Cell>
+										<Table.Cell class="text-sm text-foreground">
+											{log.description ?? '—'}
+										</Table.Cell>
+										<Table.Cell
+											class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+										>
+											{formatWibShortDate(log.createdAt)} ·
+											{formatWibTime(log.createdAt)}
+										</Table.Cell>
+										<Table.Cell
+											class={`text-right text-sm font-semibold tabular-nums ${
+												log.amount >= 0 ? 'text-success-ink' : 'text-danger-ink'
+											}`}
+										>
+											{log.amount >= 0 ? `+${log.amount}` : log.amount} XP
+										</Table.Cell>
 									</Table.Row>
-								</Table.Header>
-								<Table.Body>
-									{#each xpLogs as log (log.id)}
-										<Table.Row>
-											<Table.Cell>
-												<Badge variant="outline">{log.sourceType}</Badge>
-											</Table.Cell>
-											<Table.Cell class="text-sm text-foreground">
-												{log.description ?? '—'}
-											</Table.Cell>
-											<Table.Cell
-												class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
-											>
-												{formatWibShortDate(log.createdAt)} ·
-												{formatWibTime(log.createdAt)}
-											</Table.Cell>
-											<Table.Cell class="text-right tabular-nums">
-												<Badge
-													variant={log.amount >= 0 ? 'success' : 'destructive'}
-												>
-													{log.amount >= 0 ? `+${log.amount}` : log.amount} XP
-												</Badge>
-											</Table.Cell>
-										</Table.Row>
-									{/each}
-								</Table.Body>
-							</Table.Root>
-						</div>
+								{/each}
+							</Table.Body>
+						</Table.Root>
 					{/if}
 				</Tabs.Content>
 			{/if}
@@ -533,7 +641,7 @@
 				<Tabs.Content value="decorations">
 					{#if decorations.length === 0}
 						<Empty.Root
-							class="rounded-2xl border-2 border-dashed border-border py-10"
+							class="rounded-2xl border border-dashed border-border py-10"
 						>
 							<Empty.Header>
 								<Empty.Media variant="icon"><IconPalette /></Empty.Media>
@@ -541,47 +649,53 @@
 							</Empty.Header>
 						</Empty.Root>
 					{:else}
-						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						<div
+							class="elevation-1 grid overflow-hidden rounded-2xl border-border bg-card sm:grid-cols-2"
+						>
 							{#each decorations as item (item.slug)}
-								<Card.Root class={item.owned ? '' : 'opacity-65'}>
-									<Card.Header>
-										<div class="flex items-center justify-between gap-2">
-											<Badge variant="outline">
-												{DECORATION_TYPE_LABEL[item.type]}
-											</Badge>
+								<div
+									class={`flex items-center justify-between gap-4 border-b border-dashed border-border/70 px-5 py-4 sm:odd:border-r sm:odd:border-border/70 ${item.owned ? '' : 'opacity-65'}`}
+								>
+									<div class="min-w-0 flex-1 space-y-0.5">
+										<p class="text-xs font-medium text-muted-foreground">
+											{DECORATION_TYPE_LABEL[item.type]}
 											{#if item.isEquipped}
-												<Badge variant="success">Dipakai</Badge>
+												·
+												<span class="text-success-ink font-semibold"
+													>Dipakai</span
+												>
 											{:else if item.owned}
-												<Badge variant="secondary">Dimiliki</Badge>
+												· Dimiliki
 											{:else}
-												<Badge variant="outline">Terkunci</Badge>
+												· Terkunci
 											{/if}
-										</div>
-										<Card.Title class="font-display mt-2 text-base">
-											{item.name}
-										</Card.Title>
-										<Card.Description>
-											{item.owned ? item.description : item.unlockHint}
-										</Card.Description>
-									</Card.Header>
-									<Card.Footer>
-										<Button
-											variant={item.isEquipped ? 'outline' : 'default'}
-											size="sm"
-											disabled={!item.owned || busySlug === item.slug}
-											onclick={() => toggleDecoration(item)}
+										</p>
+										<p
+											class="font-display text-base font-semibold text-foreground"
 										>
-											{#if busySlug === item.slug}
-												<Spinner data-icon="inline-start" />
-											{/if}
-											{item.isEquipped
-												? 'Lepas'
-												: item.owned
-													? 'Pasang'
-													: 'Terkunci'}
-										</Button>
-									</Card.Footer>
-								</Card.Root>
+											{item.name}
+										</p>
+										<p class="text-xs text-muted-foreground">
+											{item.owned ? item.description : item.unlockHint}
+										</p>
+									</div>
+									<Button
+										variant={item.isEquipped ? 'outline' : 'default'}
+										size="sm"
+										class="shrink-0"
+										disabled={!item.owned || busySlug === item.slug}
+										onclick={() => toggleDecoration(item)}
+									>
+										{#if busySlug === item.slug}
+											<Spinner data-icon="inline-start" />
+										{/if}
+										{item.isEquipped
+											? 'Lepas'
+											: item.owned
+												? 'Pasang'
+												: 'Terkunci'}
+									</Button>
+								</div>
 							{/each}
 						</div>
 					{/if}
@@ -590,35 +704,64 @@
 
 			{#if summaries.treasury}
 				<Tabs.Content value="treasury">
-					<div class="grid gap-4 sm:grid-cols-3">
-						<Card.Root>
-							<Card.Header class="pb-1">
-								<Card.Description>Minggu Tunggakan</Card.Description>
-								<Card.Title class="font-display text-2xl tabular-nums">
+					<div class="grid gap-3 sm:grid-cols-3">
+						<div
+							class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+						>
+							<div class="min-w-0">
+								<p class="text-xs font-medium text-muted-foreground">
+									Minggu Tunggakan
+								</p>
+								<p
+									class="font-display mt-1 truncate text-2xl font-semibold text-foreground tabular-nums"
+								>
 									{summaries.treasury.unpaidWeeks} minggu
-								</Card.Title>
-							</Card.Header>
-						</Card.Root>
-						<Card.Root>
-							<Card.Header class="pb-1">
-								<Card.Description>Total Tunggakan</Card.Description>
-								<Card.Title
-									class="font-display text-2xl text-danger-ink tabular-nums"
+								</p>
+							</div>
+							<IconClock
+								class="size-5 shrink-0 text-muted-foreground"
+								stroke={2}
+								aria-hidden="true"
+							/>
+						</div>
+						<div
+							class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+						>
+							<div class="min-w-0">
+								<p class="text-xs font-medium text-muted-foreground">
+									Total Tunggakan
+								</p>
+								<p
+									class="font-display mt-1 truncate text-2xl font-semibold text-danger-ink tabular-nums"
 								>
 									{formatRupiah(summaries.treasury.totalOwed)}
-								</Card.Title>
-							</Card.Header>
-						</Card.Root>
-						<Card.Root>
-							<Card.Header class="pb-1">
-								<Card.Description>Saldo Lebih</Card.Description>
-								<Card.Title
-									class="font-display text-2xl text-success-ink tabular-nums"
+								</p>
+							</div>
+							<IconAlertCircle
+								class="size-5 shrink-0 text-danger-ink/80"
+								stroke={2}
+								aria-hidden="true"
+							/>
+						</div>
+						<div
+							class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+						>
+							<div class="min-w-0">
+								<p class="text-xs font-medium text-muted-foreground">
+									Saldo Lebih
+								</p>
+								<p
+									class="font-display mt-1 truncate text-2xl font-semibold text-success-ink tabular-nums"
 								>
 									{formatRupiah(summaries.treasury.creditBalance)}
-								</Card.Title>
-							</Card.Header>
-						</Card.Root>
+								</p>
+							</div>
+							<IconWallet
+								class="size-5 shrink-0 text-success-ink/80"
+								stroke={2}
+								aria-hidden="true"
+							/>
+						</div>
 					</div>
 				</Tabs.Content>
 			{/if}

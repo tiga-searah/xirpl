@@ -5,6 +5,7 @@
 	import JournalCalendarPanel from '#lib/features/journals/JournalCalendarPanel.svelte';
 	import JournalEditor from '#lib/features/journals/JournalEditor.svelte';
 	import {
+		formatJournalDateHeading,
 		isValidDateString,
 		toWibDateString,
 	} from '#lib/features/journals/journal-dates.js';
@@ -47,26 +48,36 @@
 	<title>Jurnal · XI RPL</title>
 </svelte:head>
 
-<div class="flex flex-col gap-6">
-	<PageHero
-		pill="Jurnal Harian"
-		title="Jurnal Kebiasaan"
-		desc="Catat ibadah, olahraga, dan belajar harianmu. Tanggal kemarin bisa diedit sebelum pukul 03:00 WIB."
-	>
-		{#if canViewSummary}
-			<Button variant="secondary" href="/journals/summary" class="shrink-0">
-				<IconChartPie data-icon="inline-start" stroke={2} />
-				Rekap Kelas
-			</Button>
-		{/if}
-	</PageHero>
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-8">
+	<div class="anim-enter">
+		<PageHero
+			pill="Habit"
+			title="Jurnal Kebiasaan"
+			desc={formatJournalDateHeading(selectedDate)}
+		>
+			{#if canViewSummary}
+				<Button variant="secondary" href="/journals/summary" class="shrink-0">
+					<IconChartPie data-icon="inline-start" stroke={2} />
+					Rekap Kelas
+				</Button>
+			{/if}
+		</PageHero>
+	</div>
 
-	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-		<JournalEditor date={selectedDate} onSaved={() => (refreshKey += 1)} />
-		<JournalCalendarPanel
-			{selectedDate}
-			{refreshKey}
-			onSelectDate={(date) => void selectDate(date)}
+	<div
+		class="anim-stagger grid grid-cols-1 items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_360px]"
+	>
+		<JournalEditor
+			date={selectedDate}
+			onSaved={() => (refreshKey += 1)}
+			onResetToday={() => void selectDate(todayWib)}
 		/>
+		<aside class="lg:sticky lg:top-20 lg:self-start">
+			<JournalCalendarPanel
+				{selectedDate}
+				{refreshKey}
+				onSelectDate={(date: string) => void selectDate(date)}
+			/>
+		</aside>
 	</div>
 </div>

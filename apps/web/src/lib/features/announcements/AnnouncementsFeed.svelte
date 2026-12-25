@@ -11,9 +11,7 @@
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -198,12 +196,16 @@
 	{/if}
 
 	{#if loading && items.length === 0}
-		<div class="flex flex-col gap-4">
-			<Skeleton class="h-44 w-full rounded-2xl" />
-			<Skeleton class="h-44 w-full rounded-2xl" />
+		<div class="divide-y divide-dashed divide-border">
+			<div class="py-6 first:pt-0">
+				<Skeleton class="h-32 w-full rounded-xl" />
+			</div>
+			<div class="py-6">
+				<Skeleton class="h-32 w-full rounded-xl" />
+			</div>
 		</div>
 	{:else if items.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
+		<Empty.Root class="rounded-xl border border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconBell /></Empty.Media>
 				<Empty.Title>Belum ada pengumuman</Empty.Title>
@@ -213,10 +215,12 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="flex flex-col gap-4">
+		<div
+			class="elevation-1 divide-y divide-dashed divide-border rounded-2xl border-border bg-card px-5 sm:px-6"
+		>
 			{#each items as item (item.id)}
-				<Card.Root>
-					<Card.Header class="gap-3">
+				<article class="flex flex-col gap-4 py-6">
+					<div class="flex flex-col gap-3">
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex min-w-0 items-center gap-2.5">
 								<UserAvatar
@@ -225,7 +229,7 @@
 									size="sm"
 								/>
 								<div class="min-w-0">
-									<p class="truncate text-sm font-bold text-foreground">
+									<p class="truncate text-sm font-semibold text-foreground">
 										{item.creator?.displayName ?? 'XI RPL'}
 									</p>
 									<p class="text-muted-foreground text-xs tabular-nums">
@@ -264,65 +268,63 @@
 							{/if}
 						</div>
 
-						<div>
-							<Card.Title class="font-display text-xl">{item.title}</Card.Title>
+						<div class="flex flex-col gap-1">
+							<h3 class="font-display text-xl font-semibold text-foreground">
+								{item.title}
+							</h3>
 							{#if item.reminderAt}
-								<Badge variant="warning" class="mt-2 tabular-nums">
+								<p
+									class="text-xs font-medium text-amber-700 tabular-nums dark:text-amber-400"
+								>
 									Pengingat: {formatWibShortDate(item.reminderAt)} ·
 									{formatWibTime(item.reminderAt)} WIB
-								</Badge>
+								</p>
 							{/if}
 						</div>
-					</Card.Header>
+					</div>
 
-					<Card.Content class="flex flex-col gap-4">
-						<p
-							class="whitespace-pre-line text-sm leading-relaxed text-foreground"
-						>
-							{item.content}
-						</p>
+					<p
+						class="whitespace-pre-line text-sm leading-relaxed text-foreground/90"
+					>
+						{item.content}
+					</p>
 
-						{#if item.todos.length > 0}
-							<div
-								class="flex flex-col gap-2 rounded-xl border-2 border-border bg-muted/30 p-3.5"
-							>
-								<span class="text-xs font-bold text-muted-foreground">
-									Ceklis Persiapan Pribadi
-								</span>
-								{#each item.todos as todo (todo.id)}
-									<label
-										for={`todo-${todo.id}`}
-										class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
+					{#if item.todos.length > 0}
+						<div class="flex flex-col gap-2 border-l-2 border-border pl-4">
+							<span class="text-xs font-medium text-muted-foreground">
+								Ceklis Persiapan Pribadi
+							</span>
+							{#each item.todos as todo (todo.id)}
+								<label
+									for={`todo-${todo.id}`}
+									class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
+								>
+									<Checkbox
+										id={`todo-${todo.id}`}
+										checked={todo.checked}
+										disabled={busyKey === `${item.id}:${todo.id}`}
+										onCheckedChange={(checked) =>
+											toggleTodo(item.id, todo.id, Boolean(checked))}
+									/>
+									<span
+										class={todo.checked
+											? 'text-muted-foreground line-through'
+											: ''}
 									>
-										<Checkbox
-											id={`todo-${todo.id}`}
-											checked={todo.checked}
-											disabled={busyKey === `${item.id}:${todo.id}`}
-											onCheckedChange={(checked) =>
-												toggleTodo(item.id, todo.id, Boolean(checked))}
-										/>
-										<span
-											class={todo.checked
-												? 'text-muted-foreground line-through'
-												: ''}
-										>
-											{todo.label}
-										</span>
-									</label>
-								{/each}
-							</div>
-						{/if}
-					</Card.Content>
+										{todo.label}
+									</span>
+								</label>
+							{/each}
+						</div>
+					{/if}
 
 					{#if item.rsvpEnabled}
-						<Card.Footer
-							class="flex flex-wrap items-center justify-between gap-2"
-						>
+						<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
 							<Button
 								type="button"
-								variant="secondary"
+								variant="ghost"
 								size="sm"
-								class="tabular-nums"
+								class="text-muted-foreground hover:text-foreground tabular-nums"
 								onclick={() => openAttendees(item)}
 							>
 								<IconUsers data-icon="inline-start" />
@@ -342,9 +344,9 @@
 								{/if}
 								{item.myRsvp ? 'Sudah Ikut' : 'Ikut'}
 							</Button>
-						</Card.Footer>
+						</div>
 					{/if}
-				</Card.Root>
+				</article>
 			{/each}
 		</div>
 	{/if}
@@ -371,19 +373,19 @@
 				<Skeleton class="h-12 w-full rounded-xl" />
 			</div>
 		{:else if !attendeesDetail || attendeesDetail.attendees.length === 0}
-			<Empty.Root class="rounded-xl border-2 border-dashed border-border py-8">
+			<Empty.Root class="rounded-xl border border-dashed border-border py-8">
 				<Empty.Header>
 					<Empty.Media variant="icon"><IconUsers /></Empty.Media>
 					<Empty.Title>Belum ada peserta</Empty.Title>
 				</Empty.Header>
 			</Empty.Root>
 		{:else}
-			<div class="flex flex-col gap-2">
+			<div class="divide-y divide-dashed divide-border">
 				{#each attendeesDetail.attendees as attendee (attendee.id)}
 					<a
 						href={`/users/${attendee.username}`}
 						onclick={() => (attendeesOpen = false)}
-						class="flex items-center gap-3 rounded-xl border-2 border-border bg-card px-3 py-2.5 transition-colors hover:border-brand"
+						class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/50"
 					>
 						<UserAvatar
 							name={attendee.displayName}

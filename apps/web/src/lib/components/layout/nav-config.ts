@@ -4,7 +4,6 @@ import IconBolt from '@tabler/icons-svelte-runes/icons/bolt';
 import IconBoltFilled from '@tabler/icons-svelte-runes/icons/bolt-filled';
 import IconBook2 from '@tabler/icons-svelte-runes/icons/book-2';
 import IconBook2Filled from '@tabler/icons-svelte-runes/icons/book-2-filled';
-import IconCalendarEvent from '@tabler/icons-svelte-runes/icons/calendar-event';
 import IconCalendarOff from '@tabler/icons-svelte-runes/icons/calendar-off';
 import IconChartPie from '@tabler/icons-svelte-runes/icons/chart-pie';
 import IconChartPieFilled from '@tabler/icons-svelte-runes/icons/chart-pie-filled';
@@ -189,7 +188,6 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 
 export const QUICK_LINKS = [
 	{ label: 'Profil', href: '/profile', icon: IconUsers },
-	{ label: 'Notifikasi', href: '/notifications', icon: IconCalendarEvent },
 ] as const;
 
 /**

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import IconClipboardList from '@tabler/icons-svelte-runes/icons/clipboard-list';
 	import IconExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
@@ -13,9 +12,8 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -165,63 +163,45 @@
 <div class="flex flex-col gap-8">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex flex-wrap items-center gap-2">
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props })}
-						<Button {...props} variant="outline" size="sm">
-							Status: {STATUS_LABELS[statusFilter] ?? 'Semua'}
-							<IconChevronDown data-icon="inline-end" stroke={2} />
-						</Button>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="start" class="w-40">
-					<DropdownMenu.RadioGroup
-						value={statusFilter}
-						onValueChange={(value) => {
-							if (!value) return;
-							statusFilter = value;
-							void load();
-						}}
-					>
-						<DropdownMenu.RadioItem value="all">Semua</DropdownMenu.RadioItem>
-						<DropdownMenu.RadioItem value="pending"
-							>Belum</DropdownMenu.RadioItem
-						>
-						<DropdownMenu.RadioItem value="done"
-							>Selesai</DropdownMenu.RadioItem
-						>
-					</DropdownMenu.RadioGroup>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
+			<Select.Root
+				type="single"
+				value={statusFilter}
+				onValueChange={(value) => {
+					if (!value) return;
+					statusFilter = value;
+					void load();
+				}}
+			>
+				<Select.Trigger size="sm" aria-label="Filter status">
+					Status: {STATUS_LABELS[statusFilter] ?? 'Semua'}
+				</Select.Trigger>
+				<Select.Content align="start" class="w-40">
+					<Select.Item value="all" label="Semua">Semua</Select.Item>
+					<Select.Item value="pending" label="Belum">Belum</Select.Item>
+					<Select.Item value="done" label="Selesai">Selesai</Select.Item>
+				</Select.Content>
+			</Select.Root>
 
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props })}
-						<Button {...props} variant="outline" size="sm">
-							Sumber: {SOURCE_LABELS[sourceFilter] ?? 'Semua'}
-							<IconChevronDown data-icon="inline-end" stroke={2} />
-						</Button>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="start" class="w-44">
-					<DropdownMenu.RadioGroup
-						value={sourceFilter}
-						onValueChange={(value) => {
-							if (!value) return;
-							sourceFilter = value;
-							void load();
-						}}
-					>
-						<DropdownMenu.RadioItem value="all">Semua</DropdownMenu.RadioItem>
-						<DropdownMenu.RadioItem value="internal"
-							>Internal</DropdownMenu.RadioItem
-						>
-						<DropdownMenu.RadioItem value="classroom"
-							>Classroom</DropdownMenu.RadioItem
-						>
-					</DropdownMenu.RadioGroup>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
+			<Select.Root
+				type="single"
+				value={sourceFilter}
+				onValueChange={(value) => {
+					if (!value) return;
+					sourceFilter = value;
+					void load();
+				}}
+			>
+				<Select.Trigger size="sm" aria-label="Filter sumber">
+					Sumber: {SOURCE_LABELS[sourceFilter] ?? 'Semua'}
+				</Select.Trigger>
+				<Select.Content align="start" class="w-44">
+					<Select.Item value="all" label="Semua">Semua</Select.Item>
+					<Select.Item value="internal" label="Internal">Internal</Select.Item>
+					<Select.Item value="classroom" label="Classroom">
+						Classroom
+					</Select.Item>
+				</Select.Content>
+			</Select.Root>
 		</div>
 
 		<Button
@@ -264,9 +244,7 @@
 				<Skeleton class="h-20 w-full rounded-2xl" />
 			</div>
 		{:else if (data?.items.length ?? 0) === 0}
-			<Empty.Root
-				class="rounded-2xl border-2 border-dashed border-border py-10"
-			>
+			<Empty.Root class="rounded-xl border border-dashed border-border py-10">
 				<Empty.Header>
 					<Empty.Media variant="icon"><IconClipboardList /></Empty.Media>
 					<Empty.Title>Tidak ada tugas</Empty.Title>
@@ -276,34 +254,32 @@
 				</Empty.Header>
 			</Empty.Root>
 		{:else if data}
-			<div class="flex flex-col">
-				{#each data.items as item, idx (item.id)}
-					{#if idx > 0}
-						<Separator />
-					{/if}
+			<div
+				class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+			>
+				{#each data.items as item (item.id)}
 					<article
-						class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<a
 									href={`/assignments/${item.id}`}
-									class="font-display truncate text-lg font-bold text-foreground hover:text-brand-ink"
+									class="font-display truncate text-lg font-semibold text-foreground hover:text-brand-ink"
 								>
 									{item.title}
 								</a>
-								<Badge
-									variant={item.source === 'classroom'
-										? 'secondary'
-										: 'outline'}
-								>
-									{item.source === 'classroom' ? 'Classroom' : 'Internal'}
-								</Badge>
 								{#if item.mySubmission?.status === 'done'}
 									<Badge variant="success">Selesai</Badge>
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
+								<span
+									>{item.source === 'classroom'
+										? 'Classroom'
+										: 'Internal'}</span
+								>
+								·
 								{#if item.deadline}
 									Tenggat {formatWibShortDate(item.deadline)} ·
 									{formatWibTime(item.deadline)} WIB
@@ -361,27 +337,27 @@
 				desc="Tugas aktif dari Classroom milikmu yang belum masuk daftar kelas."
 			/>
 
-			<div class="flex flex-col">
-				{#each data.externalClassroom as item, idx (item.classroomItemId)}
-					{#if idx > 0}
-						<Separator />
-					{/if}
+			<div
+				class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+			>
+				{#each data.externalClassroom as item (item.classroomItemId)}
 					<article
-						class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<p
-									class="font-display truncate text-base font-bold text-foreground"
+									class="font-display truncate text-base font-semibold text-foreground"
 								>
 									{item.title}
 								</p>
-								<Badge variant="outline">{item.courseName}</Badge>
 								{#if item.myStatus === 'done'}
 									<Badge variant="success">Diserahkan</Badge>
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
+								<span>{item.courseName}</span>
+								·
 								{#if item.deadline}
 									Tenggat {formatWibShortDate(item.deadline)} ·
 									{formatWibTime(item.deadline)} WIB

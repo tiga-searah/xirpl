@@ -9,6 +9,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { collectDescendantIds, type StructureNode } from './tree.js';
 
 	const NONE_VALUE = '__none__';
 
@@ -17,12 +18,14 @@
 		node = null,
 		members = [],
 		allNodes = [],
+		roots = [],
 		onSaved,
 	}: {
 		open?: boolean;
 		node?: EditableNode | null;
 		members: MemberOption[];
 		allNodes: NodeOption[];
+		roots?: StructureNode[];
 		onSaved: () => void;
 	} = $props();
 
@@ -34,8 +37,17 @@
 	let formError = $state<string | null>(null);
 
 	let isEdit = $derived(node !== null);
+	let excludedParentIds = $derived.by(() => {
+		const excluded = new Set<string>();
+		if (!node) return excluded;
+		excluded.add(node.id);
+		for (const id of collectDescendantIds(roots, node.id)) {
+			excluded.add(id);
+		}
+		return excluded;
+	});
 	let availableParents = $derived(
-		allNodes.filter((item) => item.id !== node?.id),
+		allNodes.filter((item) => !excludedParentIds.has(item.id)),
 	);
 	let userLabel = $derived(
 		userId === NONE_VALUE

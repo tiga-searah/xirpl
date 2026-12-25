@@ -4,15 +4,14 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import ProofUploadField from './ProofUploadField.svelte';
 	import type { JournalDetail } from './types.js';
 
@@ -103,99 +102,129 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header class="flex flex-row items-center justify-between gap-3">
-		<div class="flex items-center gap-2.5">
-			<div
-				class="bg-warning-soft text-warning-ink flex size-9 shrink-0 items-center justify-center rounded-xl"
+<section class="py-8">
+	<h2 class="mb-4 flex items-center gap-2.5">
+		<IconNotebook class="size-6 shrink-0 text-amber-500" stroke={2} />
+		<span class="font-display text-xl font-semibold text-foreground">
+			Gemar Belajar
+		</span>
+		<InfoHint
+			label="Gemar Belajar"
+			text="Catat topik, media belajar, durasi, serta bukti mulai dan selesai untuk mendapatkan poin belajar."
+		/>
+		{#if performed !== null}
+			<span
+				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
-				<IconNotebook class="size-5" stroke={2} />
-			</div>
-			<div>
-				<Card.Title class="font-display text-lg font-bold">Belajar</Card.Title>
-				<Card.Description>
-					Catat topik, media belajar, durasi, serta bukti mulai dan selesai.
-				</Card.Description>
-			</div>
+				<IconCheck class="size-3.5" stroke={3} />
+				<span class="sr-only">Selesai</span>
+			</span>
+		{/if}
+	</h2>
+
+	<div class="flex flex-col gap-5">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<p class="text-sm font-medium text-foreground">
+				Apakah kamu belajar hari ini?
+			</p>
+			<fieldset
+				aria-label="Apakah kamu belajar hari ini?"
+				class="border-border flex shrink-0 overflow-hidden rounded-lg border"
+			>
+				{#each ['yes', 'no'] as const as choice (choice)}
+					<button
+						type="button"
+						disabled={!journal.isEditable}
+						aria-pressed={performed === choice}
+						onclick={() => {
+							performed = performed === choice ? null : choice;
+						}}
+						class={cn(
+							'px-3 py-1.5 text-xs font-semibold transition-colors',
+							choice === 'yes' && 'border-border border-r',
+							journal.isEditable
+								? 'cursor-pointer'
+								: 'cursor-not-allowed opacity-60',
+							performed === choice &&
+								choice === 'yes' &&
+								'bg-emerald-500 text-white',
+							performed === choice &&
+								choice === 'no' &&
+								'bg-muted-foreground text-white',
+							performed !== choice &&
+								'bg-transparent text-muted-foreground hover:bg-secondary',
+						)}
+					>
+						{choice === 'yes' ? 'Ya' : 'Tidak'}
+					</button>
+				{/each}
+			</fieldset>
 		</div>
-		<Badge variant="secondary" class="shrink-0 tabular-nums">
-			{journal.breakdown.study} poin
-		</Badge>
-	</Card.Header>
 
-	<Card.Content>
-		<Field.FieldGroup>
-			<Field.Field>
-				<Field.FieldLabel>Status hari ini</Field.FieldLabel>
-				<ToggleGroup.Root
-					type="single"
-					value={performed ?? ''}
-					spacing={2}
-					disabled={!journal.isEditable}
-					onValueChange={(value) => {
-						performed = value === 'yes' || value === 'no' ? value : null;
-					}}
-				>
-					<ToggleGroup.Item value="yes" class="flex-1">
-						Ya, belajar
-					</ToggleGroup.Item>
-					<ToggleGroup.Item value="no" class="flex-1">
-						Tidak sempat
-					</ToggleGroup.Item>
-				</ToggleGroup.Root>
-				{#if journal.isEditable}
-					<Field.FieldDescription>
-						{performed === null
-							? 'Belum diisi (+0 poin).'
-							: 'Klik ulang pilihan aktif untuk mengosongkan (+0 poin).'}
-					</Field.FieldDescription>
-				{/if}
-			</Field.Field>
-
-			{#if performed === null}
-				<p class="text-muted-foreground text-sm">
-					Status belum dipilih. Modul ini bernilai 0 poin.
-				</p>
-			{:else if performed === 'no'}
-				<Field.Field>
-					<Field.FieldLabel for="study-skip-reason">
-						Alasan tidak belajar
-					</Field.FieldLabel>
-					<Textarea
-						id="study-skip-reason"
-						placeholder="Contoh: Ada kegiatan sekolah sampai malam."
-						rows={3}
-						disabled={!journal.isEditable}
-						bind:value={skipReason}
-					/>
-				</Field.Field>
-			{:else}
-				<Field.Field>
-					<Field.FieldLabel for="study-topic">
-						Materi / topik yang dipelajari
-					</Field.FieldLabel>
-					<Input
-						id="study-topic"
-						placeholder="Contoh: Svelte 5 Runes & ElysiaJS"
-						disabled={!journal.isEditable}
-						bind:value={topic}
-					/>
-				</Field.Field>
-
-				<div class="grid gap-4 sm:grid-cols-2">
+		{#if performed !== null}
+			<Field.FieldGroup>
+				{#if performed === null}
+					<p class="text-muted-foreground text-sm">
+						Status belum dipilih. Modul ini bernilai 0 poin.
+					</p>
+				{:else if performed === 'no'}
 					<Field.Field>
-						<Field.FieldLabel for="study-media">
-							Media / sumber
+						<Field.FieldLabel for="study-skip-reason">
+							Alasan tidak belajar
 						</Field.FieldLabel>
-						<Input
-							id="study-media"
-							placeholder="Contoh: Dokumentasi, YouTube, buku"
+						<Textarea
+							id="study-skip-reason"
+							placeholder="Contoh: Ada kegiatan sekolah sampai malam."
+							rows={3}
 							disabled={!journal.isEditable}
-							bind:value={media}
+							bind:value={skipReason}
 						/>
 					</Field.Field>
+				{:else}
+					<div class="grid gap-4 sm:grid-cols-2">
+						<Field.Field>
+							<Field.FieldLabel for="study-topic">
+								Kamu belajar tentang apa?
+							</Field.FieldLabel>
+							<Input
+								id="study-topic"
+								placeholder="Contoh: struktur data - linked list"
+								disabled={!journal.isEditable}
+								bind:value={topic}
+							/>
+						</Field.Field>
 
-					<Field.Field>
+						<Field.Field>
+							<Field.FieldLabel for="study-media">
+								Kamu belajar pakai media apa?
+							</Field.FieldLabel>
+							<Input
+								id="study-media"
+								placeholder="Contoh: buku paket, video YouTube"
+								disabled={!journal.isEditable}
+								bind:value={media}
+							/>
+						</Field.Field>
+					</div>
+
+					<div class="grid gap-4 sm:grid-cols-2">
+						<ProofUploadField
+							id="study-proof-start"
+							label="Mana bukti kamu mulai belajar?"
+							value={startProofUrl}
+							disabled={!journal.isEditable}
+							onChange={(key) => (startProofUrl = key)}
+						/>
+						<ProofUploadField
+							id="study-proof-finish"
+							label="Mana bukti kamu selesai belajar?"
+							value={finishProofUrl}
+							disabled={!journal.isEditable}
+							onChange={(key) => (finishProofUrl = key)}
+						/>
+					</div>
+
+					<Field.Field class="sm:max-w-52">
 						<Field.FieldLabel for="study-duration">
 							Durasi (menit)
 						</Field.FieldLabel>
@@ -209,30 +238,14 @@
 							bind:value={durationMinutes}
 						/>
 					</Field.Field>
-				</div>
+				{/if}
+			</Field.FieldGroup>
+		{/if}
+	</div>
 
-				<div class="grid gap-4 sm:grid-cols-2">
-					<ProofUploadField
-						id="study-proof-start"
-						label="Foto mulai belajar"
-						value={startProofUrl}
-						disabled={!journal.isEditable}
-						onChange={(key) => (startProofUrl = key)}
-					/>
-					<ProofUploadField
-						id="study-proof-finish"
-						label="Foto selesai belajar"
-						value={finishProofUrl}
-						disabled={!journal.isEditable}
-						onChange={(key) => (finishProofUrl = key)}
-					/>
-				</div>
-			{/if}
-		</Field.FieldGroup>
-	</Card.Content>
-
-	{#if journal.isEditable}
-		<Card.Footer class="justify-end">
+	{#if journal.isEditable &&
+		(performed !== null || journal.studyEntry !== null)}
+		<div class="mt-5 flex justify-end">
 			<Button disabled={saving} onclick={() => void handleSave()}>
 				{#if saving}
 					<Spinner data-icon="inline-start" />
@@ -242,6 +255,6 @@
 					Simpan
 				{/if}
 			</Button>
-		</Card.Footer>
+		</div>
 	{/if}
-</Card.Root>
+</section>

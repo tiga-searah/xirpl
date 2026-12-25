@@ -4,6 +4,7 @@
 	import './layout.css';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from 'svelte-sonner';
+	import DayThemeSync from '#lib/components/shared/DayThemeSync.svelte';
 	import GamificationQueue from '#lib/components/shared/GamificationQueue.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { AuthState, setAuthContext } from '#lib/stores/auth.svelte.js';
@@ -17,6 +18,7 @@
 	} from '#lib/stores/notifications.svelte.js';
 	import { setUiContext, UiState } from '#lib/stores/ui.svelte.js';
 	import { resolveDayTheme } from '#lib/utils/day-theme.js';
+	import { onNavigate } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -25,6 +27,23 @@
 	setGamificationContext(new GamificationState());
 	setNotificationsContext(new NotificationsState());
 	setUiContext(new UiState(resolveDayTheme()));
+
+	onNavigate((navigation) => {
+		if (
+			!document.startViewTransition ||
+			document.documentElement.classList.contains('vt-active') ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+			navigation.from?.url.pathname === navigation.to?.url.pathname
+		) {
+			return;
+		}
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
 </script>
 
 <svelte:head>
@@ -33,6 +52,7 @@
 </svelte:head>
 
 <ModeWatcher />
+<DayThemeSync />
 <Toaster position="top-right" richColors closeButton />
 <GamificationQueue />
 

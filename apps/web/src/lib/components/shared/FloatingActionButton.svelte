@@ -28,7 +28,7 @@
 				aria-label={label}
 				{onclick}
 				class={cn(
-					'fixed right-5 bottom-22 z-30 size-14 rounded-full md:right-8 md:bottom-8 [&_svg:not([class*=size-])]:size-6',
+					'animate-spring-pop fixed right-5 bottom-6 z-30 size-14 rounded-full md:right-8 md:bottom-8 [&_svg:not([class*=size-])]:size-6',
 					className,
 				)}
 			>

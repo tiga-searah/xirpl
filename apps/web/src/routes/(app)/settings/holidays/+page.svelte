@@ -1,5 +1,7 @@
 <script lang="ts">
 	import IconCalendarOff from '@tabler/icons-svelte-runes/icons/calendar-off';
+	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
@@ -10,7 +12,7 @@
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -39,6 +41,13 @@
 	let newDate = $state('');
 	let newName = $state('');
 	let saving = $state(false);
+	let deleteTarget = $state<HolidayItem | null>(null);
+	let deleting = $state(false);
+
+	function changeYear(delta: number) {
+		year = String(Number(year) + delta);
+		void load();
+	}
 
 	async function load() {
 		loading = true;
@@ -93,15 +102,20 @@
 		}
 	}
 
-	async function removeHoliday(id: string) {
+	async function confirmDeleteHoliday() {
+		if (!deleteTarget) return;
+		deleting = true;
 		try {
-			unwrapApi(await api.holidays({ id }).delete());
-			toast.success('Hari libur dihapus.');
+			unwrapApi(await api.holidays({ id: deleteTarget.id }).delete());
+			toast.success(`Hari libur "${deleteTarget.name}" dihapus.`);
+			deleteTarget = null;
 			await load();
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal menghapus hari libur.',
 			);
+		} finally {
+			deleting = false;
 		}
 	}
 
@@ -116,11 +130,39 @@
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Hari Libur"
+		pill="Holidays"
 		title="Kalender Hari Libur"
-		desc="Kelola hari libur nasional dan sekolah agar check-in otomatis menyesuaikan mode Bangun Pagi."
+		desc="Daftar hari libur nasional dan sekolah untuk penyesuaian mode absen"
 	>
-		<div class="flex flex-wrap gap-2">
+		<div class="flex flex-wrap items-center gap-2">
+			<fieldset
+				class="flex items-center gap-1 rounded-lg border border-border px-0.5 py-0.5"
+				aria-label="Pilih tahun"
+			>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Tahun sebelumnya"
+					disabled={loading}
+					onclick={() => changeYear(-1)}
+				>
+					<IconChevronLeft />
+				</Button>
+				<span
+					class="font-display min-w-14 text-center text-sm font-bold text-foreground tabular-nums"
+				>
+					{year}
+				</span>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Tahun berikutnya"
+					disabled={loading}
+					onclick={() => changeYear(1)}
+				>
+					<IconChevronRight />
+				</Button>
+			</fieldset>
 			<Button
 				variant="outline"
 				size="sm"
@@ -139,57 +181,68 @@
 
 	{#if error}
 		<Alert.Root variant="destructive">
-			<Alert.Description>{error}</Alert.Description>
+			<Alert.Description
+				class="flex flex-wrap items-center justify-between gap-2"
+			>
+				<span>{error}</span>
+				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && holidays.length === 0}
 		<Skeleton class="h-64 w-full rounded-2xl" />
 	{:else if holidays.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
+		<Empty.Root class="border-y border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconCalendarOff /></Empty.Media>
-				<Empty.Title>Belum ada hari libur</Empty.Title>
+				<Empty.Title>Belum ada hari libur {year}</Empty.Title>
+				<Empty.Description>
+					Tekan Sinkron untuk menarik libur nasional atau tambahkan secara
+					manual.
+				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>Tanggal</Table.Head>
-						<Table.Head>Nama Libur</Table.Head>
-						<Table.Head>Sumber</Table.Head>
-						<Table.Head class="w-12"></Table.Head>
+		<Table.Root>
+			<Table.Header>
+				<Table.Row
+					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
+				>
+					<Table.Head>Tanggal</Table.Head>
+					<Table.Head>Nama Libur</Table.Head>
+					<Table.Head>Sumber</Table.Head>
+					<Table.Head class="w-12"></Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y divide-dashed divide-border/60">
+				{#each holidays as holiday (holiday.id)}
+					<Table.Row class="transition-colors hover:bg-muted/35">
+						<Table.Cell class="font-semibold whitespace-nowrap tabular-nums">
+							{formatWibShortDate(holiday.date)}
+						</Table.Cell>
+						<Table.Cell>{holiday.name}</Table.Cell>
+						<Table.Cell>
+							<span
+								class={holiday.source === 'manual'
+									? 'text-xs font-medium text-warning-ink'
+									: 'text-xs font-medium text-muted-foreground'}
+							>
+								{holiday.source === 'manual' ? 'Manual' : 'Nasional'}
+							</span>
+						</Table.Cell>
+						<Table.Cell>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Hapus hari libur"
+								onclick={() => (deleteTarget = holiday)}
+							>
+								<IconTrash />
+							</Button>
+						</Table.Cell>
 					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each holidays as holiday (holiday.id)}
-						<Table.Row>
-							<Table.Cell class="font-semibold tabular-nums">
-								{formatWibShortDate(holiday.date)}
-							</Table.Cell>
-							<Table.Cell>{holiday.name}</Table.Cell>
-							<Table.Cell>
-								<Badge
-									variant={holiday.source === 'manual' ? 'warning' : 'outline'}
-								>
-									{holiday.source === 'manual' ? 'Manual' : 'Nasional'}
-								</Badge>
-							</Table.Cell>
-							<Table.Cell>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Hapus hari libur"
-									onclick={() => removeHoliday(holiday.id)}
-								>
-									<IconTrash />
-								</Button>
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+				{/each}
+			</Table.Body>
+		</Table.Root>
 	{/if}
 </div>
 
@@ -230,3 +283,34 @@
 </Dialog.Root>
 
 <FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+
+<AlertDialog.Root
+	open={deleteTarget !== null}
+	onOpenChange={(isOpen) => {
+		if (!isOpen) deleteTarget = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Hapus hari libur?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Hari libur "{deleteTarget?.name}" ({deleteTarget
+					? formatWibShortDate(deleteTarget.date)
+					: ''}) akan dihapus dari kalender.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={deleting}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deleting}
+				onclick={confirmDeleteHoliday}
+			>
+				{#if deleting}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

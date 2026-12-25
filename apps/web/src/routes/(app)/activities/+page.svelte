@@ -5,10 +5,9 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 
@@ -53,10 +52,18 @@
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Aktivitas"
+		pill="Activities"
 		title="Aktivitas Kelas"
-		desc="Kelola kegiatan kelas dan pencatatan pesanan bersama seperti bazar XI RPL."
-	/>
+		desc="Kegiatan kelas dan pencatatan pesanan bersama seperti bazar XI RPL"
+	>
+		<XiRplMascot
+			pose="cheer"
+			tool="coin"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -68,12 +75,14 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && activities.length === 0}
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-			<Skeleton class="h-36 w-full rounded-2xl" />
-			<Skeleton class="h-36 w-full rounded-2xl" />
+		<div
+			class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+		>
+			<Skeleton class="h-18 w-full rounded-none" />
+			<Skeleton class="h-18 w-full rounded-none" />
 		</div>
 	{:else if activities.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
+		<Empty.Root class="rounded-2xl border border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconBolt /></Empty.Media>
 				<Empty.Title>Belum ada aktivitas</Empty.Title>
@@ -83,41 +92,60 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-			{#each activities as activity (activity.id)}
-				<Card.Root>
-					<Card.Header>
-						<div class="flex items-center justify-between gap-2">
-							<Badge
-								variant={activity.status === 'active' ? 'success' : 'secondary'}
-							>
-								{activity.status === 'active' ? 'Aktif' : 'Arsip'}
-							</Badge>
-							<span
-								class="text-muted-foreground text-xs font-semibold tabular-nums"
-							>
-								{activity.orderCount} pesanan
-							</span>
-						</div>
-						<Card.Title class="font-display mt-2 text-xl"
-							>{activity.name}</Card.Title
-						>
-						<Card.Description>/{activity.slug}</Card.Description>
-					</Card.Header>
-					<Card.Footer>
-						<Button
-							variant="outline"
-							size="sm"
+		<div class="elevation-1 overflow-hidden rounded-2xl border-border bg-card">
+			<ul class="divide-y divide-dashed divide-border">
+				{#each activities as activity (activity.id)}
+					<li>
+						<a
 							href={activity.slug === 'bazaar'
 								? '/activities/bazaar'
 								: '/activities'}
+							class="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
 						>
-							Buka
-							<IconArrowRight data-icon="inline-end" />
-						</Button>
-					</Card.Footer>
-				</Card.Root>
-			{/each}
+							<div class="min-w-0 flex-1">
+								<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+									<h2
+										class="font-display text-lg font-semibold text-foreground"
+									>
+										{activity.name}
+									</h2>
+									<span
+										class="inline-flex items-center gap-1.5 text-xs font-medium {activity.status ===
+										'active'
+											? 'text-success-ink'
+											: 'text-muted-foreground'}"
+									>
+										<span
+											class="size-1.5 rounded-full {activity.status === 'active'
+												? 'bg-success'
+												: 'bg-muted-foreground/50'}"
+											aria-hidden="true"
+										></span>
+										{activity.status === 'active' ? 'Aktif' : 'Arsip'}
+									</span>
+								</div>
+								<p class="text-muted-foreground mt-0.5 text-xs">
+									/{activity.slug}
+								</p>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-4">
+								<span
+									class="text-muted-foreground text-sm font-medium tabular-nums"
+								>
+									{activity.orderCount} pesanan
+								</span>
+								<span
+									class="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-transform group-hover:translate-x-0.5"
+								>
+									Buka
+									<IconArrowRight class="size-4" aria-hidden="true" />
+								</span>
+							</div>
+						</a>
+					</li>
+				{/each}
+			</ul>
 		</div>
 	{/if}
 </div>

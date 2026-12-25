@@ -292,7 +292,7 @@
 		aria-hidden="true"
 		data-slot="active-indicator"
 		class={cn(
-			'pointer-events-none absolute top-0 left-0 z-0 rounded-xl border-2 border-brand/50 bg-brand-soft shadow-[0_3px_0_0_color-mix(in_srgb,var(--brand)_32%,var(--ledge))]',
+			'pointer-events-none absolute top-0 left-0 z-0 rounded-xl border-2 border-brand/45 bg-brand-soft shadow-[0_2px_0_0_color-mix(in_srgb,var(--brand)_28%,var(--ledge))]',
 			animate &&
 				(stepping
 					? 'transition-[transform,width,height,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]'

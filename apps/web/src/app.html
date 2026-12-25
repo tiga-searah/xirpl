@@ -7,14 +7,22 @@
 		<script>
 			(() => {
 				try {
-					const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
-					const day = now.getUTCDay();
-					const month = now.getUTCMonth() + 1;
-					const date = now.getUTCDate();
-					let theme = 'blue';
-					if (day === 5 || (month === 11 && date === 25)) theme = 'yellow';
-					else if (day === 2) theme = 'green';
-					document.documentElement.dataset.dayTheme = theme;
+					const mode = localStorage.getItem('day-theme-mode');
+					let t = 'blue';
+					if (mode !== 'normal') {
+						const d = new Date();
+						const m = d.getMonth();
+						const dt = d.getDate();
+						const day = d.getDay();
+						if (m === 10 && dt === 25) {
+							t = 'yellow';
+						} else if (day === 2) {
+							t = 'green';
+						} else if (day === 5) {
+							t = 'yellow';
+						}
+					}
+					document.documentElement.dataset.dayTheme = t;
 				} catch {}
 			})();
 		</script>

@@ -147,5 +147,6 @@ export interface ClassJournalSummary {
 			'81-100': number;
 		};
 	};
+	dailyTrend?: Array<{ date: string; averageScore: number }>;
 	students: ClassJournalStudent[];
 }

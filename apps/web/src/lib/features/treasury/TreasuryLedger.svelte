@@ -6,7 +6,6 @@
 	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -182,7 +181,7 @@
 	{:else if loading && transactions.length === 0}
 		<Skeleton class="h-64 w-full rounded-2xl" />
 	{:else if transactions.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-10">
+		<Empty.Root class="border-y border-dashed border-border py-10">
 			<Empty.Header>
 				<Empty.Title>Belum ada transaksi</Empty.Title>
 				<Empty.Description>
@@ -191,75 +190,87 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>Tanggal</Table.Head>
-						<Table.Head>Kategori</Table.Head>
-						<Table.Head>Keterangan</Table.Head>
-						<Table.Head>Siswa</Table.Head>
-						<Table.Head class="text-right">Nominal</Table.Head>
-						{#if canDelete}
-							<Table.Head class="w-12"></Table.Head>
-						{/if}
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each transactions as tx (tx.id)}
-						<Table.Row>
-							<Table.Cell
-								class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
-							>
-								{formatWibShortDate(tx.transactionDate)}
-							</Table.Cell>
-							<Table.Cell>
-								<Badge
-									variant={tx.type === 'income' ? 'success' : 'destructive'}
-								>
-									{tx.category}
-								</Badge>
-							</Table.Cell>
-							<Table.Cell class="max-w-64 truncate text-sm">
-								{tx.description ?? '—'}
-							</Table.Cell>
-							<Table.Cell class="text-sm">
-								{#if tx.student}
-									<a
-										href={`/users/${tx.student.username}`}
-										class="font-semibold hover:text-brand-ink"
-									>
-										{tx.student.displayName}
-									</a>
-								{:else}
-									—
-								{/if}
-							</Table.Cell>
-							<Table.Cell
-								class={`text-right font-bold tabular-nums ${
+		<Table.Root>
+			<Table.Header>
+				<Table.Row
+					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
+				>
+					<Table.Head class="text-xs font-semibold text-foreground">
+						Tanggal
+					</Table.Head>
+					<Table.Head class="text-xs font-semibold text-foreground">
+						Kategori
+					</Table.Head>
+					<Table.Head class="text-xs font-semibold text-foreground">
+						Keterangan
+					</Table.Head>
+					<Table.Head class="text-xs font-semibold text-foreground">
+						Siswa
+					</Table.Head>
+					<Table.Head class="text-right text-xs font-semibold text-foreground">
+						Nominal
+					</Table.Head>
+					{#if canDelete}
+						<Table.Head class="w-12"></Table.Head>
+					{/if}
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y divide-dashed divide-border/60">
+				{#each transactions as tx (tx.id)}
+					<Table.Row class="transition-colors hover:bg-muted/35">
+						<Table.Cell
+							class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+						>
+							{formatWibShortDate(tx.transactionDate)}
+						</Table.Cell>
+						<Table.Cell>
+							<span
+								class={`text-xs font-semibold ${
 									tx.type === 'income' ? 'text-success-ink' : 'text-danger-ink'
 								}`}
 							>
-								{tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
-							</Table.Cell>
-							{#if canDelete}
-								<Table.Cell>
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label="Hapus transaksi"
-										disabled={deletingId === tx.id}
-										onclick={() => deleteTx(tx.id)}
-									>
-										<IconTrash />
-									</Button>
-								</Table.Cell>
+								{tx.category}
+							</span>
+						</Table.Cell>
+						<Table.Cell class="max-w-64 truncate text-sm">
+							{tx.description ?? '—'}
+						</Table.Cell>
+						<Table.Cell class="text-sm">
+							{#if tx.student}
+								<a
+									href={`/users/${tx.student.username}`}
+									class="font-semibold hover:text-brand-ink"
+								>
+									{tx.student.displayName}
+								</a>
+							{:else}
+								—
 							{/if}
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+						</Table.Cell>
+						<Table.Cell
+							class={`text-right font-semibold tabular-nums ${
+								tx.type === 'income' ? 'text-success-ink' : 'text-danger-ink'
+							}`}
+						>
+							{tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
+						</Table.Cell>
+						{#if canDelete}
+							<Table.Cell>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Hapus transaksi"
+									disabled={deletingId === tx.id}
+									onclick={() => deleteTx(tx.id)}
+								>
+									<IconTrash />
+								</Button>
+							</Table.Cell>
+						{/if}
+					</Table.Row>
+				{/each}
+			</Table.Body>
+		</Table.Root>
 	{/if}
 </div>
 

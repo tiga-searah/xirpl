@@ -1,21 +1,31 @@
 <script lang="ts">
+	import IconGridDots from '@tabler/icons-svelte-runes/icons/grid-dots';
+	import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+	import IconUsersGroup from '@tabler/icons-svelte-runes/icons/users-group';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
-	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import XiRplMascot, {
+		type MascotPose,
+		type MascotTool,
+	} from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+	import {
+		getIndonesianDayLabel,
+		getWibDayKey,
+	} from '#lib/features/home/schedule-clock.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { can } from '#lib/utils/permissions.js';
 	import type {
 		DayOfWeek,
@@ -23,16 +33,35 @@
 		SimpleMemberOption,
 	} from './types.js';
 
-	const DAYS: { key: DayOfWeek; label: string }[] = [
-		{ key: 'monday', label: 'Senin' },
-		{ key: 'tuesday', label: 'Selasa' },
-		{ key: 'wednesday', label: 'Rabu' },
-		{ key: 'thursday', label: 'Kamis' },
-		{ key: 'friday', label: 'Jumat' },
+	const DAYS: {
+		key: DayOfWeek;
+		label: string;
+		pose: MascotPose;
+		tool: MascotTool;
+	}[] = [
+		{ key: 'monday', label: 'Senin', pose: 'cheer', tool: 'broom' },
+		{ key: 'tuesday', label: 'Selasa', pose: 'happy', tool: 'mop' },
+		{ key: 'wednesday', label: 'Rabu', pose: 'cozy', tool: 'duster' },
+		{ key: 'thursday', label: 'Kamis', pose: 'cheer', tool: 'bucket' },
+		{ key: 'friday', label: 'Jumat', pose: 'happy', tool: 'dustpan' },
 	];
 
-	const auth = getAuthContext();
+	const VIEW_OPTIONS = [
+		{ mode: 'grid', label: 'Semua Hari', icon: IconGridDots },
+		{ mode: 'timeline', label: 'Harian', icon: IconLayoutList },
+	] as const;
 
+	const auth = getAuthContext();
+	const initialTodayKey = getWibDayKey(new Date());
+
+	let now = $state<Date>(new Date());
+	let viewMode = $state<'grid' | 'timeline'>('grid');
+	let isTransitioning = $state(false);
+	let activeDay = $state<DayOfWeek>(
+		DAYS.some((item) => item.key === initialTodayKey)
+			? initialTodayKey
+			: 'monday',
+	);
 	let duty = $state<ScheduleDutyItem[]>([]);
 	let members = $state<SimpleMemberOption[]>([]);
 	let loading = $state(true);
@@ -40,6 +69,9 @@
 	let editDay = $state<DayOfWeek | null>(null);
 	let selectedUserIds = $state<string[]>([]);
 	let saving = $state(false);
+
+	let transitionTimerA: ReturnType<typeof setTimeout> | undefined;
+	let transitionTimerB: ReturnType<typeof setTimeout> | undefined;
 
 	let canManage = $derived(
 		can(
@@ -49,12 +81,39 @@
 		),
 	);
 
+	let liveDayKey = $derived(getWibDayKey(now));
+	let liveDayLabel = $derived(getIndonesianDayLabel(liveDayKey));
+	let isWeekend = $derived(
+		liveDayKey === 'saturday' || liveDayKey === 'sunday',
+	);
+
 	let groupedDays = $derived(
 		DAYS.map((day) => ({
 			...day,
 			items: duty.filter((item) => item.day === day.key),
 		})),
 	);
+
+	let todayDutyCount = $derived(
+		duty.filter((item) => item.day === liveDayKey).length,
+	);
+
+	let activeDayGroup = $derived(
+		groupedDays.find((item) => item.key === activeDay) ?? groupedDays[0],
+	);
+
+	function handleViewChange(nextMode: 'grid' | 'timeline') {
+		if (viewMode === nextMode) return;
+		clearTimeout(transitionTimerA);
+		clearTimeout(transitionTimerB);
+		isTransitioning = true;
+		transitionTimerA = setTimeout(() => {
+			viewMode = nextMode;
+			transitionTimerB = setTimeout(() => {
+				isTransitioning = false;
+			}, 40);
+		}, 180);
+	}
 
 	async function load() {
 		loading = true;
@@ -127,9 +186,91 @@
 	onMount(() => {
 		void load();
 	});
+
+	$effect(() => {
+		now = new Date();
+		const timer = setInterval(() => {
+			now = new Date();
+		}, 60_000);
+		return () => {
+			clearInterval(timer);
+			clearTimeout(transitionTimerA);
+			clearTimeout(transitionTimerB);
+		};
+	});
 </script>
 
 <div class="flex flex-col gap-6">
+	<!-- Compact Stats Strip -->
+	<div
+		class="grid grid-cols-3 divide-x divide-dashed divide-border border-y border-dashed border-border"
+	>
+		<div class="py-3.5 pr-4">
+			<p class="text-muted-foreground text-xs font-medium">Hari Ini</p>
+			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+				{liveDayLabel}
+			</p>
+		</div>
+		<div class="px-4 py-3.5">
+			<p class="text-muted-foreground text-xs font-medium">Total Petugas</p>
+			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+				{duty.length} siswa
+			</p>
+		</div>
+		<div class="py-3.5 pl-4">
+			<p class="text-muted-foreground text-xs font-medium">Bertugas Hari Ini</p>
+			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+				{isWeekend ? 'Libur' : `${todayDutyCount} siswa`}
+			</p>
+		</div>
+	</div>
+
+	<!-- Toolbar: Day selector (in timeline) + view toggle -->
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-wrap items-center gap-2">
+			{#if viewMode === 'timeline'}
+				<ToggleGroup.Root
+					type="single"
+					value={activeDay}
+					onValueChange={(value) => {
+						if (value) activeDay = value as DayOfWeek;
+					}}
+					variant="outline"
+					size="sm"
+					spacing={1}
+				>
+					{#each DAYS as day (day.key)}
+						<ToggleGroup.Item value={day.key}>{day.label}</ToggleGroup.Item>
+					{/each}
+				</ToggleGroup.Root>
+			{/if}
+		</div>
+
+		<fieldset
+			class="bg-muted/60 flex items-center gap-1 rounded-lg p-1"
+			aria-label="Mode tampilan piket"
+		>
+			{#each VIEW_OPTIONS as option (option.mode)}
+				{@const Icon = option.icon}
+				{@const active = viewMode === option.mode}
+				<button
+					type="button"
+					onclick={() => handleViewChange(option.mode)}
+					aria-pressed={active}
+					class={cn(
+						'relative flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors outline-none',
+						active
+							? 'bg-background text-foreground shadow-xs'
+							: 'text-muted-foreground hover:text-foreground',
+					)}
+				>
+					<Icon class="size-4" />
+					{option.label}
+				</button>
+			{/each}
+		</fieldset>
+	</div>
+
 	{#if error}
 		<Alert.Root variant="destructive">
 			<Alert.Description
@@ -141,69 +282,216 @@
 		</Alert.Root>
 	{/if}
 
-	{#if loading && duty.length === 0}
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-			<Skeleton class="h-44 w-full rounded-2xl" />
-			<Skeleton class="h-44 w-full rounded-2xl" />
-			<Skeleton class="h-44 w-full rounded-2xl" />
-		</div>
-	{:else}
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-			{#each groupedDays as day (day.key)}
-				<Card.Root>
-					<Card.Header class="flex flex-row items-center justify-between gap-2">
-						<Card.Title class="font-display text-lg">{day.label}</Card.Title>
-						{#if canManage}
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={`Atur piket ${day.label}`}
-								onclick={() => openEditor(day.key)}
+	<div
+		class={cn(
+			'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+			isTransitioning ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
+		)}
+	>
+		{#if loading && duty.length === 0}
+			<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+				<Skeleton class="h-44 w-full rounded-2xl" />
+				<Skeleton class="h-44 w-full rounded-2xl" />
+				<Skeleton class="h-44 w-full rounded-2xl" />
+			</div>
+		{:else if viewMode === 'timeline'}
+			{@const day = activeDayGroup}
+			{@const isTodayCard = day.key === liveDayKey}
+			<div class="relative mx-auto max-w-2xl pt-12">
+				<div
+					class="pointer-events-none absolute top-0 right-2 z-10 w-24 sm:w-28"
+					aria-hidden="true"
+				>
+					<XiRplMascot
+						pose={day.pose}
+						tool={day.tool}
+						size={112}
+						class="h-auto w-full"
+					/>
+				</div>
+
+				<section
+					class={cn(
+						'elevation-1 rounded-2xl bg-card px-5 py-4',
+						isTodayCard ? 'border-brand/60' : 'border-border',
+					)}
+				>
+					<div class="flex items-center justify-between gap-3 pb-4">
+						<div class="min-w-0">
+							<div class="flex items-center gap-2">
+								<h3
+									class="font-display text-foreground truncate text-xl font-semibold"
+								>
+									{day.label}
+								</h3>
+								{#if isTodayCard}
+									<Badge variant="default" class="px-1.5 py-0 text-[10px]">
+										Hari Ini
+									</Badge>
+								{/if}
+							</div>
+							<p
+								class="text-muted-foreground mt-0.5 text-xs font-medium tabular-nums"
 							>
-								<IconPencil />
-							</Button>
-						{/if}
-					</Card.Header>
-					<Card.Content>
-						{#if day.items.length === 0}
-							<Empty.Root class="py-4">
-								<Empty.Header>
-									<XiRplMascot
-										pose="cheer"
-										tool="broom"
-										toolRight="bucket"
-										size={88}
-										class="h-auto w-22"
-									/>
-									<Empty.Description
-										>Belum ada petugas piket.</Empty.Description
-									>
-								</Empty.Header>
-							</Empty.Root>
-						{:else}
-							<div class="flex flex-col gap-2.5">
-								{#each day.items as entry (entry.id)}
-									<a
-										href={entry.user ? `/users/${entry.user.username}` : '#'}
-										class="flex items-center gap-2.5 rounded-xl border-2 border-border bg-muted/30 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-brand"
-									>
-										<UserAvatar
-											name={entry.user?.displayName ?? 'Siswa'}
-											src={entry.user?.avatarUrl ?? null}
-											size="sm"
-										/>
-										<span class="truncate">
-											{entry.user?.displayName ?? 'Siswa'}
-										</span>
-									</a>
-								{/each}
+								{day.items.length} petugas piket
+							</p>
+						</div>
+						{#if canManage}
+							<div class="pr-16 sm:pr-20">
+								<Button
+									variant="outline"
+									size="sm"
+									onclick={() => openEditor(day.key)}
+								>
+									<IconPencil data-icon="inline-start" />
+									Atur
+								</Button>
 							</div>
 						{/if}
-					</Card.Content>
-				</Card.Root>
-			{/each}
-		</div>
-	{/if}
+					</div>
+
+					<div class="border-t border-dashed border-border">
+						{#if day.items.length === 0}
+							<p
+								class="text-muted-foreground py-8 text-center text-sm font-medium"
+							>
+								Belum ada petugas piket untuk hari {day.label}.
+							</p>
+						{:else}
+							<ol
+								class="divide-y divide-dashed divide-border"
+								aria-label={`Petugas piket hari ${day.label}`}
+							>
+								{#each day.items as entry, idx (entry.id)}
+									<li>
+										<a
+											href={entry.user ? `/users/${entry.user.username}` : '#'}
+											class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
+										>
+											<span
+												class="text-muted-foreground w-5 shrink-0 text-center text-xs tabular-nums"
+												aria-hidden="true"
+											>
+												{idx + 1}
+											</span>
+											<UserAvatar
+												name={entry.user?.displayName ?? 'Siswa'}
+												src={entry.user?.avatarUrl ?? null}
+												size="sm"
+											/>
+											<span class="min-w-0 truncate">
+												{entry.user?.displayName ?? 'Siswa'}
+											</span>
+										</a>
+									</li>
+								{/each}
+							</ol>
+						{/if}
+					</div>
+				</section>
+			</div>
+		{:else}
+			<div
+				class="grid items-stretch gap-x-5 gap-y-12 pt-12 sm:grid-cols-2 lg:grid-cols-6"
+			>
+				{#each groupedDays as day (day.key)}
+					{@const isTodayCard = day.key === liveDayKey}
+					<section
+						class={cn(
+							'elevation-1 relative rounded-2xl bg-card px-4 py-3.5 lg:col-span-2',
+							isTodayCard ? 'border-brand/60' : 'border-border',
+							day.key === 'thursday' && 'lg:col-start-2',
+							day.key === 'friday' && 'lg:col-start-4',
+						)}
+					>
+						<div
+							class="pointer-events-none absolute -top-11 -right-2 z-10 w-20"
+							aria-hidden="true"
+						>
+							<XiRplMascot
+								pose={day.pose}
+								tool={day.tool}
+								size={80}
+								class="h-auto w-full"
+							/>
+						</div>
+
+						<div class="flex items-center justify-between gap-2 pb-3">
+							<div class="flex min-w-0 flex-wrap items-center gap-1.5">
+								<h3
+									class="font-display text-foreground min-w-0 truncate text-lg font-semibold"
+								>
+									{day.label}
+								</h3>
+								{#if isTodayCard}
+									<Badge variant="default" class="px-1.5 py-0 text-[10px]">
+										Hari Ini
+									</Badge>
+								{/if}
+							</div>
+							<div class="flex shrink-0 items-center gap-1.5 pr-16">
+								<span
+									class="text-muted-foreground flex items-center gap-1 text-xs font-medium tabular-nums"
+								>
+									<IconUsersGroup class="size-3.5" aria-hidden="true" />
+									{day.items.length}
+								</span>
+								{#if canManage}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`Atur piket ${day.label}`}
+										onclick={() => openEditor(day.key)}
+									>
+										<IconPencil />
+									</Button>
+								{/if}
+							</div>
+						</div>
+
+						<div class="border-t border-dashed border-border">
+							{#if day.items.length === 0}
+								<p class="text-muted-foreground py-4 text-center text-sm">
+									Belum ada petugas piket.
+								</p>
+							{:else}
+								<ol
+									class="divide-y divide-dashed divide-border"
+									aria-label={`Petugas piket hari ${day.label}`}
+								>
+									{#each day.items as entry, idx (entry.id)}
+										<li>
+											<a
+												href={entry.user
+													? `/users/${entry.user.username}`
+													: '#'}
+												class="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
+											>
+												<span
+													class="text-muted-foreground w-4 shrink-0 text-center text-xs tabular-nums"
+													aria-hidden="true"
+												>
+													{idx + 1}
+												</span>
+												<UserAvatar
+													name={entry.user?.displayName ?? 'Siswa'}
+													src={entry.user?.avatarUrl ?? null}
+													size="sm"
+												/>
+												<span class="min-w-0 truncate">
+													{entry.user?.displayName ?? 'Siswa'}
+												</span>
+											</a>
+										</li>
+									{/each}
+								</ol>
+							{/if}
+						</div>
+					</section>
+				{/each}
+			</div>
+		{/if}
+	</div>
 </div>
 
 <Dialog.Root
@@ -222,11 +510,11 @@
 			</Dialog.Description>
 		</Dialog.Header>
 
-		<div class="flex flex-col gap-2">
+		<div class="divide-y divide-dashed divide-border">
 			{#each members as member (member.id)}
 				<label
 					for={`duty-${member.id}`}
-					class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-border px-3 py-2 text-sm font-semibold"
+					class="-mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-medium transition-colors hover:bg-muted/40"
 				>
 					<Checkbox
 						id={`duty-${member.id}`}

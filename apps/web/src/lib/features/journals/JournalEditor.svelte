@@ -1,22 +1,22 @@
 <script lang="ts">
+	import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
+	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { formatWibTime } from '#lib/utils/format.js';
 	import ExerciseSection from './ExerciseSection.svelte';
-	import {
-		formatJournalDateHeading,
-		shiftDateString,
-		toWibDateString,
-	} from './journal-dates.js';
+	import { shiftDateString, toWibDateString } from './journal-dates.js';
 	import StudySection from './StudySection.svelte';
 	import type { JournalDetail } from './types.js';
 	import WorshipSection from './WorshipSection.svelte';
@@ -24,33 +24,33 @@
 	let {
 		date,
 		onSaved,
+		onResetToday,
 	}: {
 		date: string;
 		onSaved?: () => void;
+		onResetToday?: () => void;
 	} = $props();
+
+	const auth = getAuthContext();
+	const gamification = getGamificationContext();
 
 	let journal = $state.raw<JournalDetail | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let actionError = $state<string | null>(null);
+	let checkingIn = $state(false);
 
 	const todayWib = toWibDateString();
 	const yesterdayWib = shiftDateString(todayWib, -1);
 
-	let dateHeading = $derived(formatJournalDateHeading(date));
-	let breakdownItems = $derived(
-		journal
-			? [
-					{ label: 'Absen', value: journal.breakdown.checkin },
-					{ label: 'Ibadah', value: journal.breakdown.worship },
-					{ label: 'Olahraga', value: journal.breakdown.exercise },
-					{ label: 'Belajar', value: journal.breakdown.study },
-				]
-			: [],
+	let checkinTitle = $derived(
+		journal?.checkin?.mode === 'early_wake' ? 'Bangun Pagi' : 'Kehadiran',
 	);
 
 	async function load(targetDate: string) {
 		loading = true;
 		error = null;
+		actionError = null;
 		try {
 			const response =
 				targetDate === toWibDateString()
@@ -66,6 +66,27 @@
 		}
 	}
 
+	async function handleCheckin() {
+		checkingIn = true;
+		actionError = null;
+		try {
+			const response = await api.checkins.post();
+			unwrapApi(response, (payload) => gamification.enqueue(payload));
+			toast.success('Kehadiran hari ini berhasil dicatat');
+			await Promise.all([load(date), auth.load({ force: true })]);
+			onSaved?.();
+		} catch (err) {
+			const message =
+				err instanceof ApiError
+					? err.message
+					: 'Gagal mencatat kehadiran. Coba lagi.';
+			actionError = message;
+			toast.error(message);
+		} finally {
+			checkingIn = false;
+		}
+	}
+
 	function handleSaved(updated: JournalDetail) {
 		journal = updated;
 		onSaved?.();
@@ -76,82 +97,75 @@
 	});
 </script>
 
-<div class="flex flex-col gap-5">
-	<Card.Root>
-		<Card.Header class="gap-3">
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<div class="flex flex-col gap-1">
-					<div class="flex flex-wrap items-center gap-2">
-						<Card.Title class="font-display text-xl font-bold">
-							{dateHeading}
-						</Card.Title>
-						{#if date === todayWib}
-							<Badge variant="default">Hari ini</Badge>
-						{:else if date === yesterdayWib && journal?.isEditable}
-							<Badge variant="warning">
-								<IconClock stroke={2.25} />
-								Batas 03:00 WIB
-							</Badge>
-						{:else if journal && !journal.isEditable}
-							<Badge variant="outline">
-								<IconLock stroke={2} />
-								Hanya baca
-							</Badge>
-						{/if}
-					</div>
-					<Card.Description>
-						{#if loading}
-							Memuat ringkasan poin...
-						{:else if journal?.isEditable}
-							Setiap modul langsung menyimpan & memperbarui poinmu.
-						{:else}
-							Catatan tanggal ini sudah terkunci pada pukul 03:00 WIB.
-						{/if}
-					</Card.Description>
-				</div>
+<div class="flex flex-col">
+	{#if actionError}
+		<p
+			role="alert"
+			class="mb-6 flex items-start gap-2 rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300"
+		>
+			<IconAlertTriangle class="mt-0.5 size-5 shrink-0" stroke={2} />
+			<span>{actionError}</span>
+		</p>
+	{/if}
 
-				{#if loading}
-					<Skeleton class="h-10 w-28 rounded-full" />
-				{:else if journal}
-					<div class="text-right">
-						<span
-							class="font-display text-3xl font-bold text-foreground tabular-nums"
-						>
-							{journal.totalPoints}
-						</span>
-						<span class="text-muted-foreground text-sm font-semibold">
-							/ 100 poin
-						</span>
-					</div>
-				{/if}
-			</div>
-
-			{#if loading}
-				<Skeleton class="h-3 w-full rounded-full" />
-				<div class="flex flex-wrap gap-2">
-					{#each [0, 1, 2, 3] as i (i)}
-						<Skeleton class="h-7 w-24 rounded-full" />
-					{/each}
-				</div>
-			{:else if journal}
-				<Progress value={Math.min(100, journal.totalPoints)} max={100} />
-				<div class="flex flex-wrap items-center gap-2">
-					{#each breakdownItems as item (item.label)}
-						<Badge variant="outline" class="tabular-nums">
-							{item.label}: {item.value}
-						</Badge>
-					{/each}
-				</div>
+	{#if !loading && journal && !journal.isEditable}
+		<div
+			role="status"
+			class="mb-6 flex flex-wrap items-center gap-2 rounded-xl bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300"
+		>
+			<IconLock class="size-5 shrink-0" stroke={2} />
+			<span>Catatan tanggal ini terkunci</span>
+			{#if onResetToday}
+				<button
+					type="button"
+					onclick={onResetToday}
+					class="ml-auto cursor-pointer font-semibold underline underline-offset-2"
+				>
+					Ke hari ini
+				</button>
 			{/if}
-		</Card.Header>
-	</Card.Root>
+		</div>
+	{:else if !loading && journal && date === yesterdayWib && journal.isEditable}
+		<div
+			role="status"
+			class="mb-6 flex flex-wrap items-center gap-2 rounded-xl bg-violet-500/10 px-4 py-3 text-sm font-medium text-violet-800 dark:text-violet-200"
+		>
+			<IconClock
+				class="size-5 shrink-0 text-violet-600 dark:text-violet-400"
+				stroke={2}
+			/>
+			<span>
+				Masa tenggang aktif: catatan kemarin masih bisa diisi sebelum pukul
+				03:00 WIB
+			</span>
+			{#if onResetToday}
+				<button
+					type="button"
+					onclick={onResetToday}
+					class="ml-auto cursor-pointer font-semibold underline underline-offset-2"
+				>
+					Ke hari ini
+				</button>
+			{/if}
+		</div>
+	{/if}
 
 	{#if loading}
-		{#each [0, 1, 2] as i (i)}
-			<Skeleton class="h-56 w-full rounded-2xl" />
-		{/each}
+		<div class="flex flex-col py-2">
+			<Skeleton class="h-7 w-40 rounded-lg" />
+			<div class="mt-6 flex flex-col gap-5">
+				{#each [0, 1, 2, 3] as i (i)}
+					<div
+						class="flex flex-col gap-3 border-t border-dashed border-border/70 pt-5 first:border-0 first:pt-0"
+					>
+						<Skeleton class="h-5 w-36 rounded-md" />
+						<Skeleton class="h-12 w-full rounded-xl" />
+					</div>
+				{/each}
+			</div>
+		</div>
 	{:else if error || !journal}
-		<Empty.Root class="border-border rounded-3xl border-2 border-dashed p-8">
+		<Empty.Root class="rounded-xl bg-muted/30 p-8">
 			<Empty.Header>
 				<Empty.Title>Jurnal gagal dimuat</Empty.Title>
 				<Empty.Description>
@@ -165,44 +179,91 @@
 			</Empty.Content>
 		</Empty.Root>
 	{:else}
-		<Card.Root>
-			<Card.Header class="flex flex-row items-center justify-between gap-3">
-				<div class="flex items-center gap-2.5">
-					<div
-						class="bg-brand-soft text-brand-ink flex size-9 shrink-0 items-center justify-center rounded-xl"
-					>
-						<IconCheck class="size-5" stroke={2.5} />
-					</div>
-					<div>
-						<Card.Title class="font-display text-lg font-bold">
-							Kehadiran
-						</Card.Title>
-						<Card.Description>
-							{#if journal.checkin}
-								Dicatat pukul {formatWibTime(journal.checkin.checkedInAt)} lewat
-								{journal.checkin.method === 'rfid' ? 'RFID' : 'aplikasi'}
-								{journal.checkin.isLate ? '(terlambat)' : '(tepat waktu)'}.
-							{:else if date === todayWib}
-								Belum absen hari ini. Absen dari Beranda untuk mencatat poin.
-							{:else}
-								Tidak ada catatan absen pada tanggal ini.
-							{/if}
-						</Card.Description>
-					</div>
-				</div>
-
-				<div class="flex items-center gap-2">
-					<Badge variant={journal.checkin ? 'success' : 'secondary'}>
-						{journal.breakdown.checkin} poin
-					</Badge>
-					{#if !journal.checkin && date === todayWib}
-						<Button variant="outline" size="sm" href="/">Absen</Button>
-					{/if}
-				</div>
-			</Card.Header>
-		</Card.Root>
-
 		<WorshipSection {date} {journal} onSaved={handleSaved} />
+
+		<section
+			class="border-t border-dashed border-border/70 py-8 dark:border-border"
+		>
+			<h2 class="mb-5 flex items-center gap-2.5">
+				<IconClock class="size-6 shrink-0 text-sky-500" stroke={2} />
+				<span class="text-xl font-semibold text-foreground">
+					{checkinTitle}
+				</span>
+				<InfoHint
+					label={checkinTitle}
+					text="Catat kehadiran atau bangun pagi tepat waktu untuk mendapatkan poin penuh dan menjaga streak harianmu."
+				/>
+				{#if journal.checkin}
+					<span
+						class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"
+					>
+						<IconCheck class="size-3.5" stroke={3} />
+						<span class="sr-only">Selesai</span>
+					</span>
+				{/if}
+			</h2>
+
+			{#if journal.checkin}
+				<p class="mb-4 text-sm">
+					<span
+						class={cn(
+							'font-semibold',
+							journal.checkin.isLate
+								? 'text-amber-600 dark:text-amber-400'
+								: 'text-emerald-600 dark:text-emerald-400',
+						)}
+					>
+						{journal.checkin.isLate ? 'Terlambat' : 'Tepat waktu'}
+					</span>
+					<span class="text-muted-foreground">
+						{' '}pada {formatWibTime(journal.checkin.checkedInAt)} lewat
+						{journal.checkin.method === 'rfid' ? 'RFID' : 'aplikasi'}
+					</span>
+				</p>
+			{/if}
+
+			<Button
+				size="lg"
+				class="h-10 w-full rounded-xl font-semibold sm:w-auto sm:min-w-48"
+				disabled={Boolean(journal.checkin) ||
+					!journal.isEditable ||
+					date !== todayWib ||
+					checkingIn}
+				onclick={() => void handleCheckin()}
+			>
+				{#if journal.checkin}
+					<IconCheck data-icon="inline-start" stroke={2.5} />
+					{journal.checkin.mode === 'early_wake'
+						? 'Sudah Bangun'
+						: 'Sudah Absen'}
+				{:else if checkingIn}
+					<Spinner data-icon="inline-start" />
+					Menyimpan...
+				{:else if !journal.isEditable}
+					Tidak tercatat
+				{:else if date !== todayWib}
+					Hanya untuk hari ini
+				{:else}
+					{checkinTitle === 'Bangun Pagi' ? 'Bangun Sekarang' : 'Hadir'}
+				{/if}
+			</Button>
+
+			{#if !journal.checkin && date !== todayWib}
+				<p class="text-muted-foreground mt-2 text-xs">
+					{checkinTitle} hanya bisa dicatat pada hari itu sendiri.
+				</p>
+			{:else if !journal.checkin && date === todayWib && journal.isEditable}
+				<p class="text-muted-foreground mt-2 text-xs">
+					Catat kehadiran tepat waktu supaya tidak tercatat kesiangan dan
+					menjaga streak.
+				</p>
+			{:else if !journal.checkin && !journal.isEditable}
+				<p class="text-muted-foreground mt-2 text-xs">
+					Tidak ada catatan {checkinTitle.toLowerCase()} pada tanggal ini.
+				</p>
+			{/if}
+		</section>
+
 		<ExerciseSection {date} {journal} onSaved={handleSaved} />
 		<StudySection {date} {journal} onSaved={handleSaved} />
 	{/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -9,12 +11,11 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import PodiumCard from '#lib/features/leaderboards/PodiumCard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 
 	const CURRENT_MONTH = 'current';
 	const CATEGORIES = [
@@ -23,6 +24,31 @@
 		{ value: 'assignments', label: 'Tugas', unit: 'selesai' },
 		{ value: 'streaks', label: 'Streak', unit: 'hari' },
 	] as const;
+
+	const MONTH_NAMES = [
+		'Januari',
+		'Februari',
+		'Maret',
+		'April',
+		'Mei',
+		'Juni',
+		'Juli',
+		'Agustus',
+		'September',
+		'Oktober',
+		'November',
+		'Desember',
+	] as const;
+
+	function formatMonthLabel(value: string): string {
+		if (value === CURRENT_MONTH) return 'Bulan ini';
+		const match = /^(\d{4})-(\d{2})$/.exec(value);
+		if (!match) return value;
+		const year = match[1];
+		const monthIndex = Number(match[2]) - 1;
+		const name = MONTH_NAMES[monthIndex];
+		return name ? `${name} ${year}` : value;
+	}
 
 	const auth = getAuthContext();
 
@@ -37,7 +63,9 @@
 		CATEGORIES.find((item) => item.value === category)?.unit ?? '',
 	);
 	let monthLabel = $derived(
-		selectedMonth === CURRENT_MONTH ? 'Bulan ini (Live)' : selectedMonth,
+		selectedMonth === CURRENT_MONTH && board
+			? formatMonthLabel(board.periodMonth)
+			: formatMonthLabel(selectedMonth),
 	);
 	let topEntries = $derived(board?.entries.slice(0, 3) ?? []);
 	let remainingEntries = $derived(
@@ -108,9 +136,9 @@
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Peringkat"
+		pill="Leaderboard"
 		title="Papan Peringkat"
-		desc="Kompetisi sehat bulanan berdasarkan XP, skor jurnal, tugas selesai, dan streak."
+		desc="Peringkat bulanan berdasarkan XP, skor jurnal, tugas selesai, dan streak"
 	/>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
@@ -126,36 +154,52 @@
 				{/each}
 			</Tabs.List>
 		</Tabs.Root>
-		<div class="flex flex-wrap items-center gap-2">
-			<Select.Root
-				type="single"
-				value={selectedMonth}
-				onValueChange={(value) => {
-					if (value) selectedMonth = value;
+
+		<div class="flex items-center gap-1.5">
+			<Button
+				size="icon"
+				variant="outline"
+				aria-label="Bulan sebelumnya"
+				class="size-9 rounded-xl"
+				disabled={[CURRENT_MONTH, ...archivedMonths].indexOf(selectedMonth) >=
+					archivedMonths.length}
+				onclick={() => {
+					const opts = [CURRENT_MONTH, ...archivedMonths];
+					const idx = opts.indexOf(selectedMonth);
+					const next = opts[idx + 1];
+					if (next) selectedMonth = next;
 				}}
 			>
-				<Select.Trigger class="w-44">
-					{monthLabel}
-				</Select.Trigger>
-				<Select.Content>
-					<Select.Group>
-						<Select.Item value={CURRENT_MONTH} label="Bulan ini (Live)">
-							Bulan ini (Live)
-						</Select.Item>
-						{#each archivedMonths as month (month)}
-							<Select.Item value={month} label={month}>
-								{month}
-							</Select.Item>
-						{/each}
-					</Select.Group>
-				</Select.Content>
-			</Select.Root>
-
-			{#if board?.archived}
-				<Badge variant="secondary">Arsip {board.periodMonth}</Badge>
-			{:else if board}
-				<Badge variant="outline">Periode {board.periodMonth}</Badge>
-			{/if}
+				<IconChevronLeft class="size-4" />
+			</Button>
+			{#key selectedMonth}
+				<span
+					aria-live="polite"
+					class="month-pill-enter min-w-34 px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground tabular-nums"
+				>
+					{#if board?.archived}
+						Arsip {monthLabel}
+					{:else}
+						{monthLabel}
+					{/if}
+				</span>
+			{/key}
+			<Button
+				size="icon"
+				variant="outline"
+				aria-label="Bulan berikutnya"
+				class="size-9 rounded-xl"
+				disabled={[CURRENT_MONTH, ...archivedMonths].indexOf(selectedMonth) <=
+					0}
+				onclick={() => {
+					const opts = [CURRENT_MONTH, ...archivedMonths];
+					const idx = opts.indexOf(selectedMonth);
+					const prev = opts[idx - 1];
+					if (prev) selectedMonth = prev;
+				}}
+			>
+				<IconChevronRight class="size-4" />
+			</Button>
 		</div>
 	</div>
 
@@ -175,9 +219,25 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && !board}
-		<Skeleton class="h-72 w-full rounded-2xl" />
+		<div
+			class="mx-auto w-full max-w-3xl pt-10"
+			role="status"
+			aria-label="Memuat papan peringkat"
+		>
+			<div class="grid gap-4 sm:grid-cols-3 sm:items-end">
+				<Skeleton class="order-2 h-54 rounded-3xl sm:order-1" />
+				<Skeleton class="order-1 h-64 rounded-3xl sm:order-2" />
+				<Skeleton class="order-3 h-48 rounded-3xl sm:order-3" />
+			</div>
+			<Skeleton class="mt-6 h-14 rounded-2xl" />
+			<div class="mt-4 space-y-2">
+				{#each [1, 2, 3, 4] as i (i)}
+					<Skeleton class="h-13 rounded-2xl" />
+				{/each}
+			</div>
+		</div>
 	{:else if (board?.entries.length ?? 0) === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
+		<Empty.Root class="rounded-2xl border border-dashed border-border py-12">
 			<Empty.Header>
 				<XiRplMascot pose="happy" size={160} class="h-auto w-full max-w-44" />
 				<Empty.Title>Belum ada peringkat</Empty.Title>
@@ -204,73 +264,114 @@
 			</div>
 
 			{#if selfEntry && selfEntry.rank > 3}
-				<div
-					class="elevation-1 border-brand/50 bg-brand-soft flex items-center gap-3 rounded-2xl border-2 px-4 py-3 [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]"
+				<a
+					href="#peringkatmu"
+					aria-label={`Lihat peringkatmu, peringkat ${selfEntry.rank}`}
+					class="self-banner-enter elevation-2 flex items-center gap-3 rounded-xl border-brand/35 bg-brand-soft/50 px-4 py-3 [--duo-depth:3px] [--ledge-color:color-mix(in_srgb,var(--brand)_30%,var(--ledge))] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
 				>
 					<Badge variant="default">Kamu</Badge>
-					<span class="font-display text-base font-bold tabular-nums">
+					<span class="text-sm font-semibold tabular-nums text-foreground">
 						#{selfEntry.rank}
 					</span>
-					<span class="truncate text-sm font-semibold">
+					<span class="truncate text-sm font-semibold text-foreground">
 						{selfEntry.displayName}
 					</span>
 					<span
-						class="font-display ml-auto text-base font-bold text-brand-ink tabular-nums"
+						class="ml-auto text-sm font-semibold tabular-nums text-foreground"
 					>
-						{selfEntry.score} {activeUnit}
+						{selfEntry.score}
+						<span class="text-muted-foreground text-xs font-medium">
+							{activeUnit}
+						</span>
 					</span>
-				</div>
+				</a>
 			{/if}
 
 			{#if remainingEntries.length > 0}
-				<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
-					<Table.Root>
-						<Table.Header>
-							<Table.Row>
-								<Table.Head class="w-16 text-center">#</Table.Head>
-								<Table.Head>Siswa</Table.Head>
-								<Table.Head class="text-right">Skor</Table.Head>
-							</Table.Row>
-						</Table.Header>
-						<Table.Body>
-							{#each remainingEntries as entry (entry.userId)}
-								<Table.Row
-									class={entry.userId === auth.user?.id
-										? 'bg-brand-soft/60'
-										: undefined}
+				<section
+					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+				>
+					<ul class="divide-y divide-dashed divide-border">
+						{#each remainingEntries as entry (entry.userId)}
+							<li
+								id={entry.userId === auth.user?.id ? 'peringkatmu' : undefined}
+								class={entry.userId === auth.user?.id
+									? 'scroll-mt-20'
+									: undefined}
+							>
+								<a
+									href={`/users/${entry.username}`}
+									class={cn(
+										'flex items-center gap-3 px-4 py-3 transition-colors sm:px-5',
+										entry.userId === auth.user?.id
+											? 'bg-brand-soft/45 hover:bg-brand-soft/60'
+											: 'hover:bg-muted/40',
+									)}
 								>
-									<Table.Cell
-										class="text-center font-display text-lg font-bold tabular-nums"
+									<span
+										class="text-muted-foreground w-8 shrink-0 text-center text-sm font-semibold tabular-nums"
 									>
 										{entry.rank}
-									</Table.Cell>
-									<Table.Cell>
-										<a
-											href={`/users/${entry.username}`}
-											class="flex items-center gap-3 font-semibold text-foreground hover:text-brand-ink"
-										>
-											<UserAvatar
-												name={entry.displayName}
-												src={entry.avatarUrl}
-												size="sm"
-											/>
-											<span class="truncate">{entry.displayName}</span>
-											{#if entry.userId === auth.user?.id}
-												<Badge variant="default">Kamu</Badge>
-											{/if}
-										</a>
-									</Table.Cell>
-									<Table.Cell
-										class="text-right font-display text-lg font-bold text-brand-ink tabular-nums"
+									</span>
+									<UserAvatar
+										name={entry.displayName}
+										src={entry.avatarUrl}
+										size="sm"
+									/>
+									<span
+										class="min-w-0 truncate text-sm font-semibold text-foreground"
 									>
-										{entry.score} {activeUnit}
-									</Table.Cell>
-								</Table.Row>
-							{/each}
-						</Table.Body>
-					</Table.Root>
-				</div>
+										{entry.displayName}
+									</span>
+									{#if entry.userId === auth.user?.id}
+										<Badge variant="default" class="shrink-0">Kamu</Badge>
+									{/if}
+									<span
+										class="ml-auto shrink-0 text-sm font-semibold tabular-nums text-foreground"
+									>
+										{entry.score}
+										<span class="text-muted-foreground text-xs font-medium">
+											{activeUnit}
+										</span>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
 			{/if}
 		</div>
 	{/if}
 </div>
+
+<style>
+	@keyframes month-pill-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes self-banner-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.month-pill-enter {
+		animation: month-pill-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.self-banner-enter {
+		animation: self-banner-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+</style>

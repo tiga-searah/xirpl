@@ -8,10 +8,10 @@
 	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -51,6 +51,8 @@
 	let error = $state<string | null>(null);
 	let createOpen = $state(false);
 	let saving = $state(false);
+	let deleteTarget = $state<EventItem | null>(null);
+	let deleting = $state(false);
 
 	let name = $state('');
 	let description = $state('');
@@ -117,15 +119,20 @@
 		}
 	}
 
-	async function removeEvent(id: string) {
+	async function confirmDeleteEvent() {
+		if (!deleteTarget) return;
+		deleting = true;
 		try {
-			unwrapApi(await api.events({ id }).delete());
-			toast.success('Event dihapus.');
+			unwrapApi(await api.events({ id: deleteTarget.id }).delete());
+			toast.success(`Event "${deleteTarget.name}" dihapus.`);
+			deleteTarget = null;
 			await load();
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal menghapus event.',
 			);
+		} finally {
+			deleting = false;
 		}
 	}
 
@@ -140,10 +147,18 @@
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Event"
+		pill="Events"
 		title="Event Bonus XP"
-		desc="Jadwal multiplier XP khusus untuk jurnal, absen, dan tugas kelas."
-	/>
+		desc="Jadwal bonus XP untuk jurnal, absen, dan tugas kelas"
+	>
+		<XiRplMascot
+			pose="idea"
+			tool="calendar"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -155,59 +170,87 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && events.length === 0}
-		<div class="grid gap-4 md:grid-cols-2">
-			<Skeleton class="h-36 w-full rounded-2xl" />
-			<Skeleton class="h-36 w-full rounded-2xl" />
+		<div
+			class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+		>
+			<Skeleton class="h-24 w-full rounded-none" />
+			<Skeleton class="h-24 w-full rounded-none" />
 		</div>
 	{:else if events.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
+		<Empty.Root class="rounded-2xl border border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconSparkles /></Empty.Media>
 				<Empty.Title>Belum ada event XP</Empty.Title>
+				<Empty.Description>
+					Event bonus XP yang dijadwalkan akan muncul di sini.
+				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="grid gap-4 md:grid-cols-2">
-			{#each events as item (item.id)}
-				<Card.Root>
-					<Card.Header>
-						<div class="flex items-center justify-between gap-2">
-							<div class="flex flex-wrap items-center gap-2">
-								<Badge variant={item.isActive ? 'success' : 'secondary'}>
+		<div class="elevation-1 overflow-hidden rounded-2xl border-border bg-card">
+			<ul class="divide-y divide-dashed divide-border">
+				{#each events as item (item.id)}
+					<li
+						class={item.isActive
+							? 'flex flex-col gap-3 bg-success-soft/20 px-5 py-5 transition-colors hover:bg-success-soft/30 sm:flex-row sm:items-center sm:justify-between'
+							: 'flex flex-col gap-3 px-5 py-5 transition-colors hover:bg-muted/35 sm:flex-row sm:items-center sm:justify-between'}
+					>
+						<div class="min-w-0 flex-1 space-y-1">
+							<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+								<h2 class="font-display text-lg font-semibold text-foreground">
+									{item.name}
+								</h2>
+								<span
+									class="inline-flex items-center gap-1.5 text-xs font-medium {item.isActive
+										? 'text-success-ink'
+										: 'text-muted-foreground'}"
+								>
+									<span
+										class="size-1.5 rounded-full {item.isActive
+											? 'bg-success'
+											: 'bg-muted-foreground/50'}"
+										aria-hidden="true"
+									></span>
 									{item.isActive ? 'Aktif' : 'Selesai / Terjadwal'}
-								</Badge>
-								<Badge variant="warning" class="tabular-nums">
-									{item.multiplier}x XP
-								</Badge>
-								<Badge variant="outline">
-									{MODULE_LABELS[item.targetModule as TargetModule] ??
-										item.targetModule}
-								</Badge>
+								</span>
 							</div>
+							{#if item.description}
+								<p class="text-muted-foreground max-w-2xl text-sm">
+									{item.description}
+								</p>
+							{/if}
+							<p class="text-muted-foreground text-xs font-medium tabular-nums">
+								{MODULE_LABELS[item.targetModule as TargetModule] ??
+									item.targetModule}
+								· {formatWibShortDate(item.startsAt)}
+								{formatWibTime(item.startsAt)} –
+								{formatWibShortDate(item.endsAt)}
+								{formatWibTime(item.endsAt)} WIB
+							</p>
+						</div>
+
+						<div
+							class="flex shrink-0 items-center justify-between gap-3 sm:justify-end"
+						>
+							<span
+								class="font-display text-xl font-semibold text-xp-ink tabular-nums"
+							>
+								{item.multiplier}x XP
+							</span>
 							{#if canDelete}
 								<Button
 									variant="ghost"
 									size="icon-sm"
 									aria-label="Hapus event"
-									onclick={() => removeEvent(item.id)}
+									onclick={() => (deleteTarget = item)}
 								>
 									<IconTrash />
 								</Button>
 							{/if}
 						</div>
-						<Card.Title class="font-display mt-2 text-xl"
-							>{item.name}</Card.Title
-						>
-						{#if item.description}
-							<Card.Description>{item.description}</Card.Description>
-						{/if}
-					</Card.Header>
-					<Card.Footer class="text-muted-foreground text-xs tabular-nums">
-						{formatWibShortDate(item.startsAt)} {formatWibTime(item.startsAt)} –
-						{formatWibShortDate(item.endsAt)} {formatWibTime(item.endsAt)} WIB
-					</Card.Footer>
-				</Card.Root>
-			{/each}
+					</li>
+				{/each}
+			</ul>
 		</div>
 	{/if}
 </div>
@@ -297,3 +340,33 @@
 {#if canCreate}
 	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
 {/if}
+
+<AlertDialog.Root
+	open={deleteTarget !== null}
+	onOpenChange={(isOpen) => {
+		if (!isOpen) deleteTarget = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Hapus event XP?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Event "{deleteTarget?.name}" akan dihapus secara permanen dan tidak lagi
+				memberikan bonus XP.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={deleting}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deleting}
+				onclick={confirmDeleteEvent}
+			>
+				{#if deleting}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

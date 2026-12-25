@@ -64,11 +64,32 @@
 	<title>Masuk · XI RPL</title>
 </svelte:head>
 
-<main class="flex min-h-svh items-center justify-center p-4">
-	<Card.Root class="w-full max-w-sm">
-		<Card.Header class="justify-items-center text-center">
-			<XiRplMascot pose="happy" size={116} withLaptop class="shrink-0" />
-			<Card.Title class="font-display text-2xl font-bold">
+<main
+	class="relative flex min-h-svh flex-col items-center justify-center p-4 py-20"
+>
+	<header class="animate-spring-pop absolute top-5 flex items-center gap-2.5">
+		<img
+			src="/favicon.ico"
+			alt="Logo"
+			width="38"
+			height="38"
+			class="size-9 rounded-xl"
+		>
+		<span class="font-display text-2xl font-semibold text-foreground">
+			XI RPL
+		</span>
+	</header>
+	<Card.Root
+		class="anim-enter elevation-2 w-[min(92vw,24rem)] rounded-2xl [--duo-depth:4px]"
+	>
+		<Card.Header class="justify-items-center gap-2 pt-2 text-center">
+			<XiRplMascot
+				pose="happy"
+				size={128}
+				withLaptop
+				class="h-auto w-28 shrink-0 sm:w-32"
+			/>
+			<Card.Title class="font-display text-2xl font-semibold tracking-tight">
 				<h1>XI RPL</h1>
 			</Card.Title>
 			<Card.Description>Masuk menggunakan akun kelasmu.</Card.Description>

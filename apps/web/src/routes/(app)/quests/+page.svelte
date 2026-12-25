@@ -2,16 +2,17 @@
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
+	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
 	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
+	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
@@ -19,10 +20,10 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 
-	const TIER_VARIANT = {
-		bronze: 'outline',
-		silver: 'secondary',
-		gold: 'warning',
+	const TIER_CLASS = {
+		bronze: 'text-muted-foreground',
+		silver: 'text-foreground',
+		gold: 'text-xp-ink',
 	} as const;
 
 	let quests = $state<QuestItem[]>([]);
@@ -35,8 +36,16 @@
 	let xpLoading = $state(false);
 	let error = $state<string | null>(null);
 
-	function tierVariant(tier: string) {
-		return TIER_VARIANT[tier as keyof typeof TIER_VARIANT] ?? 'outline';
+	function tierClass(tier: string) {
+		return (
+			TIER_CLASS[tier as keyof typeof TIER_CLASS] ?? 'text-muted-foreground'
+		);
+	}
+
+	function calcPercent(progress: number, target: number): number {
+		return target > 0
+			? Math.min(100, Math.round((progress / target) * 100))
+			: 0;
 	}
 
 	async function load() {
@@ -145,10 +154,17 @@
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Progres"
+		pill="Progress"
 		title="Misi, Lencana & Pencapaian"
-		desc="Selesaikan misi, pantau progres pencapaian, koleksi lencana, dan cek riwayat XP kamu."
-	/>
+		desc="Misi harian dan mingguan, lencana, pencapaian, dan riwayat XP"
+	>
+		<XiRplMascot
+			pose="proud"
+			tool="target"
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -170,23 +186,38 @@
 		</Alert.Root>
 	{/if}
 
-	<Tabs.Root value="quests" class="gap-6">
-		<Tabs.List>
-			<Tabs.Trigger value="quests">Misi</Tabs.Trigger>
-			<Tabs.Trigger value="achievements">Pencapaian</Tabs.Trigger>
-			<Tabs.Trigger value="badges">Lencana</Tabs.Trigger>
-			<Tabs.Trigger value="xp-logs">Log XP</Tabs.Trigger>
+	<Tabs.Root value="quests" class="anim-enter gap-6">
+		<Tabs.List class="flex-wrap">
+			<Tabs.Trigger value="quests">
+				<IconTarget data-icon="inline-start" stroke={2} />
+				Misi
+			</Tabs.Trigger>
+			<Tabs.Trigger value="achievements">
+				<IconTrophy data-icon="inline-start" stroke={2} />
+				Pencapaian
+			</Tabs.Trigger>
+			<Tabs.Trigger value="badges">
+				<IconAward data-icon="inline-start" stroke={2} />
+				Lencana
+			</Tabs.Trigger>
+			<Tabs.Trigger value="xp-logs">
+				<IconHistory data-icon="inline-start" stroke={2} />
+				Log XP
+			</Tabs.Trigger>
 		</Tabs.List>
 
 		<Tabs.Content value="quests">
 			{#if loading && quests.length === 0}
-				<div class="grid gap-4 md:grid-cols-2">
-					<Skeleton class="h-32 w-full rounded-2xl" />
-					<Skeleton class="h-32 w-full rounded-2xl" />
+				<div
+					class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+				>
+					<Skeleton class="h-20 w-full rounded-none" />
+					<Skeleton class="h-20 w-full rounded-none" />
+					<Skeleton class="h-20 w-full rounded-none" />
 				</div>
 			{:else if quests.length === 0}
 				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-10"
+					class="rounded-2xl border border-dashed border-border py-12"
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconTarget /></Empty.Media>
@@ -194,66 +225,87 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div class="grid gap-4 md:grid-cols-2">
-					{#each quests as quest (quest.id)}
-						<Card.Root>
-							<Card.Header>
-								<div class="flex items-center justify-between gap-2">
-									<Badge
-										variant={quest.kind === 'daily' ? 'secondary' : 'outline'}
-									>
-										{quest.kind === 'daily' ? 'Harian' : 'Mingguan'}
-									</Badge>
-									<Badge
-										variant={quest.status === 'completed'
-											? 'success'
-											: 'warning'}
-										class="tabular-nums"
-									>
-										{#if quest.status === 'completed'}
-											<IconCheck data-icon="inline-start" />
-											Selesai
-										{:else}
-											+{quest.xpReward} XP
-										{/if}
-									</Badge>
+				<div
+					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+				>
+					<ul class="divide-y divide-dashed divide-border">
+						{#each quests as quest (quest.id)}
+							<li
+								class={quest.status === 'completed'
+									? 'flex flex-col gap-3 bg-success-soft/20 px-5 py-4 transition-colors hover:bg-success-soft/30 sm:flex-row sm:items-center sm:justify-between'
+									: 'flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/35 sm:flex-row sm:items-center sm:justify-between'}
+							>
+								<div class="flex min-w-0 flex-1 items-start gap-3">
+									{#if quest.status === 'completed'}
+										<IconCheck
+											class="mt-0.5 size-5 shrink-0 text-success-ink"
+											stroke={2.25}
+										/>
+									{:else}
+										<IconTarget
+											class="mt-0.5 size-5 shrink-0 text-muted-foreground"
+											stroke={2}
+										/>
+									{/if}
+									<div class="min-w-0 flex-1">
+										<div
+											class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+										>
+											<h3 class="font-display text-base font-semibold">
+												{quest.name}
+											</h3>
+											<span class="text-muted-foreground text-xs font-medium">
+												{quest.kind === 'daily' ? 'Harian' : 'Mingguan'}
+											</span>
+										</div>
+										<p class="text-muted-foreground mt-0.5 text-sm">
+											{quest.description}
+										</p>
+									</div>
 								</div>
-								<Card.Title class="font-display mt-2 text-lg">
-									{quest.name}
-								</Card.Title>
-								<Card.Description>{quest.description}</Card.Description>
-							</Card.Header>
-							<Card.Content class="flex flex-col gap-2">
-								<Progress
-									value={quest.target > 0
-										? Math.min(
-												100,
-												Math.round((quest.progress / quest.target) * 100),
-											)
-										: 0}
-								/>
-								<span
-									class="text-muted-foreground text-xs font-semibold tabular-nums"
+
+								<div
+									class="flex shrink-0 flex-col gap-1.5 pl-8 sm:w-52 sm:pl-0"
 								>
-									{quest.progress} / {quest.target}
-								</span>
-							</Card.Content>
-						</Card.Root>
-					{/each}
+									<div
+										class="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums"
+									>
+										<span class="text-muted-foreground">
+											{quest.progress} / {quest.target}
+										</span>
+										<span
+											class={quest.status === 'completed'
+												? 'text-success-ink'
+												: 'text-xp-ink'}
+										>
+											{#if quest.status === 'completed'}
+												Selesai
+											{:else}
+												+{quest.xpReward} XP
+											{/if}
+										</span>
+									</div>
+									<Progress value={calcPercent(quest.progress, quest.target)} />
+								</div>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/if}
 		</Tabs.Content>
 
 		<Tabs.Content value="achievements">
 			{#if loading && achievements.length === 0}
-				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-					<Skeleton class="h-36 w-full rounded-2xl" />
-					<Skeleton class="h-36 w-full rounded-2xl" />
-					<Skeleton class="h-36 w-full rounded-2xl" />
+				<div
+					class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+				>
+					<Skeleton class="h-20 w-full rounded-none" />
+					<Skeleton class="h-20 w-full rounded-none" />
+					<Skeleton class="h-20 w-full rounded-none" />
 				</div>
 			{:else if achievements.length === 0}
 				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-10"
+					class="rounded-2xl border border-dashed border-border py-12"
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconSparkles /></Empty.Media>
@@ -261,63 +313,82 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-					{#each achievements as item (item.slug)}
-						<Card.Root class={item.unlocked ? '' : 'opacity-75'}>
-							<Card.Header>
-								<div class="flex flex-wrap items-center justify-between gap-2">
-									<Badge variant={tierVariant(item.tier)}>
-										{item.tier}
-									</Badge>
-									{#if item.unlocked}
-										<Badge variant="success">
-											<IconCheck data-icon="inline-start" />
-											Terbuka
-										</Badge>
-									{:else}
-										<Badge variant="secondary" class="tabular-nums">
-											+{item.xpReward} XP
-										</Badge>
-									{/if}
+				<div
+					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+				>
+					<ul class="divide-y divide-dashed divide-border">
+						{#each achievements as item (item.slug)}
+							<li
+								class={item.unlocked
+									? 'flex flex-col gap-3 bg-success-soft/20 px-5 py-4 transition-colors hover:bg-success-soft/30 sm:flex-row sm:items-center sm:justify-between'
+									: 'flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/35 sm:flex-row sm:items-center sm:justify-between'}
+							>
+								<div class="flex min-w-0 flex-1 items-start gap-3">
+									<IconTrophy
+										class={item.unlocked
+											? 'mt-0.5 size-5 shrink-0 text-xp-ink'
+											: 'mt-0.5 size-5 shrink-0 text-muted-foreground/70'}
+										stroke={2}
+									/>
+									<div class="min-w-0 flex-1">
+										<div
+											class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+										>
+											<h3 class="font-display text-base font-semibold">
+												{item.name}
+											</h3>
+											<span
+												class="text-xs font-medium capitalize {tierClass(
+													item.tier,
+												)}"
+											>
+												{item.tier}
+											</span>
+										</div>
+										<p class="text-muted-foreground mt-0.5 text-sm">
+											{item.description}
+										</p>
+									</div>
 								</div>
-								<Card.Title class="font-display mt-2 text-lg">
-									{item.name}
-								</Card.Title>
-								<Card.Description>{item.description}</Card.Description>
-							</Card.Header>
-							<Card.Content class="flex flex-col gap-2">
-								<Progress
-									value={item.target > 0
-										? Math.min(
-												100,
-												Math.round((item.progress / item.target) * 100),
-											)
-										: 0}
-								/>
+
 								<div
-									class="flex items-center justify-between text-xs font-semibold text-muted-foreground tabular-nums"
+									class="flex shrink-0 flex-col gap-1.5 pl-8 sm:w-52 sm:pl-0"
 								>
-									<span>{item.progress} / {item.target}</span>
-									{#if item.unlockedAt}
-										<span>{formatWibShortDate(item.unlockedAt)}</span>
-									{/if}
+									<div
+										class="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums"
+									>
+										<span class="text-muted-foreground">
+											{item.progress} / {item.target}
+										</span>
+										{#if item.unlocked}
+											<span class="text-success-ink">
+												{item.unlockedAt
+													? formatWibShortDate(item.unlockedAt)
+													: 'Terbuka'}
+											</span>
+										{:else}
+											<span class="text-xp-ink">+{item.xpReward} XP</span>
+										{/if}
+									</div>
+									<Progress value={calcPercent(item.progress, item.target)} />
 								</div>
-							</Card.Content>
-						</Card.Root>
-					{/each}
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/if}
 		</Tabs.Content>
 
 		<Tabs.Content value="badges">
 			{#if loading && badges.length === 0}
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					<Skeleton class="h-32 w-full rounded-2xl" />
-					<Skeleton class="h-32 w-full rounded-2xl" />
+				<div class="grid gap-4 sm:grid-cols-2">
+					<Skeleton class="h-20 w-full rounded-2xl" />
+					<Skeleton class="h-20 w-full rounded-2xl" />
+					<Skeleton class="h-20 w-full rounded-2xl" />
 				</div>
 			{:else if badges.length === 0}
 				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-10"
+					class="rounded-2xl border border-dashed border-border py-12"
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconAward /></Empty.Media>
@@ -325,27 +396,56 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{#each badges as badge (badge.slug)}
-						<Card.Root class={badge.awarded ? '' : 'opacity-60'}>
-							<Card.Header>
-								<div class="flex items-center justify-between gap-2">
-									<Badge variant="outline">{badge.category}</Badge>
+				<div
+					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+				>
+					<ul class="sm:grid sm:grid-cols-2">
+						{#each badges as badge (badge.slug)}
+							<li
+								class={badge.awarded
+									? 'flex items-start justify-between gap-3 border-b border-dashed border-border px-5 py-4 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:border-dashed sm:odd:border-border'
+									: 'flex items-start justify-between gap-3 border-b border-dashed border-border px-5 py-4 opacity-70 transition-colors hover:bg-muted/30 sm:odd:border-r sm:odd:border-dashed sm:odd:border-border'}
+							>
+								<div class="flex min-w-0 items-start gap-3">
 									{#if badge.awarded}
-										<Badge variant="success" class="tabular-nums">
-											Dimiliki ×{badge.awardCount}
-										</Badge>
+										<IconAward
+											class="mt-0.5 size-5 shrink-0 text-brand-ink"
+											stroke={2}
+										/>
 									{:else}
-										<Badge variant="secondary">Terkunci</Badge>
+										<IconLock
+											class="mt-0.5 size-5 shrink-0 text-muted-foreground"
+											stroke={2}
+										/>
 									{/if}
+									<div class="min-w-0">
+										<div
+											class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+										>
+											<h3 class="font-display text-base font-semibold">
+												{badge.name}
+											</h3>
+											<span
+												class="text-muted-foreground text-xs font-medium capitalize"
+											>
+												{badge.category}
+											</span>
+										</div>
+										<p class="text-muted-foreground mt-0.5 text-sm">
+											{badge.description}
+										</p>
+									</div>
 								</div>
-								<Card.Title class="font-display mt-2 text-lg">
-									{badge.name}
-								</Card.Title>
-								<Card.Description>{badge.description}</Card.Description>
-							</Card.Header>
-						</Card.Root>
-					{/each}
+								<span
+									class={badge.awarded
+										? 'shrink-0 text-xs font-semibold text-success-ink tabular-nums'
+										: 'text-muted-foreground shrink-0 text-xs font-medium'}
+								>
+									{badge.awarded ? `×${badge.awardCount}` : 'Terkunci'}
+								</span>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/if}
 		</Tabs.Content>
@@ -355,7 +455,7 @@
 				<Skeleton class="h-64 w-full rounded-2xl" />
 			{:else if xpLogs.length === 0}
 				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-10"
+					class="rounded-2xl border border-dashed border-border py-12"
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconHistory /></Empty.Media>
@@ -366,48 +466,42 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div class="flex flex-col gap-4">
-					<div
-						class="overflow-x-auto rounded-2xl border-2 border-border bg-card"
-					>
-						<Table.Root>
-							<Table.Header>
-								<Table.Row>
-									<Table.Head>Sumber</Table.Head>
-									<Table.Head>Keterangan</Table.Head>
-									<Table.Head>Waktu</Table.Head>
-									<Table.Head class="text-right">XP</Table.Head>
+				<div class="anim-enter flex flex-col gap-4">
+					<Table.Root>
+						<Table.Header>
+							<Table.Row class="border-dashed hover:bg-transparent">
+								<Table.Head>Sumber</Table.Head>
+								<Table.Head>Keterangan</Table.Head>
+								<Table.Head>Waktu</Table.Head>
+								<Table.Head class="text-right">XP</Table.Head>
+							</Table.Row>
+						</Table.Header>
+						<Table.Body>
+							{#each xpLogs as log (log.id)}
+								<Table.Row class="border-dashed">
+									<Table.Cell class="text-muted-foreground text-xs font-medium">
+										{log.sourceType}
+									</Table.Cell>
+									<Table.Cell class="text-sm text-foreground">
+										{log.description ?? '—'}
+									</Table.Cell>
+									<Table.Cell
+										class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+									>
+										{formatWibShortDate(log.createdAt)} ·
+										{formatWibTime(log.createdAt)}
+									</Table.Cell>
+									<Table.Cell
+										class={log.amount >= 0
+											? 'text-right font-display text-sm font-semibold text-success-ink tabular-nums'
+											: 'text-right font-display text-sm font-semibold text-destructive tabular-nums'}
+									>
+										{log.amount >= 0 ? `+${log.amount}` : log.amount} XP
+									</Table.Cell>
 								</Table.Row>
-							</Table.Header>
-							<Table.Body>
-								{#each xpLogs as log (log.id)}
-									<Table.Row>
-										<Table.Cell>
-											<Badge variant="outline">{log.sourceType}</Badge>
-										</Table.Cell>
-										<Table.Cell class="text-sm text-foreground">
-											{log.description ?? '—'}
-										</Table.Cell>
-										<Table.Cell
-											class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
-										>
-											{formatWibShortDate(log.createdAt)} ·
-											{formatWibTime(log.createdAt)}
-										</Table.Cell>
-										<Table.Cell
-											class="text-right font-display font-bold tabular-nums"
-										>
-											<Badge
-												variant={log.amount >= 0 ? 'success' : 'destructive'}
-											>
-												{log.amount >= 0 ? `+${log.amount}` : log.amount} XP
-											</Badge>
-										</Table.Cell>
-									</Table.Row>
-								{/each}
-							</Table.Body>
-						</Table.Root>
-					</div>
+							{/each}
+						</Table.Body>
+					</Table.Root>
 
 					{#if xpMeta && xpMeta.totalPages > 1}
 						<div class="flex items-center justify-between gap-2">

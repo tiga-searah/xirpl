@@ -7,11 +7,11 @@
 	import { cn, type WithElementRef } from '#lib/utils/cn.js';
 
 	export const buttonVariants = tv({
-		base: "group/button font-display relative inline-flex shrink-0 items-center justify-center rounded-xl border-2 text-sm font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		base: "group/button font-sans relative inline-flex shrink-0 items-center justify-center rounded-xl border-2 text-sm font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
 		variants: {
 			variant: {
 				default:
-					'elevation-2 border-brand-ledge bg-brand text-brand-fg [--ledge-color:var(--brand-ledge)] hover:brightness-105',
+					'elevation-2 border-brand-ledge bg-brand text-brand-fg uppercase [--ledge-color:var(--brand-ledge)] hover:brightness-105',
 				success:
 					'elevation-2 border-success-ledge bg-success text-success-fg [--ledge-color:var(--success-ledge)] hover:brightness-105',
 				warning:

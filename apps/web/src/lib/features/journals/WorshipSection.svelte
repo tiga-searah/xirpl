@@ -6,13 +6,10 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
@@ -120,135 +117,135 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header class="flex flex-row items-center justify-between gap-3">
-		<div class="flex items-center gap-2.5">
-			<div
-				class="bg-brand-soft text-brand-ink flex size-9 shrink-0 items-center justify-center rounded-xl"
+<section class="border-b border-dashed border-border/70 py-8 first:pt-0">
+	<h2 class="mb-4 flex items-center gap-2.5">
+		<IconMoonStars class="size-6 shrink-0 text-violet-500" stroke={2} />
+		<span class="font-display text-xl font-semibold text-foreground">
+			Ibadah
+		</span>
+		<InfoHint
+			label="Ibadah"
+			text="Centang tiap salat sunah yang kamu kerjakan hari ini. Salat Duha, Tahajud, Qobliyah Subuh, dan Ba'diah Isya serta amalan tambahan."
+		/>
+		{#if tahajud || dhuha || qobliyahSubuh || badiyahIsya}
+			<span
+				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
-				<IconMoonStars class="size-5" stroke={2} />
-			</div>
-			<div>
-				<Card.Title class="font-display text-lg font-bold">Ibadah</Card.Title>
-				<Card.Description>
-					Salat sunnah utama & amalan tambahan (+2 poin).
-				</Card.Description>
-			</div>
-		</div>
-		<Badge variant="secondary" class="shrink-0 tabular-nums">
-			{journal.breakdown.worship} poin
-		</Badge>
-	</Card.Header>
+				<IconCheck class="size-3.5" stroke={3} />
+				<span class="sr-only">Selesai</span>
+			</span>
+		{/if}
+	</h2>
 
-	<Card.Content class="flex flex-col gap-5">
-		<Field.FieldSet>
-			<Field.FieldLegend variant="label">Ibadah utama</Field.FieldLegend>
-			<div class="grid gap-2.5 sm:grid-cols-2">
-				{#each CORE_WORSHIP_FIELDS as item (item.key)}
+	<ul class="divide-y divide-dashed divide-border/70">
+		{#each CORE_WORSHIP_FIELDS as item (item.key)}
+			<li>
+				<div
+					class={cn(
+						'flex items-center gap-3 py-3',
+						!journal.isEditable && 'opacity-70',
+					)}
+				>
+					<Checkbox
+						id={`worship-${item.key}`}
+						checked={getCoreValue(item.key)}
+						disabled={!journal.isEditable}
+						onCheckedChange={(checked) =>
+							setCoreValue(item.key, checked === true)}
+					/>
 					<label
 						for={`worship-${item.key}`}
 						class={cn(
-							'flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3.5 py-3 transition-colors',
-							getCoreValue(item.key)
-								? 'border-brand/50 bg-brand-soft'
-								: 'border-border bg-card hover:bg-muted/50',
-							!journal.isEditable && 'pointer-events-none opacity-75',
+							'flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground',
+							journal.isEditable ? 'cursor-pointer' : 'cursor-not-allowed',
 						)}
 					>
-						<Checkbox
-							id={`worship-${item.key}`}
-							checked={getCoreValue(item.key)}
-							disabled={!journal.isEditable}
-							onCheckedChange={(checked) =>
-								setCoreValue(item.key, checked === true)}
-						/>
-						<div class="flex min-w-0 flex-col">
-							<span class="truncate text-sm font-semibold text-foreground">
-								{item.label}
-							</span>
-							<span class="text-muted-foreground text-xs">{item.hint}</span>
-						</div>
+						<span>{item.label}</span>
 					</label>
-				{/each}
-			</div>
-		</Field.FieldSet>
-
-		<Separator />
-
-		<div class="flex flex-col gap-3">
-			<div class="flex items-center justify-between gap-2">
-				<span class="text-sm font-semibold text-foreground">
-					Amalan tambahan ({extras.length}/20)
-				</span>
-			</div>
-
-			{#if extras.length > 0}
-				<div class="flex flex-col gap-2">
-					{#each extras as extra (extra.id)}
-						<div
-							class="border-border bg-card flex items-center gap-3 rounded-xl border-2 px-3 py-2"
-						>
-							<Checkbox
-								checked={extra.completed}
-								disabled={!journal.isEditable}
-								onCheckedChange={(checked) => {
-									extra.completed = checked === true;
-								}}
-							/>
-							<span
-								class={cn(
-									'min-w-0 flex-1 truncate text-sm font-medium',
-									extra.completed
-										? 'text-foreground'
-										: 'text-muted-foreground line-through',
-								)}
-							>
-								{extra.name}
-							</span>
-							{#if journal.isEditable}
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-xs"
-									aria-label={`Hapus ${extra.name}`}
-									onclick={() => removeExtra(extra.id)}
-								>
-									<IconTrash stroke={2} />
-								</Button>
-							{/if}
-						</div>
-					{/each}
+					{#if getCoreValue(item.key)}
+						<IconCheck
+							class="text-success-ink ml-auto size-4 shrink-0"
+							stroke={3}
+						/>
+					{/if}
 				</div>
-			{/if}
+			</li>
+		{/each}
+	</ul>
 
-			{#if journal.isEditable && extras.length < 20}
-				<div class="flex gap-2">
-					<Input
-						placeholder="Contoh: Tadarus Al-Qur'an, Sedekah"
-						bind:value={newExtraName}
-						onkeydown={(event: KeyboardEvent) => {
-							if (event.key === 'Enter') {
-								event.preventDefault();
-								addExtra();
-							}
-						}}
-					/>
-					<Button
-						type="button"
-						variant="outline"
-						disabled={!newExtraName.trim()}
-						onclick={addExtra}
-					>
-						<IconPlus data-icon="inline-start" stroke={2.25} />
-						Tambah
-					</Button>
-				</div>
-			{/if}
+	<div
+		class="mt-4 flex flex-col gap-3 border-t border-dashed border-border/70 pt-4"
+	>
+		<div class="flex items-center justify-between gap-2">
+			<span class="text-sm font-medium text-foreground">
+				Amalan tambahan ({extras.length}/20)
+			</span>
 		</div>
-	</Card.Content>
+
+		{#if extras.length > 0}
+			<ul class="divide-y divide-dashed divide-border/70">
+				{#each extras as extra (extra.id)}
+					<li class="flex items-center gap-3 py-2.5">
+						<Checkbox
+							checked={extra.completed}
+							disabled={!journal.isEditable}
+							onCheckedChange={(checked) => {
+								extra.completed = checked === true;
+							}}
+						/>
+						<span
+							class={cn(
+								'min-w-0 flex-1 truncate text-sm font-medium',
+								extra.completed
+									? 'text-foreground'
+									: 'text-muted-foreground line-through',
+							)}
+						>
+							{extra.name}
+						</span>
+						{#if journal.isEditable}
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-xs"
+								aria-label={`Hapus ${extra.name}`}
+								onclick={() => removeExtra(extra.id)}
+							>
+								<IconTrash stroke={2} />
+							</Button>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
+		{#if journal.isEditable && extras.length < 20}
+			<div class="flex gap-2">
+				<Input
+					placeholder="Contoh: Tadarus Al-Qur'an, Sedekah"
+					bind:value={newExtraName}
+					onkeydown={(event: KeyboardEvent) => {
+						if (event.key === 'Enter') {
+							event.preventDefault();
+							addExtra();
+						}
+					}}
+				/>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={!newExtraName.trim()}
+					onclick={addExtra}
+				>
+					<IconPlus data-icon="inline-start" stroke={2.25} />
+					Tambah
+				</Button>
+			</div>
+		{/if}
+	</div>
 
 	{#if journal.isEditable}
-		<Card.Footer class="justify-end">
+		<div class="mt-5 flex justify-end">
 			<Button disabled={saving} onclick={() => void handleSave()}>
 				{#if saving}
 					<Spinner data-icon="inline-start" />
@@ -258,6 +255,6 @@
 					Simpan
 				{/if}
 			</Button>
-		</Card.Footer>
+		</div>
 	{/if}
-</Card.Root>
+</section>

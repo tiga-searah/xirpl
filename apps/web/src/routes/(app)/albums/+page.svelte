@@ -8,17 +8,15 @@
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { formatWibDate } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 
 	interface AlbumItem {
@@ -96,8 +94,16 @@
 	<PageHero
 		pill="Album"
 		title="Galeri Kelas"
-		desc="Dokumentasi foto dan video kegiatan kelas XI RPL."
-	/>
+		desc="Dokumentasi foto dan video kegiatan kelas XI RPL"
+	>
+		<XiRplMascot
+			pose="cozy"
+			tool="camera"
+			showBubble={false}
+			size={140}
+			class="hidden h-auto w-28 shrink-0 sm:block sm:w-36"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -109,57 +115,65 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && albums.length === 0}
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			<Skeleton class="h-56 w-full rounded-2xl" />
-			<Skeleton class="h-56 w-full rounded-2xl" />
-			<Skeleton class="h-56 w-full rounded-2xl" />
+		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+			<Skeleton class="aspect-4/5 w-full rounded-2xl" />
+			<Skeleton class="aspect-4/5 w-full rounded-2xl" />
+			<Skeleton class="aspect-4/5 w-full rounded-2xl" />
+			<Skeleton class="aspect-4/5 w-full rounded-2xl" />
 		</div>
 	{:else if albums.length === 0}
-		<Empty.Root class="rounded-2xl border-2 border-dashed border-border py-12">
-			<Empty.Header>
-				<XiRplMascot pose="search" size={140} class="h-auto w-full max-w-36" />
-				<Empty.Title>Belum ada album</Empty.Title>
-				<Empty.Description
-					>Dokumentasi kelas akan tampil di sini.</Empty.Description
-				>
-			</Empty.Header>
-		</Empty.Root>
+		<div
+			class="border-border bg-card flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-10 text-center"
+		>
+			<XiRplMascot pose="cozy" size={160} class="h-auto w-full max-w-40" />
+			<p class="text-muted-foreground font-medium">
+				Belum ada album. Momen pertama menunggu untuk diabadikan
+			</p>
+		</div>
 	{:else}
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{#each albums as album (album.id)}
-				<a href={`/albums/${album.id}`} class="group block">
-					<Card.Root
-						class="h-full overflow-hidden pt-0 transition-colors group-hover:border-brand"
-					>
-						<div
-							class="bg-muted flex aspect-video items-center justify-center overflow-hidden"
-						>
-							{#if album.coverUrl}
-								<img
-									src={album.coverUrl}
-									alt={album.title}
-									class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-								>
-							{:else}
-								<IconPhoto class="text-muted-foreground size-10" />
-							{/if}
-						</div>
-						<Card.Header>
-							<div class="flex items-center justify-between gap-2">
-								<Card.Title class="font-display truncate text-lg">
-									{album.title}
-								</Card.Title>
-								<Badge variant="secondary" class="shrink-0 tabular-nums">
-									{album.mediaCount}
-								</Badge>
+		<div
+			class="anim-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6"
+		>
+			{#each albums as album, index (album.id)}
+				<a
+					href={`/albums/${album.id}`}
+					aria-label={`Buka album ${album.title}, ${album.mediaCount} media`}
+					class="group border-border bg-card elevation-2 focus-visible:ring-ring overflow-hidden rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+				>
+					<div class="bg-secondary relative aspect-4/5 overflow-hidden">
+						{#if album.coverUrl}
+							<img
+								src={album.coverUrl}
+								alt={`Sampul album ${album.title}`}
+								loading={index < 6 ? 'eager' : 'lazy'}
+								decoding="async"
+								fetchpriority={index < 6 ? 'high' : undefined}
+								class="absolute inset-0 size-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+							>
+						{:else}
+							<div class="flex size-full items-center justify-center">
+								<IconPhoto
+									class="text-muted-foreground size-10"
+									stroke={1.75}
+								/>
 							</div>
-							{#if album.description}
-								<Card.Description class="line-clamp-2">
-									{album.description}
-								</Card.Description>
-							{/if}
-						</Card.Header>
-					</Card.Root>
+						{/if}
+					</div>
+					<div class="p-3 sm:p-4">
+						<h2
+							class="text-foreground truncate text-sm font-semibold sm:text-base dark:text-white"
+						>
+							{album.title}
+						</h2>
+						<p
+							class="text-muted-foreground mt-1 text-xs font-medium tabular-nums"
+						>
+							{album.mediaCount} media
+						</p>
+						<p class="text-muted-foreground mt-1 truncate text-xs tabular-nums">
+							{formatWibDate(album.createdAt)}
+						</p>
+					</div>
 				</a>
 			{/each}
 		</div>

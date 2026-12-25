@@ -10,23 +10,33 @@
 		linkLabel = 'Lihat semua',
 	}: {
 		title: string;
-		desc?: string;
+		desc?: string | string[];
 		href?: string;
 		linkLabel?: string;
 	} = $props();
+
+	const descriptions = $derived(
+		Array.isArray(desc) ? desc : desc ? [desc] : [],
+	);
 </script>
 
-<header class="mb-5 flex flex-wrap items-end justify-between gap-3">
+<header class="mb-6 flex flex-wrap items-end justify-between gap-3">
 	<div class="flex flex-col gap-0.5">
 		<h2
-			class="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl"
+			class="font-display text-2xl font-semibold tracking-tight text-foreground md:text-3xl lg:text-4xl"
 		>
 			{title}
 		</h2>
-		{#if desc}
-			<p class="text-muted-foreground text-sm font-medium md:text-base">
-				{desc}
-			</p>
+		{#if descriptions.length > 0}
+			<div class="flex flex-col">
+				{#each descriptions as d, i (i)}
+					<p
+						class={`text-muted-foreground text-sm font-medium md:text-base ${i > 0 ? 'opacity-80' : ''}`}
+					>
+						{d}
+					</p>
+				{/each}
+			</div>
 		{/if}
 	</div>
 

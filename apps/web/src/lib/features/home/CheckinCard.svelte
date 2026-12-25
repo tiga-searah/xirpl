@@ -2,14 +2,14 @@
 	import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
-	import IconFlameFilled from '@tabler/icons-svelte-runes/icons/flame-filled';
 	import IconSnowflake from '@tabler/icons-svelte-runes/icons/snowflake';
-	import IconSparklesFilled from '@tabler/icons-svelte-runes/icons/sparkles-filled';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -18,6 +18,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { formatWibTime } from '#lib/utils/format.js';
 	import {
 		formatShortClock,
@@ -134,53 +135,62 @@
 			<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
 		</Card.Footer>
 	{:else}
-		<Card.Header class="gap-4">
+		<Card.Header class="gap-3">
 			<div class="flex items-start justify-between gap-4">
-				<div class="flex min-w-0 flex-1 flex-col gap-2">
+				<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 					<div class="flex flex-wrap items-center gap-2">
-						<Badge variant={data.mode === 'early_wake' ? 'warning' : 'default'}>
-							<IconClock stroke={2.25} />
-							{data.mode === 'early_wake' ? 'Bangun Pagi' : 'Kehadiran'}
-						</Badge>
-						{#if data.isHoliday && data.holidayName}
-							<Badge variant="outline">{data.holidayName}</Badge>
-						{/if}
 						{#if data.checkin}
-							<Badge variant={data.checkin.isLate ? 'warning' : 'success'}>
-								<IconCheck stroke={2.5} />
+							<span
+								class={cn(
+									'inline-flex items-center gap-1 text-xs font-semibold',
+									data.checkin.isLate
+										? 'text-amber-700 dark:text-amber-400'
+										: 'text-emerald-700 dark:text-emerald-400',
+								)}
+							>
+								<IconCheck class="size-3.5" stroke={2.5} />
 								{data.checkin.isLate ? 'Terlambat' : 'Tepat waktu'}
-							</Badge>
+							</span>
+						{:else if data.mode === 'early_wake' || !data.isOpen}
+							<span class="text-muted-foreground text-xs font-medium">
+								{data.mode === 'early_wake' ? 'Bangun Pagi' : 'Belum dibuka'}
+							</span>
+						{/if}
+						{#if data.isHoliday && data.holidayName}
+							<span class="text-muted-foreground text-xs">
+								· {data.holidayName}
+							</span>
 						{/if}
 					</div>
 
-					<Card.Title class="font-display text-2xl font-bold">
+					<Card.Title class="font-display text-2xl font-semibold">
 						{data.label}
 					</Card.Title>
 
-					<Card.Description class="text-sm">
+					<Card.Description class="text-sm tabular-nums">
 						{#if data.checkin}
-							Dicatat pukul {formatWibTime(data.checkin.checkedInAt)} lewat
-							{data.checkin.method === 'rfid' ? 'kartu RFID' : 'aplikasi'}.
+							Dicatat {formatWibTime(data.checkin.checkedInAt)} WIB ·
+							{data.checkin.method === 'rfid' ? 'Kartu RFID' : 'Aplikasi'}
 						{:else if !data.isOpen}
 							Dibuka pukul
 							{formatShortClock(data.opensAt)} WIB{#if openCountdown}
 								· {openCountdown}
-							{/if}.
+							{/if}
 						{:else if cutoffPassed}
 							Batas tepat waktu {formatShortClock(data.lateAfter)} WIB sudah
-							lewat, tetap bisa absen.
+							lewat
 						{:else}
-							Batas tepat waktu pukul
+							Batas tepat waktu
 							{formatShortClock(data.lateAfter)} WIB{#if lateCountdown}
 								· {lateCountdown}
-							{/if}.
+							{/if}
 						{/if}
 					</Card.Description>
 				</div>
 
 				<XiRplMascot
 					pose={mascotPose}
-					size={96}
+					size={80}
 					class="hidden shrink-0 sm:block"
 				/>
 			</div>
@@ -192,7 +202,7 @@
 					<Alert.Description>
 						{data.streakAlert.freezesUsed} freeze menyelamatkan streak
 						{data.streakAlert.previousStreak} harimu (sisa
-						{data.streakAlert.freezesRemaining}).
+						{data.streakAlert.freezesRemaining})
 					</Alert.Description>
 				</Alert.Root>
 			{:else if data.streakAlert.kind === 'lost'}
@@ -202,25 +212,30 @@
 						Streak {data.streakAlert.previousStreak} hari terputus
 					</Alert.Title>
 					<Alert.Description>
-						Absen hari ini untuk mulai membangun streak baru.
+						Catat kehadiran hari ini untuk mulai membangun streak baru
 					</Alert.Description>
 				</Alert.Root>
 			{/if}
 		</Card.Header>
 
-		<Card.Footer class="flex flex-wrap items-center justify-between gap-3">
+		<Card.Footer class="flex flex-wrap items-center justify-between gap-3 pt-0">
 			{#if data.checkin}
-				<div class="flex flex-wrap items-center gap-2">
-					<Badge variant="outline" class="h-9 px-3 text-sm">
-						<IconSparklesFilled class="text-xp-ink" />
+				<div
+					class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-dashed border-border/80 pt-3 text-sm w-full"
+				>
+					<span
+						class="inline-flex items-center gap-1.5 font-semibold text-xp-ink tabular-nums"
+					>
+						<XpIcon class="size-4" />
 						+{data.checkin.xpEarned} XP
-					</Badge>
-					<Badge variant="warning" class="h-9 px-3 text-sm">
-						<IconFlameFilled />
+					</span>
+					<span
+						class="inline-flex items-center gap-1.5 font-medium text-muted-foreground"
+					>
+						<StreakIcon state="active" class="size-4" />
 						Streak aman hari ini
-					</Badge>
+					</span>
 				</div>
-				<Button variant="outline" href="/journals">Isi jurnal harian</Button>
 			{:else if data.isOpen}
 				<Button
 					variant={cutoffPassed ? 'warning' : 'success'}
@@ -234,7 +249,7 @@
 						Menyimpan...
 					{:else}
 						<IconCheck data-icon="inline-start" stroke={2.5} />
-						Absen sekarang
+						Hadir
 					{/if}
 				</Button>
 			{:else}

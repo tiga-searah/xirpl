@@ -1,19 +1,25 @@
 <script lang="ts">
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
+	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
+	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
+	import IconPlayerPlay from '@tabler/icons-svelte-runes/icons/player-play';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import IconUpload from '@tabler/icons-svelte-runes/icons/upload';
+	import IconX from '@tabler/icons-svelte-runes/icons/x';
+	import { fade } from 'svelte/transition';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import { uploadPublicFile } from '#lib/api/upload.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { can } from '#lib/utils/permissions.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -36,14 +42,29 @@
 		media: AlbumMedia[];
 	}
 
+	const MIN_ZOOM = 1;
+	const MAX_ZOOM = 4;
+
 	const auth = getAuthContext();
 
 	let album = $state<AlbumDetail | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let uploading = $state(false);
-	let lightbox = $state<AlbumMedia | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
+
+	// Delete confirmation states
+	let deleteAlbumOpen = $state(false);
+	let deletingAlbum = $state(false);
+	let pendingDeleteMedia = $state<AlbumMedia | null>(null);
+	let deletingMedia = $state(false);
+
+	// Lightbox & zoom/pan states
+	let lightboxIndex = $state<number | null>(null);
+	let zoom = $state(1);
+	let position = $state({ x: 0, y: 0 });
+	let isDragging = $state(false);
+	let dragStart = $state({ x: 0, y: 0 });
 
 	let albumId = $derived(page.params.id ?? '');
 	let canUpload = $derived(
@@ -52,6 +73,119 @@
 	let canDelete = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'albums.delete'),
 	);
+	let mediaList = $derived(album?.media ?? []);
+	let lightbox = $derived(
+		lightboxIndex !== null ? (mediaList[lightboxIndex] ?? null) : null,
+	);
+	let cursorStyle = $derived(
+		zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
+	);
+	let imageTransform = $derived(
+		`transform: scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px); transition: ${isDragging ? 'none' : 'transform 0.2s ease-out'};`,
+	);
+
+	function resetTransform() {
+		zoom = 1;
+		position = { x: 0, y: 0 };
+		isDragging = false;
+	}
+
+	function openLightbox(index: number) {
+		lightboxIndex = index;
+		resetTransform();
+	}
+
+	function closeLightbox() {
+		lightboxIndex = null;
+		resetTransform();
+	}
+
+	function prevMedia() {
+		if (mediaList.length === 0 || lightboxIndex === null) return;
+		lightboxIndex = (lightboxIndex - 1 + mediaList.length) % mediaList.length;
+		resetTransform();
+	}
+
+	function nextMedia() {
+		if (mediaList.length === 0 || lightboxIndex === null) return;
+		lightboxIndex = (lightboxIndex + 1) % mediaList.length;
+		resetTransform();
+	}
+
+	function handleWheel(event: WheelEvent) {
+		if (lightbox?.type !== 'image') return;
+		event.preventDefault();
+		const delta = event.deltaY < 0 ? 0.25 : -0.25;
+		const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom + delta));
+		zoom = nextZoom;
+		if (nextZoom <= 1) {
+			position = { x: 0, y: 0 };
+			isDragging = false;
+		}
+	}
+
+	function handleMouseDown(event: MouseEvent) {
+		if (zoom <= 1 || lightbox?.type !== 'image') return;
+		event.preventDefault();
+		isDragging = true;
+		dragStart = {
+			x: event.clientX - position.x,
+			y: event.clientY - position.y,
+		};
+	}
+
+	function handleMouseMove(event: MouseEvent) {
+		if (!isDragging || zoom <= 1) return;
+		position = {
+			x: event.clientX - dragStart.x,
+			y: event.clientY - dragStart.y,
+		};
+	}
+
+	function handleMouseUp() {
+		isDragging = false;
+	}
+
+	function handleDoubleClick() {
+		if (lightbox?.type !== 'image') return;
+		if (zoom > 1) {
+			resetTransform();
+		} else {
+			zoom = 2;
+		}
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (lightboxIndex === null) return;
+		if (deleteAlbumOpen || pendingDeleteMedia !== null) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeLightbox();
+		} else if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			prevMedia();
+		} else if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			nextMedia();
+		}
+	}
+
+	function nonPassiveWheel(
+		node: HTMLElement,
+		handler: (event: WheelEvent) => void,
+	) {
+		let currentHandler = handler;
+		const listener = (event: WheelEvent) => currentHandler(event);
+		node.addEventListener('wheel', listener, { passive: false });
+		return {
+			update(next: (event: WheelEvent) => void) {
+				currentHandler = next;
+			},
+			destroy() {
+				node.removeEventListener('wheel', listener);
+			},
+		};
+	}
 
 	async function load(id: string) {
 		if (!id) return;
@@ -97,29 +231,47 @@
 		}
 	}
 
-	async function removeMedia(mediaId: string) {
-		if (!album) return;
+	async function confirmRemoveMedia() {
+		if (!album || !pendingDeleteMedia) return;
+		const targetId = pendingDeleteMedia.id;
+		const wasActiveInLightbox = lightbox?.id === targetId;
+		deletingMedia = true;
 		try {
-			unwrapApi(await api.albums({ id: album.id }).media({ mediaId }).delete());
+			unwrapApi(
+				await api
+					.albums({ id: album.id })
+					.media({ mediaId: targetId })
+					.delete(),
+			);
 			toast.success('Media dihapus.');
+			pendingDeleteMedia = null;
+			if (wasActiveInLightbox) {
+				closeLightbox();
+			}
 			await load(album.id);
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal menghapus media.',
 			);
+		} finally {
+			deletingMedia = false;
 		}
 	}
 
-	async function deleteAlbum() {
+	async function confirmDeleteAlbum() {
 		if (!album) return;
+		deletingAlbum = true;
 		try {
 			unwrapApi(await api.albums({ id: album.id }).delete());
 			toast.success('Album dihapus.');
+			deleteAlbumOpen = false;
 			await goto('/albums');
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal menghapus album.',
 			);
+		} finally {
+			deletingAlbum = false;
 		}
 	}
 
@@ -127,6 +279,8 @@
 		void load(albumId);
 	});
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
 	<title>{album?.title ?? 'Detail Album'} · XI RPL</title>
@@ -163,7 +317,11 @@
 					</Button>
 				{/if}
 				{#if canDelete}
-					<Button variant="destructive" size="sm" onclick={deleteAlbum}>
+					<Button
+						variant="destructive"
+						size="sm"
+						onclick={() => (deleteAlbumOpen = true)}
+					>
 						<IconTrash data-icon="inline-start" />
 						Hapus
 					</Button>
@@ -179,19 +337,24 @@
 			<Alert.Description>{error}</Alert.Description>
 		</Alert.Root>
 	{:else if album}
-		<div>
-			<h1 class="font-display text-3xl font-bold text-foreground">
-				{album.title}
-			</h1>
-			{#if album.description}
-				<p class="text-muted-foreground mt-1 text-sm">{album.description}</p>
-			{/if}
+		<div
+			class="flex flex-wrap items-end justify-between gap-3 border-b border-dashed border-border pb-4"
+		>
+			<div>
+				<h1 class="font-display text-3xl font-semibold text-foreground">
+					{album.title}
+				</h1>
+				{#if album.description}
+					<p class="text-muted-foreground mt-1 text-sm">{album.description}</p>
+				{/if}
+			</div>
+			<span class="text-muted-foreground text-sm font-medium tabular-nums">
+				{album.media.length} media
+			</span>
 		</div>
 
 		{#if album.media.length === 0}
-			<Empty.Root
-				class="rounded-2xl border-2 border-dashed border-border py-12"
-			>
+			<Empty.Root class="rounded-xl border border-dashed border-border py-12">
 				<Empty.Header>
 					<Empty.Media variant="icon"><IconPhoto /></Empty.Media>
 					<Empty.Title>Album masih kosong</Empty.Title>
@@ -201,28 +364,51 @@
 				</Empty.Header>
 			</Empty.Root>
 		{:else}
-			<div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-				{#each album.media as item (item.id)}
+			<div class="columns-2 gap-2.5 sm:columns-3 sm:gap-3 lg:columns-4">
+				{#each album.media as item, index (item.id)}
 					<div
-						class="group relative overflow-hidden rounded-2xl border-2 border-border bg-muted"
+						class="group relative mb-2.5 break-inside-avoid overflow-hidden rounded-lg sm:mb-3"
 					>
 						<button
 							type="button"
-							onclick={() => (lightbox = item)}
-							class="block aspect-square w-full overflow-hidden"
+							onclick={() => openLightbox(index)}
+							aria-label={`Buka album ${album.title}, media ${index + 1} dari ${album.media.length}`}
+							class="photo-tile bg-muted/50 focus-visible:ring-ring block w-full overflow-hidden rounded-lg focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none"
 						>
 							{#if item.url && item.type === 'image'}
 								<img
 									src={item.url}
-									alt={item.caption ?? album.title}
-									class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+									alt={item.caption ?? `Foto ${index + 1} album ${album.title}`}
+									loading={index < 6 ? 'eager' : 'lazy'}
+									decoding="async"
+									fetchpriority={index < 6 ? 'high' : undefined}
+									class="h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
 								>
 							{:else if item.url && item.type === 'video'}
-								<video src={item.url} class="size-full object-cover" muted>
-									<track kind="captions">
-								</video>
+								<div class="relative">
+									<video
+										src={item.url}
+										class="h-auto w-full object-cover"
+										muted
+										preload="metadata"
+									>
+										<track kind="captions">
+									</video>
+									<span
+										class="absolute inset-0 flex items-center justify-center bg-black/25"
+										aria-hidden="true"
+									>
+										<span
+											class="flex size-10 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-xs"
+										>
+											<IconPlayerPlay class="size-5 translate-x-px" />
+										</span>
+									</span>
+								</div>
 							{:else}
-								<div class="flex size-full items-center justify-center">
+								<div
+									class="flex aspect-square w-full items-center justify-center"
+								>
 									<IconPhoto class="text-muted-foreground size-8" />
 								</div>
 							{/if}
@@ -232,8 +418,8 @@
 								variant="destructive"
 								size="icon-sm"
 								aria-label="Hapus media"
-								onclick={() => removeMedia(item.id)}
-								class="absolute top-2 right-2 opacity-90"
+								onclick={() => (pendingDeleteMedia = item)}
+								class="absolute top-2 right-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
 							>
 								<IconTrash />
 							</Button>
@@ -245,30 +431,266 @@
 	{/if}
 </div>
 
-<Dialog.Root
-	open={lightbox !== null}
+<!-- Lightbox with wheel zoom (1x-4x), drag-pan, double-click zoom, keyboard nav & thumbnail strip -->
+{#if lightbox && album && lightboxIndex !== null}
+	<div
+		transition:fade={{ duration: 180 }}
+		class="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-xs"
+		role="dialog"
+		aria-modal="true"
+		aria-label={album.title}
+	>
+		<!-- Header -->
+		<div class="z-50 border-b border-white/15 bg-black/55">
+			<div class="mx-auto max-w-480 px-4 py-3.5 sm:px-6 lg:px-8">
+				<div class="flex items-center justify-between gap-3">
+					<div class="min-w-0 text-white">
+						<h2 class="truncate text-lg font-semibold sm:text-xl">
+							{album.title}
+						</h2>
+						<p
+							class="mt-0.5 text-xs font-medium text-white/75 tabular-nums sm:text-sm"
+						>
+							{lightboxIndex + 1} dari {mediaList.length} Media
+							{#if zoom > 1}
+								<span
+									class="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-xs text-white tabular-nums"
+								>
+									Zoom: {zoom.toFixed(1)}x
+								</span>
+							{/if}
+						</p>
+					</div>
+					<div class="flex shrink-0 items-center gap-2">
+						{#if canDelete}
+							<button
+								onclick={() => (pendingDeleteMedia = lightbox)}
+								class="rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-red-500/80"
+								type="button"
+								aria-label="Hapus media ini"
+							>
+								<IconTrash class="size-5" />
+							</button>
+						{/if}
+						<button
+							onclick={closeLightbox}
+							class="rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 hover:text-red-400"
+							type="button"
+							aria-label="Tutup"
+						>
+							<IconX class="size-6" />
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Media Display -->
+		<div
+			class="relative flex flex-1 items-center justify-center overflow-hidden p-4"
+		>
+			{#if mediaList.length > 1}
+				<button
+					onclick={(event) => {
+						event.stopPropagation();
+						prevMedia();
+					}}
+					class="absolute left-3 z-20 rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:left-6 sm:p-3"
+					type="button"
+					aria-label="Media sebelumnya"
+				>
+					<IconChevronLeft class="size-7 sm:size-8" />
+				</button>
+			{/if}
+
+			{#key lightbox.id}
+				{#if lightbox.url && lightbox.type === 'image'}
+					<div
+						role="application"
+						aria-label={`Area zoom dan geser foto ${album.title}`}
+						use:nonPassiveWheel={handleWheel}
+						onmousedown={handleMouseDown}
+						onmousemove={handleMouseMove}
+						onmouseup={handleMouseUp}
+						onmouseleave={handleMouseUp}
+						ondblclick={handleDoubleClick}
+						class="modal-media relative h-full w-full"
+						style={`cursor: ${cursorStyle}`}
+					>
+						<img
+							src={lightbox.url}
+							alt={lightbox.caption ?? `${album.title} - ${lightboxIndex + 1}`}
+							class="absolute inset-0 size-full object-contain select-none"
+							style={imageTransform}
+							decoding="async"
+							draggable="false"
+						>
+					</div>
+				{:else if lightbox.url && lightbox.type === 'video'}
+					<video
+						src={lightbox.url}
+						controls
+						class="modal-media max-h-[75svh] max-w-full rounded-xl"
+					>
+						<track kind="captions">
+					</video>
+				{/if}
+			{/key}
+
+			{#if mediaList.length > 1}
+				<button
+					onclick={(event) => {
+						event.stopPropagation();
+						nextMedia();
+					}}
+					class="absolute right-3 z-20 rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:right-6 sm:p-3"
+					type="button"
+					aria-label="Media berikutnya"
+				>
+					<IconChevronRight class="size-7 sm:size-8" />
+				</button>
+			{/if}
+		</div>
+
+		<!-- Thumbnail Strip -->
+		{#if mediaList.length > 1}
+			<div class="z-50 border-t border-white/15 bg-black/75 py-3">
+				<div class="mx-auto max-w-7xl overflow-x-auto px-4">
+					<div class="flex min-w-max justify-center gap-2.5 sm:justify-start">
+						{#each mediaList as thumb, idx (thumb.id)}
+							<button
+								onclick={() => openLightbox(idx)}
+								class={cn(
+									'relative size-12 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity]',
+									idx === lightboxIndex
+										? 'border-brand opacity-100'
+										: 'border-transparent opacity-45 hover:opacity-100',
+								)}
+								type="button"
+								aria-label={`Lihat media ${idx + 1}`}
+							>
+								{#if thumb.url && thumb.type === 'image'}
+									<img
+										src={thumb.url}
+										alt={`Thumbnail ${idx + 1}`}
+										class="absolute inset-0 size-full object-cover"
+										loading="lazy"
+										decoding="async"
+									>
+								{:else if thumb.url && thumb.type === 'video'}
+									<video
+										src={thumb.url}
+										class="absolute inset-0 size-full object-cover"
+										muted
+										preload="metadata"
+									>
+										<track kind="captions">
+									</video>
+									<span
+										class="absolute inset-0 flex items-center justify-center bg-black/40 text-white"
+										aria-hidden="true"
+									>
+										<IconPlayerPlay class="size-4" />
+									</span>
+								{:else}
+									<div
+										class="flex size-full items-center justify-center bg-white/10 text-white/70"
+									>
+										<IconPhoto class="size-4" />
+									</div>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				</div>
+			</div>
+		{/if}
+	</div>
+{/if}
+
+<!-- Confirm Delete Album -->
+<AlertDialog.Root bind:open={deleteAlbumOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Hapus album ini?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Album <strong>{album?.title ?? ''}</strong> beserta seluruh
+				{album?.media.length ?? 0} media di dalamnya akan dihapus permanen.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={deletingAlbum}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deletingAlbum}
+				onclick={confirmDeleteAlbum}
+			>
+				{#if deletingAlbum}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus Album
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<!-- Confirm Delete Media -->
+<AlertDialog.Root
+	open={pendingDeleteMedia !== null}
 	onOpenChange={(isOpen) => {
-		if (!isOpen) lightbox = null;
+		if (!isOpen && !deletingMedia) pendingDeleteMedia = null;
 	}}
 >
-	<Dialog.Content class="max-w-3xl p-2">
-		<Dialog.Title class="sr-only">Pratinjau Media</Dialog.Title>
-		{#if lightbox?.url}
-			{#if lightbox.type === 'image'}
-				<img
-					src={lightbox.url}
-					alt={lightbox.caption ?? 'Media album'}
-					class="max-h-[80svh] w-full rounded-xl object-contain"
-				>
-			{:else}
-				<video
-					src={lightbox.url}
-					controls
-					class="max-h-[80svh] w-full rounded-xl"
-				>
-					<track kind="captions">
-				</video>
-			{/if}
-		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Hapus media ini?</AlertDialog.Title>
+			<AlertDialog.Description>
+				{pendingDeleteMedia?.type === 'video' ? 'Video' : 'Foto'} ini akan
+				dihapus permanen dari album {album?.title ?? ''}.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={deletingMedia}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deletingMedia}
+				onclick={confirmRemoveMedia}
+			>
+				{#if deletingMedia}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus Media
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<style>
+	@keyframes tile-fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes modal-media-enter {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.photo-tile {
+		animation: tile-fade 0.3s ease-out both;
+	}
+
+	.modal-media {
+		animation: modal-media-enter 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+</style>

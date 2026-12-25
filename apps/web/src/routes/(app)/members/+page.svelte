@@ -12,11 +12,10 @@
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -24,7 +23,12 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import MemberFormDialog from '#lib/features/members/MemberFormDialog.svelte';
+	import OrgChart from '#lib/features/members/OrgChart.svelte';
 	import StructureNodeDialog from '#lib/features/members/StructureNodeDialog.svelte';
+	import {
+		flattenStructure,
+		type StructureNode,
+	} from '#lib/features/members/tree.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { can } from '#lib/utils/permissions.js';
@@ -32,7 +36,8 @@
 	const auth = getAuthContext();
 
 	let members = $state<MemberItem[]>([]);
-	let officers = $state<StructureNode[]>([]);
+	let structureRoots = $state<StructureNode[]>([]);
+	let officers = $derived(flattenStructure(structureRoots));
 	let search = $state('');
 	let includeDeleted = $state(false);
 	let loading = $state(true);
@@ -78,17 +83,6 @@
 		);
 	});
 
-	function flattenStructure(nodes: StructureNode[]): StructureNode[] {
-		const out: StructureNode[] = [];
-		for (const node of nodes) {
-			out.push(node);
-			if (node.children?.length) {
-				out.push(...flattenStructure(node.children));
-			}
-		}
-		return out;
-	}
-
 	async function load() {
 		loading = true;
 		error = null;
@@ -106,7 +100,7 @@
 			]);
 			members = unwrapApi(usersRes).data;
 			const tree = unwrapApi(structRes).data as StructureNode[];
-			officers = Array.isArray(tree) ? flattenStructure(tree) : [];
+			structureRoots = Array.isArray(tree) ? tree : [];
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =
@@ -189,32 +183,25 @@
 		streakCount?: number;
 		deletedAt?: string | Date | null;
 	}
-
-	interface StructureNode {
-		id: string;
-		title: string;
-		userId: string | null;
-		parentId: string | null;
-		order: number;
-		user?: {
-			username: string;
-			displayName: string;
-			avatarUrl: string | null;
-		} | null;
-		children?: StructureNode[];
-	}
 </script>
 
 <svelte:head>
 	<title>Anggota · XI RPL</title>
 </svelte:head>
 
-<div class="flex flex-col gap-10">
+<div class="flex flex-col gap-8">
 	<PageHero
-		pill="Anggota"
+		pill="Members"
 		title="Struktur & Anggota Kelas"
-		desc="Pengurus kelas, wali kelas, dan seluruh siswa XI RPL beserta profil dan pencapaiannya."
-	/>
+		desc="Struktur pengurus dan daftar anggota kelas XI RPL"
+	>
+		<XiRplMascot
+			pose="wave"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -255,85 +242,21 @@
 				</div>
 
 				{#if officers.length === 0}
-					<Empty.Root
-						class="rounded-2xl border-2 border-dashed border-border py-8"
-					>
+					<Empty.Root class="border-y border-dashed border-border py-8">
 						<Empty.Header>
 							<Empty.Title>Belum ada struktur kelas</Empty.Title>
 						</Empty.Header>
 					</Empty.Root>
 				{:else}
-					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{#each officers as node (node.id)}
-							<Card.Root class="h-full transition-colors hover:border-brand">
-								<Card.Header class="flex flex-row items-center gap-3">
-									<a
-										href={node.user ? `/users/${node.user.username}` : '#'}
-										class="flex min-w-0 flex-1 items-center gap-3"
-									>
-										<UserAvatar
-											name={node.user?.displayName ?? node.title}
-											src={node.user?.avatarUrl ?? null}
-											size="lg"
-										/>
-										<div class="min-w-0">
-											<Badge class="mb-1">{node.title}</Badge>
-											<Card.Title class="truncate text-base">
-												{node.user?.displayName ?? 'Belum diisi'}
-											</Card.Title>
-											{#if node.user}
-												<Card.Description class="truncate">
-													@{node.user.username}
-												</Card.Description>
-											{/if}
-										</div>
-									</a>
-
-									{#if canManageStructure}
-										<div class="flex shrink-0 flex-col gap-1">
-											<Tooltip.Root>
-												<Tooltip.Trigger>
-													{#snippet child({ props })}
-														<Button
-															{...props}
-															type="button"
-															variant="ghost"
-															size="icon-sm"
-															aria-label="Edit jabatan"
-															onclick={() => {
-																editingNode = node;
-																nodeDialogOpen = true;
-															}}
-														>
-															<IconPencil />
-														</Button>
-													{/snippet}
-												</Tooltip.Trigger>
-												<Tooltip.Content>Edit jabatan</Tooltip.Content>
-											</Tooltip.Root>
-											<Tooltip.Root>
-												<Tooltip.Trigger>
-													{#snippet child({ props })}
-														<Button
-															{...props}
-															type="button"
-															variant="ghost"
-															size="icon-sm"
-															aria-label="Hapus jabatan"
-															onclick={() => (deleteNodeTarget = node)}
-														>
-															<IconTrash />
-														</Button>
-													{/snippet}
-												</Tooltip.Trigger>
-												<Tooltip.Content>Hapus jabatan</Tooltip.Content>
-											</Tooltip.Root>
-										</div>
-									{/if}
-								</Card.Header>
-							</Card.Root>
-						{/each}
-					</div>
+					<OrgChart
+						nodes={structureRoots}
+						canManage={canManageStructure}
+						onEdit={(node) => {
+							editingNode = node;
+							nodeDialogOpen = true;
+						}}
+						onDelete={(node) => (deleteNodeTarget = node)}
+					/>
 				{/if}
 			</section>
 		{/if}
@@ -368,123 +291,127 @@
 			</div>
 
 			{#if filteredMembers.length === 0}
-				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-10"
-				>
+				<Empty.Root class="border-y border-dashed border-border py-10">
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconUsers /></Empty.Media>
 						<Empty.Title>Anggota tidak ditemukan</Empty.Title>
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<div
+					class="elevation-1 grid overflow-hidden rounded-2xl border-border bg-card sm:grid-cols-2 lg:grid-cols-3"
+				>
 					{#each filteredMembers as member (member.id)}
-						<Card.Root
+						<div
 							class={cn(
-								'h-full transition-colors hover:border-brand',
+								'flex items-center gap-3 border-b border-dashed border-border/70 px-4 py-3 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:border-border/70 lg:odd:border-r-0 lg:not-[:nth-child(3n)]:border-r lg:not-[:nth-child(3n)]:border-border/70',
 								member.deletedAt && 'opacity-65',
 							)}
 						>
-							<Card.Header class="flex flex-row items-center gap-3">
-								<a
-									href={`/users/${member.username}`}
-									class="flex min-w-0 flex-1 items-center gap-3"
-								>
-									<UserAvatar
-										name={member.displayName}
-										src={member.avatarUrl}
-										size="default"
-									/>
-									<div class="min-w-0 flex-1">
-										<div class="flex items-center gap-1.5">
-											<Card.Title class="truncate text-base">
-												{member.displayName}
-											</Card.Title>
-											{#if member.deletedAt}
-												<Badge variant="destructive">Nonaktif</Badge>
-											{/if}
-										</div>
-										<Card.Description class="truncate">
-											@{member.username}
-											{#if member.positions[0]}
-												· {member.positions[0].title}
-											{/if}
-										</Card.Description>
+							<a
+								href={`/users/${member.username}`}
+								class="flex min-w-0 flex-1 items-center gap-3"
+							>
+								<UserAvatar
+									name={member.displayName}
+									src={member.avatarUrl}
+									size="default"
+								/>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-1.5">
+										<p class="truncate text-sm font-semibold text-foreground">
+											{member.displayName}
+										</p>
+										{#if member.deletedAt}
+											<span
+												class="shrink-0 text-xs font-medium text-danger-ink"
+											>
+												Nonaktif
+											</span>
+										{/if}
 									</div>
-								</a>
-
-								<div class="flex shrink-0 items-center gap-1">
-									{#if typeof member.xp === 'number' &&
-										!canUpdateUser &&
-										!canDeleteUser}
-										<Badge variant="outline" class="tabular-nums">
-											{member.xp} XP
-										</Badge>
-									{/if}
-									{#if canUpdateUser}
-										<Tooltip.Root>
-											<Tooltip.Trigger>
-												{#snippet child({ props })}
-													<Button
-														{...props}
-														type="button"
-														variant="ghost"
-														size="icon-sm"
-														aria-label="Edit anggota"
-														onclick={() => {
-															editingMember = member;
-															memberDialogOpen = true;
-														}}
-													>
-														<IconPencil />
-													</Button>
-												{/snippet}
-											</Tooltip.Trigger>
-											<Tooltip.Content>Edit anggota</Tooltip.Content>
-										</Tooltip.Root>
-									{/if}
-									{#if member.deletedAt && canUpdateUser}
-										<Tooltip.Root>
-											<Tooltip.Trigger>
-												{#snippet child({ props })}
-													<Button
-														{...props}
-														type="button"
-														variant="ghost"
-														size="icon-sm"
-														aria-label="Aktifkan kembali"
-														onclick={() => restoreMember(member)}
-													>
-														<IconRestore />
-													</Button>
-												{/snippet}
-											</Tooltip.Trigger>
-											<Tooltip.Content>Aktifkan kembali</Tooltip.Content>
-										</Tooltip.Root>
-									{:else if !member.deletedAt &&
-										canDeleteUser &&
-										auth.user?.id !== member.id}
-										<Tooltip.Root>
-											<Tooltip.Trigger>
-												{#snippet child({ props })}
-													<Button
-														{...props}
-														type="button"
-														variant="ghost"
-														size="icon-sm"
-														aria-label="Nonaktifkan anggota"
-														onclick={() => (deleteMemberTarget = member)}
-													>
-														<IconTrash />
-													</Button>
-												{/snippet}
-											</Tooltip.Trigger>
-											<Tooltip.Content>Nonaktifkan</Tooltip.Content>
-										</Tooltip.Root>
-									{/if}
+									<p class="truncate text-xs text-muted-foreground">
+										@{member.username}
+										{#if member.positions[0]}
+											· {member.positions[0].title}
+										{/if}
+									</p>
 								</div>
-							</Card.Header>
-						</Card.Root>
+							</a>
+
+							<div class="flex shrink-0 items-center gap-1">
+								{#if typeof member.xp === 'number' &&
+									!canUpdateUser &&
+									!canDeleteUser}
+									<span
+										class="text-xs font-semibold text-muted-foreground tabular-nums"
+									>
+										{member.xp} XP
+									</span>
+								{/if}
+								{#if canUpdateUser}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													type="button"
+													variant="ghost"
+													size="icon-sm"
+													aria-label="Edit anggota"
+													onclick={() => {
+														editingMember = member;
+														memberDialogOpen = true;
+													}}
+												>
+													<IconPencil />
+												</Button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>Edit anggota</Tooltip.Content>
+									</Tooltip.Root>
+								{/if}
+								{#if member.deletedAt && canUpdateUser}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													type="button"
+													variant="ghost"
+													size="icon-sm"
+													aria-label="Aktifkan kembali"
+													onclick={() => restoreMember(member)}
+												>
+													<IconRestore />
+												</Button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>Aktifkan kembali</Tooltip.Content>
+									</Tooltip.Root>
+								{:else if !member.deletedAt &&
+									canDeleteUser &&
+									auth.user?.id !== member.id}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													type="button"
+													variant="ghost"
+													size="icon-sm"
+													aria-label="Nonaktifkan anggota"
+													onclick={() => (deleteMemberTarget = member)}
+												>
+													<IconTrash />
+												</Button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>Nonaktifkan</Tooltip.Content>
+									</Tooltip.Root>
+								{/if}
+							</div>
+						</div>
 					{/each}
 				</div>
 			{/if}
@@ -513,6 +440,7 @@
 	node={editingNode}
 	members={members.filter((m) => !m.deletedAt)}
 	allNodes={officers}
+	roots={structureRoots}
 	onSaved={() => void load()}
 />
 

@@ -79,7 +79,7 @@
 
 	{#if previewSrc}
 		<div
-			class="border-border bg-muted/30 relative overflow-hidden rounded-2xl border-2"
+			class="relative overflow-hidden rounded-xl border border-border/80 bg-muted/20"
 		>
 			<a href={previewSrc} target="_blank" rel="noreferrer" class="block">
 				<img
@@ -104,7 +104,7 @@
 		</div>
 	{:else if disabled}
 		<div
-			class="border-border bg-muted/30 text-muted-foreground flex items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-5 text-sm"
+			class="flex items-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-5 text-sm text-muted-foreground"
 		>
 			<IconPhoto class="size-4 shrink-0" stroke={2} />
 			<span>Tidak ada bukti terlampir</span>
@@ -114,7 +114,7 @@
 			type="button"
 			disabled={uploading}
 			onclick={() => inputEl?.click()}
-			class="border-border bg-card hover:bg-muted/50 focus-visible:ring-ring/50 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-60"
+			class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/10 px-4 py-6 text-center transition-colors outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
 		>
 			{#if uploading}
 				<Spinner class="size-5 text-brand-ink" />

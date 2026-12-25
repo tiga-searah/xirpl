@@ -129,7 +129,7 @@
 </script>
 
 <svelte:head>
-	<title>Rekap Kelas · XI RPL</title>
+	<title>Rekap Kelas | XI RPL</title>
 </svelte:head>
 
 <div class="w-full">

@@ -300,7 +300,7 @@
 </script>
 
 <svelte:head>
-	<title>{profile?.displayName ?? 'Profil'} · XI RPL</title>
+	<title>{profile?.displayName ?? 'Profil'} | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

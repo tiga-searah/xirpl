@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>Tugas · XI RPL</title>
+	<title>Tugas | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

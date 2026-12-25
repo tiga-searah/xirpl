@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Beranda · XI RPL</title>
+	<title>Beranda | XI RPL</title>
 </svelte:head>
 
 <HomeBanner />

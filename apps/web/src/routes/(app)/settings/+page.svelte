@@ -139,7 +139,7 @@
 </script>
 
 <svelte:head>
-	<title>Pengaturan · XI RPL</title>
+	<title>Pengaturan | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

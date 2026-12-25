@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} · XI RPL</title>
+	<title>{page.status} | XI RPL</title>
 </svelte:head>
 
 <main class="flex min-h-svh items-center justify-center p-4">

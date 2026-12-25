@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Profil · XI RPL</title>
+	<title>Profil | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

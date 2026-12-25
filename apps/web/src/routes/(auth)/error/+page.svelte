@@ -26,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>{copy.title} · XI RPL</title>
+	<title>{copy.title} | XI RPL</title>
 </svelte:head>
 
 <main class="flex min-h-svh items-center justify-center p-4">

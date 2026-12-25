@@ -774,7 +774,7 @@
 {/snippet}
 
 <svelte:head>
-	<title>Pesanan Bazzar · XI RPL</title>
+	<title>Pesanan Bazzar | XI RPL</title>
 </svelte:head>
 
 <div class="space-y-6">

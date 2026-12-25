@@ -47,7 +47,7 @@
 </script>
 
 <svelte:head>
-	<title>Aktivitas · XI RPL</title>
+	<title>Aktivitas | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

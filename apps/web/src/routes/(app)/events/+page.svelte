@@ -142,7 +142,7 @@
 </script>
 
 <svelte:head>
-	<title>Event XP · XI RPL</title>
+	<title>Event XP | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

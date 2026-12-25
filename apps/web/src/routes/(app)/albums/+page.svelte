@@ -87,7 +87,7 @@
 </script>
 
 <svelte:head>
-	<title>Album · XI RPL</title>
+	<title>Album | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

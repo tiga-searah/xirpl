@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>Kas Kelas · XI RPL</title>
+	<title>Kas Kelas | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

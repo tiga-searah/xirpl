@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Jadwal · XI RPL</title>
+	<title>Jadwal | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

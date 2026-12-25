@@ -131,7 +131,7 @@
 </script>
 
 <svelte:head>
-	<title>Peringkat · XI RPL</title>
+	<title>Peringkat | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

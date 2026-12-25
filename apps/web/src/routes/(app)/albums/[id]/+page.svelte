@@ -283,7 +283,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
-	<title>{album?.title ?? 'Detail Album'} · XI RPL</title>
+	<title>{album?.title ?? 'Detail Album'} | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

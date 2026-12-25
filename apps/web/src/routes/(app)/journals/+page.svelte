@@ -45,7 +45,7 @@
 </script>
 
 <svelte:head>
-	<title>Jurnal · XI RPL</title>
+	<title>Jurnal | XI RPL</title>
 </svelte:head>
 
 <div class="mx-auto flex w-full max-w-7xl flex-col gap-8">

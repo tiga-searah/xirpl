@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-	<title>Pengumuman · XI RPL</title>
+	<title>Pengumuman | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

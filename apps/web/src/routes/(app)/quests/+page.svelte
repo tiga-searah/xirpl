@@ -149,7 +149,7 @@
 </script>
 
 <svelte:head>
-	<title>Misi & Pencapaian · XI RPL</title>
+	<title>Misi & Pencapaian | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

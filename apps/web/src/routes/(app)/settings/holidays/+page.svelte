@@ -125,7 +125,7 @@
 </script>
 
 <svelte:head>
-	<title>Hari Libur · XI RPL</title>
+	<title>Hari Libur | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

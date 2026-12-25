@@ -140,7 +140,7 @@
 </script>
 
 <svelte:head>
-	<title>{assignment?.title ?? 'Detail Tugas'} · XI RPL</title>
+	<title>{assignment?.title ?? 'Detail Tugas'} | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

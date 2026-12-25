@@ -186,7 +186,7 @@
 </script>
 
 <svelte:head>
-	<title>Anggota · XI RPL</title>
+	<title>Anggota | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

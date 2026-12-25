@@ -61,7 +61,7 @@
 </script>
 
 <svelte:head>
-	<title>Masuk · XI RPL</title>
+	<title>Masuk | XI RPL</title>
 </svelte:head>
 
 <main

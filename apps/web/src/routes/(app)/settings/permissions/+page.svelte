@@ -151,7 +151,7 @@
 </script>
 
 <svelte:head>
-	<title>Izin Akses · XI RPL</title>
+	<title>Izin Akses | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">

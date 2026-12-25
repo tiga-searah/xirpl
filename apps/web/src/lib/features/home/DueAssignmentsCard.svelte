@@ -5,10 +5,8 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 	import type { AssignmentSummaryItem } from './types.js';
@@ -54,7 +52,7 @@
 			{/each}
 		</div>
 	{:else if error}
-		<Empty.Root class="border-border rounded-3xl border-2 border-dashed p-6">
+		<Empty.Root class="rounded-2xl bg-muted/40 px-6 py-8">
 			<Empty.Header>
 				<Empty.Title class="text-sm">Tugas gagal dimuat</Empty.Title>
 				<Empty.Description class="text-xs">{error}</Empty.Description>
@@ -66,29 +64,31 @@
 			</Empty.Content>
 		</Empty.Root>
 	{:else if items.length === 0}
-		<Empty.Root class="border-border rounded-3xl border-2 border-dashed p-6">
+		<Empty.Root class="rounded-2xl bg-muted/40 px-6 py-8">
 			<Empty.Header>
 				<Empty.Media variant="icon">
-					<IconCheck stroke={2.25} />
+					<IconCheck stroke={2} />
 				</Empty.Media>
-				<Empty.Title class="text-sm">Semua tugas beres!</Empty.Title>
+				<Empty.Title class="text-sm font-semibold">
+					Tidak ada tugas tertunda
+				</Empty.Title>
 				<Empty.Description class="text-xs">
-					Tidak ada tugas tertunda saat ini.
+					Semua tenggat sudah selesai
 				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
 		<div class="flex flex-col">
 			{#each items as task, i (task.id)}
-				{#if i > 0}
-					<Separator />
-				{/if}
 				<a
 					href="/assignments/{task.id}"
-					class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors"
+					class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors {i >
+					0
+						? 'border-t border-dashed border-border/80'
+						: ''}"
 				>
 					<div class="flex min-w-0 flex-col gap-0.5">
-						<span class="truncate text-sm font-bold text-foreground">
+						<span class="truncate text-sm font-semibold text-foreground">
 							{task.title}
 						</span>
 						<span class="text-muted-foreground text-xs tabular-nums">
@@ -101,12 +101,19 @@
 						</span>
 					</div>
 					{#if task.source === 'classroom'}
-						<Badge variant="outline" class="shrink-0">
-							<IconExternalLink stroke={2} />
+						<span
+							class="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium"
+						>
+							<IconExternalLink class="size-3.5" stroke={2} />
 							Classroom
-						</Badge>
+						</span>
 					{:else}
-						<Badge variant="warning" class="shrink-0">Belum</Badge>
+						<span
+							class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+						>
+							<span class="size-1.5 rounded-full bg-amber-500"></span>
+							Belum
+						</span>
 					{/if}
 				</a>
 			{/each}

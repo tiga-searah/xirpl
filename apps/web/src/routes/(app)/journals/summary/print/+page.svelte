@@ -56,7 +56,7 @@
 </script>
 
 <svelte:head>
-	<title>Cetak Rekap Jurnal ({from} – {to}) · XI RPL</title>
+	<title>Cetak Rekap Jurnal ({from} – {to}) | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

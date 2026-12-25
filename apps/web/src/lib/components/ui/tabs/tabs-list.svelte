@@ -2,10 +2,10 @@
 	import { tv, type VariantProps } from 'tailwind-variants';
 
 	export const tabsListVariants = tv({
-		base: 'rounded-2xl border-2 border-border p-1 gap-1 group-data-horizontal/tabs:min-h-11 data-[variant=line]:rounded-none data-[variant=line]:border-0 group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
+		base: 'rounded-2xl border-2 border-border p-1.5 pb-2 gap-1 group-data-horizontal/tabs:min-h-12 data-[variant=line]:rounded-none data-[variant=line]:border-0 data-[variant=line]:p-0 group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
 		variants: {
 			variant: {
-				default: 'bg-muted',
+				default: 'bg-secondary/70',
 				line: 'gap-1 bg-transparent',
 			},
 		},

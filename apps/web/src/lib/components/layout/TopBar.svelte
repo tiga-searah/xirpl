@@ -1,17 +1,18 @@
 <script lang="ts">
-	import IconFlame from '@tabler/icons-svelte-runes/icons/flame';
-	import IconFlameFilled from '@tabler/icons-svelte-runes/icons/flame-filled';
 	import IconLogout from '@tabler/icons-svelte-runes/icons/logout';
 	import IconMoon from '@tabler/icons-svelte-runes/icons/moon';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import IconSun from '@tabler/icons-svelte-runes/icons/sun';
-	import IconUser from '@tabler/icons-svelte-runes/icons/user';
 	import { mergeProps } from 'bits-ui';
 	import { mode } from 'mode-watcher';
 	import { api } from '#lib/api/client.js';
+	import { unwrapApi } from '#lib/api/envelope.js';
+	import StreakIcon, {
+		type StreakIconState,
+	} from '#lib/components/shared/StreakIcon.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import {
 		SidebarTrigger,
@@ -19,6 +20,7 @@
 	} from '#lib/components/ui/sidebar/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import type { CheckinTodayData } from '#lib/features/home/types.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { toggleThemeWithReveal } from '#lib/utils/theme.js';
@@ -28,6 +30,45 @@
 	const auth = getAuthContext();
 	const sidebar = useSidebar();
 	let hideDesktopBrand = $derived(!sidebar.isMobile && sidebar.open);
+	let themeItemRef = $state<HTMLElement | null>(null);
+	let checkinToday = $state.raw<CheckinTodayData | null>(null);
+
+	$effect(() => {
+		if (!auth.user) {
+			checkinToday = null;
+			return;
+		}
+		let alive = true;
+		api.checkins.today
+			.get()
+			.then((res) => {
+				if (alive) checkinToday = unwrapApi(res).data as CheckinTodayData;
+			})
+			.catch(() => {});
+		return () => {
+			alive = false;
+		};
+	});
+
+	let streakState = $derived.by<StreakIconState>(() => {
+		const count = auth.user?.streakCount ?? 0;
+		const alertKind = checkinToday?.streakAlert.kind;
+		if (alertKind === 'frozen') return 'frozen';
+		if (alertKind === 'lost' || count <= 0) return 'dead';
+		return 'active';
+	});
+
+	let streakTooltip = $derived.by(() => {
+		const count = auth.user?.streakCount ?? 0;
+		const alert = checkinToday?.streakAlert;
+		if (alert?.kind === 'frozen') {
+			return `Streak ${count} hari (beku · sisa ${alert.freezesRemaining} freeze)`;
+		}
+		if (alert?.kind === 'lost') {
+			return `Streak ${alert.previousStreak} hari terputus`;
+		}
+		return count > 0 ? `Streak ${count} hari` : 'Belum ada streak';
+	});
 
 	async function handleLogout() {
 		try {
@@ -37,120 +78,100 @@
 			await goto('/login');
 		}
 	}
+
+	function handleThemeSelect(event: Event) {
+		event.preventDefault();
+		const rect = themeItemRef?.getBoundingClientRect();
+		const syntheticEvent = new MouseEvent('click', {
+			clientX: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
+			clientY: rect ? rect.top + rect.height / 2 : 0,
+		});
+		toggleThemeWithReveal(syntheticEvent);
+	}
 </script>
 
 <header
-	class="bg-card/95 border-border sticky top-0 z-30 h-15 border-b-2 backdrop-blur"
+	class="bg-background border-border sticky top-0 z-30 h-16 border-b-2"
+	style="view-transition-name: navbar;"
 >
 	<div
-		class="mx-auto grid h-full w-full max-w-360 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:flex md:justify-between"
+		class="mx-auto flex h-full w-full max-w-360 items-center justify-between gap-2 px-3 md:px-4"
 	>
 		<div
 			class={cn(
-				'flex items-center justify-self-start gap-2 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+				'flex items-center gap-1 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
 				hideDesktopBrand
 					? 'md:pointer-events-none md:-translate-y-5 md:opacity-0'
 					: 'translate-y-0 opacity-100',
 			)}
 		>
-			<SidebarTrigger />
+			<SidebarTrigger class="size-10 rounded-2xl" />
 			<a
 				href="/"
-				class="flex items-center gap-2 rounded-xl px-1 py-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				class="flex items-center gap-2 rounded-2xl px-1 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			>
 				<img
 					src="/favicon.ico"
 					alt=""
-					width="30"
-					height="30"
-					class="size-7.5 shrink-0 rounded-lg"
+					width="32"
+					height="32"
+					class="size-8 shrink-0 rounded-lg transition-transform duration-200 ease-[var(--ease-spring)] hover:scale-105 hover:rotate-6"
 				>
 				<span
-					class="font-display text-lg font-bold whitespace-nowrap text-foreground"
+					class="font-display text-lg font-semibold whitespace-nowrap text-foreground sm:text-xl"
 				>
 					XI RPL
 				</span>
 			</a>
 		</div>
 
-		<div class="flex items-center justify-center gap-1.5 md:hidden">
+		<div class="flex items-center gap-2">
 			{#if auth.user}
-				<Badge variant="warning" class="h-8 px-2.5 tabular-nums">
-					{#if auth.user.streakCount > 0}
-						<IconFlameFilled />
-					{:else}
-						<IconFlame stroke={2.25} />
-					{/if}
-					{auth.user.streakCount}
-				</Badge>
-				<Badge variant="outline" class="h-8 px-2.5 tabular-nums">
-					<IconSparkles class="text-xp-ink" stroke={2.25} />
-					{auth.user.xp}
-				</Badge>
-			{:else if auth.loading}
-				<Skeleton class="h-8 w-12 rounded-full" />
-				<Skeleton class="h-8 w-14 rounded-full" />
-			{/if}
-		</div>
-
-		<div class="flex items-center justify-self-end gap-2">
-			<div class="hidden items-center gap-2 md:flex">
-				{#if auth.user}
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<Badge {...props} variant="warning" class="h-8">
-									{#if auth.user && auth.user.streakCount > 0}
-										<IconFlameFilled />
-									{:else}
-										<IconFlame stroke={2.25} />
-									{/if}
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<a
+								{...props}
+								href="/journals"
+								aria-label={`Streak ${auth.user?.streakCount} hari`}
+								class={cn(
+									'group/streak elevation-2 relative flex h-10 items-center gap-1.5 overflow-hidden rounded-full px-3 text-sm font-semibold tabular-nums [--duo-depth:3px] sm:px-3.5',
+									streakState === 'active'
+										? 'border-[#ffc93c] bg-[#ffe8a3] text-[#0a2540] [--ledge-color:#e0a800] dark:bg-amber-400/20 dark:text-amber-200'
+										: streakState === 'frozen'
+											? 'border-sky-300 bg-sky-50 text-sky-700 [--ledge-color:#38bdf8] dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200'
+											: 'border-muted-foreground/30 bg-muted-foreground/15 text-muted-foreground [--ledge-color:color-mix(in_srgb,var(--muted-foreground)_35%,transparent)]',
+								)}
+							>
+								<StreakIcon state={streakState} class="size-5.5" />
+								<span class="relative text-sm tabular-nums">
 									{auth.user?.streakCount}
-								</Badge>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>Streak saat ini</Tooltip.Content>
-					</Tooltip.Root>
-
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<Badge {...props} variant="outline" class="h-8">
-									<IconSparkles class="text-xp-ink" stroke={2.25} />
-									{auth.user?.xp}
-								</Badge>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>Total XP</Tooltip.Content>
-					</Tooltip.Root>
-				{:else if auth.loading}
-					<Skeleton class="h-8 w-14 rounded-full" />
-					<Skeleton class="h-8 w-16 rounded-full" />
-				{/if}
+								</span>
+							</a>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{streakTooltip}</Tooltip.Content>
+				</Tooltip.Root>
 
 				<Tooltip.Root>
 					<Tooltip.Trigger>
 						{#snippet child({ props })}
-							<Button
+							<Badge
 								{...props}
 								variant="outline"
-								size="icon-sm"
-								aria-label="Ganti tema warna"
-								onclick={(event: MouseEvent) => toggleThemeWithReveal(event)}
+								class="group/xp elevation-2 hidden h-10 cursor-default px-3 text-sm tabular-nums [--duo-depth:3px] sm:inline-flex"
 							>
-								{#if mode.current === 'dark'}
-									<IconSun stroke={2} />
-								{:else}
-									<IconMoon stroke={2} />
-								{/if}
-							</Button>
+								<XpIcon class="size-5" />
+								{auth.user?.xp}
+							</Badge>
 						{/snippet}
 					</Tooltip.Trigger>
-					<Tooltip.Content>
-						{mode.current === 'dark' ? 'Mode terang' : 'Mode gelap'}
-					</Tooltip.Content>
+					<Tooltip.Content>Total XP</Tooltip.Content>
 				</Tooltip.Root>
-			</div>
+			{:else if auth.loading}
+				<Skeleton class="h-10 w-16 rounded-full" />
+				<Skeleton class="hidden h-10 w-18 rounded-full sm:block" />
+			{/if}
 
 			<NotificationBell />
 
@@ -164,8 +185,8 @@
 										<button
 											type="button"
 											{...mergeProps(tooltipProps, menuProps)}
-											class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-											aria-label="Menu akun"
+											class="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+											aria-label="Profil"
 										>
 											<UserAvatar
 												name={auth.user?.displayName ?? ''}
@@ -180,38 +201,64 @@
 						</Tooltip.Trigger>
 						<Tooltip.Content>Menu akun</Tooltip.Content>
 					</Tooltip.Root>
-					<DropdownMenu.Content align="end" class="w-52">
-						<DropdownMenu.Group>
-							<DropdownMenu.Label class="flex flex-col gap-0.5">
-								<span class="truncate text-sm font-semibold text-foreground">
+					<DropdownMenu.Content
+						align="end"
+						class="w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0"
+					>
+						<DropdownMenu.Item
+							class="cursor-pointer gap-3 rounded-none px-4 py-3.5"
+							onclick={() => void goto('/profile')}
+						>
+							<UserAvatar
+								name={auth.user.displayName}
+								src={auth.user.avatarUrl}
+								color={auth.user.profileColor}
+								size="sm"
+							/>
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-semibold text-foreground">
 									{auth.user.displayName}
-								</span>
-								<span class="text-muted-foreground truncate text-xs">
+								</p>
+								<p class="text-muted-foreground truncate text-xs">
 									@{auth.user.username}
-								</span>
-							</DropdownMenu.Label>
-						</DropdownMenu.Group>
-						<DropdownMenu.Separator />
-						<DropdownMenu.Group>
-							<DropdownMenu.Item onclick={() => void goto('/profile')}>
-								<IconUser stroke={2} />
-								Profil
-							</DropdownMenu.Item>
-						</DropdownMenu.Group>
-						<DropdownMenu.Separator />
-						<DropdownMenu.Group>
-							<DropdownMenu.Item
-								variant="destructive"
-								onclick={() => void handleLogout()}
-							>
-								<IconLogout stroke={2} />
-								Keluar
-							</DropdownMenu.Item>
-						</DropdownMenu.Group>
+								</p>
+							</div>
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator class="m-0" />
+						<DropdownMenu.Item
+							bind:ref={themeItemRef}
+							class="h-10 cursor-pointer justify-center rounded-none font-medium"
+							onSelect={handleThemeSelect}
+						>
+							{#if mode.current === 'dark'}
+								<IconSun stroke={2} />
+								Mode Terang
+							{:else}
+								<IconMoon stroke={2} />
+								Mode Gelap
+							{/if}
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator class="m-0" />
+						<DropdownMenu.Item
+							class="h-10 cursor-pointer justify-center rounded-none font-medium"
+							onclick={() => void goto('/settings')}
+						>
+							<IconSettings stroke={2} />
+							Pengaturan
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator class="m-0" />
+						<DropdownMenu.Item
+							variant="destructive"
+							class="min-h-11 cursor-pointer justify-center rounded-none font-medium"
+							onclick={() => void handleLogout()}
+						>
+							<IconLogout stroke={2} />
+							Keluar
+						</DropdownMenu.Item>
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 			{:else}
-				<Skeleton class="size-8.5 shrink-0 rounded-full" />
+				<Skeleton class="size-9 shrink-0 rounded-full" />
 			{/if}
 		</div>
 	</div>

@@ -16,14 +16,14 @@
 </script>
 
 <svelte:head>
-	<title>Kas Kelas · XI RPL</title>
+	<title>Kas Kelas | XI RPL</title>
 </svelte:head>
 
-<div class="flex flex-col gap-8">
+<div class="flex flex-col gap-6">
 	<PageHero
-		pill="Kas"
+		pill="Funds"
 		title="Kas Kelas XI RPL"
-		desc="Transparansi pemasukan, pengeluaran, iuran mingguan FIFO, dan saldo lebih siswa."
+		desc="Saldo kas, rekap iuran bulanan FIFO, dan catatan transaksi kelas"
 	>
 		<Button
 			variant="outline"
@@ -38,7 +38,7 @@
 
 	<TreasuryOverview {refreshKey} onUpdated={bump} />
 
-	<Tabs.Root bind:value={activeTab} class="gap-6">
+	<Tabs.Root bind:value={activeTab} class="gap-5">
 		<Tabs.List>
 			<Tabs.Trigger value="dues">Matriks Kas</Tabs.Trigger>
 			<Tabs.Trigger value="ledger">Buku Kas</Tabs.Trigger>

@@ -43,7 +43,7 @@
 							{/if}
 							{#if notifications.unreadCount > 0}
 								<span
-									class="bg-danger text-danger-fg font-display tabular-nums absolute -top-1.5 -right-1.5 flex min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+									class="animate-spring-pop bg-danger text-danger-fg font-display tabular-nums absolute -top-1.5 -right-1.5 flex min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold"
 								>
 									{notifications.unreadCount > 99
 										? '99+'
@@ -124,18 +124,6 @@
 					</button>
 				{/each}
 			{/if}
-		</div>
-
-		<div class="border-border border-t p-1.5">
-			<Button
-				variant="ghost"
-				size="sm"
-				href="/notifications"
-				class="w-full"
-				onclick={() => (open = false)}
-			>
-				Buka kotak masuk
-			</Button>
 		</div>
 	</Popover.Content>
 </Popover.Root>

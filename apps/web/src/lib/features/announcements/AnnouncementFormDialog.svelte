@@ -181,7 +181,7 @@
 
 			<div class="flex flex-col gap-2">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-sm font-bold text-foreground"
+					<span class="text-sm font-semibold text-foreground"
 						>Daftar Ceklis (opsional)</span
 					>
 					<Button type="button" variant="outline" size="sm" onclick={addTodo}>

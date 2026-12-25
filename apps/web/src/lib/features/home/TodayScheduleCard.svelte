@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
@@ -9,7 +10,6 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import {
@@ -97,26 +97,25 @@
 			</Empty.Content>
 		</Empty.Root>
 	{:else if items.length === 0}
-		<Empty.Root class="border-border rounded-3xl border-2 border-dashed p-8">
+		<Empty.Root
+			class="border-border bg-card rounded-3xl border-2 border-dashed p-8"
+		>
 			<Empty.Header>
-				<XiRplMascot pose="sleep" size={148} class="h-auto w-full max-w-40" />
-				<Empty.Title>Tidak ada pelajaran hari ini</Empty.Title>
+				<XiRplMascot pose="sleep" size={180} class="h-auto w-full max-w-45" />
+				<Empty.Title>Tidak ada jadwal hari ini</Empty.Title>
 				<Empty.Description>
-					Jadwal {dayLabel} kosong atau hari libur sekolah.
+					RPL tidur udah weekend, besok ngoding lagi
 				</Empty.Description>
 			</Empty.Header>
-			<Empty.Content>
-				<Button variant="outline" href="/schedules">Buka jadwal</Button>
-			</Empty.Content>
 		</Empty.Root>
 	{:else}
 		<ol class="flex flex-col gap-3">
 			{#each renderedLessons as entry (entry.item.id)}
 				<li
 					class={cn(
-						'flex flex-col gap-3 rounded-2xl border-2 border-l-8 px-4 py-3.5 transition-colors sm:px-5',
+						'flex flex-col gap-3 rounded-2xl border-2 border-l-8 p-4 transition-colors sm:p-5',
 						entry.active
-							? 'elevation-1 border-brand border-l-brand bg-brand-soft [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
+							? 'elevation-1 border-brand border-l-brand bg-brand-soft/40 [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
 							: entry.done
 								? 'border-border bg-card/60 opacity-60'
 								: 'elevation-1 border-border bg-card',
@@ -141,48 +140,66 @@
 
 							<div class="flex min-w-0 flex-1 flex-col">
 								<span
-									class="truncate text-base font-bold text-foreground sm:text-lg"
+									class="truncate text-base font-semibold text-foreground sm:text-lg"
 								>
 									{entry.item.subject}
 								</span>
-								<div
-									class="text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-medium sm:text-sm"
-								>
-									{#if entry.item.teacherName}
-										<span class="truncate">{entry.item.teacherName}</span>
-									{/if}
-									{#if entry.item.room}
-										<span class="inline-flex items-center gap-1">
-											<IconMapPin class="size-3.5 shrink-0" stroke={2} />
-											{entry.item.room}
-										</span>
-									{/if}
-								</div>
+								{#if entry.item.teacherName}
+									<span
+										class="text-muted-foreground truncate text-xs font-medium sm:text-sm"
+									>
+										{entry.item.teacherName}
+									</span>
+								{/if}
 							</div>
 						</div>
 
-						{#if entry.active}
-							<Badge variant="default" class="shrink-0">Berlangsung</Badge>
-						{:else if entry.done}
-							<Badge variant="success" class="shrink-0">
-								<IconCheck stroke={2.5} />
-								Selesai
-							</Badge>
-						{:else}
-							<Badge variant="outline" class="shrink-0">
-								Jam {entry.item.startPeriod}{entry.item.endPeriod >
-								entry.item.startPeriod
-									? `–${entry.item.endPeriod}`
-									: ''}
-							</Badge>
-						{/if}
+						<div
+							class="flex shrink-0 flex-wrap items-center gap-2 sm:self-center"
+						>
+							{#if entry.item.room}
+								<span
+									class="bg-secondary text-secondary-foreground border-border flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-medium"
+								>
+									<IconMapPin class="size-4" />
+									{entry.item.room}
+								</span>
+							{/if}
+							{#if entry.active}
+								<Badge variant="default" class="shrink-0">
+									<IconClock stroke={2.25} />
+									Sekarang
+								</Badge>
+							{:else if entry.done}
+								<span
+									class="bg-success-soft border-success text-success-ink flex size-7 shrink-0 items-center justify-center rounded-full border-2"
+								>
+									<IconCheck class="size-4" stroke={3} />
+									<span class="sr-only">Sudah selesai</span>
+								</span>
+							{/if}
+						</div>
 					</div>
 
 					{#if entry.active}
-						<Progress value={entry.progress} max={100} class="h-2.5" />
+						<span
+							class="bg-secondary border-border mt-0.5 h-2.5 w-full overflow-hidden rounded-full border-2 sm:h-3"
+						>
+							<span
+								class="block h-full w-full origin-left rounded-full bg-[#ffc93c] transition-transform duration-500"
+								style="transform: scaleX({entry.progress / 100})"
+							></span>
+						</span>
 					{/if}
 				</li>
 			{/each}
 		</ol>
 	{/if}
+
+	<a
+		href="/schedules"
+		class="elevation-2 border-brand/40 bg-card text-brand-ink mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-medium"
+	>
+		Lihat jadwal lengkap →
+	</a>
 </section>

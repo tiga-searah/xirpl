@@ -1,13 +1,15 @@
 <script lang="ts">
+	import IconArrowDownLeft from '@tabler/icons-svelte-runes/icons/arrow-down-left';
+	import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
+	import IconCoins from '@tabler/icons-svelte-runes/icons/coins';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
+	import IconWallet from '@tabler/icons-svelte-runes/icons/wallet';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -121,69 +123,113 @@
 	</Alert.Root>
 {:else if loading && !summary}
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		<Skeleton class="h-28 w-full rounded-2xl" />
-		<Skeleton class="h-28 w-full rounded-2xl" />
-		<Skeleton class="h-28 w-full rounded-2xl" />
-		<Skeleton class="h-28 w-full rounded-2xl" />
+		<Skeleton class="h-22 w-full rounded-xl" />
+		<Skeleton class="h-22 w-full rounded-xl" />
+		<Skeleton class="h-22 w-full rounded-xl" />
+		<Skeleton class="h-22 w-full rounded-xl" />
 	</div>
 {:else if summary}
-	<div class="flex flex-col gap-4">
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			<Card.Root>
-				<Card.Header class="pb-1">
-					<Card.Description>Saldo Kelas</Card.Description>
-					<Card.Title class="font-display text-2xl text-brand-ink tabular-nums">
+	<div class="flex flex-col gap-3">
+		<div class="anim-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			<div
+				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			>
+				<div class="min-w-0">
+					<p class="text-muted-foreground text-xs font-medium">Saldo Kelas</p>
+					<p
+						class="font-display mt-1 truncate text-2xl font-semibold text-brand-ink tabular-nums"
+					>
 						{formatRupiah(summary.balance)}
-					</Card.Title>
-				</Card.Header>
-			</Card.Root>
+					</p>
+				</div>
+				<IconWallet
+					class="size-5 shrink-0 text-brand-ink/80"
+					stroke={2}
+					aria-hidden="true"
+				/>
+			</div>
 
-			<Card.Root>
-				<Card.Header class="pb-1">
-					<Card.Description>Total Pemasukan</Card.Description>
-					<Card.Title
-						class="font-display text-2xl text-success-ink tabular-nums"
+			<div
+				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			>
+				<div class="min-w-0">
+					<p class="text-muted-foreground text-xs font-medium">
+						Total Pemasukan
+					</p>
+					<p
+						class="font-display mt-1 truncate text-2xl font-semibold text-success-ink tabular-nums"
 					>
 						{formatRupiah(summary.totalIncome)}
-					</Card.Title>
-				</Card.Header>
-			</Card.Root>
+					</p>
+				</div>
+				<IconArrowDownLeft
+					class="size-5 shrink-0 text-success-ink/80"
+					stroke={2}
+					aria-hidden="true"
+				/>
+			</div>
 
-			<Card.Root>
-				<Card.Header class="pb-1">
-					<Card.Description>Total Pengeluaran</Card.Description>
-					<Card.Title
-						class="font-display text-2xl text-danger-ink tabular-nums"
+			<div
+				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			>
+				<div class="min-w-0">
+					<p class="text-muted-foreground text-xs font-medium">
+						Total Pengeluaran
+					</p>
+					<p
+						class="font-display mt-1 truncate text-2xl font-semibold text-danger-ink tabular-nums"
 					>
 						{formatRupiah(summary.totalExpense)}
-					</Card.Title>
-				</Card.Header>
-			</Card.Root>
+					</p>
+				</div>
+				<IconArrowUpRight
+					class="size-5 shrink-0 text-danger-ink/80"
+					stroke={2}
+					aria-hidden="true"
+				/>
+			</div>
 
-			<Card.Root>
-				<Card.Header class="pb-1">
-					<Card.Description>Iuran Mingguan</Card.Description>
-					<Card.Title class="font-display text-2xl tabular-nums">
+			<div
+				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			>
+				<div class="min-w-0">
+					<p class="text-muted-foreground text-xs font-medium">
+						Iuran Mingguan
+					</p>
+					<p
+						class="font-display mt-1 truncate text-2xl font-semibold text-foreground tabular-nums"
+					>
 						{formatRupiah(summary.weeklyFee)}
-					</Card.Title>
-				</Card.Header>
-			</Card.Root>
+					</p>
+				</div>
+				<IconCoins
+					class="size-5 shrink-0 text-muted-foreground"
+					stroke={2}
+					aria-hidden="true"
+				/>
+			</div>
 		</div>
 
 		<div
-			class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3"
+			class="elevation-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-border bg-card px-4 py-3 [--duo-depth:3px]"
 		>
-			<div class="flex flex-wrap items-center gap-2 text-sm">
-				<span class="font-bold text-foreground">
+			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+				<span class="font-semibold text-foreground">
 					Minggu {summary.currentWeek.week} ({formatWibShortDate(
 						summary.currentWeek.kasDate,
 					)})
 				</span>
-				<Badge variant="success">{summary.currentWeek.paidCount} lunas</Badge>
-				<Badge variant="warning"
-					>{summary.currentWeek.partialCount} cicil</Badge
-				>
-				<Badge variant="outline">{summary.currentWeek.unpaidCount} belum</Badge>
+				<span class="text-xs font-medium text-muted-foreground tabular-nums">
+					<span class="text-success-ink"
+						>{summary.currentWeek.paidCount} lunas</span
+					>
+					·
+					<span class="text-warning-ink"
+						>{summary.currentWeek.partialCount} cicil</span
+					>
+					·
+					<span>{summary.currentWeek.unpaidCount} belum</span>
+				</span>
 			</div>
 
 			{#if canUpdateSettings}

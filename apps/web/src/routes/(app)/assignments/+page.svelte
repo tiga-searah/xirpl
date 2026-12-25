@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import AssignmentFormDialog from '#lib/features/assignments/AssignmentFormDialog.svelte';
 	import AssignmentsBoard from '#lib/features/assignments/AssignmentsBoard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -17,15 +18,23 @@
 </script>
 
 <svelte:head>
-	<title>Tugas · XI RPL</title>
+	<title>Tugas | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Tugas"
+		pill="Assignments"
 		title="Daftar Tugas"
-		desc="Pantau tugas internal dan Google Classroom, tandai selesai untuk klaim XP."
-	/>
+		desc="Daftar tugas internal dan Google Classroom beserta status penyelesaian"
+	>
+		<XiRplMascot
+			pose="study"
+			tool="book"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	<AssignmentsBoard {refreshKey} />
 </div>

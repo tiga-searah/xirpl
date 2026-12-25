@@ -14,7 +14,6 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
@@ -141,7 +140,7 @@
 </script>
 
 <svelte:head>
-	<title>{assignment?.title ?? 'Detail Tugas'} · XI RPL</title>
+	<title>{assignment?.title ?? 'Detail Tugas'} | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">
@@ -191,41 +190,42 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if assignment}
-		<Card.Root>
-			<Card.Header>
-				<div class="flex flex-wrap items-center gap-2">
-					<Badge
-						variant={assignment.source === 'classroom'
-							? 'secondary'
-							: 'outline'}
-					>
+		<article
+			class="elevation-1 flex flex-col gap-6 rounded-2xl border-border bg-card p-5 sm:p-7"
+		>
+			<div class="flex flex-col gap-2">
+				<div class="flex flex-wrap items-center gap-2.5">
+					<span class="text-xs font-medium text-muted-foreground">
 						{assignment.source === 'classroom'
 							? 'Google Classroom'
 							: 'Tugas Internal'}
-					</Badge>
+					</span>
+					<span class="text-muted-foreground/50">·</span>
 					{#if assignment.mySubmission?.status === 'done'}
 						<Badge variant="success">Selesai</Badge>
 					{:else}
 						<Badge variant="warning">Belum Selesai</Badge>
 					{/if}
 				</div>
-				<Card.Title class="font-display mt-2 text-2xl sm:text-3xl">
+				<h1
+					class="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+				>
 					{assignment.title}
-				</Card.Title>
-				<Card.Description class="tabular-nums">
+				</h1>
+				<p class="text-muted-foreground text-sm tabular-nums">
 					{#if assignment.deadline}
 						Tenggat: {formatWibShortDate(assignment.deadline)} ·
 						{formatWibTime(assignment.deadline)} WIB
 					{:else}
 						Tanpa tenggat waktu
 					{/if}
-				</Card.Description>
-			</Card.Header>
+				</p>
+			</div>
 
-			<Card.Content class="flex flex-col gap-5">
+			<div class="flex flex-col gap-5">
 				{#if assignment.description}
 					<p
-						class="whitespace-pre-line text-sm leading-relaxed text-foreground"
+						class="whitespace-pre-line text-sm leading-relaxed text-foreground/90"
 					>
 						{assignment.description}
 					</p>
@@ -236,29 +236,35 @@
 				{/if}
 
 				{#if assignment.attachments.length > 0}
-					<div class="flex flex-col gap-2">
-						<h3 class="text-sm font-bold text-foreground">Lampiran</h3>
-						<div class="flex flex-col gap-2">
+					<div class="flex flex-col gap-1.5">
+						<h3 class="text-xs font-medium text-muted-foreground">Lampiran</h3>
+						<div
+							class="divide-y divide-dashed divide-border border-y border-dashed border-border"
+						>
 							{#each assignment.attachments as file (file.url)}
 								<a
 									href={file.url}
 									target="_blank"
 									rel="noreferrer"
-									class="flex items-center justify-between gap-3 rounded-xl border-2 border-border bg-muted/40 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-brand"
+									class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50"
 								>
 									<span class="flex min-w-0 items-center gap-2">
-										<IconPaperclip class="shrink-0 text-muted-foreground" />
+										<IconPaperclip
+											class="size-4 shrink-0 text-muted-foreground"
+										/>
 										<span class="truncate">{file.title}</span>
 									</span>
-									<IconExternalLink class="shrink-0 text-muted-foreground" />
+									<IconExternalLink
+										class="size-4 shrink-0 text-muted-foreground"
+									/>
 								</a>
 							{/each}
 						</div>
 					</div>
 				{/if}
-			</Card.Content>
+			</div>
 
-			<Card.Footer class="flex flex-wrap gap-2">
+			<div class="flex flex-wrap gap-2">
 				{#if assignment.source === 'internal'}
 					<Button
 						variant={assignment.mySubmission?.status === 'done'
@@ -288,8 +294,8 @@
 						Buka di Classroom
 					</Button>
 				{/if}
-			</Card.Footer>
-		</Card.Root>
+			</div>
+		</article>
 
 		{#if canViewRoster && roster}
 			<section class="flex flex-col gap-4">
@@ -302,53 +308,49 @@
 						? Math.round((roster.doneCount / roster.totalStudents) * 100)
 						: 0}
 				/>
-				<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
-					<Table.Root>
-						<Table.Header>
+				<Table.Root>
+					<Table.Header>
+						<Table.Row>
+							<Table.Head>Siswa</Table.Head>
+							<Table.Head>Status</Table.Head>
+							<Table.Head>Waktu Selesai</Table.Head>
+						</Table.Row>
+					</Table.Header>
+					<Table.Body>
+						{#each roster.students as row (row.user.id)}
 							<Table.Row>
-								<Table.Head>Siswa</Table.Head>
-								<Table.Head>Status</Table.Head>
-								<Table.Head>Waktu Selesai</Table.Head>
-							</Table.Row>
-						</Table.Header>
-						<Table.Body>
-							{#each roster.students as row (row.user.id)}
-								<Table.Row>
-									<Table.Cell>
-										<a
-											href={`/users/${row.user.username}`}
-											class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
-										>
-											<UserAvatar
-												name={row.user.displayName}
-												src={row.user.avatarUrl}
-												size="sm"
-											/>
-											<span>{row.user.displayName}</span>
-										</a>
-									</Table.Cell>
-									<Table.Cell>
-										<Badge
-											variant={row.status === 'done' ? 'success' : 'outline'}
-										>
-											{row.status === 'done' ? 'Selesai' : 'Belum'}
-										</Badge>
-									</Table.Cell>
-									<Table.Cell
-										class="text-muted-foreground text-sm tabular-nums"
+								<Table.Cell>
+									<a
+										href={`/users/${row.user.username}`}
+										class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
 									>
-										{#if row.completedAt}
-											{formatWibShortDate(row.completedAt)} ·
-											{formatWibTime(row.completedAt)}
-										{:else}
-											—
-										{/if}
-									</Table.Cell>
-								</Table.Row>
-							{/each}
-						</Table.Body>
-					</Table.Root>
-				</div>
+										<UserAvatar
+											name={row.user.displayName}
+											src={row.user.avatarUrl}
+											size="sm"
+										/>
+										<span>{row.user.displayName}</span>
+									</a>
+								</Table.Cell>
+								<Table.Cell>
+									<Badge
+										variant={row.status === 'done' ? 'success' : 'outline'}
+									>
+										{row.status === 'done' ? 'Selesai' : 'Belum'}
+									</Badge>
+								</Table.Cell>
+								<Table.Cell class="text-muted-foreground text-sm tabular-nums">
+									{#if row.completedAt}
+										{formatWibShortDate(row.completedAt)} ·
+										{formatWibTime(row.completedAt)}
+									{:else}
+										—
+									{/if}
+								</Table.Cell>
+							</Table.Row>
+						{/each}
+					</Table.Body>
+				</Table.Root>
 			</section>
 		{/if}
 	{/if}

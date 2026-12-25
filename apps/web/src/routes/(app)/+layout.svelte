@@ -2,7 +2,6 @@
 	import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
 	import { onMount } from 'svelte';
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
-	import BottomNav from '#lib/components/layout/BottomNav.svelte';
 	import CommandPalette from '#lib/components/layout/CommandPalette.svelte';
 	import TopBar from '#lib/components/layout/TopBar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -63,9 +62,10 @@
 			</div>
 		{/if}
 		<main
+			style="view-transition-name: main-content;"
 			class={cn(
-				'w-full min-w-0 pb-24 md:pb-8',
-				!isHome && 'mx-auto max-w-360 px-4 pt-5',
+				'w-full min-w-0 pb-16',
+				!isHome && 'mx-auto max-w-360 px-4 py-8 sm:px-6',
 			)}
 		>
 			{@render children()}
@@ -73,5 +73,4 @@
 	</Sidebar.Inset>
 </Sidebar.Provider>
 
-<BottomNav />
 <CommandPalette />

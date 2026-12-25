@@ -6,7 +6,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'kejar-deadline',
 		name: 'Kejar Deadline',
-		description: 'Finish an assignment that is due within 24 hours.',
+		description: 'Selesaikan tugas yang tenggatnya kurang dari 24 jam.',
 		kind: 'daily',
 		target: 1,
 		xpReward: QUEST_XP_DAILY,
@@ -25,7 +25,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'cicil-lebih-awal',
 		name: 'Cicil Lebih Awal',
-		description: 'Finish an assignment within 48 hours of being published.',
+		description: 'Selesaikan tugas maksimal 48 jam sejak dibuat.',
 		kind: 'weekly',
 		target: 1,
 		xpReward: QUEST_XP_WEEKLY,
@@ -44,7 +44,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'anti-ketinggalan',
 		name: 'Anti Ketinggalan',
-		description: 'Complete an active announcement checklist item before H-0.',
+		description: 'Centang satu daftar tugas pengumuman sebelum hari H.',
 		kind: 'weekly',
 		target: 1,
 		xpReward: QUEST_XP_WEEKLY,
@@ -62,7 +62,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		slug: 'bangkit-lagi',
 		name: 'Bangkit Lagi',
 		description:
-			"Yesterday's journal was empty — fill worship, exercise, and study today.",
+			'Jurnal kemarin kosong. Isi ibadah, olahraga, dan belajar hari ini.',
 		kind: 'daily',
 		target: 3,
 		xpReward: QUEST_XP_DAILY,
@@ -94,7 +94,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'balas-dendam-pagi',
 		name: 'Balas Dendam Pagi',
-		description: "Yesterday's check-in was late — check in on time today.",
+		description: 'Kemarin terlambat check-in. Check-in tepat waktu hari ini.',
 		kind: 'daily',
 		target: 1,
 		xpReward: QUEST_XP_DAILY,
@@ -110,7 +110,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		slug: 'jangan-rebahan-terus',
 		name: 'Jangan Rebahan Terus',
 		description:
-			'No exercise in the last 3 days — log at least 15 minutes today.',
+			'Belum olahraga 3 hari terakhir. Catat minimal 15 menit hari ini.',
 		kind: 'daily',
 		target: 1,
 		xpReward: QUEST_XP_DAILY,
@@ -135,7 +135,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		slug: 'pemanasan-poin',
 		name: 'Pemanasan Poin',
 		description:
-			'Your weekly journal average is below class average — hit 100 pts today.',
+			'Rata-rata jurnal mingguanmu di bawah kelas. Kumpulkan 100 poin hari ini.',
 		kind: 'daily',
 		target: 100,
 		xpReward: QUEST_XP_DAILY,
@@ -159,7 +159,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'eksplorasi-sunnah',
 		name: 'Eksplorasi Sunnah',
-		description: 'Add at least 1 extra sunnah worship entry today.',
+		description: 'Catat minimal 1 ibadah sunnah tambahan hari ini.',
 		kind: 'daily',
 		target: 1,
 		xpReward: QUEST_XP_DAILY,
@@ -178,7 +178,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 	{
 		slug: 'lunasi-kas',
 		name: 'Lunasi Kas',
-		description: "Pay this week's class treasury dues before Sunday ends.",
+		description: 'Bayar kas mingguan pekan ini sebelum hari Minggu berakhir.',
 		kind: 'weekly',
 		target: 1,
 		xpReward: QUEST_XP_WEEKLY,
@@ -198,7 +198,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 		slug: 'kejar-bonus-event',
 		name: 'Kejar Bonus Event',
 		description:
-			'An Event multiplier is active — earn 100+ Habit Journal points today.',
+			'Pengali event sedang aktif. Kumpulkan 100 poin jurnal hari ini.',
 		kind: 'daily',
 		target: 100,
 		xpReward: QUEST_XP_DAILY,

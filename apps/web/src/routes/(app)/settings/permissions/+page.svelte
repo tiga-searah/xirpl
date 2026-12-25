@@ -7,10 +7,9 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -146,67 +145,89 @@
 </script>
 
 <svelte:head>
-	<title>Izin Akses · XI RPL</title>
+	<title>Izin Akses | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Izin"
+		pill="Permissions"
 		title="Manajemen Izin Akses"
-		desc="Atur permission scope per pengguna. Perubahan langsung disimpan ke server."
-	/>
+		desc="Pengaturan izin akses fitur per anggota kelas yang tersimpan langsung ke server"
+	>
+		<XiRplMascot
+			pose="study"
+			tool="clipboard"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	{#if error}
 		<Alert.Root variant="destructive">
-			<Alert.Description>{error}</Alert.Description>
+			<Alert.Description
+				class="flex flex-wrap items-center justify-between gap-2"
+			>
+				<span>{error}</span>
+				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && members.length === 0}
-		<Skeleton class="h-72 w-full rounded-2xl" />
-	{:else}
 		<div class="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-			<Card.Root class="h-fit">
-				<Card.Header class="pb-3">
-					<Input
-						type="search"
-						bind:value={search}
-						placeholder="Cari anggota..."
-					/>
-				</Card.Header>
-				<Card.Content
-					class="flex max-h-[60svh] flex-col gap-1.5 overflow-y-auto"
-				>
-					{#each filteredMembers as member (member.id)}
-						<button
-							type="button"
-							onclick={() => selectUser(member)}
-							class={`flex items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left text-sm transition-colors ${
-								selected?.id === member.id
-									? 'border-brand bg-brand-soft text-brand-ink'
-									: 'border-transparent hover:bg-muted'
-							}`}
+			<Skeleton class="h-80 w-full rounded-2xl" />
+			<Skeleton class="h-80 w-full rounded-2xl" />
+		</div>
+	{:else}
+		<div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+			<aside
+				class="elevation-1 flex h-fit flex-col gap-3 rounded-2xl border-border bg-card p-3"
+			>
+				<Input
+					type="search"
+					bind:value={search}
+					placeholder="Cari anggota..."
+				/>
+				<div class="flex max-h-[60svh] flex-col gap-0.5 overflow-y-auto">
+					{#if filteredMembers.length === 0}
+						<p
+							class="text-muted-foreground py-6 text-center text-xs font-medium"
 						>
-							<UserAvatar
-								name={member.displayName}
-								src={member.avatarUrl}
-								size="sm"
-							/>
-							<div class="min-w-0 flex-1">
-								<p class="truncate font-bold">{member.displayName}</p>
-								<p class="text-muted-foreground truncate text-xs">
-									{member.role}
-									{#if member.positions[0]}
-										· {member.positions[0].title}
-									{/if}
-								</p>
-							</div>
-						</button>
-					{/each}
-				</Card.Content>
-			</Card.Root>
+							Anggota tidak ditemukan.
+						</p>
+					{:else}
+						{#each filteredMembers as member (member.id)}
+							<button
+								type="button"
+								onclick={() => selectUser(member)}
+								class={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+									selected?.id === member.id
+										? 'bg-brand-soft text-brand-ink'
+										: 'hover:bg-muted/60'
+								}`}
+							>
+								<UserAvatar
+									name={member.displayName}
+									src={member.avatarUrl}
+									size="sm"
+								/>
+								<div class="min-w-0 flex-1">
+									<p class="truncate font-semibold">{member.displayName}</p>
+									<p class="text-muted-foreground truncate text-xs">
+										{member.role}
+										{#if member.positions[0]}
+											· {member.positions[0].title}
+										{/if}
+									</p>
+								</div>
+							</button>
+						{/each}
+					{/if}
+				</div>
+			</aside>
 
 			{#if !selected}
 				<Empty.Root
-					class="rounded-2xl border-2 border-dashed border-border py-16"
+					class="border-y border-dashed border-border py-16 lg:border-y-0"
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconShieldLock /></Empty.Media>
@@ -218,25 +239,30 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<Card.Root>
-					<Card.Header>
-						<Card.Title class="font-display text-xl">
+				<section
+					class="elevation-1 flex flex-col rounded-2xl border-border bg-card"
+				>
+					<header class="px-6 pt-5 pb-4">
+						<h2 class="font-display text-xl font-semibold text-foreground">
 							{selected.displayName}
-						</Card.Title>
-						<Card.Description>
-							@{selected.username} ·
-							<Badge variant="outline">{selected.role}</Badge>
-						</Card.Description>
-					</Card.Header>
-					<Card.Content class="flex flex-col gap-5">
+						</h2>
+						<p class="mt-0.5 text-sm text-muted-foreground">
+							@{selected.username} · {selected.role}
+						</p>
+					</header>
+					<div
+						class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
+					>
 						{#each SCOPE_GROUPS as group (group.label)}
-							<div class="flex flex-col gap-2">
-								<h3 class="text-sm font-bold text-foreground">{group.label}</h3>
-								<div class="grid gap-2 sm:grid-cols-2">
+							<div class="flex flex-col gap-2.5 px-6 py-4">
+								<h3 class="text-sm font-semibold text-foreground">
+									{group.label}
+								</h3>
+								<div class="grid gap-1 sm:grid-cols-2">
 									{#each group.scopes as scope (scope)}
 										<label
 											for={`scope-${scope}`}
-											class="flex cursor-pointer items-center gap-2.5 rounded-xl border-2 border-border px-3 py-2 text-xs font-semibold"
+											class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors hover:bg-muted/50"
 										>
 											<Checkbox
 												id={`scope-${scope}`}
@@ -253,8 +279,8 @@
 								</div>
 							</div>
 						{/each}
-					</Card.Content>
-				</Card.Root>
+					</div>
+				</section>
 			{/if}
 		</div>
 	{/if}

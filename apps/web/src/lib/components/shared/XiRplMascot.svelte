@@ -1,9 +1,51 @@
 <script lang="ts" module>
 	export type MascotPose =
-		'happy' | 'sleep' | 'search' | 'cozy' | 'cheer' | 'cold' | 'angry';
+		| 'happy'
+		| 'sleep'
+		| 'search'
+		| 'cozy'
+		| 'cheer'
+		| 'cold'
+		| 'angry'
+		| 'study'
+		| 'rich'
+		| 'cool'
+		| 'proud'
+		| 'idea'
+		| 'wave'
+		| 'code'
+		| 'pray'
+		| 'exercise'
+		| 'music'
+		| 'confused'
+		| 'love'
+		| 'winner'
+		| 'tired';
 
 	export type MascotTool =
-		'broom' | 'mop' | 'bucket' | 'duster' | 'dustpan' | 'medal' | 'trophy';
+		| 'broom'
+		| 'mop'
+		| 'bucket'
+		| 'duster'
+		| 'dustpan'
+		| 'medal'
+		| 'trophy'
+		| 'camera'
+		| 'megaphone'
+		| 'book'
+		| 'clipboard'
+		| 'coin'
+		| 'gear'
+		| 'calendar'
+		| 'target'
+		| 'dumbbell'
+		| 'mic'
+		| 'pencil'
+		| 'magnifier'
+		| 'heart'
+		| 'coffee'
+		| 'wrench'
+		| 'shield';
 </script>
 
 <script lang="ts">
@@ -12,6 +54,7 @@
 		size = 340,
 		pose = 'happy',
 		withLaptop = false,
+		showBubble = false,
 		tool = undefined,
 		toolRight = undefined,
 		frozen = false,
@@ -19,8 +62,10 @@
 		class?: string;
 		size?: number;
 		pose?: MascotPose;
-		/** Laptop is the hero identity prop — only the `/` hero passes it. */
+		/** Laptop is the hero identity prop — only pass when wanted. */
 		withLaptop?: boolean;
+		/** Toggle the speech bubble dialog on the top-right. */
+		showBubble?: boolean;
 		/** Cleaning gear for the left hand; overrides the pose's own hand. */
 		tool?: MascotTool;
 		/** Prop for the right hand (mirrored grip). */
@@ -45,6 +90,20 @@
 		cheer: 'Yay',
 		cold: 'brr',
 		angry: 'grr',
+		study: 'A+',
+		rich: 'Rp',
+		cool: 'ok!',
+		proud: 'XP!',
+		idea: '!',
+		wave: 'hi!',
+		code: '>_',
+		pray: '...',
+		exercise: 'go!',
+		music: '~',
+		confused: '?!',
+		love: 'aww',
+		winner: '#1',
+		tired: 'uff',
 	};
 
 	const TILT_DEG: Record<Exclude<MascotPose, 'happy'>, number> = {
@@ -54,6 +113,44 @@
 		cheer: -5,
 		cold: 3,
 		angry: -5,
+		study: -3,
+		rich: 3,
+		cool: -4,
+		proud: -4,
+		idea: 5,
+		wave: -3,
+		code: -2,
+		pray: 2,
+		exercise: -6,
+		music: 4,
+		confused: 7,
+		love: -3,
+		winner: -4,
+		tired: 6,
+	};
+
+	const ARIA_LABEL: Record<MascotPose, string> = {
+		happy: 'Maskot robot XI RPL',
+		sleep: 'Maskot robot XI RPL tidur',
+		search: 'Maskot robot XI RPL mencari',
+		cozy: 'Maskot robot XI RPL santai',
+		cheer: 'Maskot robot XI RPL bersorak',
+		cold: 'Maskot robot XI RPL membeku',
+		angry: 'Maskot robot XI RPL marah',
+		study: 'Maskot robot XI RPL belajar',
+		rich: 'Maskot robot XI RPL menabung',
+		cool: 'Maskot robot XI RPL keren',
+		proud: 'Maskot robot XI RPL bangga',
+		idea: 'Maskot robot XI RPL punya ide',
+		wave: 'Maskot robot XI RPL menyapa',
+		code: 'Maskot robot XI RPL sedang ngoding',
+		pray: 'Maskot robot XI RPL beribadah',
+		exercise: 'Maskot robot XI RPL berolahraga',
+		music: 'Maskot robot XI RPL mendengarkan musik',
+		confused: 'Maskot robot XI RPL bingung',
+		love: 'Maskot robot XI RPL senang',
+		winner: 'Maskot robot XI RPL juara',
+		tired: 'Maskot robot XI RPL kelelahan',
 	};
 
 	const bubbleText = $derived(pose === 'happy' ? '</>' : BUBBLE_TEXT[pose]);
@@ -304,6 +401,519 @@
 				opacity="0.55"
 			/>
 		</g>
+	{:else if t === 'camera'}
+		<g transform="translate(-26,-106) rotate(-10) scale(1.08)">
+			<rect
+				x="-34"
+				y="-84"
+				width="68"
+				height="28"
+				rx="10"
+				fill="#4FB3F0"
+				{stroke}
+				stroke-width="12"
+			/>
+			<rect
+				x="-86"
+				y="-60"
+				width="172"
+				height="120"
+				rx="26"
+				fill="#3FA9F5"
+				{stroke}
+				stroke-width="13"
+			/>
+			<circle
+				cx="0"
+				cy="0"
+				r="40"
+				fill={stroke}
+				stroke="#FFC93C"
+				stroke-width="11"
+			/>
+			<circle cx="-12" cy="-12" r="11" fill="#BFE6FF" opacity="0.85" />
+			<circle cx="56" cy="-34" r="10" fill="#FFC93C" />
+		</g>
+	{:else if t === 'megaphone'}
+		<g transform="translate(-28,-112) rotate(-14) scale(1.08)">
+			<rect
+				x="-14"
+				y="26"
+				width="28"
+				height="78"
+				rx="12"
+				fill="#1E88E5"
+				{stroke}
+				stroke-width="12"
+			/>
+			<path
+				d="M-58 -24 L42 -82 L42 66 L-58 14 Z"
+				fill="#FF7043"
+				{stroke}
+				stroke-width="13"
+				stroke-linejoin="round"
+			/>
+			<rect
+				x="-80"
+				y="-24"
+				width="34"
+				height="38"
+				rx="10"
+				fill="#FFC93C"
+				{stroke}
+				stroke-width="11"
+			/>
+			<path
+				d="M68 -36 q18 28 0 56 M92 -56 q28 48 0 96"
+				fill="none"
+				stroke="#FFC93C"
+				stroke-width="10"
+				stroke-linecap="round"
+			/>
+		</g>
+	{:else if t === 'book'}
+		<g transform="translate(-22,-116) rotate(-8) scale(1.05)">
+			<rect
+				x="-64"
+				y="-84"
+				width="128"
+				height="168"
+				rx="18"
+				fill="#1E88E5"
+				{stroke}
+				stroke-width="13"
+			/>
+			<rect
+				x="-44"
+				y="-84"
+				width="18"
+				height="168"
+				fill="#0E5DAE"
+				opacity="0.65"
+			/>
+			<rect x="-12" y="-50" width="56" height="18" rx="7" fill="#FFC93C" />
+			<rect x="-12" y="-20" width="42" height="12" rx="6" fill="#BFE6FF" />
+			<path
+				d="M28 84 v-44 l16 14 l16 -14 v44"
+				fill="#FF5C8A"
+				{stroke}
+				stroke-width="8"
+				stroke-linejoin="round"
+			/>
+		</g>
+	{:else if t === 'clipboard'}
+		<g transform="translate(-24,-118) rotate(-8) scale(1.05)">
+			<rect
+				x="-66"
+				y="-82"
+				width="132"
+				height="168"
+				rx="20"
+				fill="#C98A4B"
+				{stroke}
+				stroke-width="13"
+			/>
+			<rect
+				x="-50"
+				y="-56"
+				width="100"
+				height="126"
+				rx="10"
+				fill="#FFFFFF"
+				{stroke}
+				stroke-width="9"
+			/>
+			<rect
+				x="-30"
+				y="-96"
+				width="60"
+				height="30"
+				rx="10"
+				fill="#FFC93C"
+				{stroke}
+				stroke-width="10"
+			/>
+			<path
+				d="M-30 -24 l10 10 l18 -20"
+				fill="none"
+				stroke="#22C55E"
+				stroke-width="9"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+			<line
+				x1="6"
+				y1="-22"
+				x2="34"
+				y2="-22"
+				stroke="#94A3B8"
+				stroke-width="9"
+				stroke-linecap="round"
+			/>
+			<path
+				d="M-30 16 l10 10 l18 -20"
+				fill="none"
+				stroke="#22C55E"
+				stroke-width="9"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+			<line
+				x1="6"
+				y1="18"
+				x2="34"
+				y2="18"
+				stroke="#94A3B8"
+				stroke-width="9"
+				stroke-linecap="round"
+			/>
+		</g>
+	{:else if t === 'coin'}
+		<g transform="translate(-24,-112) scale(1.08)">
+			<circle cx="0" cy="0" r="72" fill="#FFC93C" {stroke} stroke-width="13" />
+			<circle
+				cx="0"
+				cy="0"
+				r="50"
+				fill="#F5A400"
+				stroke="#FFE59A"
+				stroke-width="7"
+			/>
+			<text
+				x="0"
+				y="3"
+				text-anchor="middle"
+				dominant-baseline="central"
+				font-family="Arial, Helvetica, sans-serif"
+				font-weight="800"
+				font-size="44"
+				fill={stroke}
+			>
+				Rp
+			</text>
+		</g>
+	{:else if t === 'gear'}
+		<g transform="translate(-24,-96) scale(1.05)">
+			<path
+				d="M-16 -78 h32 l8 24 l22 10 l22 -12 l22 22 l-12 22 l10 22 l24 8 v32 l-24 8 l-10 22 l12 22 l-22 22 l-22 -12 l-22 10 l-8 24 h-32 l-8 -24 l-22 -10 l-22 12 l-22 -22 l12 -22 l-10 -22 l-24 -8 v-32 l24 -8 l10 -22 l-12 -22 l22 -22 l22 12 l22 -10 Z"
+				fill="#9AA7B8"
+				{stroke}
+				stroke-width="11"
+				stroke-linejoin="round"
+			/>
+			<circle cx="0" cy="0" r="28" fill="#4FB3F0" {stroke} stroke-width="11" />
+		</g>
+	{:else if t === 'calendar'}
+		<g transform="translate(-24,-112) rotate(-6) scale(1.06)">
+			<rect
+				x="-68"
+				y="-66"
+				width="136"
+				height="136"
+				rx="22"
+				fill="#FFFFFF"
+				{stroke}
+				stroke-width="13"
+			/>
+			<path
+				d="M-68 -24 v-20 a22 22 0 0 1 22 -22 h92 a22 22 0 0 1 22 22 v20 Z"
+				fill="#FF7043"
+				{stroke}
+				stroke-width="13"
+				stroke-linejoin="round"
+			/>
+			<rect
+				x="-38"
+				y="-84"
+				width="16"
+				height="32"
+				rx="8"
+				fill="#FFC93C"
+				{stroke}
+				stroke-width="8"
+			/>
+			<rect
+				x="22"
+				y="-84"
+				width="16"
+				height="32"
+				rx="8"
+				fill="#FFC93C"
+				{stroke}
+				stroke-width="8"
+			/>
+			<circle cx="-26" cy="14" r="10" fill="#4FB3F0" />
+			<circle cx="0" cy="14" r="10" fill="#4FB3F0" />
+			<circle cx="26" cy="14" r="10" fill="#FFC93C" />
+			<circle cx="-26" cy="42" r="10" fill="#4FB3F0" />
+			<circle cx="0" cy="42" r="10" fill="#4CD671" />
+		</g>
+	{:else if t === 'target'}
+		<g transform="translate(-24,-114) scale(1.08)">
+			<circle cx="0" cy="0" r="72" fill="#EF4444" {stroke} stroke-width="13" />
+			<circle cx="0" cy="0" r="46" fill="#FFFFFF" />
+			<circle cx="0" cy="0" r="22" fill="#EF4444" />
+			<line
+				x1="0"
+				y1="0"
+				x2="66"
+				y2="-66"
+				stroke={yellow}
+				stroke-width="12"
+				stroke-linecap="round"
+			/>
+			<circle cx="0" cy="0" r="8" fill={stroke} />
+		</g>
+	{:else if t === 'dumbbell'}
+		<g transform="translate(-24,-80) rotate(-24) scale(1.05)">
+			<rect
+				x="-68"
+				y="-14"
+				width="136"
+				height="28"
+				rx="10"
+				fill="#94A3B8"
+				{stroke}
+				stroke-width="11"
+			/>
+			<rect
+				x="-96"
+				y="-54"
+				width="38"
+				height="108"
+				rx="14"
+				fill="#334155"
+				{stroke}
+				stroke-width="12"
+			/>
+			<rect
+				x="58"
+				y="-54"
+				width="38"
+				height="108"
+				rx="14"
+				fill="#334155"
+				{stroke}
+				stroke-width="12"
+			/>
+			<rect
+				x="-74"
+				y="-40"
+				width="10"
+				height="80"
+				rx="4"
+				fill="#64748B"
+				opacity="0.7"
+			/>
+			<rect
+				x="64"
+				y="-40"
+				width="10"
+				height="80"
+				rx="4"
+				fill="#64748B"
+				opacity="0.7"
+			/>
+		</g>
+	{:else if t === 'mic'}
+		<g transform="translate(-24,-104) rotate(-14) scale(1.08)">
+			<rect
+				x="-14"
+				y="10"
+				width="28"
+				height="112"
+				rx="12"
+				fill="#334155"
+				{stroke}
+				stroke-width="12"
+			/>
+			<circle
+				cx="0"
+				cy="-24"
+				r="46"
+				fill="#9AA7B8"
+				{stroke}
+				stroke-width="13"
+			/>
+			<line
+				x1="-38"
+				y1="-24"
+				x2="38"
+				y2="-24"
+				{stroke}
+				stroke-width="8"
+				stroke-linecap="round"
+			/>
+			<line
+				x1="-30"
+				y1="-44"
+				x2="30"
+				y2="-44"
+				{stroke}
+				stroke-width="6"
+				opacity="0.55"
+			/>
+			<line
+				x1="-30"
+				y1="-4"
+				x2="30"
+				y2="-4"
+				{stroke}
+				stroke-width="6"
+				opacity="0.55"
+			/>
+			<rect x="-18" y="34" width="36" height="16" rx="6" fill={yellow} />
+		</g>
+	{:else if t === 'pencil'}
+		<g transform="translate(-26,-110) rotate(-32) scale(1.06)">
+			<rect
+				x="-22"
+				y="-116"
+				width="44"
+				height="182"
+				rx="8"
+				fill="#FFC93C"
+				{stroke}
+				stroke-width="12"
+			/>
+			<rect
+				x="-22"
+				y="-144"
+				width="44"
+				height="34"
+				rx="10"
+				fill="#FF8FB1"
+				{stroke}
+				stroke-width="11"
+			/>
+			<rect x="-22" y="-116" width="44" height="18" fill="#CBD5E1" />
+			<path
+				d="M-22 66 L0 118 L22 66 Z"
+				fill="#F3D6A4"
+				{stroke}
+				stroke-width="12"
+				stroke-linejoin="round"
+			/>
+			<path d="M-8 96 L0 118 L8 96 Z" fill={stroke} />
+		</g>
+	{:else if t === 'magnifier'}
+		<g transform="translate(-24,-108) rotate(-18) scale(1.06)">
+			<rect
+				x="-12"
+				y="44"
+				width="24"
+				height="96"
+				rx="12"
+				fill="#C98A4B"
+				{stroke}
+				stroke-width="12"
+			/>
+			<circle
+				cx="0"
+				cy="-18"
+				r="62"
+				fill="#BFE6FF"
+				fill-opacity="0.65"
+				{stroke}
+				stroke-width="14"
+			/>
+			<path
+				d="M-26 -42 a34 34 0 0 1 28 -10"
+				fill="none"
+				stroke="#FFFFFF"
+				stroke-width="10"
+				stroke-linecap="round"
+			/>
+		</g>
+	{:else if t === 'heart'}
+		<g transform="translate(-20,-104) scale(1.1)">
+			<path
+				d="M0 54 C-22 36 -74 -6 -74 -40 a38 38 0 0 1 74 -12 a38 38 0 0 1 74 12 C74 -6 22 36 0 54 Z"
+				fill="#FF5C8A"
+				{stroke}
+				stroke-width="13"
+				stroke-linejoin="round"
+			/>
+			<ellipse
+				cx="-30"
+				cy="-42"
+				rx="14"
+				ry="9"
+				fill="#FFD1DF"
+				transform="rotate(-24 -30 -42)"
+			/>
+		</g>
+	{:else if t === 'coffee'}
+		<g transform="translate(-20,-96) scale(1.06)">
+			<path
+				d="M52 -24 a28 30 0 0 1 0 60"
+				fill="none"
+				{stroke}
+				stroke-width="13"
+				stroke-linecap="round"
+			/>
+			<path
+				d="M-56 -48 h112 v84 a36 36 0 0 1 -36 36 h-40 a36 36 0 0 1 -36 -36 Z"
+				fill="#FFFFFF"
+				{stroke}
+				stroke-width="13"
+				stroke-linejoin="round"
+			/>
+			<rect x="-46" y="-36" width="92" height="18" rx="8" fill="#8B5A2B" />
+			<path
+				d="M-22 -68 q-10 -20 0 -36 M8 -68 q-10 -20 0 -36 M32 -66 q-8 -16 0 -30"
+				fill="none"
+				stroke="#94A3B8"
+				stroke-width="9"
+				stroke-linecap="round"
+				opacity="0.7"
+			/>
+		</g>
+	{:else if t === 'wrench'}
+		<g transform="translate(-24,-104) rotate(-30) scale(1.05)">
+			<rect
+				x="-18"
+				y="-40"
+				width="36"
+				height="176"
+				rx="16"
+				fill="#9AA7B8"
+				{stroke}
+				stroke-width="12"
+			/>
+			<path
+				d="M-38 -116 a48 48 0 0 1 76 0 l-24 28 l-28 0 Z"
+				fill="#9AA7B8"
+				{stroke}
+				stroke-width="12"
+				stroke-linejoin="round"
+			/>
+			<circle cx="0" cy="-76" r="16" fill="#4FB3F0" {stroke} stroke-width="8" />
+			<circle cx="0" cy="112" r="12" fill={stroke} opacity="0.25" />
+		</g>
+	{:else if t === 'shield'}
+		<g transform="translate(-22,-102) scale(1.05)">
+			<path
+				d="M0 -84 L68 -56 v56 c0 50 -28 84 -68 104 c-40 -20 -68 -54 -68 -104 v-56 Z"
+				fill="#38BDF8"
+				{stroke}
+				stroke-width="13"
+				stroke-linejoin="round"
+			/>
+			<path
+				d="M0 -62 L46 -42 v42 c0 36 -18 62 -46 78 Z"
+				fill="#7DD3FC"
+				opacity="0.45"
+			/>
+			<path
+				d="M-24 0 l16 18 l34 -36"
+				fill="none"
+				stroke="#FFFFFF"
+				stroke-width="14"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</g>
 	{/if}
 {/snippet}
 
@@ -314,11 +924,7 @@
 	viewBox="0 0 1320 1180"
 	xmlns="http://www.w3.org/2000/svg"
 	role="img"
-	aria-label={inIce
-		? 'Maskot robot XI RPL membeku'
-		: pose === 'angry'
-			? 'Maskot robot XI RPL marah'
-			: 'Maskot robot XI RPL'}
+	aria-label={inIce ? ARIA_LABEL.cold : ARIA_LABEL[pose]}
 >
 	<defs>
 		<linearGradient id={g('bodyBlue')} x1="0" y1="0" x2="0" y2="1">
@@ -376,8 +982,75 @@
 		{/if}
 	</defs>
 
+	<!-- Grounded floor shadow directly under the feet -->
+	<ellipse cx="714" cy="1084" rx="248" ry="24" fill="#0A2540" opacity="0.11" />
+
 	<!-- Body core tilts per pose; bubble stays upright so it never clips. -->
 	<g transform={tilt}>
+		<!-- FEET (drawn behind chassis so leg struts attach seamlessly inside body) -->
+		<g>
+			<!-- Left leg + foot -->
+			<rect
+				x="548"
+				y="920"
+				width="92"
+				height="94"
+				rx="24"
+				fill="#0D3E70"
+				stroke="#061428"
+				stroke-width="10"
+			/>
+			<rect
+				x="512"
+				y="996"
+				width="164"
+				height="84"
+				rx="42"
+				fill={`url(#${g('footGrad')})`}
+				stroke="#061428"
+				stroke-width="12"
+			/>
+			<rect
+				x="538"
+				y="1014"
+				width="76"
+				height="16"
+				rx="8"
+				fill="#2D6AA0"
+				opacity="0.4"
+			/>
+			<!-- Right leg + foot -->
+			<rect
+				x="788"
+				y="920"
+				width="92"
+				height="94"
+				rx="24"
+				fill="#0D3E70"
+				stroke="#061428"
+				stroke-width="10"
+			/>
+			<rect
+				x="752"
+				y="996"
+				width="164"
+				height="84"
+				rx="42"
+				fill={`url(#${g('footGrad')})`}
+				stroke="#061428"
+				stroke-width="12"
+			/>
+			<rect
+				x="778"
+				y="1014"
+				width="76"
+				height="16"
+				rx="8"
+				fill="#2D6AA0"
+				opacity="0.4"
+			/>
+		</g>
+
 		<!-- ANTENNA -->
 		<g transform="translate(0,55)">
 			<path
@@ -730,6 +1403,374 @@
 					stroke-width="6"
 				/>
 			</g>
+		{:else if pose === 'study'}
+			<g>
+				<circle cx="750" cy="716" r="16" fill={yellow} />
+				<circle cx="842" cy="716" r="16" fill={yellow} />
+				<line
+					x1="726"
+					y1="686"
+					x2="774"
+					y2="692"
+					stroke={yellow}
+					stroke-width="11"
+					stroke-linecap="round"
+				/>
+				<line
+					x1="866"
+					y1="686"
+					x2="818"
+					y2="692"
+					stroke={yellow}
+					stroke-width="11"
+					stroke-linecap="round"
+				/>
+				<line
+					x1="762"
+					y1="766"
+					x2="830"
+					y2="766"
+					stroke={yellow}
+					stroke-width="13"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'rich'}
+			<g>
+				<text
+					x="750"
+					y="724"
+					text-anchor="middle"
+					dominant-baseline="central"
+					font-family="ui-monospace, Menlo, monospace"
+					font-weight="900"
+					font-size="66"
+					fill={yellow}
+				>
+					$
+				</text>
+				<text
+					x="844"
+					y="724"
+					text-anchor="middle"
+					dominant-baseline="central"
+					font-family="ui-monospace, Menlo, monospace"
+					font-weight="900"
+					font-size="66"
+					fill={yellow}
+				>
+					$
+				</text>
+				<path
+					d="M748 762 q48 34 96 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'cool'}
+			<g>
+				<rect x="706" y="688" width="86" height="46" rx="12" fill={yellow} />
+				<rect x="814" y="688" width="86" height="46" rx="12" fill={yellow} />
+				<line
+					x1="792"
+					y1="704"
+					x2="814"
+					y2="704"
+					stroke={yellow}
+					stroke-width="12"
+				/>
+				<line
+					x1="726"
+					y1="704"
+					x2="754"
+					y2="704"
+					stroke="#081522"
+					stroke-width="8"
+					stroke-linecap="round"
+					opacity="0.45"
+				/>
+				<line
+					x1="834"
+					y1="704"
+					x2="862"
+					y2="704"
+					stroke="#081522"
+					stroke-width="8"
+					stroke-linecap="round"
+					opacity="0.45"
+				/>
+				<path
+					d="M756 766 q38 18 76 -6"
+					fill="none"
+					stroke={yellow}
+					stroke-width="14"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'proud'}
+			<g>
+				<path
+					d="M750 680 l10 24 l26 2 l-20 17 l6 25 l-22 -14 l-22 14 l6 -25 l-20 -17 l26 -2 Z"
+					fill={yellow}
+				/>
+				<path
+					d="M846 680 l10 24 l26 2 l-20 17 l6 25 l-22 -14 l-22 14 l6 -25 l-20 -17 l26 -2 Z"
+					fill={yellow}
+				/>
+				<path
+					d="M744 762 q54 36 108 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'idea'}
+			<g>
+				<circle cx="750" cy="712" r="20" fill={yellow} />
+				<circle cx="844" cy="712" r="20" fill={yellow} />
+				<circle cx="744" cy="706" r="7" fill="#081522" />
+				<circle cx="838" cy="706" r="7" fill="#081522" />
+				<ellipse cx="797" cy="770" rx="18" ry="15" fill={yellow} />
+			</g>
+		{:else if pose === 'wave'}
+			<g>
+				<path
+					d="M712 720 q38 -26 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="16"
+					stroke-linecap="round"
+				/>
+				<circle cx="846" cy="712" r="18" fill={yellow} />
+				<path
+					d="M742 758 q54 32 108 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'code'}
+			<g>
+				<path
+					d="M726 694 l-24 24 l24 24"
+					fill="none"
+					stroke="#4CD671"
+					stroke-width="15"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<path
+					d="M760 694 l24 24 l-24 24"
+					fill="none"
+					stroke="#4CD671"
+					stroke-width="15"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<line
+					x1="812"
+					y1="742"
+					x2="862"
+					y2="742"
+					stroke="#4CD671"
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M744 770 q50 18 100 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="12"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'pray'}
+			<g>
+				<path
+					d="M712 716 q38 22 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M808 716 q38 22 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M762 760 q36 24 72 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="13"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'exercise'}
+			<g>
+				<rect x="700" y="654" width="204" height="22" rx="11" fill="#FF7043" />
+				<path
+					d="M720 696 l50 18"
+					fill="none"
+					stroke={yellow}
+					stroke-width="14"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M880 696 l-50 18"
+					fill="none"
+					stroke={yellow}
+					stroke-width="14"
+					stroke-linecap="round"
+				/>
+				<circle cx="750" cy="730" r="14" fill={yellow} />
+				<circle cx="848" cy="730" r="14" fill={yellow} />
+				<path
+					d="M746 764 q52 28 104 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="14"
+					stroke-linecap="round"
+				/>
+				<path d="M920 682 q16 26 0 42 q-16 -16 0 -42 Z" fill="#7DD3FC" />
+			</g>
+		{:else if pose === 'music'}
+			<g>
+				<path
+					d="M712 722 q38 -24 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="16"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M808 722 q38 -24 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="16"
+					stroke-linecap="round"
+				/>
+				<ellipse cx="798" cy="768" rx="16" ry="12" fill={yellow} />
+				<path
+					d="M902 686 v-44 l28 -8 v40"
+					fill="none"
+					stroke="#7FD4FF"
+					stroke-width="8"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<circle cx="894" cy="688" r="9" fill="#7FD4FF" />
+				<circle cx="922" cy="676" r="9" fill="#7FD4FF" />
+			</g>
+		{:else if pose === 'confused'}
+			<g>
+				<circle cx="748" cy="716" r="22" fill={yellow} />
+				<circle cx="752" cy="716" r="8" fill="#081522" />
+				<circle cx="844" cy="726" r="14" fill={yellow} />
+				<circle cx="844" cy="726" r="5" fill="#081522" />
+				<path
+					d="M744 772 q16 -14 32 0 q16 14 32 0 q16 -14 32 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="13"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'love'}
+			<g>
+				<path
+					d="M750 738 c-12 -10 -34 -28 -34 -42 a16 16 0 0 1 34 -6 a16 16 0 0 1 34 6 c0 14 -22 32 -34 42 Z"
+					fill="#FF5C8A"
+				/>
+				<path
+					d="M846 738 c-12 -10 -34 -28 -34 -42 a16 16 0 0 1 34 -6 a16 16 0 0 1 34 6 c0 14 -22 32 -34 42 Z"
+					fill="#FF5C8A"
+				/>
+				<path
+					d="M750 762 q48 32 96 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="14"
+					stroke-linecap="round"
+				/>
+				<ellipse
+					cx="708"
+					cy="756"
+					rx="18"
+					ry="10"
+					fill="#FF8FB1"
+					opacity="0.55"
+				/>
+				<ellipse
+					cx="890"
+					cy="756"
+					rx="18"
+					ry="10"
+					fill="#FF8FB1"
+					opacity="0.55"
+				/>
+			</g>
+		{:else if pose === 'winner'}
+			<g>
+				<path
+					d="M748 680 l10 22 l24 2 l-18 16 l6 24 l-22 -14 l-22 14 l6 -24 l-18 -16 l24 -2 Z"
+					fill={yellow}
+				/>
+				<path
+					d="M848 680 l10 22 l24 2 l-18 16 l6 24 l-22 -14 l-22 14 l6 -24 l-18 -16 l24 -2 Z"
+					fill={yellow}
+				/>
+				<path
+					d="M742 758 q56 38 112 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="16"
+					stroke-linecap="round"
+				/>
+			</g>
+		{:else if pose === 'tired'}
+			<g>
+				<path
+					d="M716 710 h66"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M812 710 h66"
+					stroke={yellow}
+					stroke-width="15"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M724 734 q24 10 48 0"
+					fill="none"
+					stroke="#64748B"
+					stroke-width="7"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M820 734 q24 10 48 0"
+					fill="none"
+					stroke="#64748B"
+					stroke-width="7"
+					stroke-linecap="round"
+				/>
+				<path
+					d="M760 770 q38 -16 76 0"
+					fill="none"
+					stroke={yellow}
+					stroke-width="13"
+					stroke-linecap="round"
+				/>
+				<path d="M916 694 q14 22 0 36 q-14 -14 0 -36 Z" fill="#7DD3FC" />
+			</g>
 		{:else}
 			<g>
 				<path
@@ -768,6 +1809,68 @@
 				stroke-width="8"
 				stroke-linejoin="round"
 			/>
+		{:else if pose === 'winner'}
+			<path
+				d="M610 342 L636 258 L698 302 L740 236 L782 302 L844 258 L870 342 Z"
+				fill={`url(#${g('yellowBall')})`}
+				{stroke}
+				stroke-width="14"
+				stroke-linejoin="round"
+			/>
+			<circle
+				cx="740"
+				cy="236"
+				r="14"
+				fill="#FF5C8A"
+				{stroke}
+				stroke-width="8"
+			/>
+			<circle
+				cx="636"
+				cy="258"
+				r="12"
+				fill="#4FB3F0"
+				{stroke}
+				stroke-width="8"
+			/>
+			<circle
+				cx="844"
+				cy="258"
+				r="12"
+				fill="#4CD671"
+				{stroke}
+				stroke-width="8"
+			/>
+		{:else if pose === 'music'}
+			<path
+				d="M382 550 C382 300 1022 300 1022 550"
+				fill="none"
+				stroke="#FF7043"
+				stroke-width="26"
+				stroke-linecap="round"
+			/>
+			<rect
+				x="344"
+				y="510"
+				width="68"
+				height="150"
+				rx="34"
+				fill="#1E293B"
+				{stroke}
+				stroke-width="14"
+			/>
+			<rect
+				x="992"
+				y="510"
+				width="68"
+				height="150"
+				rx="34"
+				fill="#1E293B"
+				{stroke}
+				stroke-width="14"
+			/>
+			<rect x="356" y="544" width="14" height="82" rx="7" fill="#FF7043" />
+			<rect x="1034" y="544" width="14" height="82" rx="7" fill="#FF7043" />
 		{/if}
 
 		<!-- screen glare stripes -->
@@ -803,30 +1906,6 @@
 		<circle cx="872" cy="948" r="7" fill="#FFEFAF" opacity="0.7" />
 		<circle cx="932" cy="953" r="19" fill="#FF7043" {stroke} stroke-width="5" />
 		<circle cx="932" cy="948" r="7" fill="#FFC4AC" opacity="0.7" />
-
-		<!-- FEET -->
-		<rect x="505" y="1020" width="150" height="34" rx="17" fill="#0D3E70" />
-		<rect
-			x="505"
-			y="1044"
-			width="150"
-			height="86"
-			rx="43"
-			fill={`url(#${g('footGrad')})`}
-			stroke="#061428"
-			stroke-width="8"
-		/>
-		<rect x="820" y="1020" width="150" height="34" rx="17" fill="#0D3E70" />
-		<rect
-			x="820"
-			y="1044"
-			width="150"
-			height="86"
-			rx="43"
-			fill={`url(#${g('footGrad')})`}
-			stroke="#061428"
-			stroke-width="8"
-		/>
 
 		<!-- LEFT HAND (tool wins, else pose) -->
 		{#if tool}
@@ -1567,35 +2646,37 @@
 		</g>
 	{/if}
 
-	<!-- SPEECH BUBBLE (stays upright, never clips) -->
-	<g>
-		<path
-			d="M1035 250 h225 a42 42 0 0 1 42 42 v95 a42 42 0 0 1 -42 42 h-118 l-52 55 v-55 h-55 a42 42 0 0 1 -42 -42 v-95 a42 42 0 0 1 42 -42 Z"
-			fill={`url(#${g('bubbleYellow')})`}
-			{stroke}
-			stroke-width="14"
-			stroke-linejoin="round"
-		/>
-		<ellipse
-			cx="1090"
-			cy="278"
-			rx="26"
-			ry="12"
-			fill="#FFF3C0"
-			opacity="0.65"
-			transform="rotate(-18 1090 278)"
-		/>
-		<text
-			x="1147"
-			y="345"
-			text-anchor="middle"
-			dominant-baseline="central"
-			font-family="ui-monospace, Menlo, monospace"
-			font-weight="700"
-			font-size="52"
-			fill={stroke}
-		>
-			{bubbleText}
-		</text>
-	</g>
+	{#if showBubble}
+		<!-- SPEECH BUBBLE (stays upright, never clips) -->
+		<g>
+			<path
+				d="M1035 250 h225 a42 42 0 0 1 42 42 v95 a42 42 0 0 1 -42 42 h-118 l-52 55 v-55 h-55 a42 42 0 0 1 -42 -42 v-95 a42 42 0 0 1 42 -42 Z"
+				fill={`url(#${g('bubbleYellow')})`}
+				{stroke}
+				stroke-width="14"
+				stroke-linejoin="round"
+			/>
+			<ellipse
+				cx="1090"
+				cy="278"
+				rx="26"
+				ry="12"
+				fill="#FFF3C0"
+				opacity="0.65"
+				transform="rotate(-18 1090 278)"
+			/>
+			<text
+				x="1147"
+				y="345"
+				text-anchor="middle"
+				dominant-baseline="central"
+				font-family="ui-monospace, Menlo, monospace"
+				font-weight="700"
+				font-size="52"
+				fill={stroke}
+			>
+				{bubbleText}
+			</text>
+		</g>
+	{/if}
 </svg>

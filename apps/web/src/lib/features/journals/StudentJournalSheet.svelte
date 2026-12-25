@@ -2,10 +2,9 @@
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import { cn } from '#lib/utils/cn.js';
 	import { formatWibTime } from '#lib/utils/format.js';
 	import {
 		formatJournalDateHeading,
@@ -47,7 +46,7 @@
 						size="default"
 					/>
 					<div class="min-w-0 flex-1">
-						<Sheet.Title class="font-display truncate text-xl font-bold">
+						<Sheet.Title class="font-display truncate text-xl font-semibold">
 							{student.user.displayName}
 						</Sheet.Title>
 						<Sheet.Description class="truncate">
@@ -55,45 +54,61 @@
 						</Sheet.Description>
 					</div>
 				</div>
-				<div class="flex flex-wrap gap-2 pt-3">
-					<Badge variant="default" class="tabular-nums">
-						Rata-rata {student.averageScore}
-					</Badge>
-					<Badge variant="success" class="tabular-nums">
-						{student.perfectDays} sempurna
-					</Badge>
-					<Badge variant="warning" class="tabular-nums">
-						{student.lateCount} terlambat
-					</Badge>
-					<Badge variant="outline" class="tabular-nums">
-						Streak maks {student.maxStreak}
-					</Badge>
+				<div
+					class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed border-border/70 pt-3 text-xs text-muted-foreground tabular-nums"
+				>
+					<span>
+						Rata-rata
+						<strong class="font-semibold text-foreground">
+							{student.averageScore}
+						</strong>
+					</span>
+					<span>
+						Sempurna
+						<strong class="font-semibold text-foreground">
+							{student.perfectDays}
+						</strong>
+					</span>
+					<span>
+						Terlambat
+						<strong class="font-semibold text-foreground">
+							{student.lateCount}
+						</strong>
+					</span>
+					<span>
+						Streak maks
+						<strong class="font-semibold text-foreground">
+							{student.maxStreak}
+						</strong>
+					</span>
 				</div>
 			</Sheet.Header>
 
-			<div class="flex flex-col gap-3">
+			<div
+				class="flex flex-col divide-y divide-dashed divide-border/70 border-t border-dashed border-border/70"
+			>
 				{#each sortedDays as day (day.date)}
-					<div
-						class="border-border bg-card flex flex-col gap-2.5 rounded-2xl border-2 p-4"
-					>
+					<div class="flex flex-col gap-2 py-4">
 						<div class="flex items-center justify-between gap-2">
-							<span class="text-sm font-bold text-foreground">
+							<span class="text-sm font-semibold text-foreground">
 								{formatJournalDateHeading(day.date)}
 							</span>
-							<Badge
-								variant={day.totalPoints >= 100
-									? 'success'
-									: day.totalPoints >= 60
-										? 'secondary'
-										: 'warning'}
-								class="tabular-nums"
+							<span
+								class={cn(
+									'text-xs font-semibold tabular-nums',
+									day.totalPoints >= 100
+										? 'text-success-ink'
+										: day.totalPoints >= 60
+											? 'text-foreground'
+											: 'text-warning-ink',
+								)}
 							>
 								{day.totalPoints} poin
-							</Badge>
+							</span>
 						</div>
 
 						<div
-							class="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium tabular-nums"
+							class="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground tabular-nums"
 						>
 							<span>
 								Absen {day.checkinPoints}
@@ -109,13 +124,14 @@
 						</div>
 
 						{#if day.exercise || day.study}
-							<Separator />
-							<div class="flex flex-col gap-2 text-xs">
+							<div
+								class="flex flex-col gap-1.5 border-t border-dashed border-border/50 pt-2 text-xs"
+							>
 								{#if day.exercise}
 									<div
 										class="flex flex-wrap items-center justify-between gap-2"
 									>
-										<span class="text-foreground font-semibold">
+										<span class="font-semibold text-foreground">
 											Olahraga:
 											{#if day.exercise.performed}
 												{day.exercise.exerciseType ?? 'Aktivitas fisik'}
@@ -123,7 +139,7 @@
 													· {day.exercise.durationMinutes} mnt
 												{/if}
 											{:else}
-												<span class="text-muted-foreground font-normal">
+												<span class="font-normal text-muted-foreground">
 													Tidak ({day.exercise.skipReason ?? '-'})
 												</span>
 											{/if}
@@ -133,7 +149,7 @@
 												href={getPrivateProofSrc(day.exercise.proofUrl)}
 												target="_blank"
 												rel="noreferrer"
-												class="text-brand-ink inline-flex items-center gap-1 font-semibold hover:underline"
+												class="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline"
 											>
 												Bukti
 												<IconExternalLink class="size-3.5" stroke={2} />
@@ -146,7 +162,7 @@
 									<div
 										class="flex flex-wrap items-center justify-between gap-2"
 									>
-										<span class="text-foreground font-semibold">
+										<span class="font-semibold text-foreground">
 											Belajar:
 											{#if day.study.performed}
 												{day.study.topic ?? 'Sesi belajar'}
@@ -154,7 +170,7 @@
 													· {day.study.durationMinutes} mnt
 												{/if}
 											{:else}
-												<span class="text-muted-foreground font-normal">
+												<span class="font-normal text-muted-foreground">
 													Tidak ({day.study.skipReason ?? '-'})
 												</span>
 											{/if}
@@ -165,7 +181,7 @@
 													href={getPrivateProofSrc(day.study.startProofUrl)}
 													target="_blank"
 													rel="noreferrer"
-													class="text-brand-ink inline-flex items-center gap-1 font-semibold hover:underline"
+													class="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline"
 												>
 													Mulai
 													<IconExternalLink class="size-3.5" stroke={2} />
@@ -176,7 +192,7 @@
 													href={getPrivateProofSrc(day.study.finishProofUrl)}
 													target="_blank"
 													rel="noreferrer"
-													class="text-brand-ink inline-flex items-center gap-1 font-semibold hover:underline"
+													class="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline"
 												>
 													Selesai
 													<IconExternalLink class="size-3.5" stroke={2} />
@@ -192,30 +208,32 @@
 							day.worship.dhuha ||
 							day.worship.qobliyahSubuh ||
 							day.worship.badiyahIsya}
-							<div class="flex flex-wrap gap-1.5">
+							<div
+								class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
+							>
 								{#if day.worship.tahajud}
-									<Badge variant="outline" class="text-[11px]">
-										<IconCheck stroke={2.5} />
+									<span class="inline-flex items-center gap-1">
+										<IconCheck class="size-3 text-success-ink" stroke={2.5} />
 										Tahajud
-									</Badge>
+									</span>
 								{/if}
 								{#if day.worship.dhuha}
-									<Badge variant="outline" class="text-[11px]">
-										<IconCheck stroke={2.5} />
+									<span class="inline-flex items-center gap-1">
+										<IconCheck class="size-3 text-success-ink" stroke={2.5} />
 										Dhuha
-									</Badge>
+									</span>
 								{/if}
 								{#if day.worship.qobliyahSubuh}
-									<Badge variant="outline" class="text-[11px]">
-										<IconCheck stroke={2.5} />
+									<span class="inline-flex items-center gap-1">
+										<IconCheck class="size-3 text-success-ink" stroke={2.5} />
 										Qobliyah
-									</Badge>
+									</span>
 								{/if}
 								{#if day.worship.badiyahIsya}
-									<Badge variant="outline" class="text-[11px]">
-										<IconCheck stroke={2.5} />
+									<span class="inline-flex items-center gap-1">
+										<IconCheck class="size-3 text-success-ink" stroke={2.5} />
 										Ba'diyah
-									</Badge>
+									</span>
 								{/if}
 							</div>
 						{/if}

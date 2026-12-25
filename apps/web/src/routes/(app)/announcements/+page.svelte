@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import AnnouncementFormDialog from '#lib/features/announcements/AnnouncementFormDialog.svelte';
 	import AnnouncementsFeed from '#lib/features/announcements/AnnouncementsFeed.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -21,15 +22,23 @@
 </script>
 
 <svelte:head>
-	<title>Pengumuman · XI RPL</title>
+	<title>Pengumuman | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Pengumuman"
+		pill="Announcements"
 		title="Informasi Kelas"
-		desc="Pengumuman terbaru, ceklis persiapan pribadi, dan konfirmasi kehadiran kegiatan."
-	/>
+		desc="Pengumuman kelas, ceklis persiapan pribadi, dan konfirmasi kehadiran"
+	>
+		<XiRplMascot
+			pose="idea"
+			tool="megaphone"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
 
 	<AnnouncementsFeed {refreshKey} />
 </div>

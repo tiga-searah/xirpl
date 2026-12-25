@@ -4,13 +4,23 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
+	import {
+		type DayTheme,
+		type DayThemeMode,
+		getDayThemeLabel,
+		getDayThemeMode,
+		resolveDayTheme,
+		setDayThemeMode,
+	} from '#lib/utils/day-theme.js';
 
 	type UserSettings = Treaty.Data<typeof api.users.me.settings.get>['data'];
 	type SettingKey = Exclude<keyof UserSettings, 'userId' | 'updatedAt'>;
@@ -19,31 +29,37 @@
 		key: SettingKey;
 		label: string;
 		desc: string;
+		hint: string;
 	}[] = [
 		{
 			key: 'pushCheckinReminder',
 			label: 'Pengingat Check-in (Push)',
 			desc: 'Ingatkan sebelum batas waktu check-in pagi berakhir.',
+			hint: 'Notifikasi push dikirim ke perangkat yang terdaftar sebelum jam check-in pagi ditutup agar absen tidak terlewat.',
 		},
 		{
 			key: 'pushJournalReminder',
 			label: 'Pengingat Jurnal (Push)',
 			desc: 'Ingatkan mengisi jurnal kebiasaan sebelum pergantian hari.',
+			hint: 'Membantu menjaga streak harian dengan pengingat push jika jurnal kebiasaan hari ini belum diisi.',
 		},
 		{
 			key: 'pushAnnouncements',
 			label: 'Pengumuman (Push)',
 			desc: 'Terima push notification saat ada pengumuman baru.',
+			hint: 'Mengirim notifikasi langsung ke perangkatmu setiap ada pengumuman baru dari guru atau pengurus kelas.',
 		},
 		{
 			key: 'emailAnnouncements',
 			label: 'Pengumuman (Email)',
 			desc: 'Kirim salinan pengumuman penting ke email akun.',
+			hint: 'Salinan pengumuman penting akan dikirim ke email yang terhubung dengan akunmu sebagai arsip cadangan.',
 		},
 		{
 			key: 'pushAwards',
 			label: 'Penghargaan & Lencana (Push)',
 			desc: 'Notifikasi saat kamu meraih badge atau peringkat baru.',
+			hint: 'Memberi tahu secara langsung saat kamu membuka pencapaian, lencana, atau naik peringkat di papan skor.',
 		},
 	];
 
@@ -51,6 +67,29 @@
 	let loading = $state(true);
 	let savingKey = $state<string | null>(null);
 	let error = $state<string | null>(null);
+
+	let dayThemeMode = $state<DayThemeMode>('dynamic');
+	let activeDayTheme = $state<DayTheme>('blue');
+	let activeDayThemeLabel = $state('Biru (Default)');
+
+	function syncThemeState() {
+		const mode = getDayThemeMode();
+		dayThemeMode = mode;
+		activeDayTheme = resolveDayTheme(new Date(), mode);
+		activeDayThemeLabel = getDayThemeLabel(new Date(), mode);
+	}
+
+	function handleDayThemeToggle(checked: boolean) {
+		const nextMode: DayThemeMode = checked ? 'dynamic' : 'normal';
+		setDayThemeMode(nextMode);
+		syncThemeState();
+	}
+
+	function themeBadgeVariant(theme: DayTheme) {
+		if (theme === 'green') return 'success' as const;
+		if (theme === 'yellow') return 'warning' as const;
+		return 'secondary' as const;
+	}
 
 	async function load() {
 		loading = true;
@@ -84,20 +123,78 @@
 	}
 
 	onMount(() => {
+		syncThemeState();
+		window.addEventListener('day-theme-change', syncThemeState);
+		window.addEventListener('storage', syncThemeState);
 		void load();
+		return () => {
+			window.removeEventListener('day-theme-change', syncThemeState);
+			window.removeEventListener('storage', syncThemeState);
+		};
 	});
 </script>
 
 <svelte:head>
-	<title>Pengaturan · XI RPL</title>
+	<title>Pengaturan | XI RPL</title>
 </svelte:head>
 
 <div class="flex flex-col gap-8">
 	<PageHero
-		pill="Pengaturan"
+		pill="Settings"
 		title="Pengaturan Akun"
-		desc="Kelola preferensi pengiriman notifikasi push dan email. Kotak masuk aplikasi tetap selalu aktif."
-	/>
+		desc="Preferensi notifikasi push dan email; kotak masuk aplikasi tetap aktif"
+	>
+		<XiRplMascot
+			pose="cool"
+			tool="gear"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
+	</PageHero>
+
+	<section class="max-w-2xl rounded-2xl border border-border bg-card">
+		<header class="px-6 pt-6 pb-4">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h2 class="font-display text-xl font-semibold text-foreground">
+					Tema Harian
+				</h2>
+				<Badge variant={themeBadgeVariant(activeDayTheme)}>
+					{activeDayThemeLabel}
+				</Badge>
+			</div>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Sesuaikan warna aksen aplikasi secara otomatis berdasarkan hari.
+			</p>
+		</header>
+		<div class="border-t border-dashed border-border">
+			<Field.Field
+				orientation="horizontal"
+				class="justify-between gap-4 px-6 py-4"
+			>
+				<div>
+					<div class="flex items-center gap-1.5">
+						<Field.FieldLabel for="set-day-theme" class="font-semibold">
+							Tema Harian Dinamis
+						</Field.FieldLabel>
+						<InfoHint
+							label="Tema Harian Dinamis"
+							text="Saat aktif, warna aksen berubah mengikuti hari lokal perangkat: Selasa hijau, Jumat & 25 Nov (Hari Guru) kuning, dan hari lain biru. Matikan untuk selalu menggunakan tema biru."
+						/>
+					</div>
+					<Field.FieldDescription>
+						Selasa hijau, Jumat & 25 Nov kuning, hari lain biru. Disimpan di
+						perangkat ini.
+					</Field.FieldDescription>
+				</div>
+				<Switch
+					id="set-day-theme"
+					checked={dayThemeMode === 'dynamic'}
+					onCheckedChange={(checked) => handleDayThemeToggle(Boolean(checked))}
+				/>
+			</Field.Field>
+		</div>
+	</section>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -109,37 +206,45 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && !settings}
-		<Skeleton class="h-64 w-full rounded-2xl" />
+		<Skeleton class="h-64 w-full max-w-2xl rounded-2xl" />
 	{:else if settings}
-		<Card.Root class="max-w-xl">
-			<Card.Header>
-				<Card.Title class="font-display text-xl">Notifikasi</Card.Title>
-				<Card.Description>
+		<section class="elevation-1 max-w-2xl rounded-2xl border-border bg-card">
+			<header class="px-6 pt-6 pb-4">
+				<h2 class="font-display text-xl font-semibold text-foreground">
+					Notifikasi
+				</h2>
+				<p class="mt-1 text-sm text-muted-foreground">
 					Notifikasi dalam aplikasi (ikon lonceng) tetap tersimpan meskipun
 					saluran eksternal dimatikan.
-				</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<Field.FieldGroup>
-					{#each ITEMS as item (item.key)}
-						<Field.Field orientation="horizontal" class="justify-between gap-4">
-							<div>
-								<Field.FieldLabel for={`set-${item.key}`} class="font-bold">
+				</p>
+			</header>
+			<div
+				class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
+			>
+				{#each ITEMS as item (item.key)}
+					<Field.Field
+						orientation="horizontal"
+						class="justify-between gap-4 px-6 py-4"
+					>
+						<div>
+							<div class="flex items-center gap-1.5">
+								<Field.FieldLabel for={`set-${item.key}`} class="font-semibold">
 									{item.label}
 								</Field.FieldLabel>
-								<Field.FieldDescription>{item.desc}</Field.FieldDescription>
+								<InfoHint label={item.label} text={item.hint} />
 							</div>
-							<Switch
-								id={`set-${item.key}`}
-								checked={settings[item.key]}
-								disabled={savingKey === item.key}
-								onCheckedChange={(checked) =>
-									updateSetting(item.key, Boolean(checked))}
-							/>
-						</Field.Field>
-					{/each}
-				</Field.FieldGroup>
-			</Card.Content>
-		</Card.Root>
+							<Field.FieldDescription>{item.desc}</Field.FieldDescription>
+						</div>
+						<Switch
+							id={`set-${item.key}`}
+							checked={settings[item.key]}
+							disabled={savingKey === item.key}
+							onCheckedChange={(checked) =>
+								updateSetting(item.key, Boolean(checked))}
+						/>
+					</Field.Field>
+				{/each}
+			</div>
+		</section>
 	{/if}
 </div>

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import IconCalendarEvent from '@tabler/icons-svelte-runes/icons/calendar-event';
+	import IconSearch from '@tabler/icons-svelte-runes/icons/search';
+	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -7,7 +9,6 @@
 	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -161,18 +162,30 @@
 
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-2">
-			<MonthPicker
-				bind:value={month}
-				ariaLabel="Pilih bulan kas"
-				class="w-44"
+		<MonthPicker bind:value={month} ariaLabel="Pilih bulan kas" class="w-44" />
+		<div class="relative w-full sm:w-64">
+			<IconSearch
+				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+				aria-hidden="true"
 			/>
 			<Input
 				type="search"
 				bind:value={search}
 				placeholder="Cari nama siswa..."
-				class="w-56"
+				class="h-10 rounded-xl pl-9 pr-9"
 			/>
+			{#if search}
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-sm"
+					onclick={() => (search = '')}
+					class="absolute top-1/2 right-1 size-8 -translate-y-1/2 rounded-lg text-muted-foreground hover:text-foreground"
+					aria-label="Hapus pencarian"
+				>
+					<IconX class="size-4" />
+				</Button>
+			{/if}
 		</div>
 	</div>
 
@@ -188,41 +201,82 @@
 	{:else if loading && !matrix}
 		<Skeleton class="h-72 w-full rounded-2xl" />
 	{:else if matrix}
-		<div class="overflow-x-auto rounded-2xl border-2 border-border bg-card">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head class="min-w-48">Siswa</Table.Head>
-						{#each matrix.weeks as week (`${week.year}-${week.week}`)}
-							<Table.Head class="text-center whitespace-nowrap">
-								{#if canOverrideWeek}
-									<button
-										type="button"
-										onclick={() => openOverride(week)}
-										class="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-bold hover:bg-muted"
-									>
-										<IconCalendarEvent class="size-3.5" />
-										M{week.week}
-									</button>
-								{:else}
-									<span>M{week.week}</span>
+		<Table.Root class="border-collapse">
+			<Table.Header>
+				<Table.Row
+					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
+				>
+					<Table.Head
+						class="sticky left-0 z-20 w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-semibold text-muted-foreground"
+					>
+						No
+					</Table.Head>
+					<Table.Head
+						class="sticky left-11 z-20 min-w-48 border-r border-dashed border-border/50 bg-card text-xs font-semibold text-foreground"
+					>
+						Siswa
+					</Table.Head>
+					{#each matrix.weeks as week (`${week.year}-${week.week}`)}
+						<Table.Head
+							class="min-w-24 border-r border-dashed border-border/40 text-center whitespace-nowrap"
+						>
+							{#if canOverrideWeek}
+								<button
+									type="button"
+									onclick={() => openOverride(week)}
+									class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+								>
+									<IconCalendarEvent class="size-3.5" />
+									M{week.week}
+								</button>
+							{:else}
+								<span class="text-xs font-semibold text-foreground">
+									M{week.week}
+								</span>
+							{/if}
+							<p
+								class="text-muted-foreground text-[11px] font-medium tabular-nums"
+							>
+								{formatWibShortDate(week.kasDate)}
+								{#if week.isOverride}
+									· ubah
 								{/if}
-								<p class="text-muted-foreground text-[11px] font-medium">
-									{formatWibShortDate(week.kasDate)}
-									{#if week.isOverride}
-										· ubah
-									{/if}
-								</p>
-							</Table.Head>
-						{/each}
-						<Table.Head class="text-right">Tunggakan</Table.Head>
-						<Table.Head class="text-right">Saldo Lebih</Table.Head>
+							</p>
+						</Table.Head>
+					{/each}
+					<Table.Head
+						class="border-r border-dashed border-border/40 text-right text-xs font-semibold text-foreground whitespace-nowrap"
+					>
+						Tunggakan
+					</Table.Head>
+					<Table.Head
+						class="text-right text-xs font-semibold text-foreground whitespace-nowrap"
+					>
+						Saldo Lebih
+					</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y divide-dashed divide-border/60">
+				{#if renderedStudents.length === 0}
+					<Table.Row>
+						<Table.Cell
+							colspan={matrix.weeks.length + 4}
+							class="py-12 text-center text-sm text-muted-foreground"
+						>
+							Tidak ada siswa yang cocok dengan pencarian "{search}".
+						</Table.Cell>
 					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each renderedStudents as row (row.user.id)}
-						<Table.Row>
-							<Table.Cell>
+				{:else}
+					{#each renderedStudents as row, idx (row.user.id)}
+						<Table.Row class="group transition-colors hover:bg-muted/35">
+							<Table.Cell
+								class="sticky left-0 z-10 w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-medium text-muted-foreground tabular-nums transition-colors group-hover:bg-muted/40"
+							>
+								{idx + 1}
+							</Table.Cell>
+							<Table.Cell
+								class="sticky left-11 z-10 border-r border-dashed border-border/50 bg-card transition-colors group-hover:bg-muted/40"
+							>
 								<a
 									href={`/users/${row.user.username}`}
 									class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
@@ -236,17 +290,21 @@
 								</a>
 							</Table.Cell>
 							{#each row.cells as cell (cell.key)}
-								<Table.Cell class="text-center">
+								<Table.Cell
+									class="border-r border-dashed border-border/40 text-center align-middle text-xs font-medium"
+								>
 									{#if cell.status === 'paid'}
-										<Badge variant="success">Lunas</Badge>
+										<span class="text-success-ink font-semibold">Lunas</span>
 									{:else if cell.status === 'partial'}
-										<Badge variant="warning">Cicil</Badge>
+										<span class="text-warning-ink font-semibold">Cicil</span>
 									{:else}
-										<Badge variant="outline">Belum</Badge>
+										<span class="text-muted-foreground">Belum</span>
 									{/if}
 								</Table.Cell>
 							{/each}
-							<Table.Cell class="text-right font-semibold tabular-nums">
+							<Table.Cell
+								class="border-r border-dashed border-border/40 text-right font-semibold tabular-nums"
+							>
 								{row.totalOwed > 0 ? formatRupiah(row.totalOwed) : '—'}
 							</Table.Cell>
 							<Table.Cell
@@ -256,9 +314,9 @@
 							</Table.Cell>
 						</Table.Row>
 					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+				{/if}
+			</Table.Body>
+		</Table.Root>
 	{/if}
 </div>
 

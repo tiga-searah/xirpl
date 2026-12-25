@@ -169,7 +169,7 @@
 
 			<div class="flex flex-col gap-2">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-sm font-bold text-foreground">Lampiran</span>
+					<span class="text-sm font-semibold text-foreground">Lampiran</span>
 					<Button
 						type="button"
 						variant="outline"
@@ -183,7 +183,7 @@
 
 				{#each attachments as attachment, index (index)}
 					<div
-						class="grid gap-2 rounded-xl border-2 border-border p-3 sm:grid-cols-[1fr_1fr_auto]"
+						class="grid gap-2 border-b border-dashed border-border pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[1fr_1fr_auto]"
 					>
 						<Input
 							bind:value={attachment.title}

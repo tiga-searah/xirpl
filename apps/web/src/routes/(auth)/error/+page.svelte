@@ -26,24 +26,28 @@
 </script>
 
 <svelte:head>
-	<title>{copy.title} · XI RPL</title>
+	<title>{copy.title} | XI RPL</title>
 </svelte:head>
 
 <main class="flex min-h-svh items-center justify-center p-4">
-	<Card.Root class="w-full max-w-sm text-center">
-		<Card.Header class="justify-items-center">
+	<Card.Root
+		class="anim-enter elevation-2 w-[min(92vw,24rem)] rounded-3xl [--duo-depth:4px] text-center"
+	>
+		<Card.Header class="justify-items-center gap-2.5 pt-2">
 			<XiRplMascot
 				pose={code === 'NOT_ALLOWED' ? 'search' : 'angry'}
-				size={120}
-				class="shrink-0"
+				size={136}
+				class="h-auto w-28 shrink-0 sm:w-32"
 			/>
-			<Card.Title class="font-display text-xl font-bold">
+			<Card.Title class="font-display text-xl font-semibold tracking-tight">
 				<h1>{copy.title}</h1>
 			</Card.Title>
-			<Card.Description>{copy.body}</Card.Description>
+			<Card.Description class="leading-relaxed">{copy.body}</Card.Description>
 		</Card.Header>
 		<Card.Footer>
-			<Button href="/login" class="w-full">Kembali ke halaman masuk</Button>
+			<Button href="/login" size="lg" class="w-full">
+				Kembali ke halaman masuk
+			</Button>
 		</Card.Footer>
 	</Card.Root>
 </main>

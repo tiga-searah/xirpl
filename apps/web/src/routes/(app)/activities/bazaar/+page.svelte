@@ -462,7 +462,7 @@
 </script>
 
 {#snippet flavorChip(entry: string)}
-	{@const isMix = entry.includes('+')}
+	{const isMix = $derived(entry.includes('+'))}
 	<span
 		class={cn(
 			'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium',
@@ -477,7 +477,7 @@
 {/snippet}
 
 {#snippet orderCard(order: BazaarOrder)}
-	{@const groups = groupFlavors(order.foodFlavors, order.foodQty)}
+	{const groups = $derived(groupFlavors(order.foodFlavors, order.foodQty))}
 	<li
 		class={cn(
 			'elevation-1 relative overflow-hidden rounded-2xl p-4',
@@ -601,7 +601,7 @@
 				class="bg-muted text-muted-foreground border-dashed text-left text-xs font-semibold hover:bg-muted"
 			>
 				{#each TABLE_COLUMNS as col (col.key)}
-					{@const isSorted = sortKey === col.key}
+					{const isSorted = $derived(sortKey === col.key)}
 					<Table.Head
 						onclick={() => handleSort(col.key)}
 						class="group/th cursor-pointer px-3 py-2 select-none whitespace-nowrap transition-colors hover:bg-black/5 dark:hover:bg-white/5"
@@ -634,7 +634,9 @@
 		</Table.Header>
 		<Table.Body>
 			{#each items as order (order.id)}
-				{@const groups = groupFlavors(order.foodFlavors, order.foodQty)}
+				{const groups = $derived(
+					groupFlavors(order.foodFlavors, order.foodQty),
+				)}
 				<Table.Row
 					class={cn(
 						'border-dashed',

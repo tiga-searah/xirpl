@@ -80,7 +80,7 @@
 						class="border-border bg-card divide-border/60 divide-y overflow-hidden rounded-2xl border"
 					>
 						{#each group.items as item (item.href)}
-							{@const active = isNavGroupActive(item, pathname)}
+							{const active = $derived(isNavGroupActive(item, pathname))}
 							<a
 								href={item.href}
 								aria-current={active ? 'page' : undefined}
@@ -147,7 +147,7 @@
 					class="border-border bg-card divide-border/60 divide-y overflow-hidden rounded-2xl border"
 				>
 					{#each QUICK_LINKS as link (link.href)}
-						{@const active = isNavActive(link, pathname)}
+						{const active = $derived(isNavActive(link, pathname))}
 						<a
 							href={link.href}
 							aria-current={active ? 'page' : undefined}

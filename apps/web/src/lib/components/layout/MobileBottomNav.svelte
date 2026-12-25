@@ -116,9 +116,11 @@
 		/>
 
 		{#each MOBILE_PRIMARY_NAV as item (item.href)}
-			{@const isVisible = primaryItems.some((p) => p.href === item.href)}
+			{const isVisible = $derived(
+				primaryItems.some((p) => p.href === item.href),
+			)}
 			{#if isVisible}
-				{@const active = !ui.moreOpen && isNavActive(item, pathname)}
+				{const active = $derived(!ui.moreOpen && isNavActive(item, pathname))}
 				<a
 					href={item.href}
 					aria-current={active ? 'page' : undefined}

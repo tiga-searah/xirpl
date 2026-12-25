@@ -98,9 +98,8 @@
 			</thead>
 			<tbody>
 				{#each students as student (student.user.id)}
-					{@const clampedScore = Math.min(
-						100,
-						Math.max(0, Math.round(student.averageScore)),
+					{const clampedScore = $derived(
+						Math.min(100, Math.max(0, Math.round(student.averageScore))),
 					)}
 					<tr
 						tabindex="0"
@@ -142,8 +141,8 @@
 							</div>
 						</td>
 						{#each MODULE_COLUMNS as col (col.key)}
-							{@const total = student.totalModules[col.key]}
-							{@const maxTotal = safeDays * col.dailyMax}
+							{const total = $derived(student.totalModules[col.key])}
+							{const maxTotal = $derived(safeDays * col.dailyMax)}
 							<td class="px-4 py-3 text-muted-foreground tabular-nums">
 								<span class="font-medium text-foreground">
 									{formatTotal(total)}/{maxTotal}

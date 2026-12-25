@@ -232,8 +232,8 @@
 				class="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-dashed border-border/70 pt-4 sm:grid-cols-2"
 			>
 				{#each MODULE_META as mod (mod.key)}
-					{@const avg = student.averageModules[mod.key]}
-					{@const target = MODULE_TARGETS[mod.key]}
+					{const avg = $derived(student.averageModules[mod.key])}
+					{const target = $derived(MODULE_TARGETS[mod.key])}
 					<div class="flex items-center gap-2">
 						<span class={cn('size-2 shrink-0 rounded-full', mod.dot)}></span>
 						<span class="text-sm text-muted-foreground">{mod.label}</span>

@@ -133,14 +133,14 @@
 		Tidak ada catatan pada tanggal ini
 	</p>
 {:else}
-	{@const worship = day.worship}
-	{@const exercise = day.exercise}
-	{@const study = day.study}
+	{const worship = $derived(day.worship)}
+	{const exercise = $derived(day.exercise)}
+	{const study = $derived(day.study)}
 	<div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
 		{#snippet ibadahContent()}
 			<ul class="space-y-1.5">
 				{#each CORE_WORSHIP_FIELDS as item (item.key)}
-					{@const done = worship[item.key]}
+					{const done = $derived(worship[item.key])}
 					<li class="flex items-center justify-between gap-2">
 						<span class="text-sm text-muted-foreground">
 							{item.label}

@@ -22,9 +22,9 @@
 <div class="hidden overflow-x-auto pb-4 lg:block">
 	<div class="mx-auto flex min-w-fit flex-col items-center px-2 pt-1 pb-2">
 		{#each tiers as tier, tierIndex (tier.id)}
-			{@const isFirst = tierIndex === 0}
-			{@const isLast = tierIndex === tiers.length - 1}
-			{@const isPeerRow = tier.nodes.length > 1}
+			{const isFirst = $derived(tierIndex === 0)}
+			{const isLast = $derived(tierIndex === tiers.length - 1)}
+			{const isPeerRow = $derived(tier.nodes.length > 1)}
 
 			<div class="flex flex-col items-center">
 				<div class="flex items-start justify-center">
@@ -94,7 +94,7 @@
 <!-- Tablet (md–lg): Balanced wrapped rows with centered tier connectors -->
 <div class="hidden flex-col items-center pb-3 md:flex lg:hidden">
 	{#each tiers as tier, tierIndex (tier.id)}
-		{@const isLast = tierIndex === tiers.length - 1}
+		{const isLast = $derived(tierIndex === tiers.length - 1)}
 		<div class="flex w-full flex-col items-center">
 			<div
 				class={cn(
@@ -125,7 +125,7 @@
 <!-- Mobile (<md): Vertical stacked hierarchy per level with connecting rail -->
 <div class="flex flex-col pb-2 md:hidden">
 	{#each tiers as tier, tierIndex (tier.id)}
-		{@const isLast = tierIndex === tiers.length - 1}
+		{const isLast = $derived(tierIndex === tiers.length - 1)}
 		<div class="flex flex-col gap-2.5">
 			<div class="border-border ml-3 flex flex-col gap-2.5 border-l-2 pl-3.5">
 				{#each tier.nodes as node (node.id)}

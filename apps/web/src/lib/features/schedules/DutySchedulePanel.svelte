@@ -264,8 +264,8 @@
 			aria-label="Mode tampilan piket"
 		>
 			{#each VIEW_OPTIONS as option (option.mode)}
-				{@const Icon = option.icon}
-				{@const active = viewMode === option.mode}
+				{const Icon = $derived(option.icon)}
+				{const active = $derived(viewMode === option.mode)}
 				<button
 					type="button"
 					onclick={() => handleViewChange(option.mode)}
@@ -308,8 +308,8 @@
 				<Skeleton class="h-44 w-full rounded-2xl" />
 			</div>
 		{:else if viewMode === 'timeline'}
-			{@const day = activeDayGroup}
-			{@const isTodayCard = day.key === liveDayKey}
+			{const day = $derived(activeDayGroup)}
+			{const isTodayCard = $derived(day.key === liveDayKey)}
 			<div class="relative mx-auto max-w-2xl pt-12">
 				<div
 					class="pointer-events-none absolute top-0 right-2 z-10 w-24 sm:w-28"
@@ -408,7 +408,7 @@
 				class="grid items-stretch gap-x-5 gap-y-12 pt-12 sm:grid-cols-2 lg:grid-cols-6"
 			>
 				{#each groupedDays as day (day.key)}
-					{@const isTodayCard = day.key === liveDayKey}
+					{const isTodayCard = $derived(day.key === liveDayKey)}
 					<section
 						class={cn(
 							'elevation-1 relative rounded-2xl bg-card px-4 py-3.5 lg:col-span-2',

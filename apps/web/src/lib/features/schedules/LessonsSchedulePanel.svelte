@@ -394,9 +394,10 @@
 					</thead>
 					<tbody>
 						{#each lessonsByDay as day, dayIndex (day.key)}
-							{@const isTodayRow = day.key === liveDayKey}
-							{@const rowLine =
-								dayIndex < lessonsByDay.length - 1 && 'border-b-2'}
+							{const isTodayRow = $derived(day.key === liveDayKey)}
+							{const rowLine = $derived(
+								dayIndex < lessonsByDay.length - 1 && 'border-b-2',
+							)}
 							<tr class="grid-row" style={`--delay: ${dayIndex * 50}ms`}>
 								<th
 									scope="row"
@@ -422,11 +423,12 @@
 								</th>
 								{#each buildTimetableCells(day.items) as cell (cell.period)}
 									{#if cell.lesson}
-										{@const lesson = cell.lesson}
-										{@const color = getSubjectColor(lesson.subject)}
-										{@const isSlotActive =
+										{const lesson = $derived(cell.lesson)}
+										{const color = $derived(getSubjectColor(lesson.subject))}
+										{const isSlotActive = $derived(
 											isTodayRow &&
-											isTimeInRange(lesson.startTime, lesson.endTime)}
+												isTimeInRange(lesson.startTime, lesson.endTime),
+										)}
 										<td
 											colspan={cell.span}
 											class={cn(
@@ -483,7 +485,7 @@
 		<!-- Mobile: stacked per-day cards with left accent stripe -->
 		<div class="flex flex-col gap-5 md:hidden">
 			{#each lessonsByDay as day, dayIndex (day.key)}
-				{@const isTodayCard = day.key === liveDayKey}
+				{const isTodayCard = $derived(day.key === liveDayKey)}
 				<section
 					class={cn(
 						'elevation-1 flex flex-col gap-3 rounded-3xl border-2 bg-card p-3',
@@ -524,9 +526,10 @@
 						</p>
 					{:else}
 						{#each day.items as lesson (lesson.id)}
-							{@const color = getSubjectColor(lesson.subject)}
-							{@const isSlotActive =
-								isTodayCard && isTimeInRange(lesson.startTime, lesson.endTime)}
+							{const color = $derived(getSubjectColor(lesson.subject))}
+							{const isSlotActive = $derived(
+								isTodayCard && isTimeInRange(lesson.startTime, lesson.endTime),
+							)}
 							<div
 								class={cn(
 									'flex items-center gap-3.5 rounded-2xl border-2 border-border border-l-8 bg-card p-3.5 transition-colors',

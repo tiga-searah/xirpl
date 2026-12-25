@@ -38,7 +38,9 @@
 		onpointerleave={() => (hoveredIndex = null)}
 	>
 		{#each items as item, index (item.key)}
-			{@const isDimmed = hoveredIndex !== null && hoveredIndex !== index}
+			{const isDimmed = $derived(
+				hoveredIndex !== null && hoveredIndex !== index,
+			)}
 			<button
 				type="button"
 				class="group relative block w-full cursor-default space-y-1.5 text-left transition-opacity duration-150 focus-visible:outline-none"

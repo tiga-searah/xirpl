@@ -66,7 +66,7 @@
 {:else}
 	<div class="space-y-4">
 		{#each months as m (m.key)}
-			{@const grid = getMonthCalendarCells(m.year, m.month)}
+			{const grid = $derived(getMonthCalendarCells(m.year, m.month))}
 			<div>
 				{#if months.length > 1}
 					<p class="text-muted-foreground mb-2 text-xs font-semibold">
@@ -94,12 +94,14 @@
 					{/each}
 
 					{#each grid.days as cell (cell.date)}
-						{@const entry = dayMap.get(cell.date)}
-						{@const isToday = cell.date === today}
-						{@const isSelected = selectedDate === cell.date}
-						{@const isFuture = cell.date > today}
-						{@const disabled = isFuture || !entry}
-						{@const level = entry ? getHeatmapLevel(entry.totalPoints) : 0}
+						{const entry = $derived(dayMap.get(cell.date))}
+						{const isToday = $derived(cell.date === today)}
+						{const isSelected = $derived(selectedDate === cell.date)}
+						{const isFuture = $derived(cell.date > today)}
+						{const disabled = $derived(isFuture || !entry)}
+						{const level = $derived(
+							entry ? getHeatmapLevel(entry.totalPoints) : 0,
+						)}
 						<button
 							type="button"
 							{disabled}

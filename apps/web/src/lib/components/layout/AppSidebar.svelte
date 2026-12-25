@@ -147,9 +147,11 @@
 							{#each group.items as item (item.href)}
 								{#if !item.scopes || auth.user}
 									{#if item.children?.length}
-										{@const expanded = isExpanded(item)}
-										{@const groupActive = isNavGroupActive(item, pathname)}
-										{@const parentActive = !expanded && groupActive}
+										{const expanded = $derived(isExpanded(item))}
+										{const groupActive = $derived(
+											isNavGroupActive(item, pathname),
+										)}
+										{const parentActive = $derived(!expanded && groupActive)}
 										<Sidebar.MenuItem class="relative">
 											<Sidebar.MenuButton
 												isActive={parentActive}
@@ -233,8 +235,9 @@
 																		</Tooltip.Content>
 																	</Tooltip.Root>
 																{:else}
-																	{@const subActive =
-																		expanded && isNavActive(sub, pathname)}
+																	{const subActive = $derived(
+																		expanded && isNavActive(sub, pathname),
+																	)}
 																	<Sidebar.MenuSubButton
 																		isActive={subActive}
 																		class={cn(

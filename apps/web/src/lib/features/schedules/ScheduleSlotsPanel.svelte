@@ -399,9 +399,13 @@
 
 				<div class="space-y-8">
 					{#each daySlots as slot, index (slot.id)}
-						{@const isActive = isTimeInRange(slot.startTime, slot.endTime)}
-						{@const isPassed = isTimePassed(slot.endTime)}
-						{@const countdown = isActive ? getCountdown(slot.endTime) : null}
+						{const isActive = $derived(
+							isTimeInRange(slot.startTime, slot.endTime),
+						)}
+						{const isPassed = $derived(isTimePassed(slot.endTime))}
+						{const countdown = $derived(
+							isActive ? getCountdown(slot.endTime) : null,
+						)}
 
 						<div
 							class="timeline-item relative pl-12 sm:pl-14 md:pl-20"
@@ -556,9 +560,8 @@
 									</div>
 								</div>
 							{:else}
-								{@const matchedLesson = findLessonForSlot(
-									liveDayKey,
-									slot.periodNumber,
+								{const matchedLesson = $derived(
+									findLessonForSlot(liveDayKey, slot.periodNumber),
 								)}
 								<div
 									class={cn(
@@ -683,10 +686,11 @@
 			{:else}
 				<div class="divide-y divide-dashed divide-border">
 					{#each draftSlots as row, index (row.key)}
-						{@const draftMatchedLesson =
+						{const draftMatchedLesson = $derived(
 							row.slotType === 'lesson' && row.periodNumber.trim() !== ''
 								? findLessonForSlot(editorDay, Number(row.periodNumber))
-								: null}
+								: null,
+						)}
 						<div class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
 							<div class="grid gap-2 sm:grid-cols-[130px_80px_1fr_1fr_1fr]">
 								<Field.Field>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -78,6 +78,7 @@
 	let loading = $state(true);
 	let busyScope = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let detailPanel = $state<HTMLElement | null>(null);
 
 	let filteredMembers = $derived.by(() => {
 		const keyword = search.trim().toLowerCase();
@@ -108,6 +109,10 @@
 
 	async function selectUser(member: MemberItem) {
 		selected = member;
+		if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+			await tick();
+			detailPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
 		try {
 			const result = unwrapApi(
 				await api.users({ id: member.id }).permissions.get(),
@@ -240,7 +245,8 @@
 				</Empty.Root>
 			{:else}
 				<section
-					class="elevation-1 flex flex-col rounded-2xl border-border bg-card"
+					bind:this={detailPanel}
+					class="elevation-1 flex scroll-mt-20 flex-col rounded-2xl border-border bg-card"
 				>
 					<header class="px-6 pt-5 pb-4">
 						<h2 class="font-display text-xl font-semibold text-foreground">
@@ -262,7 +268,7 @@
 									{#each group.scopes as scope (scope)}
 										<label
 											for={`scope-${scope}`}
-											class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors hover:bg-muted/50"
+											class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-xs font-medium transition-colors hover:bg-muted/50 sm:py-1.5"
 										>
 											<Checkbox
 												id={`scope-${scope}`}

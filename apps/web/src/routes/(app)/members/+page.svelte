@@ -250,7 +250,7 @@
 					title="Semua Anggota"
 					desc={`${members.length} anggota terdaftar di kelas.`}
 				/>
-				<div class="flex flex-wrap items-center gap-3">
+				<div class="flex w-full flex-wrap items-center gap-3 sm:w-auto">
 					{#if canListAdmin}
 						<label
 							for="members-include-deleted"
@@ -268,7 +268,7 @@
 						type="search"
 						bind:value={search}
 						placeholder="Cari nama, username, atau NIS..."
-						class="w-60"
+						class="w-full sm:w-60"
 					/>
 				</div>
 			</div>

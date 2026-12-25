@@ -6,6 +6,7 @@ export const [getUiContext, setUiContext] = createContext<UiState>();
 export class UiState {
 	commandOpen = $state(false);
 	moreOpen = $state(false);
+	bottomNavHidden = $state(false);
 	dayTheme = $state<DayTheme>('blue');
 
 	constructor(initialTheme: DayTheme) {

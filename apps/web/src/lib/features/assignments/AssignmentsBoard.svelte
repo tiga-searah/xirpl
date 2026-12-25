@@ -262,15 +262,15 @@
 						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
-							<div class="flex flex-wrap items-center gap-2">
+							<div class="flex min-w-0 flex-wrap items-center gap-2">
 								<a
 									href={`/assignments/${item.id}`}
-									class="font-display truncate text-lg font-semibold text-foreground hover:text-brand-ink"
+									class="font-display min-w-0 max-w-full truncate text-lg font-semibold text-foreground hover:text-brand-ink"
 								>
 									{item.title}
 								</a>
 								{#if item.mySubmission?.status === 'done'}
-									<Badge variant="success">Selesai</Badge>
+									<Badge variant="success" class="shrink-0">Selesai</Badge>
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
@@ -345,14 +345,14 @@
 						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
-							<div class="flex flex-wrap items-center gap-2">
+							<div class="flex min-w-0 flex-wrap items-center gap-2">
 								<p
-									class="font-display truncate text-base font-semibold text-foreground"
+									class="font-display min-w-0 max-w-full truncate text-base font-semibold text-foreground"
 								>
 									{item.title}
 								</p>
 								{#if item.myStatus === 'done'}
-									<Badge variant="success">Diserahkan</Badge>
+									<Badge variant="success" class="shrink-0">Diserahkan</Badge>
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">

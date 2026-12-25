@@ -393,7 +393,7 @@
 			<div class="relative">
 				<!-- Connecting Line -->
 				<div
-					class="absolute top-4 bottom-4 left-6 w-1 bg-secondary md:left-8"
+					class="absolute top-4 bottom-4 left-5 w-1 bg-secondary sm:left-6 md:left-8"
 					aria-hidden="true"
 				></div>
 
@@ -404,13 +404,13 @@
 						{@const countdown = isActive ? getCountdown(slot.endTime) : null}
 
 						<div
-							class="timeline-item relative pl-14 md:pl-20"
+							class="timeline-item relative pl-12 sm:pl-14 md:pl-20"
 							style={`--delay: ${150 + index * 50}ms`}
 						>
 							<!-- Status Node -->
 							<div
 								class={cn(
-									'absolute top-2 left-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border-4 transition-colors md:left-4 md:h-10 md:w-10',
+									'absolute top-2 left-1.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border-4 transition-colors sm:left-3 md:left-4 md:h-10 md:w-10',
 									isPassed
 										? 'border-emerald-200 bg-emerald-500 text-white dark:border-emerald-900'
 										: isActive

@@ -293,7 +293,7 @@
 							{#each item.todos as todo (todo.id)}
 								<label
 									for={`todo-${todo.id}`}
-									class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
+									class="flex min-h-10 cursor-pointer items-center gap-2.5 py-1.5 text-sm font-medium text-foreground"
 								>
 									<Checkbox
 										id={`todo-${todo.id}`}

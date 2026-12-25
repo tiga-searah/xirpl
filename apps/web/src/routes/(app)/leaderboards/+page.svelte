@@ -205,7 +205,7 @@
 		</Alert.Root>
 	{:else if loading && !board}
 		<div
-			class="mx-auto w-full max-w-3xl pt-10"
+			class="mx-auto w-full max-w-3xl pt-14 sm:pt-12"
 			role="status"
 			aria-label="Memuat papan peringkat"
 		>
@@ -233,7 +233,7 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else if board}
-		<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pt-10">
+		<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pt-14 sm:pt-12">
 			<div class="grid gap-4 sm:grid-cols-3 sm:items-end">
 				{#each topEntries as entry (entry.userId)}
 					<PodiumCard

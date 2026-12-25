@@ -810,7 +810,7 @@
 				class="flex flex-wrap items-center gap-2"
 			>
 				<!-- Search -->
-				<div class="relative">
+				<div class="relative w-full sm:w-auto">
 					<IconSearch
 						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
 						aria-hidden="true"
@@ -819,7 +819,7 @@
 						type="search"
 						bind:value={search}
 						placeholder="Cari pembeli atau penjual"
-						class="h-10 w-52 rounded-xl pl-9 pr-9"
+						class="h-10 w-full rounded-xl pl-9 pr-9 sm:w-52"
 						onchange={() => void load()}
 					/>
 					{#if search}
@@ -854,7 +854,7 @@
 										void load();
 									}}
 									class={cn(
-										'rounded-lg px-2 py-1.5 text-xs font-medium transition-colors',
+										'min-h-9 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
 										doneFilter === 'all'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -879,7 +879,7 @@
 										void load();
 									}}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 transition-colors',
 										doneFilter === 'pending'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -904,7 +904,7 @@
 										void load();
 									}}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 transition-colors',
 										doneFilter === 'done'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -931,7 +931,7 @@
 												{...menuProps}
 												type="button"
 												aria-label="Urutkan pesanan"
-												class="flex items-center justify-center rounded-lg p-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+												class="flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 											>
 												<IconArrowsSort class="size-5" />
 											</button>
@@ -1004,7 +1004,7 @@
 									aria-label="Tanpa grup"
 									onclick={() => (groupBy = 'none')}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'none'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -1034,7 +1034,7 @@
 									aria-label="Grup berdasarkan murid"
 									onclick={() => (groupBy = 'sellers')}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'sellers'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -1064,7 +1064,7 @@
 									aria-label="Grup berdasarkan item"
 									onclick={() => (groupBy = 'item')}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'item'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -1097,7 +1097,7 @@
 									aria-label="Tampilan grid"
 									onclick={() => (viewMode = 'list')}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										viewMode === 'list'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',
@@ -1127,7 +1127,7 @@
 									aria-label="Tampilan tabel"
 									onclick={() => (viewMode = 'table')}
 									class={cn(
-										'flex items-center justify-center rounded-lg p-1.5 text-sm font-medium transition-colors',
+										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										viewMode === 'table'
 											? 'bg-primary text-primary-foreground'
 											: 'text-muted-foreground hover:bg-muted',

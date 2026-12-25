@@ -89,14 +89,14 @@
 
 		{#if loading}
 			<Skeleton class="h-3 w-full rounded-full" />
-			<div class="grid grid-cols-4 gap-2">
+			<div class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 sm:gap-2">
 				{#each [0, 1, 2, 3] as i (i)}
 					<Skeleton class="h-8 w-full rounded-lg" />
 				{/each}
 			</div>
 		{:else if data}
 			<Progress value={Math.min(100, data.totalPoints)} max={100} class="h-3" />
-			<dl class="grid grid-cols-4 gap-2">
+			<dl class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 sm:gap-2">
 				{#each modules as mod (mod.label)}
 					<div class="flex items-baseline gap-1.5">
 						<dt class="text-muted-foreground text-xs">{mod.label}</dt>

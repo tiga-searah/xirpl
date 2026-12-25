@@ -231,11 +231,11 @@
 			</div>
 
 			<div
-				class="banner-item flex items-center justify-center md:justify-end"
+				class="banner-item flex items-center justify-center px-2 pt-3 pb-2 sm:px-0 sm:pt-0 sm:pb-0 md:justify-end"
 				style="--delay: 480ms;"
 			>
 				<div
-					class="relative w-full max-w-90 will-change-transform sm:max-w-110 md:max-w-120 lg:max-w-130"
+					class="relative w-full max-w-80 will-change-transform sm:max-w-110 md:max-w-120 lg:max-w-130"
 					style={layerStyle(-0.07, 8, 6)}
 				>
 					<div class="polaroid-float relative">
@@ -257,7 +257,7 @@
 						>
 							{#if isYellow}
 								<div
-									class="nailong-pop pointer-events-none absolute -top-14 -left-4 z-30 w-24 -rotate-12 will-change-transform sm:-top-18 sm:-left-6 sm:w-32"
+									class="nailong-pop pointer-events-none absolute -top-10 -left-1 z-30 w-20 -rotate-12 will-change-transform sm:-top-18 sm:-left-6 sm:w-32"
 									aria-hidden="true"
 								>
 									<img
@@ -294,7 +294,7 @@
 							</div>
 
 							<div
-								class="absolute top-1/2 -right-3.5 z-30 -translate-y-8 will-change-transform"
+								class="absolute top-1/2 -right-1.5 z-30 -translate-y-8 will-change-transform sm:-right-3.5"
 								style={layerStyle(-0.04, 16, 12)}
 							>
 								<span
@@ -305,7 +305,7 @@
 							</div>
 
 							<div
-								class="pointer-events-none absolute -right-4 -bottom-6 z-30 w-[52%] will-change-transform sm:-right-6 sm:-bottom-8 md:-right-8 md:-bottom-10"
+								class="pointer-events-none absolute -right-1 -bottom-4 z-30 w-[44%] will-change-transform sm:-right-6 sm:-bottom-8 sm:w-[52%] md:-right-8 md:-bottom-10"
 								style={layerStyle(-0.06, 20, 16)}
 							>
 								<XiRplMascot

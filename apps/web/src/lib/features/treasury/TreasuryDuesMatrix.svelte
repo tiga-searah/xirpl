@@ -162,7 +162,11 @@
 
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<MonthPicker bind:value={month} ariaLabel="Pilih bulan kas" class="w-44" />
+		<MonthPicker
+			bind:value={month}
+			ariaLabel="Pilih bulan kas"
+			class="w-full sm:w-44"
+		/>
 		<div class="relative w-full sm:w-64">
 			<IconSearch
 				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -207,12 +211,12 @@
 					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
 				>
 					<Table.Head
-						class="sticky left-0 z-20 w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-semibold text-muted-foreground"
+						class="w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-semibold text-muted-foreground sm:sticky sm:left-0 sm:z-20"
 					>
 						No
 					</Table.Head>
 					<Table.Head
-						class="sticky left-11 z-20 min-w-48 border-r border-dashed border-border/50 bg-card text-xs font-semibold text-foreground"
+						class="sticky left-0 z-20 min-w-32 border-r border-dashed border-border/50 bg-card text-xs font-semibold text-foreground sm:left-11 sm:min-w-48"
 					>
 						Siswa
 					</Table.Head>
@@ -270,12 +274,12 @@
 					{#each renderedStudents as row, idx (row.user.id)}
 						<Table.Row class="group transition-colors hover:bg-muted/35">
 							<Table.Cell
-								class="sticky left-0 z-10 w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-medium text-muted-foreground tabular-nums transition-colors group-hover:bg-muted/40"
+								class="w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-medium text-muted-foreground tabular-nums transition-colors group-hover:bg-muted/40 sm:sticky sm:left-0 sm:z-10"
 							>
 								{idx + 1}
 							</Table.Cell>
 							<Table.Cell
-								class="sticky left-11 z-10 border-r border-dashed border-border/50 bg-card transition-colors group-hover:bg-muted/40"
+								class="sticky left-0 z-10 min-w-32 border-r border-dashed border-border/50 bg-card transition-colors group-hover:bg-muted/40 sm:left-11 sm:min-w-48"
 							>
 								<a
 									href={`/users/${row.user.username}`}
@@ -326,7 +330,7 @@
 		if (!isOpen) overrideWeek = null;
 	}}
 >
-	<Dialog.Content class="sm:max-w-md">
+	<Dialog.Content class="max-h-[85svh] overflow-y-auto sm:max-w-md">
 		<Dialog.Header>
 			<Dialog.Title>
 				Ubah Tanggal Kas Minggu {overrideWeek?.week ?? ''}

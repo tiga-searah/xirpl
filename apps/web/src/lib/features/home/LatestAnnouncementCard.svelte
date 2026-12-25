@@ -77,10 +77,12 @@
 			{#each items as item (item.id)}
 				<a
 					href="/announcements"
-					class="elevation-1 border-border bg-card hover:bg-muted/40 flex flex-col gap-2 rounded-2xl border-2 p-5 transition-colors"
+					class="elevation-1 border-border bg-card hover:bg-muted/40 flex min-w-0 flex-col gap-2 rounded-2xl border-2 p-5 transition-colors"
 				>
-					<div class="flex items-start justify-between gap-2">
-						<h3 class="line-clamp-1 text-base font-bold text-foreground">
+					<div class="flex min-w-0 items-start justify-between gap-2">
+						<h3
+							class="line-clamp-1 min-w-0 break-words text-base font-bold text-foreground"
+						>
 							{item.title}
 						</h3>
 						{#if item.rsvpEnabled}
@@ -92,22 +94,28 @@
 							</Badge>
 						{/if}
 					</div>
-					<p class="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
+					<p
+						class="text-muted-foreground line-clamp-2 min-w-0 break-words text-sm leading-relaxed"
+					>
 						{item.content}
 					</p>
-					<div class="mt-auto flex items-center gap-2 pt-2">
+					<div class="mt-auto flex min-w-0 items-center gap-2 pt-2">
 						{#if item.creator}
 							<UserAvatar
 								name={item.creator.displayName}
 								src={item.creator.avatarUrl}
 								size="sm"
-								class="size-6 text-[10px]"
+								class="size-6 shrink-0 text-[10px]"
 							/>
-							<span class="text-muted-foreground truncate text-xs font-medium">
+							<span
+								class="text-muted-foreground min-w-0 truncate text-xs font-medium"
+							>
 								{item.creator.displayName}
 							</span>
 						{/if}
-						<span class="text-muted-foreground ml-auto text-xs tabular-nums">
+						<span
+							class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
+						>
 							{formatWibShortDate(item.createdAt)}
 						</span>
 					</div>

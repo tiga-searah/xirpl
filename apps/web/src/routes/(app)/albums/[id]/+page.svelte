@@ -481,7 +481,7 @@
 						event.stopPropagation();
 						prevMedia();
 					}}
-					class="absolute left-3 z-20 rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:left-6 sm:p-3"
+					class="absolute left-3 z-20 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:left-6 sm:p-3"
 					type="button"
 					aria-label="Media sebelumnya"
 				>
@@ -529,7 +529,7 @@
 						event.stopPropagation();
 						nextMedia();
 					}}
-					class="absolute right-3 z-20 rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:right-6 sm:p-3"
+					class="absolute right-3 z-20 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/40 p-2.5 text-white transition-colors hover:bg-black/65 sm:right-6 sm:p-3"
 					type="button"
 					aria-label="Media berikutnya"
 				>
@@ -542,7 +542,7 @@
 		{#if mediaList.length > 1}
 			<div class="z-50 border-t border-white/15 bg-black/75 py-3">
 				<div class="mx-auto max-w-7xl overflow-x-auto px-4">
-					<div class="flex min-w-max justify-center gap-2.5 sm:justify-start">
+					<div class="mx-auto flex w-fit gap-2.5">
 						{#each mediaList as thumb, idx (thumb.id)}
 							<button
 								onclick={() => openLightbox(idx)}

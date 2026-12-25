@@ -376,19 +376,21 @@
 		</section>
 
 		<Tabs.Root value="summary" class="gap-4">
-			<Tabs.List>
-				<Tabs.Trigger value="summary">Ringkasan</Tabs.Trigger>
-				<Tabs.Trigger value="achievements">Pencapaian</Tabs.Trigger>
-				{#if xpLogs !== null}
-					<Tabs.Trigger value="xp-logs">Log XP</Tabs.Trigger>
-				{/if}
-				{#if isSelf}
-					<Tabs.Trigger value="decorations">Dekorasi</Tabs.Trigger>
-				{/if}
-				{#if summaries.treasury}
-					<Tabs.Trigger value="treasury">Kas</Tabs.Trigger>
-				{/if}
-			</Tabs.List>
+			<div class="no-scrollbar w-full overflow-x-auto">
+				<Tabs.List>
+					<Tabs.Trigger value="summary">Ringkasan</Tabs.Trigger>
+					<Tabs.Trigger value="achievements">Pencapaian</Tabs.Trigger>
+					{#if xpLogs !== null}
+						<Tabs.Trigger value="xp-logs">Log XP</Tabs.Trigger>
+					{/if}
+					{#if isSelf}
+						<Tabs.Trigger value="decorations">Dekorasi</Tabs.Trigger>
+					{/if}
+					{#if summaries.treasury}
+						<Tabs.Trigger value="treasury">Kas</Tabs.Trigger>
+					{/if}
+				</Tabs.List>
+			</div>
 
 			<Tabs.Content value="summary">
 				<div class="grid gap-3 sm:grid-cols-3">
@@ -614,7 +616,7 @@
 						>
 							{#each decorations as item (item.slug)}
 								<div
-									class={`flex items-center justify-between gap-4 border-b border-dashed border-border/70 px-5 py-4 sm:odd:border-r sm:odd:border-border/70 ${item.owned ? '' : 'opacity-65'}`}
+									class={`flex items-center justify-between gap-3 border-b border-dashed border-border/70 px-4 py-4 sm:gap-4 sm:px-5 sm:odd:border-r sm:odd:border-border/70 ${item.owned ? '' : 'opacity-65'}`}
 								>
 									<div class="min-w-0 flex-1 space-y-0.5">
 										<p class="text-xs font-medium text-muted-foreground">

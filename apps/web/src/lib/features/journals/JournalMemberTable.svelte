@@ -82,7 +82,11 @@
 				<tr
 					class="border-b border-dashed border-border/70 bg-muted/30 text-left text-xs font-medium text-muted-foreground"
 				>
-					<th class="px-4 py-3">Anggota</th>
+					<th
+						class="sticky left-0 z-10 border-r border-dashed border-border/50 bg-muted px-4 py-3"
+					>
+						Anggota
+					</th>
 					<th class="px-4 py-3">Rata-rata</th>
 					{#each MODULE_COLUMNS as col (col.key)}
 						<th class="px-4 py-3">{col.label}</th>
@@ -109,7 +113,9 @@
 						}}
 						class="group cursor-pointer border-b border-dashed border-border/50 transition-colors last:border-0 hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none"
 					>
-						<td class="px-4 py-3">
+						<td
+							class="sticky left-0 z-10 max-w-[160px] border-r border-dashed border-border/50 bg-card px-4 py-3 transition-colors group-hover:bg-muted group-focus-visible:bg-muted sm:max-w-none"
+						>
 							<p class="truncate font-medium text-foreground">
 								{student.user.displayName}
 							</p>

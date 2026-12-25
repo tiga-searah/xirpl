@@ -308,49 +308,89 @@
 						? Math.round((roster.doneCount / roster.totalStudents) * 100)
 						: 0}
 				/>
-				<Table.Root>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head>Siswa</Table.Head>
-							<Table.Head>Status</Table.Head>
-							<Table.Head>Waktu Selesai</Table.Head>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each roster.students as row (row.user.id)}
-							<Table.Row>
-								<Table.Cell>
-									<a
-										href={`/users/${row.user.username}`}
-										class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
-									>
-										<UserAvatar
-											name={row.user.displayName}
-											src={row.user.avatarUrl}
-											size="sm"
-										/>
-										<span>{row.user.displayName}</span>
-									</a>
-								</Table.Cell>
-								<Table.Cell>
-									<Badge
-										variant={row.status === 'done' ? 'success' : 'outline'}
-									>
-										{row.status === 'done' ? 'Selesai' : 'Belum'}
-									</Badge>
-								</Table.Cell>
-								<Table.Cell class="text-muted-foreground text-sm tabular-nums">
+				<ul
+					class="divide-y divide-dashed divide-border overflow-hidden rounded-xl border-2 border-border bg-card md:hidden"
+				>
+					{#each roster.students as row (row.user.id)}
+						<li class="flex items-center justify-between gap-3 px-4 py-3">
+							<a
+								href={`/users/${row.user.username}`}
+								class="flex min-w-0 flex-1 items-center gap-2.5 text-foreground hover:text-brand-ink"
+							>
+								<UserAvatar
+									name={row.user.displayName}
+									src={row.user.avatarUrl}
+									size="sm"
+								/>
+								<div class="min-w-0">
+									<p class="truncate text-sm font-semibold">
+										{row.user.displayName}
+									</p>
 									{#if row.completedAt}
-										{formatWibShortDate(row.completedAt)} ·
-										{formatWibTime(row.completedAt)}
-									{:else}
-										—
+										<p class="text-muted-foreground text-xs tabular-nums">
+											{formatWibShortDate(row.completedAt)} ·
+											{formatWibTime(row.completedAt)}
+										</p>
 									{/if}
-								</Table.Cell>
+								</div>
+							</a>
+							<Badge
+								variant={row.status === 'done' ? 'success' : 'outline'}
+								class="shrink-0"
+							>
+								{row.status === 'done' ? 'Selesai' : 'Belum'}
+							</Badge>
+						</li>
+					{/each}
+				</ul>
+
+				<div class="hidden md:block">
+					<Table.Root>
+						<Table.Header>
+							<Table.Row>
+								<Table.Head>Siswa</Table.Head>
+								<Table.Head>Status</Table.Head>
+								<Table.Head>Waktu Selesai</Table.Head>
 							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
+						</Table.Header>
+						<Table.Body>
+							{#each roster.students as row (row.user.id)}
+								<Table.Row>
+									<Table.Cell>
+										<a
+											href={`/users/${row.user.username}`}
+											class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
+										>
+											<UserAvatar
+												name={row.user.displayName}
+												src={row.user.avatarUrl}
+												size="sm"
+											/>
+											<span>{row.user.displayName}</span>
+										</a>
+									</Table.Cell>
+									<Table.Cell>
+										<Badge
+											variant={row.status === 'done' ? 'success' : 'outline'}
+										>
+											{row.status === 'done' ? 'Selesai' : 'Belum'}
+										</Badge>
+									</Table.Cell>
+									<Table.Cell
+										class="text-muted-foreground text-sm tabular-nums"
+									>
+										{#if row.completedAt}
+											{formatWibShortDate(row.completedAt)} ·
+											{formatWibTime(row.completedAt)}
+										{:else}
+											—
+										{/if}
+									</Table.Cell>
+								</Table.Row>
+							{/each}
+						</Table.Body>
+					</Table.Root>
+				</div>
 			</section>
 		{/if}
 	{/if}

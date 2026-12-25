@@ -132,7 +132,7 @@
 		</div>
 
 		<div
-			class="flex flex-col items-end gap-1 sm:flex-row sm:items-baseline sm:gap-4"
+			class="flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:gap-4"
 		>
 			<div class="flex items-baseline gap-2">
 				<span

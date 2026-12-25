@@ -205,21 +205,31 @@
 	<div
 		class="grid grid-cols-3 divide-x divide-dashed divide-border border-y border-dashed border-border"
 	>
-		<div class="py-3.5 pr-4">
-			<p class="text-muted-foreground text-xs font-medium">Hari Ini</p>
-			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+		<div class="py-3 pr-2 sm:py-3.5 sm:pr-4">
+			<p class="text-muted-foreground truncate text-xs font-medium">Hari Ini</p>
+			<p
+				class="text-foreground mt-0.5 truncate text-base font-semibold tabular-nums sm:text-lg"
+			>
 				{liveDayLabel}
 			</p>
 		</div>
-		<div class="px-4 py-3.5">
-			<p class="text-muted-foreground text-xs font-medium">Total Petugas</p>
-			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+		<div class="px-2 py-3 sm:px-4 sm:py-3.5">
+			<p class="text-muted-foreground truncate text-xs font-medium">
+				Total Petugas
+			</p>
+			<p
+				class="text-foreground mt-0.5 truncate text-base font-semibold tabular-nums sm:text-lg"
+			>
 				{duty.length} siswa
 			</p>
 		</div>
-		<div class="py-3.5 pl-4">
-			<p class="text-muted-foreground text-xs font-medium">Bertugas Hari Ini</p>
-			<p class="text-foreground mt-0.5 text-lg font-semibold tabular-nums">
+		<div class="py-3 pl-2 sm:py-3.5 sm:pl-4">
+			<p class="text-muted-foreground truncate text-xs font-medium">
+				Bertugas Hari Ini
+			</p>
+			<p
+				class="text-foreground mt-0.5 truncate text-base font-semibold tabular-nums sm:text-lg"
+			>
 				{isWeekend ? 'Libur' : `${todayDutyCount} siswa`}
 			</p>
 		</div>
@@ -227,7 +237,9 @@
 
 	<!-- Toolbar: Day selector (in timeline) + view toggle -->
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-2">
+		<div
+			class="no-scrollbar flex max-w-full items-center gap-2 overflow-x-auto"
+		>
 			{#if viewMode === 'timeline'}
 				<ToggleGroup.Root
 					type="single"
@@ -238,6 +250,7 @@
 					variant="outline"
 					size="sm"
 					spacing={1}
+					class="w-max"
 				>
 					{#each DAYS as day (day.key)}
 						<ToggleGroup.Item value={day.key}>{day.label}</ToggleGroup.Item>
@@ -316,7 +329,9 @@
 						isTodayCard ? 'border-brand/60' : 'border-border',
 					)}
 				>
-					<div class="flex items-center justify-between gap-3 pb-4">
+					<div
+						class="flex items-center justify-between gap-3 pr-20 pb-4 sm:pr-24"
+					>
 						<div class="min-w-0">
 							<div class="flex items-center gap-2">
 								<h3
@@ -337,16 +352,14 @@
 							</p>
 						</div>
 						{#if canManage}
-							<div class="pr-16 sm:pr-20">
-								<Button
-									variant="outline"
-									size="sm"
-									onclick={() => openEditor(day.key)}
-								>
-									<IconPencil data-icon="inline-start" />
-									Atur
-								</Button>
-							</div>
+							<Button
+								variant="outline"
+								size="sm"
+								onclick={() => openEditor(day.key)}
+							>
+								<IconPencil data-icon="inline-start" />
+								Atur
+							</Button>
 						{/if}
 					</div>
 

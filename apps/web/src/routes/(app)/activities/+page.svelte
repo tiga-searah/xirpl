@@ -94,12 +94,14 @@
 							href={activity.slug === 'bazaar'
 								? '/activities/bazaar'
 								: '/activities'}
-							class="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+							class="group flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
 						>
-							<div class="min-w-0 flex-1">
-								<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+							<div class="min-w-0 flex-1 basis-44">
+								<div
+									class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"
+								>
 									<h2
-										class="font-display text-lg font-semibold text-foreground"
+										class="font-display min-w-0 text-lg font-semibold break-words text-foreground"
 									>
 										{activity.name}
 									</h2>

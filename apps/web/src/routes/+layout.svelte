@@ -38,10 +38,12 @@
 			return;
 		}
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+			transition.ready.catch(() => {});
+			transition.finished.catch(() => {});
 		});
 	});
 </script>

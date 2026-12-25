@@ -41,14 +41,20 @@
 
 	let tooltipStyle = $derived.by(() => {
 		if (!activeBar) return '';
+		const tooltipWidth = Math.min(164, Math.max(120, layout.width - 16));
 		const alignRight = activeBar.centerX > layout.width * 0.6;
 		const top = Math.max(4, Math.min(activeBar.y - 12, layout.height - 56));
 		if (alignRight) {
-			const right = Math.max(8, layout.width - activeBar.centerX + 12);
-			return `top: ${top}px; right: ${right}px;`;
+			const maxRight = Math.max(8, layout.width - tooltipWidth - 8);
+			const right = Math.min(
+				maxRight,
+				Math.max(8, layout.width - activeBar.centerX + 12),
+			);
+			return `top: ${top}px; right: ${right}px; max-width: ${tooltipWidth}px;`;
 		}
-		const left = Math.min(layout.width - 156, activeBar.centerX + 12);
-		return `top: ${top}px; left: ${Math.max(8, left)}px;`;
+		const maxLeft = Math.max(8, layout.width - tooltipWidth - 8);
+		const left = Math.min(maxLeft, Math.max(8, activeBar.centerX + 12));
+		return `top: ${top}px; left: ${left}px; max-width: ${tooltipWidth}px;`;
 	});
 
 	function updateHover(clientX: number, target: SVGSVGElement) {
@@ -145,7 +151,7 @@
 		{#if activeBar}
 			<div
 				style={tooltipStyle}
-				class="pointer-events-none absolute z-10 rounded-xl border border-border/80 bg-popover px-3 py-2 text-xs whitespace-nowrap shadow-sm"
+				class="pointer-events-none absolute z-10 rounded-xl border border-border/80 bg-popover px-3 py-2 text-xs shadow-sm"
 			>
 				<p class="mb-1 font-semibold text-foreground">
 					Rentang {activeBar.label}

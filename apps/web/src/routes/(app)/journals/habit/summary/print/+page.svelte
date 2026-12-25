@@ -82,7 +82,7 @@
 		</p>
 	{:else}
 		<article
-			class="border-border bg-card rounded-2xl border-2 p-6 print:border-0 print:p-0"
+			class="border-border bg-card rounded-2xl border-2 p-4 sm:p-6 print:border-0 print:p-0"
 		>
 			<header class="border-border mb-5 border-b-2 pb-4">
 				<h1 class="font-display text-2xl font-bold text-foreground">
@@ -95,7 +95,9 @@
 				</p>
 			</header>
 
-			<div class="mb-6 grid grid-cols-4 gap-3 text-sm">
+			<div
+				class="mb-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4 print:grid-cols-4"
+			>
 				<div class="border-border rounded-xl border p-3">
 					<p class="text-muted-foreground text-xs">Rata-rata kelas</p>
 					<p class="font-display text-xl font-bold tabular-nums">
@@ -122,50 +124,52 @@
 				</div>
 			</div>
 
-			<table class="w-full border-collapse text-left text-xs">
-				<thead>
-					<tr class="border-border border-b-2">
-						<th class="py-2 pr-2 font-bold">No</th>
-						<th class="py-2 pr-2 font-bold">Nama</th>
-						<th class="py-2 px-2 text-right font-bold">Rata-rata</th>
-						<th class="py-2 px-2 text-right font-bold">Absen</th>
-						<th class="py-2 px-2 text-right font-bold">Ibadah</th>
-						<th class="py-2 px-2 text-right font-bold">Olahraga</th>
-						<th class="py-2 px-2 text-right font-bold">Belajar</th>
-						<th class="py-2 px-2 text-right font-bold">Sempurna</th>
-						<th class="py-2 pl-2 text-right font-bold">Terlambat</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.students as row, index (row.user.id)}
-						<tr class="border-border border-b">
-							<td class="py-2 pr-2 tabular-nums">{index + 1}</td>
-							<td class="py-2 pr-2 font-medium">{row.user.displayName}</td>
-							<td class="py-2 px-2 text-right font-bold tabular-nums">
-								{row.averageScore}
-							</td>
-							<td class="py-2 px-2 text-right tabular-nums">
-								{row.averageModules.checkin}
-							</td>
-							<td class="py-2 px-2 text-right tabular-nums">
-								{row.averageModules.worship}
-							</td>
-							<td class="py-2 px-2 text-right tabular-nums">
-								{row.averageModules.exercise}
-							</td>
-							<td class="py-2 px-2 text-right tabular-nums">
-								{row.averageModules.study}
-							</td>
-							<td class="py-2 px-2 text-right tabular-nums">
-								{row.perfectDays}
-							</td>
-							<td class="py-2 pl-2 text-right tabular-nums">
-								{row.lateCount}
-							</td>
+			<div class="overflow-x-auto">
+				<table class="w-full border-collapse text-left text-xs">
+					<thead>
+						<tr class="border-border border-b-2">
+							<th class="py-2 pr-2 font-bold">No</th>
+							<th class="py-2 pr-2 font-bold">Nama</th>
+							<th class="py-2 px-2 text-right font-bold">Rata-rata</th>
+							<th class="py-2 px-2 text-right font-bold">Absen</th>
+							<th class="py-2 px-2 text-right font-bold">Ibadah</th>
+							<th class="py-2 px-2 text-right font-bold">Olahraga</th>
+							<th class="py-2 px-2 text-right font-bold">Belajar</th>
+							<th class="py-2 px-2 text-right font-bold">Sempurna</th>
+							<th class="py-2 pl-2 text-right font-bold">Terlambat</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each data.students as row, index (row.user.id)}
+							<tr class="border-border border-b">
+								<td class="py-2 pr-2 tabular-nums">{index + 1}</td>
+								<td class="py-2 pr-2 font-medium">{row.user.displayName}</td>
+								<td class="py-2 px-2 text-right font-bold tabular-nums">
+									{row.averageScore}
+								</td>
+								<td class="py-2 px-2 text-right tabular-nums">
+									{row.averageModules.checkin}
+								</td>
+								<td class="py-2 px-2 text-right tabular-nums">
+									{row.averageModules.worship}
+								</td>
+								<td class="py-2 px-2 text-right tabular-nums">
+									{row.averageModules.exercise}
+								</td>
+								<td class="py-2 px-2 text-right tabular-nums">
+									{row.averageModules.study}
+								</td>
+								<td class="py-2 px-2 text-right tabular-nums">
+									{row.perfectDays}
+								</td>
+								<td class="py-2 pl-2 text-right tabular-nums">
+									{row.lateCount}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		</article>
 	{/if}
 </div>

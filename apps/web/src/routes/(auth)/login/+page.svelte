@@ -65,9 +65,9 @@
 </svelte:head>
 
 <main
-	class="relative flex min-h-svh flex-col items-center justify-center p-4 py-20"
+	class="flex min-h-svh flex-col items-center justify-center gap-6 p-4 py-8"
 >
-	<header class="animate-spring-pop absolute top-5 flex items-center gap-2.5">
+	<header class="animate-spring-pop flex items-center gap-2.5">
 		<img
 			src="/favicon.ico"
 			alt="Logo"

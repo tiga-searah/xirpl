@@ -17,12 +17,14 @@ import IconHome from '@tabler/icons-svelte-runes/icons/home';
 import IconHomeFilled from '@tabler/icons-svelte-runes/icons/home-filled';
 import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 import IconPhotoFilled from '@tabler/icons-svelte-runes/icons/photo-filled';
+import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
 import IconShieldLockFilled from '@tabler/icons-svelte-runes/icons/shield-lock-filled';
 import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 import IconTargetFilled from '@tabler/icons-svelte-runes/icons/target-filled';
 import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 import IconTrophyFilled from '@tabler/icons-svelte-runes/icons/trophy-filled';
+import IconUser from '@tabler/icons-svelte-runes/icons/user';
 import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 import type { Component } from 'svelte';
 import EventIcon from '#lib/components/shared/EventIcon.svelte';
@@ -186,29 +188,122 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 		matchExact: true,
 	},
 	{
-		label: 'Jurnal',
-		href: '/journals/habit',
-		icon: IconBook2,
-		iconFilled: IconBook2Filled,
-		matchExact: true,
-	},
-	{
 		label: 'Tugas',
 		href: '/assignments',
 		icon: IconClipboardCheck,
 		iconFilled: IconClipboardCheckFilled,
+		scopes: ['assignments.view'],
 	},
 	{
-		label: 'Kas',
-		href: '/treasury',
-		icon: IconCoin,
-		iconFilled: IconCoinFilled,
+		label: 'Jurnal',
+		href: '/journals/habit',
+		icon: IconBook2,
+		iconFilled: IconBook2Filled,
+		scopes: ['journals.view'],
+		matchExact: true,
+	},
+	{
+		label: 'Jadwal',
+		href: '/schedules',
+		icon: IconClock,
+		iconFilled: IconClockFilled,
 	},
 ];
 
-export const QUICK_LINKS = [
-	{ label: 'Profil', href: '/profile', icon: IconUsers },
-] as const;
+const MOBILE_PRIMARY_HREFS = new Set(
+	MOBILE_PRIMARY_NAV.map((item) => item.href),
+);
+
+export const QUICK_LINKS: readonly NavItem[] = [
+	{ label: 'Profil', href: '/profile', icon: IconUser },
+	{ label: 'Pengaturan', href: '/settings', icon: IconSettings },
+];
+
+/**
+ * Filters mobile primary bottom-nav items for the active user's role/permissions.
+ * @param role Active user's role string.
+ * @param effectivePermissions Precomputed effective permission scopes.
+ * @returns Accessible primary bottom-nav items in display order.
+ */
+export function getVisibleMobilePrimaryNav(
+	role: string | undefined,
+	effectivePermissions: readonly string[] | undefined,
+) {
+	return MOBILE_PRIMARY_NAV.filter(
+		(item) => !item.scopes || canAny(role, effectivePermissions, item.scopes),
+	);
+}
+
+/**
+ * Filters navigation groups to items shown in the mobile "Lainnya" bottom sheet:
+ * all visible items not already in `MOBILE_PRIMARY_NAV`, plus locked sub-items
+ * (such as Ramadhan) so they remain visible with their locked state.
+ * @param role Active user's role string.
+ * @param effectivePermissions Precomputed effective permission scopes.
+ * @returns Remaining navigation groups for the "Lainnya" sheet.
+ */
+export function getMobileMoreGroups(
+	role: string | undefined,
+	effectivePermissions: readonly string[] | undefined,
+) {
+	const visibleGroups = getVisibleNavGroups(role, effectivePermissions);
+	const result: NavGroup[] = [];
+
+	for (const group of visibleGroups) {
+		const items = group.items.filter(
+			(item) => !MOBILE_PRIMARY_HREFS.has(item.href),
+		);
+		if (items.length > 0) {
+			result.push({ ...group, items });
+		}
+	}
+
+	return result;
+}
+
+/**
+ * Returns locked child navigation items from visible primary items (e.g. Ramadhan journal)
+ * so they remain discoverable in the mobile "Lainnya" sheet.
+ */
+export function getMobileLockedItems(
+	role: string | undefined,
+	effectivePermissions: readonly string[] | undefined,
+) {
+	const visibleGroups = getVisibleNavGroups(role, effectivePermissions);
+	const locked: NavChildItem[] = [];
+
+	for (const group of visibleGroups) {
+		for (const item of group.items) {
+			if (!MOBILE_PRIMARY_HREFS.has(item.href) || !item.children?.length) {
+				continue;
+			}
+			for (const child of item.children) {
+				if (child.locked) {
+					locked.push(child);
+				}
+			}
+		}
+	}
+
+	return locked;
+}
+
+/**
+ * Checks whether the current route belongs to any item inside the mobile "Lainnya" sheet.
+ */
+export function isMoreNavActive(
+	moreGroups: readonly NavGroup[],
+	pathname: string,
+) {
+	if (
+		moreGroups.some((g) =>
+			g.items.some((item) => isNavGroupActive(item, pathname)),
+		)
+	) {
+		return true;
+	}
+	return QUICK_LINKS.some((link) => isNavActive(link, pathname));
+}
 
 /**
  * Filters navigation groups to items visible for the active user's role/permissions.

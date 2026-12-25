@@ -266,7 +266,7 @@
 					>
 					<Textarea id="ev-desc" bind:value={description} rows={2} />
 				</Field.Field>
-				<div class="grid grid-cols-2 gap-3">
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Field.Field>
 						<Field.FieldLabel for="ev-mult">Multiplier XP</Field.FieldLabel>
 						<Input

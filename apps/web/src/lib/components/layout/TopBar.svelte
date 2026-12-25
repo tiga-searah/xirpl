@@ -91,7 +91,7 @@
 </script>
 
 <header
-	class="bg-background border-border sticky top-0 z-30 h-16 border-b-2"
+	class="bg-background border-border fixed inset-x-0 top-0 z-30 h-16 border-b-2 md:sticky md:top-0"
 	style="view-transition-name: navbar;"
 >
 	<div
@@ -105,7 +105,7 @@
 					: 'translate-y-0 opacity-100',
 			)}
 		>
-			<SidebarTrigger class="size-10 rounded-2xl" />
+			<SidebarTrigger class="hidden size-10 rounded-2xl md:inline-flex" />
 			<a
 				href="/"
 				class="flex items-center gap-2 rounded-2xl px-1 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

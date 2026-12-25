@@ -152,24 +152,26 @@
 	{/if}
 
 	<Tabs.Root value="quests" class="anim-enter gap-6">
-		<Tabs.List class="flex-wrap">
-			<Tabs.Trigger value="quests">
-				<IconTarget data-icon="inline-start" stroke={2} />
-				Misi
-			</Tabs.Trigger>
-			<Tabs.Trigger value="achievements">
-				<IconTrophy data-icon="inline-start" stroke={2} />
-				Pencapaian
-			</Tabs.Trigger>
-			<Tabs.Trigger value="badges">
-				<IconAward data-icon="inline-start" stroke={2} />
-				Lencana
-			</Tabs.Trigger>
-			<Tabs.Trigger value="xp-logs">
-				<IconHistory data-icon="inline-start" stroke={2} />
-				Log XP
-			</Tabs.Trigger>
-		</Tabs.List>
+		<div class="no-scrollbar w-full overflow-x-auto">
+			<Tabs.List>
+				<Tabs.Trigger value="quests">
+					<IconTarget data-icon="inline-start" stroke={2} />
+					Misi
+				</Tabs.Trigger>
+				<Tabs.Trigger value="achievements">
+					<IconTrophy data-icon="inline-start" stroke={2} />
+					Pencapaian
+				</Tabs.Trigger>
+				<Tabs.Trigger value="badges">
+					<IconAward data-icon="inline-start" stroke={2} />
+					Lencana
+				</Tabs.Trigger>
+				<Tabs.Trigger value="xp-logs">
+					<IconHistory data-icon="inline-start" stroke={2} />
+					Log XP
+				</Tabs.Trigger>
+			</Tabs.List>
+		</div>
 
 		<Tabs.Content value="quests">
 			{#if loading && quests.length === 0}
@@ -469,7 +471,7 @@
 					</Table.Root>
 
 					{#if xpMeta && xpMeta.totalPages > 1}
-						<div class="flex items-center justify-between gap-2">
+						<div class="flex flex-wrap items-center justify-between gap-2">
 							<span
 								class="text-muted-foreground text-xs font-semibold tabular-nums"
 							>

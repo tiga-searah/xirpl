@@ -217,8 +217,8 @@
 				</button>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-2">
-				<Field.Field class="w-36">
+			<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+				<Field.Field class="min-w-0 flex-1 sm:w-36 sm:flex-none">
 					<DatePicker
 						id="summary-from"
 						value={from}
@@ -228,7 +228,7 @@
 					/>
 				</Field.Field>
 				<span class="text-xs font-medium text-muted-foreground">–</span>
-				<Field.Field class="w-36">
+				<Field.Field class="min-w-0 flex-1 sm:w-36 sm:flex-none">
 					<DatePicker
 						id="summary-to"
 						value={to}

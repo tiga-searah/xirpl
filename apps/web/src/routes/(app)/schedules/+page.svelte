@@ -1,6 +1,5 @@
 <script lang="ts">
 	import PageHero from '#lib/components/shared/PageHero.svelte';
-	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import DutySchedulePanel from '#lib/features/schedules/DutySchedulePanel.svelte';
 	import LessonsSchedulePanel from '#lib/features/schedules/LessonsSchedulePanel.svelte';
@@ -10,39 +9,39 @@
 </script>
 
 <svelte:head>
-	<title>Jadwal | XI RPL</title>
+	<title>Jadwal · XI RPL</title>
 </svelte:head>
 
-<div class="flex flex-col gap-8">
+<Tabs.Root bind:value={activeTab} class="flex flex-col gap-8">
 	<PageHero
 		pill="Schedule"
 		title="Jadwal Kelas"
-		desc="Jadwal pelajaran, piket kelas, dan jam bel harian"
+		desc="Jadwal pelajaran, jam bel harian, dan piket kelas"
 	>
-		<XiRplMascot
-			pose="happy"
-			size={136}
-			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
-		/>
+		<Tabs.List class="w-full bg-card/85 dark:bg-secondary/85 sm:w-auto">
+			<Tabs.Trigger value="lessons" class="flex-1 sm:flex-none">
+				Pelajaran
+			</Tabs.Trigger>
+			<Tabs.Trigger value="slots" class="flex-1 sm:flex-none">
+				Jam Bel
+			</Tabs.Trigger>
+			<Tabs.Trigger value="duty" class="flex-1 sm:flex-none">
+				Piket
+			</Tabs.Trigger>
+		</Tabs.List>
 	</PageHero>
 
-	<Tabs.Root bind:value={activeTab} class="anim-enter gap-6">
-		<Tabs.List>
-			<Tabs.Trigger value="lessons">Pelajaran</Tabs.Trigger>
-			<Tabs.Trigger value="duty">Piket</Tabs.Trigger>
-			<Tabs.Trigger value="slots">Jam Bel</Tabs.Trigger>
-		</Tabs.List>
-
+	<div class="anim-enter">
 		<Tabs.Content value="lessons">
 			<LessonsSchedulePanel />
-		</Tabs.Content>
-
-		<Tabs.Content value="duty">
-			<DutySchedulePanel />
 		</Tabs.Content>
 
 		<Tabs.Content value="slots">
 			<ScheduleSlotsPanel />
 		</Tabs.Content>
-	</Tabs.Root>
-</div>
+
+		<Tabs.Content value="duty">
+			<DutySchedulePanel />
+		</Tabs.Content>
+	</div>
+</Tabs.Root>

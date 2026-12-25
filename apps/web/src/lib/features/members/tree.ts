@@ -41,6 +41,103 @@ export function collectDescendantIds(roots: StructureNode[], targetId: string) {
 	return ids;
 }
 
+/**
+ * Groups real structure nodes into ordered organizational tiers (omitting empty tiers).
+ * Never synthesizes placeholder cards for missing positions.
+ * @param roots Root nodes returned by `GET /api/users/structure`.
+ * @returns Non-empty tier definitions ordered from top leadership to remaining divisions.
+ */
+export function buildOrgTiers(roots: StructureNode[]): OrgTier[] {
+	const flat = flattenStructure(roots);
+	const pembimbing: StructureNode[] = [];
+	const pimpinan: StructureNode[] = [];
+	const wakil: StructureNode[] = [];
+	const administrasi: StructureNode[] = [];
+
+	for (const node of flat) {
+		const title = normalizeTitle(node.title);
+		if (isPembimbingTitle(title)) {
+			pembimbing.push(node);
+		} else if (isWakilTitle(title)) {
+			wakil.push(node);
+		} else if (isKetuaTitle(title)) {
+			pimpinan.push(node);
+		} else if (isAdministrasiTitle(title)) {
+			administrasi.push(node);
+		}
+	}
+
+	pembimbing.sort(comparePembimbing);
+	pimpinan.sort(compareByOrderThenTitle);
+	wakil.sort(compareByOrderThenTitle);
+	administrasi.sort(compareAdministrasi);
+
+	const candidates: OrgTier[] = [
+		{ id: 'pembimbing', depth: 0, nodes: pembimbing },
+		{ id: 'pimpinan', depth: 1, nodes: pimpinan },
+		{ id: 'wakil', depth: 1, nodes: wakil },
+		{ id: 'administrasi', depth: 2, nodes: administrasi },
+	];
+
+	return candidates.filter((tier) => tier.nodes.length > 0);
+}
+
+function normalizeTitle(title: string) {
+	return title.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isPembimbingTitle(title: string) {
+	return (
+		title.includes('guru bk') ||
+		title.includes('guru kkk') ||
+		title.includes('wali kelas')
+	);
+}
+
+function isWakilTitle(title: string) {
+	return title.includes('wakil ketua');
+}
+
+function isKetuaTitle(title: string) {
+	return title === 'ketua kelas' || title === 'ketua';
+}
+
+function isAdministrasiTitle(title: string) {
+	return title.includes('sekretaris') || title.includes('bendahara');
+}
+
+function getPembimbingRank(title: string) {
+	const normalized = normalizeTitle(title);
+	if (normalized.includes('guru bk')) return 0;
+	if (normalized.includes('guru kkk')) return 1;
+	if (normalized.includes('wali kelas')) return 2;
+	return 3;
+}
+
+function getAdministrasiRank(title: string) {
+	const normalized = normalizeTitle(title);
+	if (normalized.includes('sekretaris')) return 0;
+	if (normalized.includes('bendahara')) return 1;
+	return 2;
+}
+
+function compareByOrderThenTitle(a: StructureNode, b: StructureNode) {
+	if (a.order !== b.order) return a.order - b.order;
+	return a.title.localeCompare(b.title, 'id');
+}
+
+function comparePembimbing(a: StructureNode, b: StructureNode) {
+	const rankDiff = getPembimbingRank(a.title) - getPembimbingRank(b.title);
+	if (rankDiff !== 0) return rankDiff;
+	return compareByOrderThenTitle(a, b);
+}
+
+function compareAdministrasi(a: StructureNode, b: StructureNode) {
+	const rankDiff = getAdministrasiRank(a.title) - getAdministrasiRank(b.title);
+	if (rankDiff !== 0) return rankDiff;
+	return compareByOrderThenTitle(a, b);
+}
+
 function findNodeById(
 	nodes: StructureNode[],
 	targetId: string,
@@ -79,4 +176,10 @@ export interface StructureNode {
 	updatedAt?: string | Date;
 	user?: StructureUserSummary | null;
 	children?: StructureNode[];
+}
+
+export interface OrgTier {
+	id: 'pembimbing' | 'pimpinan' | 'wakil' | 'administrasi';
+	depth: number;
+	nodes: StructureNode[];
 }

@@ -24,7 +24,7 @@ import {
 	userSettings,
 	users,
 } from '../../lib/db/schema/auth';
-import { userAchievements } from '../../lib/db/schema/gamification';
+import { userAchievements, userBadges } from '../../lib/db/schema/gamification';
 import { evaluateGamification } from '../../lib/gamification/engine';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import {
@@ -66,6 +66,7 @@ export const Users = {
 				bio: true,
 				profileColor: true,
 				featuredAchievements: true,
+				featuredBadges: true,
 				profileVisibility: true,
 				xp: true,
 				streakCount: true,
@@ -112,6 +113,7 @@ export const Users = {
 			bio: user.bio,
 			profileColor: user.profileColor,
 			featuredAchievements: user.featuredAchievements,
+			featuredBadges: user.featuredBadges,
 			profileVisibility: {
 				...DEFAULT_PROFILE_VISIBILITY,
 				...user.profileVisibility,
@@ -146,6 +148,7 @@ export const Users = {
 			bio?: string | null;
 			profileColor?: string | null;
 			featuredAchievements?: (string | null)[] | null;
+			featuredBadges?: (string | null)[] | null;
 			profileVisibility?: {
 				featuredMedals: boolean;
 				recentlyEarned: boolean;
@@ -210,6 +213,49 @@ export const Users = {
 					}
 				}
 				updates.featuredAchievements = slugs;
+			}
+		}
+		if (input.featuredBadges !== undefined) {
+			if (input.featuredBadges === null) {
+				updates.featuredBadges = null;
+			} else {
+				const slugs = input.featuredBadges.map((slug) =>
+					slug === null ? null : slug.trim(),
+				);
+				if (slugs.length > 9) {
+					throw new AppError(
+						'BAD_REQUEST',
+						'Maksimal 9 lencana unggulan yang dapat dipilih.',
+					);
+				}
+				const nonNullSlugs = slugs.filter(
+					(slug): slug is string => slug !== null,
+				);
+				if (new Set(nonNullSlugs).size !== nonNullSlugs.length) {
+					throw new AppError(
+						'BAD_REQUEST',
+						'Terdapat duplikat lencana unggulan.',
+					);
+				}
+				if (nonNullSlugs.length > 0) {
+					const awardedRows = await db
+						.select({ slug: userBadges.badgeSlug })
+						.from(userBadges)
+						.where(
+							and(
+								eq(userBadges.userId, userId),
+								inArray(userBadges.badgeSlug, nonNullSlugs),
+							),
+						);
+					const awardedSet = new Set(awardedRows.map((row) => row.slug));
+					if (nonNullSlugs.some((slug) => !awardedSet.has(slug))) {
+						throw new AppError(
+							'BAD_REQUEST',
+							'Lencana yang dipilih belum terbuka atau tidak valid.',
+						);
+					}
+				}
+				updates.featuredBadges = slugs;
 			}
 		}
 		if (input.profileVisibility !== undefined) {
@@ -366,6 +412,7 @@ export const Users = {
 				bio: true,
 				profileColor: true,
 				featuredAchievements: true,
+				featuredBadges: true,
 				profileVisibility: true,
 				xp: true,
 				streakCount: true,
@@ -406,6 +453,8 @@ export const Users = {
 				!isSelf && !profileVisibility.featuredMedals
 					? []
 					: user.featuredAchievements,
+			featuredBadges:
+				!isSelf && !profileVisibility.featuredMedals ? [] : user.featuredBadges,
 			profileVisibility,
 			xp: user.xp,
 			streakCount: user.streakCount,
@@ -498,6 +547,7 @@ export const Users = {
 					bio: users.bio,
 					profileColor: users.profileColor,
 					featuredAchievements: users.featuredAchievements,
+					featuredBadges: users.featuredBadges,
 					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
@@ -795,6 +845,7 @@ export const Users = {
 					bio: users.bio,
 					profileColor: users.profileColor,
 					featuredAchievements: users.featuredAchievements,
+					featuredBadges: users.featuredBadges,
 					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
@@ -904,6 +955,7 @@ export const Users = {
 					bio: users.bio,
 					profileColor: users.profileColor,
 					featuredAchievements: users.featuredAchievements,
+					featuredBadges: users.featuredBadges,
 					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
@@ -950,6 +1002,7 @@ export const Users = {
 						bio: users.bio,
 						profileColor: users.profileColor,
 						featuredAchievements: users.featuredAchievements,
+						featuredBadges: users.featuredBadges,
 						profileVisibility: users.profileVisibility,
 						xp: users.xp,
 						streakCount: users.streakCount,

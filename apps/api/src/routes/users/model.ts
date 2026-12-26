@@ -46,6 +46,9 @@ export const UsersModel = {
 		featuredAchievements: t.Optional(
 			t.Nullable(t.Array(t.Nullable(t.String({ minLength: 1 })))),
 		),
+		featuredBadges: t.Optional(
+			t.Nullable(t.Array(t.Nullable(t.String({ minLength: 1 })))),
+		),
 		profileVisibility: t.Optional(
 			t.Object({
 				featuredMedals: t.Optional(t.Boolean()),
@@ -158,6 +161,7 @@ export const UsersModel = {
 			]),
 			t.Object({
 				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
 					recentlyEarned: t.Boolean(),
@@ -202,6 +206,7 @@ export const UsersModel = {
 			]),
 			t.Object({
 				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
 					recentlyEarned: t.Boolean(),
@@ -239,6 +244,7 @@ export const UsersModel = {
 			]),
 			t.Object({
 				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
 					recentlyEarned: t.Boolean(),

@@ -143,7 +143,7 @@
 							<span
 								class="shrink-0 text-[11px] font-medium text-muted-foreground"
 							>
-								{item.event.type === 'medal' ? 'Lencana' : 'XP'}
+								{item.event.type === 'medal' ? 'Pencapaian' : 'XP'}
 							</span>
 						</div>
 						<p class="truncate text-xs text-muted-foreground">

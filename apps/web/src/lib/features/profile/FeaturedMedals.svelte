@@ -3,12 +3,14 @@
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
+	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
 	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { groupAchievementsByFamily } from './achievement-groups.js';
 	import { getAchievementTierStyle } from './decorations.js';
 	import { selectFeaturedMedalSlots } from './rewards.js';
-	import type { AchievementItem } from './types.js';
+	import type { AchievementItem, BadgeItem } from './types.js';
 
 	const MAX_FEATURED = 9;
 
@@ -34,30 +36,81 @@
 
 	let {
 		achievements = [],
+		badges = [],
 		featuredSlugs = null,
+		featuredBadgeSlugs = null,
 		isSelf = false,
 		isVisible = true,
 		onToggleVisibility,
 		onViewAll,
 	}: {
 		achievements?: readonly AchievementItem[];
+		badges?: readonly BadgeItem[];
 		featuredSlugs?: readonly (string | null)[] | null;
+		featuredBadgeSlugs?: readonly (string | null)[] | null;
 		isSelf?: boolean;
 		isVisible?: boolean;
 		onToggleVisibility?: () => void;
 		onViewAll?: () => void;
 	} = $props();
 
+	const MAX_DISPLAY_BADGES = 4;
+
+	let awardedBadges = $derived.by(() => {
+		const bySlug = new Map(
+			badges
+				.filter((badge) => badge.awarded)
+				.map((badge) => [badge.slug, badge]),
+		);
+		if (featuredBadgeSlugs !== null && featuredBadgeSlugs !== undefined) {
+			const selected: BadgeItem[] = [];
+			const seen = new Set<string>();
+			for (const slug of featuredBadgeSlugs) {
+				if (!slug || seen.has(slug)) continue;
+				const badge = bySlug.get(slug);
+				if (!badge) continue;
+				seen.add(slug);
+				selected.push(badge);
+				if (selected.length >= MAX_DISPLAY_BADGES) break;
+			}
+			return selected;
+		}
+		return badges.filter((badge) => badge.awarded).slice(0, MAX_DISPLAY_BADGES);
+	});
+	let lockedPreviewBadge = $derived(
+		isSelf && awardedBadges.length < MAX_DISPLAY_BADGES
+			? (badges.find((badge) => !badge.awarded) ?? null)
+			: null,
+	);
+
+	let familyProgressBySlug = $derived.by(() => {
+		const map = new Map<string, { label: string; totalCount: number }>();
+		for (const group of groupAchievementsByFamily(achievements)) {
+			for (const tierItem of group.tiers) {
+				map.set(tierItem.slug, {
+					label: group.progressLabel,
+					totalCount: group.totalCount,
+				});
+			}
+		}
+		return map;
+	});
+
 	let featuredSlots = $derived(
 		selectFeaturedMedalSlots(achievements, featuredSlugs, MAX_FEATURED).map(
 			(medal) => {
 				if (!medal) return null;
 				const tier = getAchievementTierStyle(medal.tier);
+				const familyProgress = familyProgressBySlug.get(medal.slug) ?? null;
 				return {
 					medal,
 					tier,
 					tierLabel: TIER_LABELS_ID[medal.tier.toLowerCase()] ?? tier.label,
 					unlockedDate: formatUnlockDate(medal.unlockedAt),
+					familyProgress:
+						familyProgress && familyProgress.totalCount > 1
+							? familyProgress.label
+							: null,
 				};
 			},
 		),
@@ -80,7 +133,7 @@
 					id="featured-medals-heading"
 					class="font-display text-base font-semibold tracking-tight text-foreground"
 				>
-					Lencana
+					Lencana &amp; Pencapaian
 				</h2>
 				{#if isSelf}
 					<span class="text-xs tabular-nums text-muted-foreground">
@@ -135,94 +188,178 @@
 			/>
 			<span>Disembunyikan</span>
 		</div>
-	{:else if featuredCount > 0}
+	{:else if featuredCount > 0 || awardedBadges.length > 0 || lockedPreviewBadge}
 		<div
-			class={cn(
-				'grid flex-1 grid-cols-3 overflow-hidden rounded-2xl border border-dashed border-border transition-opacity',
-				hiddenForSelf && 'opacity-65',
-			)}
+			class={cn('flex flex-1 flex-col gap-5', hiddenForSelf && 'opacity-65')}
 		>
-			{#each featuredSlots as item, index (item
-				? item.medal.slug
-				: `empty-${index}`)}
-				{#if item}
-					<Popover.Root>
-						<Popover.Trigger
-							class={cn(
-								'medal-entrance group flex min-h-28 flex-col items-center justify-center gap-2 px-2 py-3 text-center transition-colors outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-								index % 3 !== 2 && 'border-r border-dashed border-border',
-								index < 6 && 'border-b border-dashed border-border',
-							)}
-							style="--medal-delay: {index * 45}ms"
-						>
-							<LencanaBadge
-								family={item.medal.family}
-								tier={item.medal.tier}
-								class="size-12 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:size-14"
-							/>
-							<span
-								class="line-clamp-2 max-w-[11ch] text-xs font-medium leading-tight text-foreground/90"
-							>
-								{item.medal.name}
-							</span>
-						</Popover.Trigger>
-
-						<Popover.Content class="w-64 space-y-2 p-3.5">
-							<div class="flex items-start gap-2.5">
-								<LencanaBadge
-									family={item.medal.family}
-									tier={item.medal.tier}
-									class="size-10 shrink-0"
-								/>
-								<div class="min-w-0 flex-1">
-									<div class="flex flex-wrap items-center gap-1.5">
-										<p
-											class="font-display text-sm font-semibold leading-tight text-foreground"
-										>
-											{item.medal.name}
-										</p>
-										<span
-											class={cn(
-												'inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none',
-												item.tier.badgeClass,
-											)}
-										>
-											{item.tierLabel}
+			{#if awardedBadges.length > 0 || lockedPreviewBadge}
+				<div class="space-y-2">
+					<p class="text-xs font-medium text-muted-foreground">Lencana</p>
+					<div class="flex flex-wrap items-center gap-3">
+						{#each awardedBadges as badge (badge.slug)}
+							<Popover.Root>
+								<Popover.Trigger
+									class="group rounded-full outline-none transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring"
+								>
+									<CatalogBadge
+										slug={badge.slug}
+										category={badge.category}
+										class="size-12 sm:size-14"
+									/>
+								</Popover.Trigger>
+								<Popover.Content class="w-60 space-y-2 p-3.5">
+									<div class="flex items-start gap-2.5">
+										<CatalogBadge
+											slug={badge.slug}
+											category={badge.category}
+											class="size-12 shrink-0"
+										/>
+										<div class="min-w-0 flex-1">
+											<p
+												class="font-display text-sm font-semibold leading-tight text-foreground"
+											>
+												{badge.name}
+											</p>
+											<p
+												class="mt-0.5 text-[11px] capitalize text-muted-foreground"
+											>
+												{badge.category}
+											</p>
+										</div>
+									</div>
+									<p class="text-xs leading-relaxed text-muted-foreground">
+										{badge.description}
+									</p>
+									<div
+										class="flex items-center justify-between border-t border-border/60 pt-2 text-xs"
+									>
+										<span class="text-muted-foreground">Diperoleh</span>
+										<span class="font-semibold tabular-nums text-success-ink">
+											×{badge.awardCount}
 										</span>
 									</div>
-									{#if item.unlockedDate}
-										<p class="mt-0.5 text-[11px] text-muted-foreground">
-											Terbuka {item.unlockedDate}
-										</p>
-									{/if}
-								</div>
-							</div>
-
-							<p class="text-xs leading-relaxed text-muted-foreground">
-								{item.medal.description}
-							</p>
-
-							<div
-								class="flex items-center justify-between border-t border-border/60 pt-2 text-xs"
+								</Popover.Content>
+							</Popover.Root>
+						{/each}
+						{#if lockedPreviewBadge}
+							<button
+								type="button"
+								onclick={onViewAll}
+								title={`Berikutnya: ${lockedPreviewBadge.name}`}
+								aria-label={`Lihat lencana terkunci: ${lockedPreviewBadge.name}`}
+								class="rounded-full opacity-80 outline-none transition-transform duration-200 hover:scale-105 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
 							>
-								<span class="text-muted-foreground">Hadiah</span>
-								<span class="font-semibold tabular-nums text-xp-ink">
-									+{item.medal.xpReward} XP
-								</span>
-							</div>
-						</Popover.Content>
-					</Popover.Root>
-				{:else}
+								<CatalogBadge
+									slug={lockedPreviewBadge.slug}
+									category={lockedPreviewBadge.category}
+									locked
+									class="size-12 sm:size-14"
+								/>
+							</button>
+						{/if}
+					</div>
+				</div>
+			{/if}
+
+			{#if featuredCount > 0}
+				<div class="space-y-2">
+					<p class="text-xs font-medium text-muted-foreground">Pencapaian</p>
 					<div
-						aria-hidden="true"
-						class={cn(
-							'min-h-28',
-							index % 3 !== 2 && 'border-r border-dashed border-border',
-							index < 6 && 'border-b border-dashed border-border',
-						)}
-					></div>
-				{/if}
-			{/each}
+						class="grid flex-1 grid-cols-3 overflow-hidden rounded-2xl border border-dashed border-border transition-opacity"
+					>
+						{#each featuredSlots as item, index (item
+							? item.medal.slug
+							: `empty-${index}`)}
+							{#if item}
+								<Popover.Root>
+									<Popover.Trigger
+										class={cn(
+											'medal-entrance group flex min-h-28 flex-col items-center justify-center gap-2 px-2 py-3 text-center transition-colors outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+											index % 3 !== 2 && 'border-r border-dashed border-border',
+											index < 6 && 'border-b border-dashed border-border',
+										)}
+										style="--medal-delay: {index * 45}ms"
+									>
+										<LencanaBadge
+											family={item.medal.family}
+											tier={item.medal.tier}
+											label={String(item.medal.target)}
+											class="size-13 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:size-15"
+										/>
+										<span
+											class="line-clamp-2 max-w-[11ch] text-xs font-medium leading-tight text-foreground/90"
+										>
+											{item.medal.name}
+										</span>
+									</Popover.Trigger>
+
+									<Popover.Content class="w-64 space-y-2 p-3.5">
+										<div class="flex items-start gap-2.5">
+											<LencanaBadge
+												family={item.medal.family}
+												tier={item.medal.tier}
+												label={String(item.medal.target)}
+												class="size-12 shrink-0"
+											/>
+											<div class="min-w-0 flex-1">
+												<div class="flex flex-wrap items-center gap-1.5">
+													<p
+														class="font-display text-sm font-semibold leading-tight text-foreground"
+													>
+														{item.medal.name}
+													</p>
+													<span
+														class={cn(
+															'inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none',
+															item.tier.badgeClass,
+														)}
+													>
+														{item.tierLabel}
+													</span>
+													{#if item.familyProgress}
+														<span
+															class="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums text-muted-foreground"
+														>
+															{item.familyProgress}
+														</span>
+													{/if}
+												</div>
+												{#if item.unlockedDate}
+													<p class="mt-0.5 text-[11px] text-muted-foreground">
+														Terbuka {item.unlockedDate}
+													</p>
+												{/if}
+											</div>
+										</div>
+
+										<p class="text-xs leading-relaxed text-muted-foreground">
+											{item.medal.description}
+										</p>
+
+										<div
+											class="flex items-center justify-between border-t border-border/60 pt-2 text-xs"
+										>
+											<span class="text-muted-foreground">Hadiah</span>
+											<span class="font-semibold tabular-nums text-xp-ink">
+												+{item.medal.xpReward} XP
+											</span>
+										</div>
+									</Popover.Content>
+								</Popover.Root>
+							{:else}
+								<div
+									aria-hidden="true"
+									class={cn(
+										'min-h-28',
+										index % 3 !== 2 && 'border-r border-dashed border-border',
+										index < 6 && 'border-b border-dashed border-border',
+									)}
+								></div>
+							{/if}
+						{/each}
+					</div>
+				</div>
+			{/if}
 		</div>
 	{:else}
 		<div

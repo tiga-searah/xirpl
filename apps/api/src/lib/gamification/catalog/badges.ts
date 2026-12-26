@@ -171,6 +171,19 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 		},
 	},
 	{
+		slug: 'pelari-kalcer',
+		name: 'Pelari Kalcer',
+		description: 'Catat olahraga selama 90 menit atau lebih dalam satu hari.',
+		category: 'habits',
+		triggers: ['journal.updated'],
+		check(event) {
+			if (event.type !== 'journal.updated') {
+				return false;
+			}
+			return event.exercisePerformed && event.exerciseDurationMinutes >= 90;
+		},
+	},
+	{
 		slug: 'wong-jago',
 		name: 'Wong Jago',
 		description: 'Peringkat 1 di papan XP bulanan.',

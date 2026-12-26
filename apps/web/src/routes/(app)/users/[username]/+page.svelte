@@ -13,6 +13,7 @@
 	import RecentlyEarned from '#lib/features/profile/RecentlyEarned.svelte';
 	import type {
 		AchievementItem,
+		BadgeItem,
 		DecorationItem,
 		EquippedDecoration,
 		UserProfile,
@@ -42,6 +43,7 @@
 	let profile = $state<UserProfile | null>(null);
 	let summaries = $state<UserSummary>({});
 	let achievements = $state<AchievementItem[]>([]);
+	let badges = $state<BadgeItem[]>([]);
 	let xpLogs = $state<XpLogItem[] | null>(null);
 	let xpPage = $state(1);
 	let xpHasMore = $state(false);
@@ -75,6 +77,7 @@
 		error = null;
 		summaries = {};
 		achievements = [];
+		badges = [];
 		xpLogs = null;
 		xpPage = 1;
 		xpHasMore = false;
@@ -83,16 +86,23 @@
 			const profileRes = await api.users({ id: username }).get();
 			profile = unwrapApi(profileRes).data;
 
-			const [journalsRes, assignmentsRes, treasuryRes, achievementsRes, xpRes] =
-				await Promise.allSettled([
-					api.users({ id: username }).journals.summary.get(),
-					api.users({ id: username }).assignments.summary.get(),
-					api.users({ id: username }).treasury.dues.get(),
-					api.users({ id: username }).gamification.achievements.get(),
-					api.users({ id: username }).gamification['xp-logs'].get({
-						query: { page: 1, limit: XP_PAGE_LIMIT },
-					}),
-				]);
+			const [
+				journalsRes,
+				assignmentsRes,
+				treasuryRes,
+				achievementsRes,
+				badgesRes,
+				xpRes,
+			] = await Promise.allSettled([
+				api.users({ id: username }).journals.summary.get(),
+				api.users({ id: username }).assignments.summary.get(),
+				api.users({ id: username }).treasury.dues.get(),
+				api.users({ id: username }).gamification.achievements.get(),
+				api.users({ id: username }).gamification.badges.get(),
+				api.users({ id: username }).gamification['xp-logs'].get({
+					query: { page: 1, limit: XP_PAGE_LIMIT },
+				}),
+			]);
 
 			const nextSummary: UserSummary = {};
 			if (journalsRes.status === 'fulfilled') {
@@ -123,6 +133,13 @@
 					achievements = unwrapApi(achievementsRes.value).data;
 				} catch {
 					achievements = [];
+				}
+			}
+			if (badgesRes.status === 'fulfilled') {
+				try {
+					badges = unwrapApi(badgesRes.value).data;
+				} catch {
+					badges = [];
 				}
 			}
 			if (xpRes.status === 'fulfilled') {
@@ -233,6 +250,14 @@
 		profile = {
 			...profile,
 			featuredAchievements: slugs,
+		};
+	}
+
+	function handleFeaturedBadgesSaved(slugs: (string | null)[]) {
+		if (!profile) return;
+		profile = {
+			...profile,
+			featuredBadges: slugs,
 		};
 	}
 
@@ -350,7 +375,9 @@
 				<div class="lg:col-span-5 xl:col-span-5">
 					<FeaturedMedals
 						{achievements}
+						{badges}
 						featuredSlugs={profile.featuredAchievements ?? null}
+						featuredBadgeSlugs={profile.featuredBadges ?? null}
 						{isSelf}
 						isVisible={visibility.featuredMedals}
 						onToggleVisibility={isSelf
@@ -404,9 +431,12 @@
 		<MedalsDrawer
 			bind:open={medalsDrawerOpen}
 			{achievements}
+			{badges}
 			{isSelf}
 			featuredSlugs={profile.featuredAchievements ?? null}
+			featuredBadgeSlugs={profile.featuredBadges ?? null}
 			onFeaturedSaved={isSelf ? handleFeaturedSaved : undefined}
+			onFeaturedBadgesSaved={isSelf ? handleFeaturedBadgesSaved : undefined}
 		/>
 
 		{#if xpLogs !== null}

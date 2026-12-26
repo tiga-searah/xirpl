@@ -16,6 +16,7 @@ export type UserProfile = Omit<
 > & {
 	bannerUrl?: string | null;
 	featuredAchievements?: (string | null)[] | null;
+	featuredBadges?: (string | null)[] | null;
 	profileVisibility?: ProfileVisibility | null;
 };
 
@@ -29,6 +30,10 @@ export type DecorationType = DecorationItem['type'];
 
 export type AchievementItem = Treaty.Data<
 	ReturnType<typeof api.users>['gamification']['achievements']['get']
+>['data'][number];
+
+export type BadgeItem = Treaty.Data<
+	ReturnType<typeof api.users>['gamification']['badges']['get']
 >['data'][number];
 
 export type AchievementTier = 'bronze' | 'silver' | 'gold';

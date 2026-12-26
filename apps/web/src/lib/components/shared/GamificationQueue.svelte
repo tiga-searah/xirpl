@@ -1,12 +1,16 @@
 <script lang="ts">
-	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconPalette from '@tabler/icons-svelte-runes/icons/palette';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
-	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
+	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
+	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
+
+	function deriveFamily(item: { family?: string | null; slug: string }) {
+		return item.family || item.slug.replace(/-(bronze|silver|gold)$/, '');
+	}
 
 	const gamification = getGamificationContext();
 	let current = $derived(gamification.current);
@@ -31,19 +35,29 @@
 	<Dialog.Content showCloseButton={false} class="text-center sm:max-w-sm">
 		{#if current}
 			<div class="flex flex-col items-center gap-3 py-2">
-				<div
-					class="animate-reward-pop elevation-1 border-brand-ledge bg-brand-soft text-brand-ink flex size-16 items-center justify-center rounded-2xl [--ledge-color:var(--brand-ledge)]"
-				>
-					{#if current.kind === 'badge'}
-						<IconAward class="size-9" stroke={2} />
-					{:else if current.kind === 'achievement'}
-						<IconTrophy class="size-9" stroke={2} />
-					{:else if current.kind === 'decoration'}
-						<IconPalette class="size-9" stroke={2} />
-					{:else}
-						<IconTarget class="size-9" stroke={2} />
-					{/if}
-				</div>
+				{#if current.kind === 'badge'}
+					<div class="animate-reward-pop flex items-center justify-center">
+						<CatalogBadge slug={current.data.slug} class="size-20" />
+					</div>
+				{:else if current.kind === 'achievement'}
+					<div class="animate-reward-pop flex items-center justify-center">
+						<LencanaBadge
+							family={deriveFamily(current.data)}
+							tier={current.data.tier}
+							class="size-20"
+						/>
+					</div>
+				{:else}
+					<div
+						class="animate-reward-pop elevation-1 border-brand-ledge bg-brand-soft text-brand-ink flex size-16 items-center justify-center rounded-2xl [--ledge-color:var(--brand-ledge)]"
+					>
+						{#if current.kind === 'decoration'}
+							<IconPalette class="size-9" stroke={2} />
+						{:else}
+							<IconTarget class="size-9" stroke={2} />
+						{/if}
+					</div>
+				{/if}
 
 				<div class="flex flex-col gap-1">
 					<Dialog.Title class="font-display text-xl font-bold">

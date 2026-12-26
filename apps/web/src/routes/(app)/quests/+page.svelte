@@ -3,12 +3,13 @@
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
-	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
+	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -18,13 +19,8 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import { groupAchievementsByFamily } from '#lib/features/profile/achievement-groups.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
-
-	const TIER_CLASS = {
-		bronze: 'text-muted-foreground',
-		silver: 'text-foreground',
-		gold: 'text-xp-ink',
-	} as const;
 
 	let quests = $state<QuestItem[]>([]);
 	let badges = $state<BadgeItem[]>([]);
@@ -36,17 +32,13 @@
 	let xpLoading = $state(false);
 	let error = $state<string | null>(null);
 
-	function tierClass(tier: string) {
-		return (
-			TIER_CLASS[tier as keyof typeof TIER_CLASS] ?? 'text-muted-foreground'
-		);
-	}
-
 	function calcPercent(progress: number, target: number): number {
 		return target > 0
 			? Math.min(100, Math.round((progress / target) * 100))
 			: 0;
 	}
+
+	let achievementGroups = $derived(groupAchievementsByFamily(achievements));
 
 	async function load() {
 		loading = true;
@@ -265,15 +257,15 @@
 		</Tabs.Content>
 
 		<Tabs.Content value="achievements">
-			{#if loading && achievements.length === 0}
+			{#if loading && achievementGroups.length === 0}
 				<div
 					class="divide-y divide-dashed divide-border border-y border-dashed border-border"
 				>
-					<Skeleton class="h-20 w-full rounded-none" />
-					<Skeleton class="h-20 w-full rounded-none" />
-					<Skeleton class="h-20 w-full rounded-none" />
+					<Skeleton class="h-24 w-full rounded-none" />
+					<Skeleton class="h-24 w-full rounded-none" />
+					<Skeleton class="h-24 w-full rounded-none" />
 				</div>
-			{:else if achievements.length === 0}
+			{:else if achievementGroups.length === 0}
 				<Empty.Root
 					class="rounded-2xl border border-dashed border-border py-12"
 				>
@@ -287,60 +279,73 @@
 					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
 				>
 					<ul class="divide-y divide-dashed divide-border">
-						{#each achievements as item (item.slug)}
+						{#each achievementGroups as group (group.family)}
 							<li
-								class={item.unlocked
+								class={group.unlockedCount === group.totalCount
 									? 'flex flex-col gap-3 bg-success-soft/20 px-5 py-4 transition-colors hover:bg-success-soft/30 sm:flex-row sm:items-center sm:justify-between'
 									: 'flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/35 sm:flex-row sm:items-center sm:justify-between'}
 							>
-								<div class="flex min-w-0 flex-1 items-start gap-3">
-									<IconTrophy
-										class={item.unlocked
-											? 'mt-0.5 size-5 shrink-0 text-xp-ink'
-											: 'mt-0.5 size-5 shrink-0 text-muted-foreground/70'}
-										stroke={2}
+								<div class="flex min-w-0 flex-1 items-center gap-4">
+									<LencanaBadge
+										family={group.family}
+										tier={group.displayTier}
+										locked={group.displayLocked}
+										label={String(group.displayTarget)}
+										class="size-14 shrink-0"
 									/>
 									<div class="min-w-0 flex-1">
-										<div
-											class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
-										>
+										<div class="flex flex-wrap items-center gap-2">
 											<h3 class="font-display text-base font-semibold">
-												{item.name}
+												{group.name}
 											</h3>
 											<span
-												class="text-xs font-medium capitalize {tierClass(
-													item.tier,
-												)}"
+												class={group.unlockedCount === group.totalCount
+													? 'rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-success-ink'
+													: 'rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground'}
 											>
-												{item.tier}
+												{group.progressLabel}
 											</span>
 										</div>
 										<p class="text-muted-foreground mt-0.5 text-sm">
-											{item.description}
+											{group.description}
 										</p>
+										{#if group.tiers.length > 1}
+											<div class="mt-2 flex flex-wrap items-center gap-1.5">
+												{#each group.tiers as t (t.slug)}
+													<span
+														class={t.unlocked
+															? 'inline-flex items-center gap-1 rounded-full bg-success-soft/70 px-2 py-0.5 text-[11px] font-medium capitalize text-success-ink'
+															: 'inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground'}
+													>
+														{#if t.unlocked}
+															<IconCheck class="size-3" stroke={2.5} />
+														{/if}
+														{t.tier}
+													</span>
+												{/each}
+											</div>
+										{/if}
 									</div>
 								</div>
 
 								<div
-									class="flex shrink-0 flex-col gap-1.5 pl-8 sm:w-52 sm:pl-0"
+									class="flex shrink-0 flex-col gap-1.5 pl-18 sm:w-52 sm:pl-0"
 								>
 									<div
 										class="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums"
 									>
 										<span class="text-muted-foreground">
-											{item.progress} / {item.target}
+											{group.progress} / {group.displayTarget}
 										</span>
-										{#if item.unlocked}
-											<span class="text-success-ink">
-												{item.unlockedAt
-													? formatWibShortDate(item.unlockedAt)
-													: 'Terbuka'}
-											</span>
+										{#if group.unlockedCount === group.totalCount}
+											<span class="text-success-ink">Lengkap</span>
 										{:else}
-											<span class="text-xp-ink">+{item.xpReward} XP</span>
+											<span class="text-xp-ink">+{group.xpReward} XP</span>
 										{/if}
 									</div>
-									<Progress value={calcPercent(item.progress, item.target)} />
+									<Progress
+										value={calcPercent(group.progress, group.displayTarget)}
+									/>
 								</div>
 							</li>
 						{/each}
@@ -377,17 +382,12 @@
 									: 'flex items-start justify-between gap-3 border-b border-dashed border-border px-5 py-4 opacity-70 transition-colors hover:bg-muted/30 sm:odd:border-r sm:odd:border-dashed sm:odd:border-border'}
 							>
 								<div class="flex min-w-0 items-start gap-3">
-									{#if badge.awarded}
-										<IconAward
-											class="mt-0.5 size-5 shrink-0 text-brand-ink"
-											stroke={2}
-										/>
-									{:else}
-										<IconLock
-											class="mt-0.5 size-5 shrink-0 text-muted-foreground"
-											stroke={2}
-										/>
-									{/if}
+									<CatalogBadge
+										slug={badge.slug}
+										category={badge.category}
+										locked={!badge.awarded}
+										class="size-11 shrink-0"
+									/>
 									<div class="min-w-0">
 										<div
 											class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"

@@ -63,7 +63,7 @@
 	}> = [
 		{
 			key: 'featuredMedals',
-			label: 'Lencana',
+			label: 'Lencana & Pencapaian',
 			hint: 'Koleksi lencana 3×3 di halaman profil.',
 		},
 		{

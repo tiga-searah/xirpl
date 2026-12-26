@@ -26,6 +26,7 @@ export const users = pg.table('users', {
 	bio: text(),
 	profileColor: text(),
 	featuredAchievements: jsonb().$type<(string | null)[] | null>(),
+	featuredBadges: jsonb().$type<(string | null)[] | null>(),
 	profileVisibility: jsonb()
 		.$type<{
 			featuredMedals: boolean;

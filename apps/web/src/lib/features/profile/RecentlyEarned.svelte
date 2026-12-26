@@ -98,7 +98,7 @@
 				onclick={onViewXpHistory}
 				class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
 			>
-				<span>Riwayat XP lengkap</span>
+				<span>Selengkapnya</span>
 				<IconChevronRight class="size-3.5" />
 			</button>
 		{/if}

@@ -4,8 +4,6 @@
 	import IconCoin from '@tabler/icons-svelte-runes/icons/coin';
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
-	import IconPalette from '@tabler/icons-svelte-runes/icons/palette';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { formatRupiah } from '#lib/utils/format.js';
@@ -23,7 +21,6 @@
 		journalsVisible = true,
 		assignmentsVisible = true,
 		onToggleVisibility,
-		onManageDecorations,
 	}: {
 		journalSummary?: JournalSummary | null;
 		assignmentSummary?: AssignmentSummary | null;
@@ -32,7 +29,6 @@
 		journalsVisible?: boolean;
 		assignmentsVisible?: boolean;
 		onToggleVisibility?: (key: 'journals' | 'assignments') => void;
-		onManageDecorations?: () => void;
 	} = $props();
 
 	let showJournalsRow = $derived(
@@ -44,12 +40,9 @@
 	let hasAnySection = $derived(
 		Boolean(showJournalsRow || showAssignmentsRow || treasurySummary),
 	);
-	let showDecorationsShortcut = $derived(
-		Boolean(isSelf && onManageDecorations),
-	);
 </script>
 
-{#if hasAnySection || showDecorationsShortcut}
+{#if hasAnySection}
 	<section aria-labelledby="profile-summary-heading" class="space-y-4">
 		<div class="flex items-center justify-between gap-3">
 			<h2
@@ -58,18 +51,6 @@
 			>
 				Ringkasan
 			</h2>
-
-			{#if showDecorationsShortcut && onManageDecorations}
-				<Button
-					variant="ghost"
-					size="sm"
-					onclick={onManageDecorations}
-					class="text-muted-foreground hover:text-foreground"
-				>
-					<IconPalette class="size-4" />
-					<span>Dekorasi</span>
-				</Button>
-			{/if}
 		</div>
 
 		{#if hasAnySection}

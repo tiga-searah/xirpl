@@ -144,7 +144,7 @@
 	aria-labelledby="featured-medals-heading"
 	class="flex h-full flex-col space-y-4"
 >
-	<div class="flex items-start justify-between gap-3">
+	<div class="flex items-center justify-between gap-3">
 		<div class="space-y-0.5">
 			<div class="flex flex-wrap items-center gap-2">
 				<h2
@@ -192,7 +192,7 @@
 				onclick={onViewAll}
 				class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
 			>
-				<span>{isSelf ? 'Atur lencana' : 'Lihat semua'}</span>
+				<span>{isSelf ? 'Atur' : 'Lihat semua'}</span>
 				<IconChevronRight class="size-3.5" />
 			</button>
 		{/if}

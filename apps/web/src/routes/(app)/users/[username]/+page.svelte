@@ -410,9 +410,6 @@
 						journalsVisible={visibility.journals}
 						assignmentsVisible={visibility.assignments}
 						onToggleVisibility={isSelf ? handleToggleVisibility : undefined}
-						onManageDecorations={isSelf
-							? () => openEditor('banner')
-							: undefined}
 					/>
 				</div>
 			</div>

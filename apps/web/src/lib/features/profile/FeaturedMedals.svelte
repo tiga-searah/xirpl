@@ -6,8 +6,12 @@
 	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
 	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import * as Popover from '#lib/components/ui/popover/index.js';
+	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { cn } from '#lib/utils/cn.js';
-	import { groupAchievementsByFamily } from './achievement-groups.js';
+	import {
+		deriveAchievementFamily,
+		groupAchievementsByFamily,
+	} from './achievement-groups.js';
 	import { getAchievementTierStyle } from './decorations.js';
 	import { selectFeaturedMedalSlots } from './rewards.js';
 	import type { AchievementItem, BadgeItem } from './types.js';
@@ -20,12 +24,6 @@
 		month: 'short',
 		year: 'numeric',
 	});
-
-	const TIER_LABELS_ID: Record<string, string> = {
-		bronze: 'Perunggu',
-		silver: 'Perak',
-		gold: 'Emas',
-	};
 
 	function formatUnlockDate(value: Date | string | null | undefined) {
 		if (!value) return null;
@@ -54,7 +52,7 @@
 		onViewAll?: () => void;
 	} = $props();
 
-	const MAX_DISPLAY_BADGES = 4;
+	const MAX_DISPLAY_BADGES = 6;
 
 	let awardedBadges = $derived.by(() => {
 		const bySlug = new Map(
@@ -83,38 +81,58 @@
 			: null,
 	);
 
-	let familyProgressBySlug = $derived.by(() => {
-		const map = new Map<string, { label: string; totalCount: number }>();
-		for (const group of groupAchievementsByFamily(achievements)) {
-			for (const tierItem of group.tiers) {
-				map.set(tierItem.slug, {
-					label: group.progressLabel,
-					totalCount: group.totalCount,
-				});
-			}
-		}
-		return map;
-	});
-
-	let featuredSlots = $derived(
-		selectFeaturedMedalSlots(achievements, featuredSlugs, MAX_FEATURED).map(
-			(medal) => {
-				if (!medal) return null;
-				const tier = getAchievementTierStyle(medal.tier);
-				const familyProgress = familyProgressBySlug.get(medal.slug) ?? null;
-				return {
-					medal,
-					tier,
-					tierLabel: TIER_LABELS_ID[medal.tier.toLowerCase()] ?? tier.label,
-					unlockedDate: formatUnlockDate(medal.unlockedAt),
-					familyProgress:
-						familyProgress && familyProgress.totalCount > 1
-							? familyProgress.label
-							: null,
-				};
-			},
-		),
+	let achievementGroups = $derived(groupAchievementsByFamily(achievements));
+	let groupByFamily = $derived(
+		new Map(achievementGroups.map((group) => [group.family, group])),
 	);
+
+	let featuredSlots = $derived.by(() => {
+		const rawSlots = selectFeaturedMedalSlots(
+			achievements,
+			featuredSlugs,
+			MAX_FEATURED,
+		);
+		const seenFamilies = new Set<string>();
+		const deduped: (ReturnType<typeof toSlotView> | null)[] = [];
+
+		function toSlotView(medal: AchievementItem) {
+			const family = deriveAchievementFamily(medal);
+			const group = groupByFamily.get(family) ?? null;
+			const displayMedal = group?.highestUnlockedTier ?? medal;
+			const tier = getAchievementTierStyle(displayMedal.tier);
+			const nextTarget = group?.nextLockedTier?.target ?? null;
+			const nextProgress = group?.nextLockedTier?.progress ?? 0;
+			return {
+				medal: displayMedal,
+				family,
+				group,
+				tier,
+				unlockedDate: formatUnlockDate(displayMedal.unlockedAt),
+				familyProgress:
+					group && group.totalCount > 1 ? group.progressLabel : null,
+				nextPercent:
+					nextTarget && nextTarget > 0
+						? Math.min(100, Math.round((nextProgress / nextTarget) * 100))
+						: null,
+			};
+		}
+
+		for (const medal of rawSlots) {
+			if (!medal) {
+				deduped.push(null);
+				continue;
+			}
+			const family = deriveAchievementFamily(medal);
+			if (seenFamilies.has(family)) continue;
+			seenFamilies.add(family);
+			deduped.push(toSlotView(medal));
+		}
+
+		while (deduped.length < MAX_FEATURED) {
+			deduped.push(null);
+		}
+		return deduped.slice(0, MAX_FEATURED);
+	});
 	let featuredCount = $derived(
 		featuredSlots.filter((slot) => slot !== null).length,
 	);
@@ -308,14 +326,6 @@
 													>
 														{item.medal.name}
 													</p>
-													<span
-														class={cn(
-															'inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none',
-															item.tier.badgeClass,
-														)}
-													>
-														{item.tierLabel}
-													</span>
 													{#if item.familyProgress}
 														<span
 															class="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums text-muted-foreground"
@@ -335,6 +345,34 @@
 										<p class="text-xs leading-relaxed text-muted-foreground">
 											{item.medal.description}
 										</p>
+
+										{#if item.group}
+											<div
+												class="space-y-1.5 rounded-lg bg-muted/50 px-2.5 py-2"
+											>
+												<div
+													class="flex items-center justify-between gap-2 text-[11px]"
+												>
+													<span class="font-medium text-foreground/85">
+														{item.group.hintLabel}
+													</span>
+													{#if item.group.nextLockedTier}
+														<span class="tabular-nums text-muted-foreground">
+															{item.group.nextLockedTier.progress}/{item.group
+																.nextLockedTier.target}
+														</span>
+													{/if}
+												</div>
+												{#if item.group.nextLockedTier &&
+													item.nextPercent !== null}
+													<Progress
+														value={item.nextPercent}
+														max={100}
+														class="h-1.5"
+													/>
+												{/if}
+											</div>
+										{/if}
 
 										<div
 											class="flex items-center justify-between border-t border-border/60 pt-2 text-xs"

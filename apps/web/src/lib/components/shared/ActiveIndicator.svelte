@@ -31,6 +31,9 @@
 
 	let rect = $state<PillRect | null>(null);
 	let animate = $state(false);
+	let transitionDurationMs = $state(300);
+	let hasPositioned = false;
+	let lastContainer: HTMLElement | null = null;
 	let rafId: number | null = null;
 
 	function measureEl(target: HTMLElement, el: HTMLElement): PillRect | null {
@@ -60,8 +63,16 @@
 		if (!target) {
 			rect = null;
 			animate = false;
+			hasPositioned = false;
+			lastContainer = null;
 			visible = false;
 			return;
+		}
+
+		const containerChanged = target !== lastContainer;
+		if (containerChanged) {
+			hasPositioned = false;
+			lastContainer = target;
 		}
 
 		let cancelled = false;
@@ -80,6 +91,7 @@
 			if (!activeEl || !next) {
 				rect = null;
 				animate = false;
+				hasPositioned = false;
 				visible = false;
 				setIndicatorAttr(false);
 				return;
@@ -89,15 +101,23 @@
 				typeof window !== 'undefined' &&
 				window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			if (reducedMotion || forceImmediate) {
+			const shouldJump = reducedMotion || forceImmediate || !hasPositioned;
+			if (shouldJump) {
 				animate = false;
+			} else if (rect) {
+				const distance = Math.hypot(next.left - rect.left, next.top - rect.top);
+				const scale = orientation === 'horizontal' ? 1.1 : 0.85;
+				transitionDurationMs = Math.round(
+					Math.min(620, Math.max(260, 220 + distance * scale)),
+				);
 			}
 
 			rect = next;
+			hasPositioned = true;
 			visible = true;
 			setIndicatorAttr(true);
 
-			if (!animate && !reducedMotion) {
+			if (!reducedMotion && (shouldJump || !animate)) {
 				if (rafId !== null) cancelAnimationFrame(rafId);
 				rafId = requestAnimationFrame(() => {
 					if (!cancelled) animate = true;
@@ -105,7 +125,7 @@
 			}
 		};
 
-		void sync(true);
+		void sync(containerChanged);
 
 		const resizeObserver = new ResizeObserver(() => {
 			if (!cancelled) void sync(false);
@@ -152,9 +172,11 @@
 		class={cn(
 			'pointer-events-none absolute top-0 left-0 z-0 rounded-xl border-2 border-brand/45 bg-brand-soft shadow-[0_2px_0_0_color-mix(in_srgb,var(--brand)_28%,var(--ledge))] will-change-[transform,width,height]',
 			animate &&
-				'transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+				'transition-[transform,width,height,opacity] ease-[cubic-bezier(0.25,0.9,0.3,1)]',
 			className,
 		)}
-		style="width: {rect.width}px; height: {rect.height}px; transform: translate3d({rect.left}px, {rect.top}px, 0);"
+		style="width: {rect.width}px; height: {rect.height}px; transform: translate3d({rect.left}px, {rect.top}px, 0);{animate
+			? ` transition-duration: ${transitionDurationMs}ms;`
+			: ''}"
 	></span>
 {/if}

@@ -4,6 +4,12 @@ const TIER_ORDER: Record<string, number> = {
 	gold: 2,
 };
 
+const TIER_LABELS_ID: Record<string, string> = {
+	bronze: 'Perunggu',
+	silver: 'Perak',
+	gold: 'Emas',
+};
+
 /**
  * Derives the achievement family slug from an item, falling back to stripping
  * a trailing tier suffix when `family` is omitted.
@@ -56,13 +62,25 @@ export function groupAchievementsByFamily<T extends AchievementLike>(
 		});
 
 		const unlockedTiers = tiers.filter((item) => item.unlocked);
-		const nextLocked = tiers.find((item) => !item.unlocked) ?? null;
-		const highestUnlocked =
+		const nextLockedTier = tiers.find((item) => !item.unlocked) ?? null;
+		const highestUnlockedTier =
 			unlockedTiers.length > 0 ? unlockedTiers[unlockedTiers.length - 1] : null;
-		const active = nextLocked ?? highestUnlocked ?? tiers[0];
-		const displayItem = highestUnlocked ?? tiers[0];
+		const active = nextLockedTier ?? highestUnlockedTier ?? tiers[0];
+		const displayItem = highestUnlockedTier ?? tiers[0];
 		const unlockedCount = unlockedTiers.length;
 		const totalCount = tiers.length;
+		const remainingToNext = nextLockedTier
+			? Math.max(0, nextLockedTier.target - nextLockedTier.progress)
+			: 0;
+		const nextTierLabel = nextLockedTier
+			? (TIER_LABELS_ID[nextLockedTier.tier.toLowerCase()] ??
+				nextLockedTier.tier)
+			: null;
+		const hintLabel = nextLockedTier
+			? remainingToNext > 0
+				? `Butuh ${remainingToNext} lagi ke ${nextTierLabel}`
+				: `Siap naik ke ${nextTierLabel}`
+			: 'Tingkat maksimal';
 
 		groups.push({
 			family,
@@ -71,12 +89,17 @@ export function groupAchievementsByFamily<T extends AchievementLike>(
 			unlockedCount,
 			totalCount,
 			progressLabel: `${unlockedCount} dari ${totalCount}`,
-			displayTier: displayItem.tier,
-			displayLocked: unlockedCount === 0,
+			displayTier: highestUnlockedTier?.tier ?? tiers[0].tier,
+			displayLocked: highestUnlockedTier === null,
 			displayTarget: active.target,
 			progress: active.progress,
 			xpReward: active.xpReward,
 			representativeSlug: displayItem.slug,
+			highestUnlockedTier,
+			nextLockedTier,
+			remainingToNext,
+			nextTierLabel,
+			hintLabel,
 			tiers,
 		});
 	}
@@ -110,5 +133,10 @@ export interface AchievementFamilyGroup<T extends AchievementLike> {
 	progress: number;
 	xpReward: number;
 	representativeSlug: string;
+	highestUnlockedTier: T | null;
+	nextLockedTier: T | null;
+	remainingToNext: number;
+	nextTierLabel: string | null;
+	hintLabel: string;
 	tiers: T[];
 }

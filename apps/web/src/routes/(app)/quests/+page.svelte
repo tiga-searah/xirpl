@@ -309,28 +309,17 @@
 										<p class="text-muted-foreground mt-0.5 text-sm">
 											{group.description}
 										</p>
-										{#if group.tiers.length > 1}
-											<div class="mt-2 flex flex-wrap items-center gap-1.5">
-												{#each group.tiers as t (t.slug)}
-													<span
-														class={t.unlocked
-															? 'inline-flex items-center gap-1 rounded-full bg-success-soft/70 px-2 py-0.5 text-[11px] font-medium capitalize text-success-ink'
-															: 'inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground'}
-													>
-														{#if t.unlocked}
-															<IconCheck class="size-3" stroke={2.5} />
-														{/if}
-														{t.tier}
-													</span>
-												{/each}
-											</div>
-										{/if}
 									</div>
 								</div>
 
 								<div
-									class="flex shrink-0 flex-col gap-1.5 pl-18 sm:w-52 sm:pl-0"
+									class="flex shrink-0 flex-col gap-1.5 pl-18 sm:w-56 sm:pl-0"
 								>
+									<p
+										class="text-[11px] font-medium text-foreground/80 sm:text-right"
+									>
+										{group.hintLabel}
+									</p>
 									<div
 										class="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums"
 									>

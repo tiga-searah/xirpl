@@ -18,7 +18,10 @@
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { formatWibShortDate } from '#lib/utils/format.js';
-	import { groupAchievementsByFamily } from './achievement-groups.js';
+	import {
+		deriveAchievementFamily,
+		groupAchievementsByFamily,
+	} from './achievement-groups.js';
 	import { getAchievementTierStyle } from './decorations.js';
 	import type { AchievementItem, BadgeItem } from './types.js';
 
@@ -26,7 +29,7 @@
 	type DrawerSection = 'achievements' | 'badges';
 
 	const MAX_FEATURED = 9;
-	const MAX_FEATURED_BADGES = 4;
+	const MAX_FEATURED_BADGES = 6;
 	const TIER_PRIORITY: Record<string, number> = {
 		gold: 0,
 		silver: 1,
@@ -158,48 +161,54 @@
 		};
 	});
 
-	let visibleAchievements = $derived(
-		isSelf ? achievements : achievements.filter((item) => item.unlocked),
+	let achievementGroups = $derived(groupAchievementsByFamily(achievements));
+	let visibleGroups = $derived(
+		isSelf
+			? achievementGroups
+			: achievementGroups.filter((group) => group.highestUnlockedTier !== null),
 	);
-
 	let unlockedCount = $derived(
-		visibleAchievements.filter((item) => item.unlocked).length,
+		visibleGroups.filter((group) => group.highestUnlockedTier !== null).length,
 	);
-	let lockedCount = $derived(visibleAchievements.length - unlockedCount);
+	let lockedCount = $derived(visibleGroups.length - unlockedCount);
+	let visibleAchievements = $derived(
+		visibleGroups.map((group) => group.highestUnlockedTier ?? group.tiers[0]),
+	);
 
 	let achievementsBySlug = $derived(
 		new Map(achievements.map((item) => [item.slug, item])),
 	);
+	let groupByFamily = $derived(
+		new Map(achievementGroups.map((group) => [group.family, group])),
+	);
 
-	let previewSlots = $derived(
-		Array.from({ length: MAX_FEATURED }, (_, index) => {
+	let previewSlots = $derived.by(() => {
+		const seenFamilies = new Set<string>();
+		return Array.from({ length: MAX_FEATURED }, (_, index) => {
 			const slug = selectedSlots[index];
-			const item = slug ? (achievementsBySlug.get(slug) ?? null) : null;
+			const rawItem = slug ? (achievementsBySlug.get(slug) ?? null) : null;
+			if (!rawItem) {
+				return { index, item: null, tier: null };
+			}
+			const family = deriveAchievementFamily(rawItem);
+			if (seenFamilies.has(family)) {
+				return { index, item: null, tier: null };
+			}
+			seenFamilies.add(family);
+			const group = groupByFamily.get(family);
+			const item = group?.highestUnlockedTier ?? rawItem;
 			return {
 				index,
 				item,
-				tier: item ? getAchievementTierStyle(item.tier) : null,
+				tier: getAchievementTierStyle(item.tier),
 			};
-		}),
-	);
+		});
+	});
 
 	let selectedCount = $derived(selectedSlots.filter(Boolean).length);
 	let selectedSet = $derived(
 		new Set(selectedSlots.filter((slug): slug is string => slug !== null)),
 	);
-
-	let familyProgressBySlug = $derived.by(() => {
-		const map = new Map<string, { label: string; totalCount: number }>();
-		for (const group of groupAchievementsByFamily(achievements)) {
-			for (const tierItem of group.tiers) {
-				map.set(tierItem.slug, {
-					label: group.progressLabel,
-					totalCount: group.totalCount,
-				});
-			}
-		}
-		return map;
-	});
 
 	let visibleBadges = $derived(
 		isSelf ? badges : badges.filter((item) => item.awarded),
@@ -231,32 +240,50 @@
 	);
 
 	let filteredRows = $derived(
-		visibleAchievements
-			.filter((item) => {
-				if (filter === 'unlocked') return item.unlocked;
-				if (filter === 'locked') return isSelf && !item.unlocked;
+		visibleGroups
+			.filter((group) => {
+				const isUnlocked = group.highestUnlockedTier !== null;
+				if (filter === 'unlocked') return isUnlocked;
+				if (filter === 'locked') return isSelf && !isUnlocked;
 				return true;
 			})
-			.map((item) => {
-				const familyProgress = familyProgressBySlug.get(item.slug) ?? null;
+			.map((group) => {
+				const item = group.highestUnlockedTier ?? group.tiers[0];
+				const isSelected = group.tiers.some((t) => selectedSet.has(t.slug));
+				const progressItem = group.nextLockedTier ?? item;
 				return {
 					item,
-					isSelected: selectedSet.has(item.slug),
+					group,
+					isSelected,
 					tier: getAchievementTierStyle(item.tier),
-					familyProgress:
-						familyProgress && familyProgress.totalCount > 1
-							? familyProgress.label
-							: null,
+					familyProgress: group.totalCount > 1 ? group.progressLabel : null,
 					percent:
-						item.target > 0
-							? Math.min(100, Math.round((item.progress / item.target) * 100))
+						progressItem.target > 0
+							? Math.min(
+									100,
+									Math.round(
+										(progressItem.progress / progressItem.target) * 100,
+									),
+								)
 							: 0,
 				};
 			}),
 	);
 
 	function toggleFeatured(slug: string) {
-		const existingIndex = selectedSlots.indexOf(slug);
+		const targetItem = achievementsBySlug.get(slug);
+		const targetFamily = targetItem
+			? deriveAchievementFamily(targetItem)
+			: null;
+		const existingIndex = selectedSlots.findIndex((slotSlug) => {
+			if (!slotSlug) return false;
+			if (slotSlug === slug) return true;
+			if (!targetFamily) return false;
+			const slotItem = achievementsBySlug.get(slotSlug);
+			return slotItem
+				? deriveAchievementFamily(slotItem) === targetFamily
+				: false;
+		});
 		if (existingIndex !== -1) {
 			const next = [...selectedSlots];
 			next[existingIndex] = null;
@@ -265,7 +292,7 @@
 		}
 		const emptyIndex = selectedSlots.indexOf(null);
 		if (emptyIndex === -1) {
-			toast.error(`Maksimal ${MAX_FEATURED} lencana.`);
+			toast.error(`Maksimal ${MAX_FEATURED} pencapaian.`);
 			return;
 		}
 		const next = [...selectedSlots];
@@ -394,13 +421,13 @@
 					featuredAchievements: payload,
 				} as Parameters<typeof api.users.me.patch>[0]),
 			);
-			toast.success('Pilihan lencana disimpan.');
+			toast.success('Pilihan pencapaian disimpan.');
 			onFeaturedSaved?.(payload);
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError
 					? err.message
-					: 'Gagal menyimpan pilihan lencana.',
+					: 'Gagal menyimpan pilihan pencapaian.',
 			);
 		} finally {
 			savingFeatured = false;
@@ -526,8 +553,8 @@
 					</div>
 
 					<ol
-						class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-						aria-label="Pratinjau 4 lencana pilihan"
+						class="grid grid-cols-3 gap-2.5"
+						aria-label={`Pratinjau ${MAX_FEATURED_BADGES} lencana pilihan`}
 					>
 						{#each previewBadgeSlots as slot (slot.index)}
 							{#if slot.item}
@@ -751,12 +778,13 @@
 					</div>
 
 					<p class="text-xs text-muted-foreground">
-						Seret lencana untuk mengatur urutan di grid 3×3 (mouse atau sentuh).
+						Seret pencapaian untuk mengatur urutan di grid 3×3 (mouse atau
+						sentuh).
 					</p>
 
 					<ol
 						class="grid grid-cols-3 gap-2.5"
-						aria-label="Pratinjau grid 3×3 lencana"
+						aria-label="Pratinjau grid 3×3 pencapaian"
 					>
 						{#each previewSlots as slot (slot.index)}
 							{#if slot.item && slot.tier}
@@ -796,7 +824,7 @@
 									<button
 										type="button"
 										data-remove
-										aria-label={`Hapus ${slot.item.name} dari lencana`}
+										aria-label={`Hapus ${slot.item.name} dari pencapaian`}
 										disabled={savingFeatured}
 										onclick={() => {
 											if (slot.item) toggleFeatured(slot.item.slug);
@@ -841,7 +869,7 @@
 			<div class={cn('flex flex-col gap-4', isSelf && 'lg:col-span-7')}>
 				<fieldset
 					class="flex flex-wrap items-center gap-2"
-					aria-label="Filter lencana"
+					aria-label="Filter pencapaian"
 				>
 					<button
 						type="button"
@@ -892,7 +920,7 @@
 					>
 						<Empty.Header>
 							<Empty.Media variant="icon"><IconAward /></Empty.Media>
-							<Empty.Title>Belum ada lencana untuk ditampilkan</Empty.Title>
+							<Empty.Title>Belum ada pencapaian untuk ditampilkan</Empty.Title>
 						</Empty.Header>
 					</Empty.Root>
 				{:else}
@@ -922,14 +950,6 @@
 											<p class="text-sm font-semibold text-foreground">
 												{row.item.name}
 											</p>
-											<span
-												class={cn(
-													'rounded-full border px-2 py-0.5 text-[11px] font-medium',
-													row.tier.badgeClass,
-												)}
-											>
-												{row.tier.label}
-											</span>
 											{#if row.familyProgress}
 												<span
 													class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground"
@@ -946,7 +966,11 @@
 									</div>
 
 									<p class="text-xs leading-relaxed text-muted-foreground">
-										{row.item.description}
+										{row.group.description}
+									</p>
+
+									<p class="text-[11px] font-medium text-foreground/80">
+										{row.group.hintLabel}
 									</p>
 
 									{#if row.item.unlocked}

@@ -864,7 +864,7 @@
 	<!-- Gelar Profil -->
 	{#if ownedTitles.length > 0}
 		<section class="flex flex-col gap-2">
-			<h3 class="text-sm font-semibold text-foreground">Lencana gelar</h3>
+			<h3 class="text-sm font-semibold text-foreground">Gelar</h3>
 			<div class="flex flex-wrap gap-2">
 				<button
 					type="button"

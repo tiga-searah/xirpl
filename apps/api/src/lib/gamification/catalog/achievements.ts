@@ -38,7 +38,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'gold',
 		target: 100,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-morning-guard',
 		triggers: ['checkin.submitted'],
 		progress(_ctx, nextStats) {
 			return nextStats.onTimeCheckins;
@@ -94,7 +94,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'bronze',
 		target: 3,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: null,
+		decorationSlug: 'title-comeback-kid',
 		triggers: ['checkin.submitted'],
 		progress(_ctx, nextStats) {
 			return nextStats.freezeUsedCount;
@@ -122,7 +122,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 1_500,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-habit-marathon',
 		triggers: ['journal.updated'],
 		progress(_ctx, nextStats) {
 			return nextStats.totalJournalPoints;
@@ -206,7 +206,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 21,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-devout',
 		triggers: ['journal.updated'],
 		progress(_ctx, nextStats) {
 			return nextStats.fullCoreWorshipDays;
@@ -234,7 +234,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 20,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-extra-mile',
 		triggers: ['journal.updated'],
 		progress(_ctx, nextStats) {
 			return nextStats.extraSunnahCount;
@@ -276,7 +276,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'gold',
 		target: 50,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-athlete',
 		triggers: ['journal.updated'],
 		progress(_ctx, nextStats) {
 			return nextStats.verifiedWorkouts;
@@ -318,7 +318,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'gold',
 		target: 50,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-bookworm',
 		triggers: ['journal.updated'],
 		progress(_ctx, nextStats) {
 			return Math.floor(nextStats.totalStudyMinutes / 60);
@@ -346,7 +346,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 25,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-task-conqueror',
 		triggers: ['assignment.completed'],
 		progress(_ctx, nextStats) {
 			return nextStats.completedAssignments;
@@ -388,7 +388,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 15,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-proactive',
 		triggers: ['assignment.completed'],
 		progress(_ctx, nextStats) {
 			return nextStats.earlyAssignments;
@@ -416,7 +416,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'silver',
 		target: 12,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-treasury-champion',
 		triggers: ['treasury.due_paid'],
 		progress(_ctx, nextStats) {
 			return nextStats.onTimeDuesCount;
@@ -486,7 +486,7 @@ export const ACHIEVEMENTS_CATALOG: readonly AchievementDef[] = [
 		tier: 'bronze',
 		target: 4,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: null,
+		decorationSlug: 'title-identity',
 		triggers: ['profile.updated'],
 		progress(ctx) {
 			return (

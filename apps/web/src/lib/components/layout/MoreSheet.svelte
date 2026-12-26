@@ -15,6 +15,7 @@
 		isNavGroupActive,
 		QUICK_LINKS,
 	} from './nav-config.js';
+	import SidebarFooterMeta from './SidebarFooterMeta.svelte';
 
 	const auth = getAuthContext();
 	const ui = getUiContext();
@@ -175,6 +176,10 @@
 					{/each}
 				</div>
 			</section>
+
+			<div class="pt-1">
+				<SidebarFooterMeta inline />
+			</div>
 		</div>
 	</Sheet.Content>
 </Sheet.Root>

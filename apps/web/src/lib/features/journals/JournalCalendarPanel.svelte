@@ -270,7 +270,7 @@
 												? 'cursor-not-allowed text-muted-foreground/40'
 												: cn('cursor-pointer', HEAT_BG[cell.level]),
 											cell.isToday &&
-												'ring-2 ring-orange-400 ring-offset-2 ring-offset-card',
+												'ring-2 ring-streak ring-offset-2 ring-offset-card',
 											cell.isSelected &&
 												!cell.isToday &&
 												'ring-2 ring-brand ring-offset-2 ring-offset-card',
@@ -449,7 +449,7 @@
 						<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
 							<div
 								style:transform={`scaleX(${consistencyPct / 100})`}
-								class="h-full w-full origin-left rounded-full bg-emerald-500 transition-transform duration-500 ease-out"
+								class="h-full w-full origin-left rounded-full bg-success transition-transform duration-500 ease-out"
 							></div>
 						</div>
 						<span class="text-sm font-semibold text-foreground tabular-nums">

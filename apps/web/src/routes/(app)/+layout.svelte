@@ -48,7 +48,7 @@
 	>
 		<TopBar />
 		{#if auth.error}
-			<div class="mx-auto w-full max-w-360 px-4 pt-4">
+			<div class="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
 				<Alert.Root
 					variant="destructive"
 					class="flex flex-wrap items-center justify-between gap-3"
@@ -70,7 +70,7 @@
 			style="view-transition-name: main-content;"
 			class={cn(
 				'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16',
-				!isHome && !isProfile && 'mx-auto max-w-360 px-4 pt-8 sm:px-6',
+				!isHome && !isProfile && 'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
 			)}
 		>
 			{@render children()}

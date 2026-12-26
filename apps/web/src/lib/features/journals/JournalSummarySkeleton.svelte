@@ -23,7 +23,7 @@
 	{@render body()}
 {:else}
 	<div class="min-h-screen bg-background">
-		<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+		<div class="mx-auto max-w-360 px-4 py-10 sm:px-6 lg:px-8">
 			<Skeleton class="mb-8 h-10 w-64 rounded-xl" />
 			{@render body()}
 		</div>

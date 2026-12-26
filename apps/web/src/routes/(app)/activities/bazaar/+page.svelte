@@ -98,8 +98,7 @@
 			'border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-300',
 		Manis:
 			'border-pink-300 bg-pink-100 text-pink-800 dark:border-pink-900 dark:bg-pink-950/40 dark:text-pink-300',
-		Original:
-			'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+		Original: 'border-border bg-muted text-muted-foreground',
 	};
 
 	const SORT_OPTIONS: { key: SortKey; label: string }[] = [
@@ -164,8 +163,7 @@
 			return 'border-border bg-secondary text-foreground';
 		const label = FLAVOR_LABEL[entry.trim().toLowerCase()] ?? 'Original';
 		return (
-			FLAVOR_STYLE[label] ??
-			'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+			FLAVOR_STYLE[label] ?? 'border-border bg-muted text-muted-foreground'
 		);
 	}
 
@@ -495,7 +493,7 @@
 		class={cn(
 			'elevation-1 relative overflow-hidden rounded-2xl p-4',
 			order.done
-				? 'border-emerald-400 bg-success-soft/60 [--ledge-color:rgb(16_185_129/0.35)] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:[--ledge-color:rgb(0_0_0/0.4)]'
+				? 'border-success/70 bg-success-soft/80 [--ledge-color:color-mix(in_srgb,var(--success)_35%,transparent)]'
 				: 'bg-card border-border',
 		)}
 	>
@@ -525,7 +523,7 @@
 				</strong>
 				{#if order.done}
 					<span
-						class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white"
+						class="inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-fg"
 					>
 						<IconCheck class="size-3.5" aria-hidden="true" /> Selesai
 					</span>
@@ -654,7 +652,7 @@
 					class={cn(
 						'border-dashed',
 						order.done
-							? 'bg-success-soft/70 text-emerald-950 dark:bg-emerald-500/15 dark:text-emerald-100'
+							? 'bg-success-soft/80 text-success-ink'
 							: 'bg-card even:bg-muted/30',
 					)}
 				>
@@ -662,7 +660,7 @@
 						<span class="flex items-center gap-1.5">
 							{#if order.done}
 								<IconCheck
-									class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+									class="size-4 shrink-0 text-success-ink"
 								/>
 							{/if}
 							{order.buyerName}
@@ -1151,7 +1149,7 @@
 				</div>
 
 				<div
-					class="elevation-1 rounded-2xl border-orange-300 bg-orange-100/80 p-3 text-orange-900 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200"
+					class="elevation-1 rounded-2xl border-streak/60 bg-warning-soft/80 p-3 text-warning-ink"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconToolsKitchen2 class="size-4" aria-hidden="true" /> Pangsit Sitt
@@ -1163,7 +1161,7 @@
 				</div>
 
 				<div
-					class="elevation-1 bg-success-soft/80 rounded-2xl border-emerald-300 p-3 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+					class="elevation-1 rounded-2xl border-success/70 bg-success-soft/80 p-3 text-success-ink"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconCoffee class="size-4" aria-hidden="true" /> Es Lemon Tea Mager
@@ -1251,14 +1249,14 @@
 												</span>
 												{#if group.summary.foodCount > 0}
 													<span
-														class="rounded-lg border border-orange-300 bg-orange-100/80 px-2 py-0.5 text-orange-950 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200"
+														class="rounded-lg border border-streak/50 bg-warning-soft/80 px-2 py-0.5 text-warning-ink"
 													>
 														{group.summary.foodCount} porsi
 													</span>
 												{/if}
 												{#if group.summary.drinkCount > 0}
 													<span
-														class="bg-success-soft/70 rounded-lg border border-emerald-300 px-2 py-0.5 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+														class="rounded-lg border border-success/50 bg-success-soft/80 px-2 py-0.5 text-success-ink"
 													>
 														{group.summary.drinkCount} cup
 													</span>
@@ -1270,7 +1268,7 @@
 												</span>
 												{#if group.summary.doneCount > 0}
 													<span
-														class="rounded-lg bg-emerald-600 px-2 py-0.5 text-white"
+														class="rounded-lg bg-success px-2 py-0.5 text-success-fg"
 													>
 														{group.summary.doneCount} selesai
 													</span>

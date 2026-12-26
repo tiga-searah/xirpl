@@ -184,7 +184,7 @@
 		aria-hidden="true"
 	></div>
 
-	<div class="relative z-10 mx-auto max-w-360 px-4 sm:px-8 lg:px-12">
+	<div class="relative z-10 mx-auto max-w-360 px-4 sm:px-6 lg:px-8">
 		<div
 			class="grid items-center gap-12 md:grid-cols-[1.1fr_1fr] md:gap-8 lg:gap-14"
 		>

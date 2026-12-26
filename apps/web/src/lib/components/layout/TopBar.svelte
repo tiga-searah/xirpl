@@ -95,7 +95,7 @@
 	style="view-transition-name: navbar;"
 >
 	<div
-		class="mx-auto flex h-full w-full max-w-360 items-center justify-between gap-2 px-3 md:px-4"
+		class="mx-auto flex h-full w-full max-w-360 items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"
 	>
 		<div
 			class={cn(

@@ -168,7 +168,7 @@
 	<!-- Stats Cards -->
 	<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 		<div
-			class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 		>
 			<div class="min-w-0">
 				<p class="text-muted-foreground text-xs font-medium">Hari Ini</p>
@@ -186,7 +186,7 @@
 		</div>
 
 		<div
-			class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 		>
 			<div class="min-w-0">
 				<p class="text-muted-foreground text-xs font-medium">Total Petugas</p>
@@ -204,7 +204,7 @@
 		</div>
 
 		<div
-			class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+			class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 		>
 			<div class="min-w-0">
 				<p class="text-muted-foreground text-xs font-medium">
@@ -255,7 +255,7 @@
 				{const isTodayCard = $derived(day.key === liveDayKey)}
 				<section
 					class={cn(
-						'elevation-1 relative rounded-2xl bg-card px-4 py-3.5 lg:col-span-2',
+						'border relative rounded-2xl border-border bg-card px-4 py-3.5 lg:col-span-2',
 						isTodayCard ? 'border-brand/60' : 'border-border',
 						day.key === 'thursday' && 'lg:col-start-2',
 						day.key === 'friday' && 'lg:col-start-4',

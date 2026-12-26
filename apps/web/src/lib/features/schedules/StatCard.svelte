@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { cn } from '#lib/utils/cn.js';
 
 	type StatColor = 'blue' | 'indigo' | 'purple';
@@ -34,12 +35,10 @@
 	let styles = $derived(COLOR_STYLES[color]);
 </script>
 
-<div
-	class="elevation-1 flex items-center gap-4 rounded-2xl border-2 border-border bg-card p-4"
->
+<Card.Root class="flex-row items-center gap-4 p-4">
 	<div
 		class={cn(
-			'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-border',
+			'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border',
 			styles.box,
 		)}
 	>
@@ -49,4 +48,4 @@
 		<p class="text-xs font-medium text-muted-foreground">{label}</p>
 		<p class="truncate font-semibold text-foreground tabular-nums">{value}</p>
 	</div>
-</div>
+</Card.Root>

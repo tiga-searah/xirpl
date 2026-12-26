@@ -302,7 +302,7 @@
 	{:else}
 		<!-- Desktop: class-board-style matrix table (rows = days, columns = periods) -->
 		<div
-			class="elevation-1 hidden overflow-hidden rounded-3xl border-2 border-border bg-card md:block"
+			class="hidden overflow-hidden rounded-3xl border border-border bg-card md:block"
 		>
 			<div class="overflow-x-auto">
 				<table class="w-full min-w-220 table-fixed border-collapse">
@@ -426,7 +426,7 @@
 				{const isTodayCard = $derived(day.key === liveDayKey)}
 				<section
 					class={cn(
-						'elevation-1 flex flex-col gap-3 rounded-3xl border-2 bg-card p-3',
+						'flex flex-col gap-3 rounded-3xl border bg-card p-3',
 						isTodayCard ? 'border-brand/60' : 'border-border',
 					)}
 					style={`--delay: ${dayIndex * 50}ms`}

@@ -3,6 +3,7 @@
 	import IconChecklist from '@tabler/icons-svelte-runes/icons/checklist';
 	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import type { AssignmentSummary, UserProfile } from './types.js';
 
 	const numberFormatter = new Intl.NumberFormat('id-ID');
@@ -33,8 +34,8 @@
 </script>
 
 <section aria-label="Statistik profil" class="grid grid-cols-3 gap-3 sm:gap-4">
-	<div
-		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	<Card.Root
+		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
 	>
 		<div class="flex items-center gap-1.5">
 			<XpIcon class="size-4" />
@@ -45,10 +46,10 @@
 			</span>
 		</div>
 		<span class="text-xs text-muted-foreground">Total XP</span>
-	</div>
+	</Card.Root>
 
-	<div
-		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	<Card.Root
+		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
 	>
 		<div class="flex items-center gap-1.5">
 			<StreakIcon state={streakState} class="size-4" />
@@ -62,10 +63,10 @@
 			</span>
 		</div>
 		<span class="text-xs text-muted-foreground">Streak</span>
-	</div>
+	</Card.Root>
 
-	<div
-		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	<Card.Root
+		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
 	>
 		<div class="flex items-center gap-1.5">
 			{#if showAssignments}
@@ -80,5 +81,5 @@
 			</span>
 		</div>
 		<span class="text-xs text-muted-foreground">{thirdLabel}</span>
-	</div>
+	</Card.Root>
 </section>

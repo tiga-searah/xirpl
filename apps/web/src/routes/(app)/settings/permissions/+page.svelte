@@ -185,7 +185,7 @@
 	{:else}
 		<div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
 			<aside
-				class="elevation-1 flex h-fit flex-col gap-3 rounded-2xl border-border bg-card p-3"
+				class="border flex h-fit flex-col gap-3 rounded-2xl border-border bg-card p-3"
 			>
 				<Input
 					type="search"
@@ -246,7 +246,7 @@
 			{:else}
 				<section
 					bind:this={detailPanel}
-					class="elevation-1 flex scroll-mt-20 flex-col rounded-2xl border-border bg-card"
+					class="border flex scroll-mt-20 flex-col rounded-2xl border-border bg-card"
 				>
 					<header class="px-6 pt-5 pb-4">
 						<h2 class="font-display text-xl font-semibold text-foreground">

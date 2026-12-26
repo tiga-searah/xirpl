@@ -115,10 +115,10 @@
 					class={cn(
 						'flex flex-col gap-3 rounded-2xl border-2 border-l-8 p-4 transition-colors sm:p-5',
 						entry.active
-							? 'elevation-1 border-brand border-l-brand bg-brand-soft/40 [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))]'
+							? 'border border-brand border-l-2 border-l-brand bg-brand-soft/40'
 							: entry.done
 								? 'border-border bg-card/60 opacity-60'
-								: 'elevation-1 border-border bg-card',
+								: 'border border-border bg-card',
 					)}
 				>
 					<div class="flex flex-wrap items-center justify-between gap-3">

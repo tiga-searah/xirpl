@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
 
 	let {
 		dayWeekend,
@@ -11,8 +12,8 @@
 	} = $props();
 </script>
 
-<div
-	class="weekend-card elevation-1 flex flex-col items-center gap-4 rounded-3xl border-2 border-border bg-card p-8 text-center sm:p-12"
+<Card.Root
+	class="weekend-card items-center gap-4 rounded-3xl p-8 text-center sm:p-12"
 >
 	<div class="w-full max-w-64">
 		<XiRplMascot size={280} pose="sleep" class="h-auto w-full" />
@@ -28,7 +29,7 @@
 			{@render action()}
 		</div>
 	{/if}
-</div>
+</Card.Root>
 
 <style>
 	@keyframes weekend-enter {

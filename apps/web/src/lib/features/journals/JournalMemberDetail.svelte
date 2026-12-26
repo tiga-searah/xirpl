@@ -202,7 +202,7 @@
 
 	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
 		<section
-			class="elevation-1 rounded-2xl border-border bg-card p-5 sm:p-6 lg:col-span-2"
+			class="border rounded-2xl border-border bg-card p-5 sm:p-6 lg:col-span-2"
 		>
 			<header class="mb-4">
 				<h3
@@ -222,7 +222,7 @@
 			/>
 		</section>
 
-		<section class="elevation-1 rounded-2xl border-border bg-card p-5 sm:p-6">
+		<section class="border rounded-2xl border-border bg-card p-5 sm:p-6">
 			<header class="mb-4">
 				<h3
 					class="font-display flex items-center gap-2 text-lg font-medium text-foreground"
@@ -260,7 +260,7 @@
 			</div>
 		</section>
 
-		<section class="elevation-1 rounded-2xl border-border bg-card p-5 sm:p-6">
+		<section class="border rounded-2xl border-border bg-card p-5 sm:p-6">
 			<header class="mb-4">
 				<h3
 					class="font-display flex items-center gap-2 text-lg font-medium text-foreground"
@@ -282,7 +282,7 @@
 		</section>
 
 		<section
-			class="elevation-1 rounded-2xl border-border bg-card p-5 sm:p-6 lg:col-span-2"
+			class="border rounded-2xl border-border bg-card p-5 sm:p-6 lg:col-span-2"
 		>
 			<header class="mb-4">
 				<h3 class="font-display text-lg font-medium text-foreground">

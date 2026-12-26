@@ -132,7 +132,7 @@
 	<div class="flex flex-col gap-3">
 		<div class="anim-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 			<div
-				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+				class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 			>
 				<div class="min-w-0">
 					<p class="text-muted-foreground text-xs font-medium">Saldo Kelas</p>
@@ -150,7 +150,7 @@
 			</div>
 
 			<div
-				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+				class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 			>
 				<div class="min-w-0">
 					<p class="text-muted-foreground text-xs font-medium">
@@ -170,7 +170,7 @@
 			</div>
 
 			<div
-				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+				class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 			>
 				<div class="min-w-0">
 					<p class="text-muted-foreground text-xs font-medium">
@@ -190,7 +190,7 @@
 			</div>
 
 			<div
-				class="elevation-1 flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4 [--duo-depth:3px]"
+				class="border flex items-start justify-between gap-3 rounded-2xl border-border bg-card px-5 py-4"
 			>
 				<div class="min-w-0">
 					<p class="text-muted-foreground text-xs font-medium">
@@ -211,7 +211,7 @@
 		</div>
 
 		<div
-			class="elevation-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-border bg-card px-4 py-3 [--duo-depth:3px]"
+			class="border flex flex-wrap items-center justify-between gap-3 rounded-2xl border-border bg-card px-4 py-3"
 		>
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 				<span class="font-semibold text-foreground">

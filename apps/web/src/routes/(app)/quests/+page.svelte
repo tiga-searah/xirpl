@@ -188,7 +188,7 @@
 				</Empty.Root>
 			{:else}
 				<div
-					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+					class="border overflow-hidden rounded-2xl border-border bg-card"
 				>
 					<ul class="divide-y divide-dashed divide-border">
 						{#each quests as quest (quest.id)}
@@ -276,7 +276,7 @@
 				</Empty.Root>
 			{:else}
 				<div
-					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+					class="border overflow-hidden rounded-2xl border-border bg-card"
 				>
 					<ul class="divide-y divide-dashed divide-border">
 						{#each achievementGroups as group (group.family)}
@@ -361,7 +361,7 @@
 				</Empty.Root>
 			{:else}
 				<div
-					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+					class="border overflow-hidden rounded-2xl border-border bg-card"
 				>
 					<ul class="sm:grid sm:grid-cols-2">
 						{#each badges as badge (badge.slug)}

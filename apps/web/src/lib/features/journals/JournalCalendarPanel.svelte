@@ -9,6 +9,7 @@
 	} from '#lib/components/shared/StreakIcon.svelte';
 	import TrendArea from '#lib/components/shared/TrendArea.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
@@ -176,7 +177,7 @@
 </script>
 
 <div class="flex flex-col gap-6">
-	<section class="elevation-1 rounded-2xl border-border bg-card p-5">
+	<Card.Root class="p-5">
 		<header class="mb-4 flex items-center justify-between gap-2">
 			<div class="flex items-center gap-1.5">
 				<h2 class="font-display text-lg font-semibold text-foreground">
@@ -300,9 +301,9 @@
 				</div>
 			{/if}
 		</div>
-	</section>
+	</Card.Root>
 
-	<section class="elevation-1 rounded-2xl border-border bg-card p-5">
+	<Card.Root class="p-5">
 		<header class="mb-5 flex items-center justify-between gap-3">
 			<h2 class="font-display text-lg font-semibold text-foreground">
 				Statistik
@@ -487,5 +488,5 @@
 				</div>
 			{/if}
 		</div>
-	</section>
+	</Card.Root>
 </div>

@@ -61,7 +61,7 @@
 <div
 	style="--podium-delay: {(rank - 1) * 80}ms"
 	class={cn(
-		'podium-enter elevation-2 relative flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl p-5 text-center',
+		'podium-enter border relative flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl p-5 text-center',
 		style.tile,
 		style.placeClass,
 		style.minH,

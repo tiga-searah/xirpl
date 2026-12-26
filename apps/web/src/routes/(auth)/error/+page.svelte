@@ -31,7 +31,7 @@
 
 <main class="flex min-h-svh items-center justify-center p-4">
 	<Card.Root
-		class="anim-enter elevation-2 w-[min(92vw,24rem)] rounded-3xl [--duo-depth:4px] text-center"
+		class="anim-enter w-[min(92vw,24rem)] rounded-3xl text-center"
 	>
 		<Card.Header class="justify-items-center gap-2.5 pt-2">
 			<XiRplMascot

@@ -257,7 +257,7 @@
 				<a
 					href="#peringkatmu"
 					aria-label={`Lihat peringkatmu, peringkat ${selfEntry.rank}`}
-					class="self-banner-enter elevation-2 flex items-center gap-3 rounded-xl border-brand/35 bg-brand-soft/50 px-4 py-3 [--duo-depth:3px] [--ledge-color:color-mix(in_srgb,var(--brand)_30%,var(--ledge))] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+					class="self-banner-enter border flex items-center gap-3 rounded-xl border-brand/35 bg-brand-soft/50 px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
 				>
 					<Badge variant="default">Kamu</Badge>
 					<span class="text-sm font-semibold tabular-nums text-foreground">
@@ -284,7 +284,7 @@
 
 			{#if remainingEntries.length > 0}
 				<section
-					class="elevation-1 overflow-hidden rounded-2xl border-border bg-card"
+					class="border overflow-hidden rounded-2xl border-border bg-card"
 				>
 					<ul class="divide-y divide-dashed divide-border">
 						{#each remainingEntries as entry (entry.userId)}

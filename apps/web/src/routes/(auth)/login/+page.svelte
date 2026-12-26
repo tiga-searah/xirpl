@@ -80,7 +80,7 @@
 		</span>
 	</header>
 	<Card.Root
-		class="anim-enter elevation-2 w-[min(92vw,24rem)] rounded-2xl [--duo-depth:4px]"
+		class="anim-enter w-[min(92vw,24rem)] rounded-2xl"
 	>
 		<Card.Header class="justify-items-center gap-2 pt-2 text-center">
 			<XiRplMascot

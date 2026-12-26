@@ -12,6 +12,7 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -213,9 +214,7 @@
 	{:else}
 		<div class="flex flex-col gap-4">
 			{#each items as item (item.id)}
-				<article
-					class="elevation-1 flex flex-col gap-4 rounded-2xl border-border bg-card p-5 sm:p-6"
-				>
+				<Card.Root class="gap-4 p-5 sm:p-6">
 					<div class="flex flex-col gap-3">
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex min-w-0 items-center gap-2.5">
@@ -342,7 +341,7 @@
 							</Button>
 						</div>
 					{/if}
-				</article>
+				</Card.Root>
 			{/each}
 		</div>
 	{/if}

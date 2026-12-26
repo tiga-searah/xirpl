@@ -83,7 +83,7 @@
 					class="group flex flex-col gap-2 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
 					<div
-						class="elevation-2 border-border bg-secondary relative aspect-4/5 w-full overflow-hidden rounded-2xl"
+						class="border border-border bg-secondary relative aspect-4/5 w-full overflow-hidden rounded-2xl transition-colors hover:border-brand/50"
 					>
 						{#if album.coverUrl}
 							<img

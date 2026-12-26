@@ -437,7 +437,7 @@
 							{#if slot.slotType === 'break'}
 								<div
 									class={cn(
-										'elevation-1 rounded-3xl border-2 p-4 transition-colors',
+										'rounded-3xl border p-4 transition-colors',
 										isActive
 											? 'border-warning bg-warning-soft dark:bg-amber-400/15'
 											: 'border-border bg-secondary',
@@ -500,7 +500,7 @@
 							{:else if slot.slotType === 'activity'}
 								<div
 									class={cn(
-										'elevation-1 rounded-3xl border-2 p-5 transition-colors md:p-6',
+										'rounded-3xl border p-5 transition-colors md:p-6',
 										isActive
 											? 'border-brand bg-brand-soft/40 dark:bg-brand/15'
 											: 'border-border bg-card',
@@ -565,7 +565,7 @@
 								)}
 								<div
 									class={cn(
-										'elevation-1 rounded-3xl border-2 p-5 transition-colors md:p-6',
+										'rounded-3xl border p-5 transition-colors md:p-6',
 										isActive
 											? 'border-brand bg-brand-soft/40 dark:bg-brand/15'
 											: 'border-border bg-card',

@@ -178,7 +178,7 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="elevation-1 overflow-hidden rounded-2xl border-border bg-card">
+		<div class="border overflow-hidden rounded-2xl border-border bg-card">
 			<ul class="divide-y divide-dashed divide-border">
 				{#each events as item (item.id)}
 					<li

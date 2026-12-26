@@ -491,7 +491,7 @@
 	{const groups = $derived(groupFlavors(order.foodFlavors, order.foodQty))}
 	<li
 		class={cn(
-			'elevation-1 relative overflow-hidden rounded-2xl p-4',
+			'border relative overflow-hidden rounded-2xl p-4',
 			order.done
 				? 'border-success/70 bg-success-soft/80 [--ledge-color:color-mix(in_srgb,var(--success)_35%,transparent)]'
 				: 'bg-card border-border',
@@ -1135,7 +1135,7 @@
 				aria-label="Rekap pesanan"
 			>
 				<div
-					class="elevation-1 border-brand/40 bg-brand-soft/70 text-brand-ink rounded-2xl p-3"
+					class="border border-brand/40 bg-brand-soft/70 text-brand-ink rounded-2xl p-3"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconUsers class="size-4" aria-hidden="true" /> Pesanan
@@ -1149,7 +1149,7 @@
 				</div>
 
 				<div
-					class="elevation-1 rounded-2xl border-streak/60 bg-warning-soft/80 p-3 text-warning-ink"
+					class="border rounded-2xl border-streak/60 bg-warning-soft/80 p-3 text-warning-ink"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconToolsKitchen2 class="size-4" aria-hidden="true" /> Pangsit Sitt
@@ -1161,7 +1161,7 @@
 				</div>
 
 				<div
-					class="elevation-1 rounded-2xl border-success/70 bg-success-soft/80 p-3 text-success-ink"
+					class="border rounded-2xl border-success/70 bg-success-soft/80 p-3 text-success-ink"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconCoffee class="size-4" aria-hidden="true" /> Es Lemon Tea Mager
@@ -1173,7 +1173,7 @@
 				</div>
 
 				<div
-					class="elevation-1 border-warning/70 bg-warning-soft/80 text-warning-ink rounded-2xl p-3"
+					class="border border-warning/70 bg-warning-soft/80 text-warning-ink rounded-2xl p-3"
 				>
 					<p class="flex items-center gap-1.5 text-xs font-medium opacity-80">
 						<IconWallet class="size-4" aria-hidden="true" /> Total penjualan
@@ -1209,7 +1209,7 @@
 							{#each activeGroups as group (group.id)}
 								<details
 									open={group.orders.length > 0}
-									class="elevation-1 group bg-card overflow-hidden rounded-2xl transition-colors"
+									class="border border-border group bg-card overflow-hidden rounded-2xl transition-colors"
 								>
 									<summary
 										class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition-colors select-none hover:bg-muted/40 [&::-webkit-details-marker]:hidden"

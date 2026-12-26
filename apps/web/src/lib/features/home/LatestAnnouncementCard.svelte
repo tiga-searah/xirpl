@@ -77,7 +77,7 @@
 			{#each items as item (item.id)}
 				<a
 					href="/announcements"
-					class="elevation-1 border-border bg-card hover:bg-muted/40 flex min-w-0 flex-col gap-2 rounded-2xl border-2 p-5 transition-colors"
+					class="border border-border bg-card hover:bg-muted/40 flex min-w-0 flex-col gap-2 rounded-2xl p-5 transition-colors"
 				>
 					<div class="flex min-w-0 items-start justify-between gap-2">
 						<h3

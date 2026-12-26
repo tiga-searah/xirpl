@@ -169,7 +169,7 @@
 		{#if activePoint}
 			<div
 				style={tooltipStyle}
-				class="elevation-1 border-border bg-card pointer-events-none absolute z-10 rounded-xl px-3 py-2 text-xs whitespace-nowrap"
+				class="border border-border bg-card pointer-events-none absolute z-10 rounded-xl px-3 py-2 text-xs whitespace-nowrap"
 			>
 				<p class="mb-1 font-semibold text-foreground">Tgl {activePoint.day}</p>
 				<p class="text-muted-foreground flex items-center gap-1.5">

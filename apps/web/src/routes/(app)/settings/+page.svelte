@@ -155,7 +155,7 @@
 
 	<div class="grid gap-6 lg:grid-cols-12 lg:items-start">
 		<section
-			class="elevation-1 rounded-2xl border-border bg-card lg:col-span-5"
+			class="border rounded-2xl border-border bg-card lg:col-span-5"
 		>
 			<header class="px-6 pt-6 pb-4">
 				<div class="flex flex-wrap items-center justify-between gap-2">
@@ -213,7 +213,7 @@
 			<Skeleton class="h-64 w-full rounded-2xl lg:col-span-7" />
 		{:else if settings}
 			<section
-				class="elevation-1 rounded-2xl border-border bg-card lg:col-span-7"
+				class="border rounded-2xl border-border bg-card lg:col-span-7"
 			>
 				<header class="px-6 pt-6 pb-4">
 					<h2 class="font-display text-xl font-semibold text-foreground">

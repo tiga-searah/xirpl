@@ -282,7 +282,7 @@
 				</Empty.Root>
 			{:else}
 				<div
-					class="elevation-1 grid overflow-hidden rounded-2xl border-border bg-card sm:grid-cols-2 lg:grid-cols-3"
+					class="border grid overflow-hidden rounded-2xl border-border bg-card sm:grid-cols-2 lg:grid-cols-3"
 				>
 					{#each filteredMembers as member (member.id)}
 						<div

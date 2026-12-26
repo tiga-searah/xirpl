@@ -132,7 +132,7 @@
 				<a
 					href={`/albums/${album.id}`}
 					aria-label={`Buka album ${album.title}, ${album.mediaCount} media`}
-					class="group border-border bg-card elevation-2 focus-visible:ring-ring overflow-hidden rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+					class="group border border-border bg-card focus-visible:ring-ring overflow-hidden rounded-2xl text-left outline-none transition-colors hover:border-brand/50 focus-visible:ring-2 focus-visible:ring-offset-2"
 				>
 					<div class="bg-secondary relative aspect-4/5 overflow-hidden">
 						{#if album.coverUrl}

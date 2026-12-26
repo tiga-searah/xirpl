@@ -101,7 +101,7 @@
 									class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"
 								>
 									<h2
-										class="font-display min-w-0 text-lg font-semibold break-words text-foreground"
+										class="font-display min-w-0 text-lg font-semibold wrap-break-word text-foreground"
 									>
 										{activity.name}
 									</h2>

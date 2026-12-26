@@ -81,7 +81,7 @@
 				>
 					<div class="flex min-w-0 items-start justify-between gap-2">
 						<h3
-							class="font-sans line-clamp-1 min-w-0 break-words text-base font-semibold text-foreground"
+							class="font-sans line-clamp-1 min-w-0 wrap-break-word text-base font-semibold text-foreground"
 						>
 							{item.title}
 						</h3>
@@ -95,7 +95,7 @@
 						{/if}
 					</div>
 					<p
-						class="text-muted-foreground line-clamp-2 min-w-0 break-words text-sm leading-relaxed"
+						class="text-muted-foreground line-clamp-2 min-w-0 wrap-break-word text-sm leading-relaxed"
 					>
 						{item.content}
 					</p>

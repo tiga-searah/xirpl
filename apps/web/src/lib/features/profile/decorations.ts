@@ -41,7 +41,7 @@ const DEFAULT_FRAME_RING_CLASS = 'border-border';
 const DEFAULT_BANNER_STYLE = {
 	label: 'Bawaan',
 	className:
-		'bg-gradient-to-br from-brand/25 via-brand-soft to-muted dark:from-brand/30 dark:via-brand/10 dark:to-background',
+		'bg-linear-to-br from-brand/25 via-brand-soft to-muted dark:from-brand/30 dark:via-brand/10 dark:to-background',
 	patternClass: '',
 };
 
@@ -104,21 +104,21 @@ export const BANNER_STYLES = {
 	'banner-runner': {
 		label: 'Banner Lintasan',
 		className:
-			'bg-gradient-to-br from-emerald-500/35 via-teal-400/20 to-amber-200/30 dark:from-emerald-600/35 dark:via-teal-700/25 dark:to-amber-900/20',
+			'bg-linear-to-br from-emerald-500/35 via-teal-400/20 to-amber-200/30 dark:from-emerald-600/35 dark:via-teal-700/25 dark:to-amber-900/20',
 		patternClass:
 			'bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(255,255,255,0.16)_12px,rgba(255,255,255,0.16)_14px)] dark:bg-[repeating-linear-gradient(-45deg,transparent,transparent_12px,rgba(255,255,255,0.06)_12px,rgba(255,255,255,0.06)_14px)]',
 	},
 	'banner-code': {
 		label: 'Banner Terminal',
 		className:
-			'bg-gradient-to-br from-sky-600/35 via-indigo-500/25 to-slate-800/25 dark:from-sky-500/25 dark:via-indigo-600/25 dark:to-slate-950/60',
+			'bg-linear-to-br from-sky-600/35 via-indigo-500/25 to-slate-800/25 dark:from-sky-500/25 dark:via-indigo-600/25 dark:to-slate-950/60',
 		patternClass:
 			'bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.22)_1px,transparent_0)] [background-size:16px_16px] dark:bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.1)_1px,transparent_0)]',
 	},
 	'banner-scholar': {
 		label: 'Banner Cendekia',
 		className:
-			'bg-gradient-to-br from-amber-500/35 via-orange-300/20 to-emerald-400/20 dark:from-amber-600/30 dark:via-orange-700/20 dark:to-emerald-800/25',
+			'bg-linear-to-br from-amber-500/35 via-orange-300/20 to-emerald-400/20 dark:from-amber-600/30 dark:via-orange-700/20 dark:to-emerald-800/25',
 		patternClass:
 			'bg-[linear-gradient(to_right,rgba(255,255,255,0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]',
 	},

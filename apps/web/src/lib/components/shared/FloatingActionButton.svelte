@@ -33,7 +33,7 @@
 					aria-label={label}
 					{onclick}
 					class={cn(
-						'animate-spring-pop fixed right-4 bottom-[calc(4rem+var(--safe-bottom)+1rem)] z-30 size-14 rounded-full transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none md:right-8 md:bottom-8 md:translate-y-0 [&_svg:not([class*=size-])]:size-6',
+						'animate-spring-pop fixed right-4 bottom-[calc(4rem+var(--safe-bottom)+1rem)] z-30 size-14 rounded-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none md:right-8 md:bottom-8 md:translate-y-0 [&_svg:not([class*=size-])]:size-6',
 						ui.bottomNavHidden ? 'translate-y-16' : 'translate-y-0',
 						className,
 					)}

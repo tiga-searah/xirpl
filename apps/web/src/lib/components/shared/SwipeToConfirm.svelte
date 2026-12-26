@@ -149,7 +149,7 @@
 		class={cn(
 			'relative z-10 flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full border-2 border-danger-ledge bg-danger text-danger-fg shadow-[0_2px_0_0_var(--danger-ledge)] active:cursor-grabbing',
 			!dragging &&
-				'transition-transform duration-300 ease-[var(--ease-spring)]',
+				'transition-transform duration-300 ease-(--ease-spring)',
 			locked && 'cursor-not-allowed',
 		)}
 	>

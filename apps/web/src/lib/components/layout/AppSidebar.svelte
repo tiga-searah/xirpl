@@ -76,7 +76,7 @@
 					alt=""
 					width="32"
 					height="32"
-					class="size-8 shrink-0 rounded-xl transition-transform duration-200 ease-[var(--ease-spring)] hover:scale-105 hover:rotate-6"
+					class="size-8 shrink-0 rounded-xl transition-transform duration-200 ease-(--ease-spring) hover:scale-105 hover:rotate-6"
 				>
 				<div class="grid flex-1 leading-tight">
 					<span class="font-display text-base font-semibold text-foreground">
@@ -171,12 +171,12 @@
 											>
 												{#if parentActive && item.iconFilled}
 													<item.iconFilled
-														class="transition-transform duration-200 ease-[var(--ease-spring)] group-hover/nav-item:scale-110"
+														class="transition-transform duration-200 ease-(--ease-spring) group-hover/nav-item:scale-110"
 													/>
 												{:else}
 													<item.icon
 														stroke={parentActive ? 2.5 : 2}
-														class="transition-transform duration-200 ease-[var(--ease-spring)] group-hover/nav-item:scale-110"
+														class="transition-transform duration-200 ease-(--ease-spring) group-hover/nav-item:scale-110"
 													/>
 												{/if}
 												<span class="flex-1 text-left">{item.label}</span>
@@ -192,7 +192,7 @@
 												aria-hidden={!expanded}
 												inert={!expanded}
 												class={cn(
-													'grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ease-out-expo)]',
+													'grid transition-[grid-template-rows,opacity] duration-300 ease-(--ease-out-expo)',
 													expanded
 														? 'grid-rows-[1fr] opacity-100'
 														: 'grid-rows-[0fr] opacity-0',
@@ -263,12 +263,12 @@
 																			>
 																				{#if subActive && sub.iconFilled}
 																					<sub.iconFilled
-																						class="size-4 shrink-0 transition-transform duration-200 ease-[var(--ease-spring)] group-hover/sub-item:scale-110"
+																						class="size-4 shrink-0 transition-transform duration-200 ease-(--ease-spring) group-hover/sub-item:scale-110"
 																					/>
 																				{:else if sub.icon}
 																					<sub.icon
 																						stroke={subActive ? 2.5 : 2}
-																						class="size-4 shrink-0 transition-transform duration-200 ease-[var(--ease-spring)] group-hover/sub-item:scale-110"
+																						class="size-4 shrink-0 transition-transform duration-200 ease-(--ease-spring) group-hover/sub-item:scale-110"
 																					/>
 																				{/if}
 																				<span>{sub.label}</span>
@@ -307,12 +307,12 @@
 													>
 														{#if isNavActive(item, pathname) && item.iconFilled}
 															<item.iconFilled
-																class="transition-transform duration-200 ease-[var(--ease-spring)] group-hover/nav-item:scale-110"
+																class="transition-transform duration-200 ease-(--ease-spring) group-hover/nav-item:scale-110"
 															/>
 														{:else}
 															<item.icon
 																stroke={isNavActive(item, pathname) ? 2.5 : 2}
-																class="transition-transform duration-200 ease-[var(--ease-spring)] group-hover/nav-item:scale-110"
+																class="transition-transform duration-200 ease-(--ease-spring) group-hover/nav-item:scale-110"
 															/>
 														{/if}
 														<span>{item.label}</span>

@@ -133,7 +133,7 @@
 	aria-label="Banner utama XI RPL"
 	onpointermove={handlePointerMove}
 	onpointerleave={handlePointerLeave}
-	class="relative mb-8 w-full overflow-hidden border-b-4 border-[var(--banner-border)] bg-[var(--banner-bg)] py-12 text-[var(--banner-fg)] transition-colors duration-300 sm:mb-12 sm:py-16 md:py-20 lg:py-24"
+	class="relative mb-8 w-full overflow-hidden border-b-4 border-(--banner-border) bg-(--banner-bg) py-12 text-(--banner-fg) transition-colors duration-300 sm:mb-12 sm:py-16 md:py-20 lg:py-24"
 >
 	<div
 		class="banner-stripes pointer-events-none absolute -inset-8 will-change-transform"
@@ -148,7 +148,7 @@
 	></div>
 
 	<svg
-		class="pointer-events-none absolute -bottom-48 -left-48 size-145 text-[var(--banner-ring)] will-change-transform sm:size-170"
+		class="pointer-events-none absolute -bottom-48 -left-48 size-145 text-(--banner-ring) will-change-transform sm:size-170"
 		style={layerStyle(0.24, -24, -20)}
 		viewBox="0 0 600 600"
 		fill="none"
@@ -160,7 +160,7 @@
 	</svg>
 
 	<svg
-		class="pointer-events-none absolute -top-48 -right-48 size-145 text-[var(--banner-ring)] will-change-transform sm:size-170"
+		class="pointer-events-none absolute -top-48 -right-48 size-145 text-(--banner-ring) will-change-transform sm:size-170"
 		style={layerStyle(-0.18, 28, 24)}
 		viewBox="0 0 600 600"
 		fill="none"
@@ -172,14 +172,14 @@
 	</svg>
 
 	<div
-		class="pointer-events-none absolute top-10 left-[8%] hidden font-mono text-2xl font-black text-[var(--banner-ring)] select-none will-change-transform md:block"
+		class="pointer-events-none absolute top-10 left-[8%] hidden font-mono text-2xl font-black text-(--banner-ring) select-none will-change-transform md:block"
 		style={layerStyle(0.3, -18, -14)}
 		aria-hidden="true"
 	>
 		&#123; &#125;
 	</div>
 	<div
-		class="pointer-events-none absolute top-14 right-[44%] hidden size-4 rotate-12 rounded-sm border-2 border-[var(--banner-ring)] select-none will-change-transform md:block"
+		class="pointer-events-none absolute top-14 right-[44%] hidden size-4 rotate-12 rounded-sm border-2 border-(--banner-ring) select-none will-change-transform md:block"
 		style={layerStyle(-0.15, 20, 16)}
 		aria-hidden="true"
 	></div>
@@ -194,7 +194,7 @@
 			>
 				<div class="banner-item mb-4 sm:mb-6" style="--delay: 0ms;">
 					<span
-						class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-[var(--banner-pill-bg)] px-4 py-1.5 text-xs font-black tracking-[0.14em] text-[var(--banner-pill-fg)] uppercase shadow-[0_3px_0_0_#0a2540]"
+						class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-(--banner-pill-bg) px-4 py-1.5 text-xs font-black tracking-[0.14em] text-(--banner-pill-fg) uppercase shadow-[0_3px_0_0_#0a2540]"
 					>
 						<span class="font-mono text-[11px] font-black" aria-hidden="true">
 							&gt;_
@@ -223,7 +223,7 @@
 				>
 					of{' '}
 					<strong
-						class="font-black text-[var(--banner-highlight)] drop-shadow-xs"
+						class="font-black text-(--banner-highlight) drop-shadow-xs"
 					>
 						SMK N 1 Kandeman
 					</strong>
@@ -240,7 +240,7 @@
 				>
 					<div class="polaroid-float relative">
 						<div
-							class="absolute inset-0 rounded-3xl bg-[var(--banner-shadow-plate)] opacity-80 will-change-transform sm:rounded-[2.25rem]"
+							class="absolute inset-0 rounded-3xl bg-(--banner-shadow-plate) opacity-80 will-change-transform sm:rounded-[2.25rem]"
 							style="transform: translate3d({(12 - pointerX * 12).toFixed(
 								2,
 							)}px, {(12 + scrollOffset * 0.03 - pointerY * 12).toFixed(

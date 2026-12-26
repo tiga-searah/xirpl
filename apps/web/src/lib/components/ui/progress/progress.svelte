@@ -30,7 +30,7 @@
 	{#if percent > 0}
 		<div
 			data-slot="progress-indicator"
-			class="relative h-full min-w-3 rounded-full bg-brand shadow-[inset_0_-2px_0_0_var(--brand-ledge)] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+			class="relative h-full min-w-3 rounded-full bg-brand shadow-[inset_0_-2px_0_0_var(--brand-ledge)] transition-[width] duration-500 ease-(--ease-out-expo)"
 			style="width: {percent}%"
 		>
 			<span

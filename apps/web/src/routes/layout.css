@@ -461,10 +461,6 @@ html.dark[data-day-theme="yellow"] {
 	);
 }
 
-@utility tabular-nums {
-	font-variant-numeric: tabular-nums;
-}
-
 @utility no-scrollbar {
 	scrollbar-width: none;
 	-ms-overflow-style: none;
@@ -594,7 +590,7 @@ html.dark[data-day-theme="yellow"] {
 	}
 
 	body {
-		@apply bg-background text-foreground font-sans text-[14px] antialiased transition-colors duration-300;
+		@apply bg-background text-foreground font-sans text-sm antialiased transition-colors duration-300;
 		overflow-x: clip;
 	}
 

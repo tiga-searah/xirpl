@@ -47,7 +47,7 @@
 				align="start"
 				sideOffset={6}
 				portalProps={{ disabled: true }}
-				class="z-[60] max-h-60 min-w-24"
+				class="z-60 max-h-60 min-w-24"
 			>
 				<Select.Group>
 					{#each yearItems as yearItem (yearItem.value)}

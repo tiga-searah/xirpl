@@ -115,7 +115,7 @@
 					alt=""
 					width="32"
 					height="32"
-					class="size-8 shrink-0 rounded-lg transition-transform duration-200 ease-[var(--ease-spring)] hover:scale-105 hover:rotate-6"
+					class="size-8 shrink-0 rounded-lg transition-transform duration-200 ease-(--ease-spring) hover:scale-105 hover:rotate-6"
 				>
 				<span
 					class="font-display text-lg font-semibold whitespace-nowrap text-foreground sm:text-xl"

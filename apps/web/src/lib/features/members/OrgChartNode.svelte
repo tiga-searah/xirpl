@@ -28,7 +28,7 @@
 
 <article
 	class={cn(
-		'group/org-node elevation-1 relative flex w-full min-w-0 items-center gap-3 rounded-2xl px-3.5 py-3 transition-colors sm:min-w-[220px] md:w-[236px] md:shrink-0',
+		'group/org-node elevation-1 relative flex w-full min-w-0 items-center gap-3 rounded-2xl px-3.5 py-3 transition-colors sm:min-w-55 md:w-59 md:shrink-0',
 		isRoot
 			? 'border-brand/45 bg-brand-soft/65 [--ledge-color:color-mix(in_srgb,var(--brand)_32%,var(--ledge))] dark:bg-brand-soft/45'
 			: isSecondary

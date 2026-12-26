@@ -335,8 +335,8 @@
 		<div class="flex flex-col gap-5">
 			{#if loading}
 				<div class="grid grid-cols-2 gap-2.5">
-					<Skeleton class="h-[68px] rounded-xl" />
-					<Skeleton class="h-[68px] rounded-xl" />
+					<Skeleton class="h-17 rounded-xl" />
+					<Skeleton class="h-17 rounded-xl" />
 				</div>
 				<Skeleton class="h-28 w-full rounded-xl" />
 				<Skeleton class="h-14 w-full rounded-xl" />

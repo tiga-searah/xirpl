@@ -99,11 +99,11 @@
 			<div
 				class={cn(
 					'flex w-full flex-wrap items-stretch justify-center gap-3',
-					tier.nodes.length === 1 && 'max-w-[280px]',
+					tier.nodes.length === 1 && 'max-w-70',
 				)}
 			>
 				{#each tier.nodes as node (node.id)}
-					<div class="flex w-[240px] shrink-0">
+					<div class="flex w-60 shrink-0">
 						<OrgChartNode
 							{node}
 							depth={tier.depth}

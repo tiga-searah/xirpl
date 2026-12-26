@@ -203,7 +203,7 @@
 		<!-- Bio -->
 		{#if bioText}
 			<p
-				class="mt-3 max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90"
+				class="mt-3 max-w-prose whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-foreground/90"
 			>
 				{bioText}
 			</p>

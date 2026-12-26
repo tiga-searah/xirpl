@@ -46,7 +46,7 @@
 	class="group/hero anim-enter border-brand/25 bg-brand-soft/50 dark:bg-brand-soft/40 relative overflow-hidden rounded-2xl border-2 p-6 sm:p-8"
 >
 	<svg
-		class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/55 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/hero:scale-105 group-hover/hero:rotate-3 dark:text-white/10"
+		class="pointer-events-none absolute -top-24 -right-24 size-72 text-white/55 transition-transform duration-700 ease-(--ease-out-expo) group-hover/hero:scale-105 group-hover/hero:rotate-3 dark:text-white/10"
 		viewBox="0 0 600 600"
 		fill="none"
 		aria-hidden="true"
@@ -60,7 +60,7 @@
 	>
 		<div class="anim-stagger min-w-0 flex-1">
 			<span
-				class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-[var(--banner-pill-bg)] px-3.5 py-1 text-xs font-medium text-[var(--banner-pill-fg)] shadow-[0_3px_0_0_#0a2540]"
+				class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-(--banner-pill-bg) px-3.5 py-1 text-xs font-medium text-(--banner-pill-fg) shadow-[0_3px_0_0_#0a2540]"
 			>
 				<span class="font-mono" aria-hidden="true">&gt;_</span>
 				{pill}

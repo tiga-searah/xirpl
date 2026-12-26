@@ -113,7 +113,7 @@
 						class="group cursor-pointer border-b border-dashed border-border/50 transition-colors last:border-0 hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none"
 					>
 						<td
-							class="sticky left-0 z-10 max-w-[160px] border-r border-dashed border-border/50 bg-card px-4 py-3 transition-colors group-hover:bg-muted group-focus-visible:bg-muted sm:max-w-none"
+							class="sticky left-0 z-10 max-w-40 border-r border-dashed border-border/50 bg-card px-4 py-3 transition-colors group-hover:bg-muted group-focus-visible:bg-muted sm:max-w-none"
 						>
 							<p class="truncate font-medium text-foreground">
 								{student.user.displayName}

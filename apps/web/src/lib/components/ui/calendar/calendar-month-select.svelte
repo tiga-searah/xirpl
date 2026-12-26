@@ -46,7 +46,7 @@
 				align="start"
 				sideOffset={6}
 				portalProps={{ disabled: true }}
-				class="z-[60] max-h-60 min-w-28"
+				class="z-60 max-h-60 min-w-28"
 			>
 				<Select.Group>
 					{#each monthItems as monthItem (monthItem.value)}

@@ -487,7 +487,7 @@
 					></div>
 				{/if}
 				<div
-					class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-card/75"
+					class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-b from-transparent to-card/75"
 				></div>
 			</div>
 			<div class="-mt-9 relative flex items-end gap-4 px-4 pb-4">

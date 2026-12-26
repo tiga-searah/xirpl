@@ -1,11 +1,11 @@
 <script lang="ts">
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
 	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -15,10 +15,7 @@
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { formatWibShortDate } from '#lib/utils/format.js';
-	import {
-		getAchievementIcon,
-		getAchievementTierStyle,
-	} from './decorations.js';
+	import { getAchievementTierStyle } from './decorations.js';
 	import type { AchievementItem } from './types.js';
 
 	type MedalFilter = 'all' | 'unlocked' | 'locked';
@@ -132,7 +129,6 @@
 			return {
 				index,
 				item,
-				Icon: item ? getAchievementIcon(item.family) : null,
 				tier: item ? getAchievementTierStyle(item.tier) : null,
 			};
 		}),
@@ -153,7 +149,6 @@
 			.map((item) => ({
 				item,
 				isSelected: selectedSet.has(item.slug),
-				Icon: getAchievementIcon(item.family),
 				tier: getAchievementTierStyle(item.tier),
 				percent:
 					item.target > 0
@@ -356,7 +351,7 @@
 					aria-label="Pratinjau grid 3×3 lencana"
 				>
 					{#each previewSlots as slot (slot.index)}
-						{#if slot.item && slot.Icon && slot.tier}
+						{#if slot.item && slot.tier}
 							<li
 								data-slot-index={slot.index}
 								tabindex={0}
@@ -403,18 +398,11 @@
 									<IconX class="size-3" stroke={2.25} />
 								</button>
 
-								<span
-									class={cn(
-										'flex size-11 items-center justify-center rounded-2xl border',
-										slot.tier.surfaceClass,
-										slot.tier.ringClass,
-									)}
-								>
-									<slot.Icon
-										class={cn('size-6', slot.tier.iconClass)}
-										stroke={1.9}
-									/>
-								</span>
+								<LencanaBadge
+									family={slot.item.family}
+									tier={slot.item.tier}
+									class="size-11"
+								/>
 
 								<span
 									class="line-clamp-2 w-full text-[11px] leading-tight font-medium text-foreground"
@@ -509,23 +497,12 @@
 								!row.item.unlocked && 'opacity-75',
 							)}
 						>
-							<div
-								class={cn(
-									'flex size-10 shrink-0 items-center justify-center rounded-xl border',
-									row.item.unlocked
-										? [row.tier.surfaceClass, row.tier.ringClass]
-										: 'border-border bg-muted/60',
-								)}
-							>
-								{#if row.item.unlocked}
-									<row.Icon
-										class={cn('size-5', row.tier.iconClass)}
-										stroke={2}
-									/>
-								{:else}
-									<IconLock class="size-4 text-muted-foreground" stroke={2} />
-								{/if}
-							</div>
+							<LencanaBadge
+								family={row.item.family}
+								tier={row.item.tier}
+								locked={!row.item.unlocked}
+								class="size-10 shrink-0"
+							/>
 
 							<div class="min-w-0 flex-1 space-y-1">
 								<div class="flex flex-wrap items-center justify-between gap-2">

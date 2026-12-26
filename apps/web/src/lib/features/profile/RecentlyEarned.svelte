@@ -3,12 +3,9 @@
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
+	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import { cn } from '#lib/utils/cn.js';
-	import {
-		getAchievementIcon,
-		getAchievementTierStyle,
-	} from './decorations.js';
 	import { buildRecentlyEarned } from './rewards.js';
 	import type { AchievementItem, XpLogItem } from './types.js';
 
@@ -48,8 +45,6 @@
 	let events = $derived(
 		buildRecentlyEarned(xpLogs, achievements, MAX_EVENTS).map((event) => ({
 			event,
-			Icon: event.type === 'medal' ? getAchievementIcon(event.family) : null,
-			tier: event.type === 'medal' ? getAchievementTierStyle(event.tier) : null,
 			formattedDate: formatEventDate(event.timestamp),
 			amountLabel:
 				typeof event.amount === 'number' && event.amount !== 0
@@ -126,18 +121,12 @@
 		>
 			{#each events as item (item.event.key)}
 				<li class="flex items-center gap-3 py-3">
-					{#if item.event.type === 'medal' && item.Icon && item.tier}
-						<div
-							class={cn(
-								'flex size-9 shrink-0 items-center justify-center rounded-full',
-								item.tier.surfaceClass,
-							)}
-						>
-							<item.Icon
-								class={cn('size-4.5', item.tier.iconClass)}
-								aria-hidden="true"
-							/>
-						</div>
+					{#if item.event.type === 'medal'}
+						<LencanaBadge
+							family={item.event.family}
+							tier={item.event.tier}
+							class="size-9 shrink-0"
+						/>
 					{:else}
 						<div
 							class="flex size-9 shrink-0 items-center justify-center rounded-full bg-xp/12"

@@ -3,12 +3,10 @@
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
+	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { cn } from '#lib/utils/cn.js';
-	import {
-		getAchievementIcon,
-		getAchievementTierStyle,
-	} from './decorations.js';
+	import { getAchievementTierStyle } from './decorations.js';
 	import { selectFeaturedMedalSlots } from './rewards.js';
 	import type { AchievementItem } from './types.js';
 
@@ -57,7 +55,6 @@
 				const tier = getAchievementTierStyle(medal.tier);
 				return {
 					medal,
-					Icon: getAchievementIcon(medal.family),
 					tier,
 					tierLabel: TIER_LABELS_ID[medal.tier.toLowerCase()] ?? tier.label,
 					unlockedDate: formatUnlockDate(medal.unlockedAt),
@@ -158,17 +155,11 @@
 							)}
 							style="--medal-delay: {index * 45}ms"
 						>
-							<div
-								class={cn(
-									'flex size-12 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:size-14',
-									item.tier.surfaceClass,
-								)}
-							>
-								<item.Icon
-									class={cn('size-6 sm:size-7', item.tier.iconClass)}
-									aria-hidden="true"
-								/>
-							</div>
+							<LencanaBadge
+								family={item.medal.family}
+								tier={item.medal.tier}
+								class="size-12 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:size-14"
+							/>
 							<span
 								class="line-clamp-2 max-w-[11ch] text-xs font-medium leading-tight text-foreground/90"
 							>
@@ -178,17 +169,11 @@
 
 						<Popover.Content class="w-64 space-y-2 p-3.5">
 							<div class="flex items-start gap-2.5">
-								<div
-									class={cn(
-										'flex size-9 shrink-0 items-center justify-center rounded-full',
-										item.tier.surfaceClass,
-									)}
-								>
-									<item.Icon
-										class={cn('size-5', item.tier.iconClass)}
-										aria-hidden="true"
-									/>
-								</div>
+								<LencanaBadge
+									family={item.medal.family}
+									tier={item.medal.tier}
+									class="size-10 shrink-0"
+								/>
 								<div class="min-w-0 flex-1">
 									<div class="flex flex-wrap items-center gap-1.5">
 										<p

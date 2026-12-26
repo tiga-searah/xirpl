@@ -22,6 +22,7 @@
 	} from '#lib/features/profile/types.js';
 	import XpHistoryDrawer from '#lib/features/profile/XpHistoryDrawer.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	type VisibilityKey =
@@ -70,6 +71,14 @@
 		...DEFAULT_VISIBILITY,
 		...(profile?.profileVisibility ?? {}),
 	});
+
+	function handleBack() {
+		if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+			return;
+		}
+		void goto('/members');
+	}
 
 	async function load(username: string) {
 		if (!username) return;
@@ -357,7 +366,7 @@
 		<ProfileHeader
 			{profile}
 			{isSelf}
-			backHref="/members"
+			onBack={handleBack}
 			onEdit={isSelf ? () => openEditor('profile') : undefined}
 			onEditPhoto={isSelf ? () => openEditor('avatar') : undefined}
 		/>

@@ -6,8 +6,10 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -245,6 +247,8 @@
 						score={entry.score}
 						unit={activeUnit}
 						isSelf={entry.userId === auth.user?.id}
+						showStreakIcon={category === 'streaks'}
+						showXpIcon={category === 'xp'}
 					/>
 				{/each}
 			</div>
@@ -263,8 +267,13 @@
 						{selfEntry.displayName}
 					</span>
 					<span
-						class="ml-auto text-sm font-semibold tabular-nums text-foreground"
+						class="ml-auto inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-foreground"
 					>
+						{#if category === 'streaks'}
+							<StreakIcon class="size-4 shrink-0" />
+						{:else if category === 'xp'}
+							<XpIcon class="size-4 shrink-0" />
+						{/if}
 						{selfEntry.score}
 						<span class="text-muted-foreground text-xs font-medium">
 							{activeUnit}
@@ -313,8 +322,13 @@
 										<Badge variant="default" class="shrink-0">Kamu</Badge>
 									{/if}
 									<span
-										class="ml-auto shrink-0 text-sm font-semibold tabular-nums text-foreground"
+										class="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums text-foreground"
 									>
+										{#if category === 'streaks'}
+											<StreakIcon class="size-4 shrink-0" />
+										{:else if category === 'xp'}
+											<XpIcon class="size-4 shrink-0" />
+										{/if}
 										{entry.score}
 										<span class="text-muted-foreground text-xs font-medium">
 											{activeUnit}

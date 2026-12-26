@@ -63,13 +63,13 @@
 	}> = [
 		{
 			key: 'featuredMedals',
-			label: 'Medali',
-			hint: 'Koleksi medali 3×3 di halaman profil.',
+			label: 'Lencana',
+			hint: 'Koleksi lencana 3×3 di halaman profil.',
 		},
 		{
 			key: 'recentlyEarned',
 			label: 'Baru Didapat',
-			hint: 'Aktivitas XP dan medali terbaru.',
+			hint: 'Aktivitas XP dan lencana terbaru.',
 		},
 		{
 			key: 'journals',

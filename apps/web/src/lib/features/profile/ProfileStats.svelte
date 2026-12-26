@@ -29,7 +29,7 @@
 				? numberFormatter.format(unlockedMedalCount)
 				: '—',
 	);
-	let thirdLabel = $derived(showAssignments ? 'Tugas selesai' : 'Medali');
+	let thirdLabel = $derived(showAssignments ? 'Tugas selesai' : 'Lencana');
 </script>
 
 <section aria-label="Statistik profil" class="grid grid-cols-3 gap-3 sm:gap-4">

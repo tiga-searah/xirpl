@@ -95,10 +95,8 @@
 	aria-label="Navigasi utama"
 	style="view-transition-name: bottom-nav;"
 	class={cn(
-		'bg-background border-border pb-safe fixed inset-x-0 bottom-0 z-40 border-t-2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden',
-		navHidden
-			? 'pointer-events-none translate-y-full opacity-0'
-			: 'opacity-100',
+		'bg-background border-border pb-safe fixed inset-x-0 bottom-0 z-40 border-t-2 transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none md:hidden',
+		navHidden ? 'pointer-events-none translate-y-full' : 'translate-y-0',
 	)}
 >
 	<div

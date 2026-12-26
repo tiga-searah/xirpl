@@ -46,7 +46,7 @@ const DEFAULT_BANNER_STYLE = {
 };
 
 const DEFAULT_TIER_STYLE = {
-	label: 'Medali',
+	label: 'Lencana',
 	badgeClass: 'bg-muted text-muted-foreground border-border',
 	iconClass: 'text-muted-foreground',
 	ringClass: 'border-border',

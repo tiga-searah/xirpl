@@ -172,7 +172,7 @@
 		}
 		const emptyIndex = selectedSlots.indexOf(null);
 		if (emptyIndex === -1) {
-			toast.error(`Maksimal ${MAX_FEATURED} medali unggulan.`);
+			toast.error(`Maksimal ${MAX_FEATURED} lencana.`);
 			return;
 		}
 		const next = [...selectedSlots];
@@ -301,13 +301,13 @@
 					featuredAchievements: payload,
 				} as Parameters<typeof api.users.me.patch>[0]),
 			);
-			toast.success('Pilihan medali unggulan disimpan.');
+			toast.success('Pilihan lencana disimpan.');
 			onFeaturedSaved?.(payload);
 		} catch (err) {
 			toast.error(
 				err instanceof ApiError
 					? err.message
-					: 'Gagal menyimpan pilihan medali unggulan.',
+					: 'Gagal menyimpan pilihan lencana.',
 			);
 		} finally {
 			savingFeatured = false;
@@ -348,12 +348,12 @@
 				</div>
 
 				<p class="text-xs text-muted-foreground">
-					Seret medali untuk mengatur urutan di grid 3×3 (mouse atau sentuh).
+					Seret lencana untuk mengatur urutan di grid 3×3 (mouse atau sentuh).
 				</p>
 
 				<ol
 					class="grid grid-cols-3 gap-2.5"
-					aria-label="Pratinjau grid 3×3 medali unggulan"
+					aria-label="Pratinjau grid 3×3 lencana"
 				>
 					{#each previewSlots as slot (slot.index)}
 						{#if slot.item && slot.Icon && slot.tier}
@@ -393,7 +393,7 @@
 								<button
 									type="button"
 									data-remove
-									aria-label={`Hapus ${slot.item.name} dari medali unggulan`}
+									aria-label={`Hapus ${slot.item.name} dari lencana`}
 									disabled={savingFeatured}
 									onclick={() => {
 										if (slot.item) toggleFeatured(slot.item.slug);
@@ -444,7 +444,7 @@
 		<div class={cn('flex flex-col gap-4', isSelf && 'lg:col-span-7')}>
 			<fieldset
 				class="flex flex-wrap items-center gap-2"
-				aria-label="Filter medali"
+				aria-label="Filter lencana"
 			>
 				<button
 					type="button"
@@ -495,7 +495,7 @@
 				>
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconAward /></Empty.Media>
-						<Empty.Title>Belum ada medali untuk ditampilkan</Empty.Title>
+						<Empty.Title>Belum ada lencana untuk ditampilkan</Empty.Title>
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
@@ -623,7 +623,7 @@
 			class="max-h-[90dvh] overflow-y-auto rounded-t-3xl px-4 pt-0 pb-6"
 		>
 			<Sheet.Header class="pb-3">
-				<Sheet.Title>Medali</Sheet.Title>
+				<Sheet.Title>Lencana</Sheet.Title>
 				<Sheet.Description>
 					{unlockedCount} terbuka{isSelf
 						? ` dari ${visibleAchievements.length}`
@@ -637,7 +637,7 @@
 	<Dialog.Root bind:open>
 		<Dialog.Content class="sm:max-w-3xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl">
 			<Dialog.Header>
-				<Dialog.Title>Medali</Dialog.Title>
+				<Dialog.Title>Lencana</Dialog.Title>
 				<Dialog.Description>
 					{unlockedCount} terbuka{isSelf
 						? ` dari ${visibleAchievements.length}`

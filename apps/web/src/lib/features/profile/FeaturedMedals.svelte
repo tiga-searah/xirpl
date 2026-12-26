@@ -83,7 +83,7 @@
 					id="featured-medals-heading"
 					class="font-display text-base font-semibold tracking-tight text-foreground"
 				>
-					Medali
+					Lencana
 				</h2>
 				{#if isSelf}
 					<span class="text-xs tabular-nums text-muted-foreground">
@@ -130,7 +130,7 @@
 				onclick={onViewAll}
 				class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
 			>
-				<span>{isSelf ? 'Atur medali' : 'Lihat semua'}</span>
+				<span>{isSelf ? 'Atur lencana' : 'Lihat semua'}</span>
 				<IconChevronRight class="size-3.5" />
 			</button>
 		{/if}
@@ -255,8 +255,8 @@
 			<IconAward class="size-7 text-muted-foreground/60" aria-hidden="true" />
 			<p class="text-sm text-muted-foreground">
 				{isSelf
-					? 'Belum ada medali terbuka. Selesaikan kebiasaan dan tugas untuk meraih medali pertamamu.'
-					: 'Belum ada medali terbuka.'}
+					? 'Belum ada lencana terbuka. Selesaikan kebiasaan dan tugas untuk meraih lencana pertamamu.'
+					: 'Belum ada lencana terbuka.'}
 			</p>
 		</div>
 	{/if}

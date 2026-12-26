@@ -23,7 +23,7 @@
 <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
 	<div class="flex flex-col gap-0.5">
 		<h2
-			class="font-display text-2xl font-semibold tracking-tight text-foreground md:text-3xl lg:text-4xl"
+			class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
 		>
 			{title}
 		</h2>

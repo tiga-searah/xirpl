@@ -105,7 +105,7 @@
 								name={item.creator.displayName}
 								src={item.creator.avatarUrl}
 								size="sm"
-								class="size-6 shrink-0 text-[10px]"
+								class="size-6 shrink-0 text-xs"
 							/>
 							<span
 								class="text-muted-foreground min-w-0 truncate text-xs font-medium"

@@ -204,7 +204,7 @@
 								</span>
 							{/if}
 							<p
-								class="text-muted-foreground text-[11px] font-medium tabular-nums"
+								class="text-muted-foreground text-xs font-medium tabular-nums"
 							>
 								{formatWibShortDate(week.kasDate)}
 								{#if week.isOverride}

@@ -835,7 +835,7 @@
 					placeholder="#10b981"
 					maxlength={7}
 					class={cn(
-						'h-8 w-24 rounded-md border bg-background px-2 font-mono text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
+						'h-8 w-24 rounded-md border bg-background px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
 						isColorValid ? 'border-input' : 'border-destructive',
 					)}
 				>

@@ -187,7 +187,7 @@
 				class="flex items-center justify-between text-xs text-muted-foreground"
 			>
 				<span>Kecerahan</span>
-				<span class="font-mono tabular-nums">{Math.round(hsv.v)}%</span>
+				<span class="tabular-nums">{Math.round(hsv.v)}%</span>
 			</div>
 			<div
 				bind:this={sliderEl}
@@ -239,11 +239,11 @@
 			></span>
 			<div class="min-w-0 flex-1">
 				<p
-					class="font-mono text-xs font-medium text-foreground uppercase tabular-nums"
+					class="text-xs font-medium text-foreground uppercase tabular-nums"
 				>
 					{safeHex}
 				</p>
-				<p class="text-[11px] text-muted-foreground">
+				<p class="text-xs text-muted-foreground">
 					Geser lingkaran atau pilih preset
 				</p>
 			</div>

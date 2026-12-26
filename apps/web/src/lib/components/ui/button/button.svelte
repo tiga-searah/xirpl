@@ -30,8 +30,8 @@
 				default:
 					'h-10 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
 				xs: "h-7 gap-1 rounded-lg px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-8.5 gap-1.5 rounded-lg px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
-				lg: 'h-11 gap-2 rounded-2xl px-5 text-[15px]',
+				sm: "h-8.5 gap-1.5 rounded-lg px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+				lg: 'h-11 gap-2 rounded-2xl px-5 text-base',
 				icon: 'size-10',
 				'icon-xs': 'size-7 rounded-lg',
 				'icon-sm': 'size-8.5 rounded-lg',

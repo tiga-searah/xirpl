@@ -562,7 +562,7 @@
 									class="relative flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center"
 								>
 									<span
-										class="absolute top-1.5 left-2 text-[10px] font-semibold tabular-nums text-muted-foreground/75"
+										class="absolute top-1.5 left-2 text-xs font-semibold tabular-nums text-muted-foreground/75"
 										aria-hidden="true"
 									>
 										{slot.index + 1}
@@ -584,7 +584,7 @@
 										class="mt-1 size-12"
 									/>
 									<span
-										class="line-clamp-1 w-full text-[11px] font-medium text-foreground"
+										class="line-clamp-1 w-full text-xs font-medium text-foreground"
 									>
 										{slot.item.name}
 									</span>
@@ -708,7 +708,7 @@
 										{badge.awarded ? `×${badge.awardCount}` : 'Terkunci'}
 									</span>
 								</div>
-								<p class="text-[11px] capitalize text-muted-foreground">
+								<p class="text-xs capitalize text-muted-foreground">
 									{badge.category}
 								</p>
 								<p class="line-clamp-2 text-xs text-muted-foreground">
@@ -815,7 +815,7 @@
 									)}
 								>
 									<span
-										class="absolute top-1.5 left-1.5 text-[10px] font-semibold text-muted-foreground/75 tabular-nums"
+										class="absolute top-1.5 left-1.5 text-xs font-semibold text-muted-foreground/75 tabular-nums"
 										aria-hidden="true"
 									>
 										{slot.index + 1}
@@ -842,7 +842,7 @@
 									/>
 
 									<span
-										class="line-clamp-2 w-full text-[11px] leading-tight font-medium text-foreground"
+										class="line-clamp-2 w-full text-xs leading-tight font-medium text-foreground"
 									>
 										{slot.item.name}
 									</span>
@@ -952,7 +952,7 @@
 											</p>
 											{#if row.familyProgress}
 												<span
-													class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground"
+													class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground"
 												>
 													{row.familyProgress}
 												</span>
@@ -969,7 +969,7 @@
 										{row.group.description}
 									</p>
 
-									<p class="text-[11px] font-medium text-foreground/80">
+									<p class="text-xs font-medium text-foreground/80">
 										{row.group.hintLabel}
 									</p>
 

@@ -124,7 +124,7 @@
 					aria-current={active ? 'page' : undefined}
 					onclick={keepNavVisible}
 					class={cn(
-						'group relative z-10 flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] transition-colors duration-300 active:scale-[0.97]',
+						'group relative z-10 flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-xs transition-colors duration-300 active:scale-[0.97]',
 						active
 							? 'text-brand-ink font-semibold'
 							: 'text-muted-foreground hover:text-foreground font-medium',
@@ -169,7 +169,7 @@
 				ui.moreOpen = !ui.moreOpen;
 			}}
 			class={cn(
-				'group relative z-10 flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] transition-colors duration-300 active:scale-[0.97]',
+				'group relative z-10 flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-xs transition-colors duration-300 active:scale-[0.97]',
 				moreActive
 					? 'text-brand-ink font-semibold'
 					: 'text-muted-foreground hover:text-foreground font-medium',

@@ -164,7 +164,7 @@
 		<div class="mt-3 space-y-1.5">
 			<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
 				<h1
-					class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[1.7rem]"
+					class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
 				>
 					{profile.displayName}
 				</h1>
@@ -172,7 +172,7 @@
 				{#if titleStyle}
 					<span
 						class={cn(
-							'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none',
+							'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium leading-none',
 							titleStyle.className,
 						)}
 					>
@@ -189,7 +189,7 @@
 				<span aria-hidden="true" class="text-border">·</span>
 				<Badge
 					variant="secondary"
-					class="h-5 rounded-md px-1.5 text-[11px] font-medium"
+					class="h-5 rounded-md px-1.5 text-xs font-medium"
 				>
 					{roleLabel}
 				</Badge>

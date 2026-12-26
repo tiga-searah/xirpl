@@ -61,7 +61,7 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<h2
 				id="recently-earned-heading"
-				class="font-display text-base font-semibold tracking-tight text-foreground"
+				class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
 			>
 				Baru Didapat
 			</h2>
@@ -141,7 +141,7 @@
 								{item.event.title}
 							</p>
 							<span
-								class="shrink-0 text-[11px] font-medium text-muted-foreground"
+								class="shrink-0 text-xs font-medium text-muted-foreground"
 							>
 								{item.event.type === 'medal' ? 'Pencapaian' : 'XP'}
 							</span>
@@ -157,7 +157,7 @@
 								{item.amountLabel}
 							</p>
 						{/if}
-						<p class="text-[11px] tabular-nums text-muted-foreground">
+						<p class="text-xs tabular-nums text-muted-foreground">
 							{item.formattedDate}
 						</p>
 					</div>

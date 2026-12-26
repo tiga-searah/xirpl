@@ -780,7 +780,7 @@
 								<p
 									class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground"
 								>
-									<Badge variant="secondary" class="px-1.5 py-0 text-[10px]">
+									<Badge variant="secondary" class="px-1.5 py-0 text-xs">
 										Sesuai Pelajaran
 									</Badge>
 									<span class="font-semibold text-foreground">

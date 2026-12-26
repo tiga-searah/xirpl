@@ -720,7 +720,7 @@
 						Jam ke ({selectedDayLabel}: {currentBounds.min}–{currentBounds.max})
 					</span>
 					{#if formTimePreview}
-						<span class="font-mono text-xs text-muted-foreground tabular-nums">
+						<span class="text-xs text-muted-foreground tabular-nums">
 							{formTimePreview.label}
 							{#if formTimePreview.range}
 								· {formTimePreview.range.startTime}–{formTimePreview.range
@@ -743,7 +743,7 @@
 						step={1}
 						bind:value={formPeriodStart}
 						aria-label={`Jam mulai (${currentBounds.min}-${currentBounds.max})`}
-						class="h-10 flex-1 rounded-lg font-mono tabular-nums"
+						class="h-10 flex-1 rounded-lg tabular-nums"
 					/>
 					<span class="shrink-0 text-xs text-muted-foreground select-none">
 						sampai
@@ -756,7 +756,7 @@
 						step={1}
 						bind:value={formPeriodEnd}
 						aria-label={`Jam selesai (${currentBounds.min}-${currentBounds.max})`}
-						class="h-10 flex-1 rounded-lg font-mono tabular-nums"
+						class="h-10 flex-1 rounded-lg tabular-nums"
 					/>
 				</div>
 			</div>
@@ -835,7 +835,7 @@
 								placeholder="#38BDF8"
 								aria-invalid={formHexError ? 'true' : undefined}
 								oninput={handleHexInput}
-								class="h-8 w-24 rounded-lg px-2.5 font-mono text-xs uppercase tabular-nums"
+								class="h-8 w-24 rounded-lg px-2.5 text-xs uppercase tabular-nums"
 							/>
 						</div>
 					</div>
@@ -878,7 +878,7 @@
 				</Dialog.Title>
 				{#if isAnyDirty}
 					<span
-						class="font-mono text-xs text-amber-600 tabular-nums dark:text-amber-400"
+						class="text-xs text-amber-600 tabular-nums dark:text-amber-400"
 					>
 						{dirtyDays.length} hari belum disimpan
 					</span>
@@ -943,7 +943,7 @@
 						</span>
 						<span
 							class={cn(
-								'font-mono text-[10px] leading-none tabular-nums transition-colors duration-200',
+								'text-xs leading-none tabular-nums transition-colors duration-200',
 								active ? 'text-muted-foreground' : 'text-muted-foreground/75',
 							)}
 						>
@@ -994,7 +994,7 @@
 									{/if}
 								</span>
 								<span
-									class="font-mono text-xs text-muted-foreground tabular-nums"
+									class="text-xs text-muted-foreground tabular-nums"
 								>
 									{count}
 								</span>
@@ -1012,7 +1012,7 @@
 									></div>
 								</div>
 								<span
-									class="font-mono text-[11px] text-muted-foreground tabular-nums"
+									class="text-xs text-muted-foreground tabular-nums"
 								>
 									{getDayTimeSummary(day.key)}
 								</span>
@@ -1120,7 +1120,7 @@
 													class="flex shrink-0 items-center gap-2.5 sm:w-28 sm:flex-col sm:items-start sm:gap-0.5"
 												>
 													<span
-														class="font-mono text-xs font-medium text-foreground tabular-nums"
+														class="text-xs font-medium text-foreground tabular-nums"
 													>
 														{#if range}
 															{range.startTime}–{range.endTime}
@@ -1132,7 +1132,7 @@
 														{/if}
 													</span>
 													<span
-														class="font-mono text-[11px] text-muted-foreground tabular-nums"
+														class="text-xs text-muted-foreground tabular-nums"
 													>
 														{formatPeriodLabel(
 															lesson.startPeriod,

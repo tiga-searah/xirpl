@@ -281,7 +281,7 @@
 								{day.label}
 							</h3>
 							{#if isTodayCard}
-								<Badge variant="default" class="px-1.5 py-0 text-[10px]">
+								<Badge variant="default" class="px-1.5 py-0 text-xs">
 									Hari Ini
 								</Badge>
 							{/if}

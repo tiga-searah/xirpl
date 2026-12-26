@@ -149,7 +149,7 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<h2
 					id="featured-medals-heading"
-					class="font-display text-base font-semibold tracking-tight text-foreground"
+					class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
 				>
 					Lencana &amp; Pencapaian
 				</h2>
@@ -239,7 +239,7 @@
 												{badge.name}
 											</p>
 											<p
-												class="mt-0.5 text-[11px] capitalize text-muted-foreground"
+												class="mt-0.5 text-xs capitalize text-muted-foreground"
 											>
 												{badge.category}
 											</p>
@@ -328,14 +328,14 @@
 													</p>
 													{#if item.familyProgress}
 														<span
-															class="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums text-muted-foreground"
+															class="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium leading-none tabular-nums text-muted-foreground"
 														>
 															{item.familyProgress}
 														</span>
 													{/if}
 												</div>
 												{#if item.unlockedDate}
-													<p class="mt-0.5 text-[11px] text-muted-foreground">
+													<p class="mt-0.5 text-xs text-muted-foreground">
 														Terbuka {item.unlockedDate}
 													</p>
 												{/if}
@@ -351,7 +351,7 @@
 												class="space-y-1.5 rounded-lg bg-muted/50 px-2.5 py-2"
 											>
 												<div
-													class="flex items-center justify-between gap-2 text-[11px]"
+													class="flex items-center justify-between gap-2 text-xs"
 												>
 													<span class="font-medium text-foreground/85">
 														{item.group.hintLabel}

@@ -123,7 +123,7 @@
 			<IconSearch data-icon="inline-start" stroke={2} />
 			<span class="flex-1 text-left font-medium">Cari</span>
 			<kbd
-				class="border-border bg-muted rounded-md border px-1.5 py-0.5 text-[10px] font-semibold"
+				class="border-border bg-muted rounded-md border px-1.5 py-0.5 text-xs font-semibold"
 			>
 				Ctrl+K
 			</kbd>

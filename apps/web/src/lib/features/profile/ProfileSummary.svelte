@@ -47,7 +47,7 @@
 		<div class="flex items-center justify-between gap-3">
 			<h2
 				id="profile-summary-heading"
-				class="font-display text-base font-semibold tracking-tight text-foreground"
+				class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
 			>
 				Ringkasan
 			</h2>

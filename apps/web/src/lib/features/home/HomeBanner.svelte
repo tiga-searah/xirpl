@@ -172,7 +172,7 @@
 	</svg>
 
 	<div
-		class="pointer-events-none absolute top-10 left-[8%] hidden font-mono text-2xl font-black text-(--banner-ring) select-none will-change-transform md:block"
+		class="pointer-events-none absolute top-10 left-[8%] hidden text-2xl font-black text-(--banner-ring) select-none will-change-transform md:block"
 		style={layerStyle(0.3, -18, -14)}
 		aria-hidden="true"
 	>
@@ -196,7 +196,7 @@
 					<span
 						class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-(--banner-pill-bg) px-4 py-1.5 text-xs font-black tracking-[0.14em] text-(--banner-pill-fg) uppercase shadow-[0_3px_0_0_#0a2540]"
 					>
-						<span class="font-mono text-[11px] font-black" aria-hidden="true">
+						<span class="text-xs font-black" aria-hidden="true">
 							&gt;_
 						</span>
 						CLASS PORTAL
@@ -211,7 +211,7 @@
 				</p>
 
 				<h1
-					class="banner-item font-display my-2 text-6xl leading-none font-black tracking-tight drop-shadow-md sm:text-7xl md:my-3 md:text-8xl lg:text-9xl"
+					class="banner-item font-display my-2 text-5xl leading-none font-black tracking-tight drop-shadow-md sm:text-6xl md:my-3 lg:text-7xl"
 					style="--delay: 240ms;"
 				>
 					XI RPL

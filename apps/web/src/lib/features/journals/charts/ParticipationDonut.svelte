@@ -135,7 +135,7 @@
 						({activeItem.pct}%)
 					</p>
 					{#if activeItem.hint}
-						<p class="text-muted-foreground mt-0.5 text-[11px]">
+						<p class="text-muted-foreground mt-0.5 text-xs">
 							{activeItem.hint}
 						</p>
 					{/if}

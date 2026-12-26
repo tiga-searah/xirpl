@@ -62,7 +62,7 @@
 			<span
 				class="inline-flex items-center gap-2 rounded-full border-2 border-[#0a2540] bg-(--banner-pill-bg) px-3.5 py-1 text-xs font-medium text-(--banner-pill-fg) shadow-[0_3px_0_0_#0a2540]"
 			>
-				<span class="font-mono" aria-hidden="true">&gt;_</span>
+				<span aria-hidden="true">&gt;_</span>
 				{pill}
 			</span>
 			<h1

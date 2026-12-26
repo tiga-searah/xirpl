@@ -43,7 +43,7 @@
 							{/if}
 							{#if notifications.unreadCount > 0}
 								<span
-									class="animate-spring-pop bg-danger text-danger-fg font-display tabular-nums absolute -top-1.5 -right-1.5 flex min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+									class="animate-spring-pop bg-danger text-danger-fg font-display tabular-nums absolute -top-1.5 -right-1.5 flex min-w-4.5 items-center justify-center rounded-full px-1 text-xs font-bold"
 								>
 									{notifications.unreadCount > 99
 										? '99+'
@@ -117,7 +117,7 @@
 								{item.title}
 							</span>
 							<span
-								class="text-muted-foreground shrink-0 text-[11px] tabular-nums"
+								class="text-muted-foreground shrink-0 text-xs tabular-nums"
 							>
 								{formatWibShortDate(item.createdAt)}
 							</span>

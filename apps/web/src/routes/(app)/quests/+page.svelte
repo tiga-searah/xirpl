@@ -316,7 +316,7 @@
 									class="flex shrink-0 flex-col gap-1.5 pl-18 sm:w-56 sm:pl-0"
 								>
 									<p
-										class="text-[11px] font-medium text-foreground/80 sm:text-right"
+										class="text-xs font-medium text-foreground/80 sm:text-right"
 									>
 										{group.hintLabel}
 									</p>

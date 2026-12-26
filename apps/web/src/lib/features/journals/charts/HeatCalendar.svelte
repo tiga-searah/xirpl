@@ -78,7 +78,7 @@
 					{#each WEEKDAY_NAMES as name, i (name)}
 						<abbr
 							title={name}
-							class="text-muted-foreground text-center text-[11px] font-medium no-underline"
+							class="text-muted-foreground text-center text-xs font-medium no-underline"
 						>
 							{WEEKDAY_INITIALS[i]}
 						</abbr>
@@ -136,7 +136,7 @@
 		{/each}
 
 		<div
-			class="text-muted-foreground flex items-center justify-end gap-1.5 pt-1 text-[11px]"
+			class="text-muted-foreground flex items-center justify-end gap-1.5 pt-1 text-xs"
 		>
 			<span>Sedikit</span>
 			{#each HEAT_STYLES as styleClass, i (i)}

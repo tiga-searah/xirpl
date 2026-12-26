@@ -684,7 +684,7 @@
 					Belum ada slot. Klik "Tambah" untuk mulai menyusun.
 				</p>
 			{:else}
-				<div class="divide-y divide-dashed divide-border">
+				<div class="divide-y divide-border">
 					{#each draftSlots as row, index (row.key)}
 						{const draftMatchedLesson = $derived(
 							row.slotType === 'lesson' && row.periodNumber.trim() !== ''

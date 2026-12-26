@@ -125,7 +125,7 @@
 	</span>
 
 	<a
-		href={`/users/${username}`}
+		href={`/profile/${username}`}
 		aria-label={`Lihat profil ${displayName}`}
 		class="flex max-w-full flex-col items-center gap-1.5 rounded-xl text-[#0a2540] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0a2540]"
 	>

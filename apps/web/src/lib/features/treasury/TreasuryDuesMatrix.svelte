@@ -172,22 +172,20 @@
 	{:else if matrix}
 		<Table.Root class="border-collapse">
 			<Table.Header>
-				<Table.Row
-					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
-				>
+				<Table.Row class="border-b border-border bg-muted/40 hover:bg-muted/40">
 					<Table.Head
-						class="w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-semibold text-muted-foreground sm:sticky sm:left-0 sm:z-20"
+						class="w-11 min-w-11 border-r border-border/50 bg-card px-2 text-center text-xs font-semibold text-muted-foreground sm:sticky sm:left-0 sm:z-20"
 					>
 						No
 					</Table.Head>
 					<Table.Head
-						class="sticky left-0 z-20 min-w-32 border-r border-dashed border-border/50 bg-card text-xs font-semibold text-foreground sm:left-11 sm:min-w-48"
+						class="sticky left-0 z-20 min-w-32 border-r border-border/50 bg-card text-xs font-semibold text-foreground sm:left-11 sm:min-w-48"
 					>
 						Siswa
 					</Table.Head>
 					{#each matrix.weeks as week (`${week.year}-${week.week}`)}
 						<Table.Head
-							class="min-w-24 border-r border-dashed border-border/40 text-center whitespace-nowrap"
+							class="min-w-24 border-r border-border/40 text-center whitespace-nowrap"
 						>
 							{#if canOverrideWeek}
 								<button
@@ -214,7 +212,7 @@
 						</Table.Head>
 					{/each}
 					<Table.Head
-						class="border-r border-dashed border-border/40 text-right text-xs font-semibold text-foreground whitespace-nowrap"
+						class="border-r border-border/40 text-right text-xs font-semibold text-foreground whitespace-nowrap"
 					>
 						Tunggakan
 					</Table.Head>
@@ -225,7 +223,7 @@
 					</Table.Head>
 				</Table.Row>
 			</Table.Header>
-			<Table.Body class="divide-y divide-dashed divide-border/60">
+			<Table.Body class="divide-y divide-border/60">
 				{#if renderedStudents.length === 0}
 					<Table.Row>
 						<Table.Cell
@@ -239,15 +237,15 @@
 					{#each renderedStudents as row, idx (row.user.id)}
 						<Table.Row class="group transition-colors hover:bg-muted/35">
 							<Table.Cell
-								class="w-11 min-w-11 border-r border-dashed border-border/50 bg-card px-2 text-center text-xs font-medium text-muted-foreground tabular-nums transition-colors group-hover:bg-muted/40 sm:sticky sm:left-0 sm:z-10"
+								class="w-11 min-w-11 border-r border-border/50 bg-card px-2 text-center text-xs font-medium text-muted-foreground tabular-nums transition-colors group-hover:bg-muted/40 sm:sticky sm:left-0 sm:z-10"
 							>
 								{idx + 1}
 							</Table.Cell>
 							<Table.Cell
-								class="sticky left-0 z-10 min-w-32 border-r border-dashed border-border/50 bg-card transition-colors group-hover:bg-muted/40 sm:left-11 sm:min-w-48"
+								class="sticky left-0 z-10 min-w-32 border-r border-border/50 bg-card transition-colors group-hover:bg-muted/40 sm:left-11 sm:min-w-48"
 							>
 								<a
-									href={`/users/${row.user.username}`}
+									href={`/profile/${row.user.username}`}
 									class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
 								>
 									<UserAvatar
@@ -260,7 +258,7 @@
 							</Table.Cell>
 							{#each row.cells as cell (cell.key)}
 								<Table.Cell
-									class="border-r border-dashed border-border/40 text-center align-middle text-xs font-medium"
+									class="border-r border-border/40 text-center align-middle text-xs font-medium"
 								>
 									{#if cell.status === 'paid'}
 										<span class="text-success-ink font-semibold">Lunas</span>
@@ -272,7 +270,7 @@
 								</Table.Cell>
 							{/each}
 							<Table.Cell
-								class="border-r border-dashed border-border/40 text-right font-semibold tabular-nums"
+								class="border-r border-border/40 text-right font-semibold tabular-nums"
 							>
 								{row.totalOwed > 0 ? formatRupiah(row.totalOwed) : '—'}
 							</Table.Cell>

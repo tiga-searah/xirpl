@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconBarbell from '@tabler/icons-svelte-runes/icons/barbell';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -36,6 +37,38 @@
 	let durationMinutes = $state('');
 	let proofUrl = $state<string | null>(null);
 	let saving = $state(false);
+	let lastSavedSignature = '';
+	let saveTimer: ReturnType<typeof setTimeout> | null = null;
+	let saveSeq = 0;
+
+	function currentSignature() {
+		return JSON.stringify({
+			performed,
+			skipReason: performed === 'no' ? skipReason.trim() || null : null,
+			exerciseType: performed === 'yes' ? exerciseType.trim() || null : null,
+			intensity: performed === 'yes' ? intensity : null,
+			durationMinutes:
+				performed === 'yes' &&
+				durationMinutes.trim() &&
+				!Number.isNaN(Number.parseInt(durationMinutes, 10))
+					? Number.parseInt(durationMinutes, 10)
+					: null,
+			proofUrl: performed === 'yes' ? proofUrl : null,
+		});
+	}
+
+	function scheduleSave(delayMs = 0) {
+		if (!journal.isEditable) return;
+		if (saveTimer) clearTimeout(saveTimer);
+		saveTimer = setTimeout(() => {
+			saveTimer = null;
+			void handleSave();
+		}, delayMs);
+	}
+
+	onDestroy(() => {
+		if (saveTimer) clearTimeout(saveTimer);
+	});
 
 	$effect(() => {
 		const entry = journal.exerciseEntry;
@@ -46,6 +79,7 @@
 			intensity = 'medium';
 			durationMinutes = '';
 			proofUrl = null;
+			lastSavedSignature = untrack(() => currentSignature());
 			return;
 		}
 		performed = entry.performed ? 'yes' : 'no';
@@ -56,13 +90,15 @@
 			? String(entry.durationMinutes)
 			: '';
 		proofUrl = entry.proofUrl;
+		lastSavedSignature = untrack(() => currentSignature());
 	});
 
 	async function handleSave() {
-		if (performed === null && !journal.exerciseEntry) {
-			toast.info('Status masih kosong (+0 poin).');
-			return;
-		}
+		if (!journal.isEditable) return;
+		if (performed === null && !journal.exerciseEntry) return;
+		const sig = currentSignature();
+		if (sig === lastSavedSignature) return;
+		const seq = ++saveSeq;
 		saving = true;
 		try {
 			const response =
@@ -85,23 +121,22 @@
 			const updated = unwrapApi(response, (payload) =>
 				gamification.enqueue(payload),
 			).data as JournalDetail;
+			if (seq !== saveSeq) return;
+			lastSavedSignature = sig;
 			onSaved(updated);
-			toast.success(
-				performed === null
-					? 'Catatan olahraga dikosongkan (+0 poin).'
-					: 'Catatan olahraga disimpan.',
-			);
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Gagal menyimpan olahraga.',
-			);
+			if (seq === saveSeq) {
+				toast.error(
+					err instanceof ApiError ? err.message : 'Gagal menyimpan olahraga.',
+				);
+			}
 		} finally {
-			saving = false;
+			if (seq === saveSeq) saving = false;
 		}
 	}
 </script>
 
-<section class="border-b border-dashed border-border/70 py-8">
+<section class="border-b border-border/70 py-8">
 	<h2 class="mb-4 flex items-center gap-2.5">
 		<IconBarbell class="size-6 shrink-0 text-emerald-500" stroke={2} />
 		<span class="font-display text-xl font-semibold text-foreground">
@@ -111,7 +146,14 @@
 			label="Olahraga"
 			text="Catat aktivitas fisik, intensitas, durasi, dan foto bukti untuk mendapatkan poin olahraga."
 		/>
-		{#if performed !== null}
+		{#if saving}
+			<span
+				class="text-muted-foreground ml-auto inline-flex items-center gap-1.5 text-xs font-medium"
+			>
+				<Spinner class="size-3.5" />
+				Menyimpan...
+			</span>
+		{:else if performed !== null}
 			<span
 				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
@@ -137,6 +179,7 @@
 						aria-pressed={performed === choice}
 						onclick={() => {
 							performed = performed === choice ? null : choice;
+							scheduleSave(0);
 						}}
 						class={cn(
 							'px-3 py-1.5 text-xs font-semibold transition-colors',
@@ -177,6 +220,7 @@
 							rows={3}
 							disabled={!journal.isEditable}
 							bind:value={skipReason}
+							oninput={() => scheduleSave(500)}
 						/>
 					</Field.Field>
 				{:else}
@@ -190,6 +234,7 @@
 								placeholder="Contoh: Lari / Jogging"
 								disabled={!journal.isEditable}
 								bind:value={exerciseType}
+								oninput={() => scheduleSave(500)}
 							/>
 							{#if journal.isEditable}
 								<div class="flex flex-wrap gap-1.5 pt-1">
@@ -198,7 +243,10 @@
 											type="button"
 											variant="outline"
 											size="xs"
-											onclick={() => (exerciseType = sport)}
+											onclick={() => {
+												exerciseType = sport;
+												scheduleSave(0);
+											}}
 										>
 											{sport}
 										</Button>
@@ -219,6 +267,7 @@
 								placeholder="30"
 								disabled={!journal.isEditable}
 								bind:value={durationMinutes}
+								oninput={() => scheduleSave(500)}
 							/>
 						</Field.Field>
 					</div>
@@ -228,7 +277,9 @@
 						<ToggleGroup.Root
 							type="single"
 							value={intensity}
+							variant="outline"
 							spacing={2}
+							class="w-full"
 							disabled={!journal.isEditable}
 							onValueChange={(value) => {
 								if (
@@ -237,6 +288,7 @@
 									value === 'heavy'
 								) {
 									intensity = value;
+									scheduleSave(0);
 								}
 							}}
 						>
@@ -257,25 +309,13 @@
 						label="Mana bukti olahragamu?"
 						value={proofUrl}
 						disabled={!journal.isEditable}
-						onChange={(key) => (proofUrl = key)}
+						onChange={(key) => {
+							proofUrl = key;
+							scheduleSave(0);
+						}}
 					/>
 				{/if}
 			</Field.FieldGroup>
 		{/if}
 	</div>
-
-	{#if journal.isEditable &&
-		(performed !== null || journal.exerciseEntry !== null)}
-		<div class="mt-5 flex justify-end">
-			<Button disabled={saving} onclick={() => void handleSave()}>
-				{#if saving}
-					<Spinner data-icon="inline-start" />
-					Menyimpan...
-				{:else}
-					<IconCheck data-icon="inline-start" stroke={2.5} />
-					Simpan
-				{/if}
-			</Button>
-		</div>
-	{/if}
 </section>

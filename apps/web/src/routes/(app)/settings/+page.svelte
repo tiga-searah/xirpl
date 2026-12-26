@@ -154,10 +154,8 @@
 	</PageHero>
 
 	<div class="grid gap-6 lg:grid-cols-12 lg:items-start">
-		<section
-			class="elevation-1 rounded-2xl border-border bg-card lg:col-span-5"
-		>
-			<header class="px-6 pt-6 pb-4">
+		<section class="lg:col-span-5">
+			<header class="pt-1 pb-4">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h2 class="font-display text-xl font-semibold text-foreground">
 						Tema Harian
@@ -170,10 +168,10 @@
 					Sesuaikan warna aksen aplikasi secara otomatis berdasarkan hari.
 				</p>
 			</header>
-			<div class="border-t border-dashed border-border">
+			<div class="border-t border-border">
 				<Field.Field
 					orientation="horizontal"
-					class="justify-between gap-4 px-6 py-4"
+					class="justify-between gap-4 py-4"
 				>
 					<div>
 						<div class="flex items-center gap-1.5">
@@ -212,10 +210,8 @@
 		{:else if loading && !settings}
 			<Skeleton class="h-64 w-full rounded-2xl lg:col-span-7" />
 		{:else if settings}
-			<section
-				class="elevation-1 rounded-2xl border-border bg-card lg:col-span-7"
-			>
-				<header class="px-6 pt-6 pb-4">
+			<section class="lg:col-span-7">
+				<header class="pt-1 pb-4">
 					<h2 class="font-display text-xl font-semibold text-foreground">
 						Notifikasi
 					</h2>
@@ -224,13 +220,11 @@
 						saluran eksternal dimatikan.
 					</p>
 				</header>
-				<div
-					class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
-				>
+				<div class="divide-y divide-border/70 border-t border-border">
 					{#each ITEMS as item (item.key)}
 						<Field.Field
 							orientation="horizontal"
-							class="justify-between gap-4 px-6 py-4"
+							class="justify-between gap-4 py-4"
 						>
 							<div>
 								<div class="flex items-center gap-1.5">

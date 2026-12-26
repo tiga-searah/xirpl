@@ -227,9 +227,7 @@
 	{:else}
 		<Table.Root>
 			<Table.Header>
-				<Table.Row
-					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
-				>
+				<Table.Row class="border-b border-border bg-muted/40 hover:bg-muted/40">
 					<Table.Head class="text-xs font-semibold text-foreground">
 						Tanggal
 					</Table.Head>
@@ -250,7 +248,7 @@
 					{/if}
 				</Table.Row>
 			</Table.Header>
-			<Table.Body class="divide-y divide-dashed divide-border/60">
+			<Table.Body class="divide-y divide-border/60">
 				{#each transactions as tx (tx.id)}
 					<Table.Row class="transition-colors hover:bg-muted/35">
 						<Table.Cell
@@ -273,7 +271,7 @@
 						<Table.Cell class="text-sm">
 							{#if tx.student}
 								<a
-									href={`/users/${tx.student.username}`}
+									href={`/profile/${tx.student.username}`}
 									class="font-semibold hover:text-brand-ink"
 								>
 									{tx.student.displayName}

@@ -500,7 +500,7 @@
 		)}
 	>
 		<span
-			class="border-border absolute inset-y-0 left-0 border-r-2 border-dashed"
+			class="border-border absolute inset-y-0 left-0 border-r-2"
 			aria-hidden="true"
 		></span>
 		<div class="flex flex-wrap items-start justify-between gap-2 pl-2">
@@ -1283,7 +1283,7 @@
 										</div>
 									</summary>
 
-									<div class="border-border border-t border-dashed p-4">
+									<div class="border-border border-t p-4">
 										{#if viewMode === 'list'}
 											<ul class="grid gap-3 md:grid-cols-2">
 												{#each group.orders as order (order.id)}

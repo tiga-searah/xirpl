@@ -184,9 +184,7 @@
 		</div>
 	{:else}
 		<div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-			<aside
-				class="elevation-1 flex h-fit flex-col gap-3 rounded-2xl border-border bg-card p-3"
-			>
+			<aside class="flex h-fit flex-col gap-3 border-y border-border py-3">
 				<Input
 					type="search"
 					bind:value={search}
@@ -231,9 +229,7 @@
 			</aside>
 
 			{#if !selected}
-				<Empty.Root
-					class="border-y border-dashed border-border py-16 lg:border-y-0"
-				>
+				<Empty.Root class="border-y border-border py-16 lg:border-y-0">
 					<Empty.Header>
 						<Empty.Media variant="icon"><IconShieldLock /></Empty.Media>
 						<Empty.Title>Pilih anggota</Empty.Title>
@@ -246,7 +242,7 @@
 			{:else}
 				<section
 					bind:this={detailPanel}
-					class="elevation-1 flex scroll-mt-20 flex-col rounded-2xl border-border bg-card"
+					class="flex scroll-mt-20 flex-col border-y border-border"
 				>
 					<header class="px-6 pt-5 pb-4">
 						<h2 class="font-display text-xl font-semibold text-foreground">
@@ -256,9 +252,7 @@
 							@{selected.username} · {selected.role}
 						</p>
 					</header>
-					<div
-						class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
-					>
+					<div class="divide-y divide-border/70 border-t border-border">
 						{#each SCOPE_GROUPS as group (group.label)}
 							<div class="flex flex-col gap-2.5 px-6 py-4">
 								<h3 class="text-sm font-semibold text-foreground">

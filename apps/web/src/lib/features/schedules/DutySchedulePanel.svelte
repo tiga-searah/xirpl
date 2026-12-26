@@ -306,20 +306,22 @@
 						</div>
 					</div>
 
-					<div class="border-t border-dashed border-border">
+					<div class="border-t border-border">
 						{#if day.items.length === 0}
 							<p class="text-muted-foreground py-4 text-center text-sm">
 								Belum ada petugas piket.
 							</p>
 						{:else}
 							<ol
-								class="divide-y divide-dashed divide-border"
+								class="divide-y divide-border"
 								aria-label={`Petugas piket hari ${day.label}`}
 							>
 								{#each day.items as entry, idx (entry.id)}
 									<li>
 										<a
-											href={entry.user ? `/users/${entry.user.username}` : '#'}
+											href={entry.user
+												? `/profile/${entry.user.username}`
+												: '#'}
 											class="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
 										>
 											<span
@@ -364,7 +366,7 @@
 			</Dialog.Description>
 		</Dialog.Header>
 
-		<div class="divide-y divide-dashed divide-border">
+		<div class="divide-y divide-border">
 			{#each members as member (member.id)}
 				<label
 					for={`duty-${member.id}`}

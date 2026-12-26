@@ -196,9 +196,7 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if assignment}
-		<article
-			class="elevation-1 flex flex-col gap-6 rounded-2xl border-border bg-card p-5 sm:p-7"
-		>
+		<article class="flex flex-col gap-6 border-y border-border py-5 sm:py-7">
 			<div class="flex flex-col gap-2">
 				<div class="flex flex-wrap items-center gap-2.5">
 					<span class="text-xs font-medium text-muted-foreground">
@@ -244,9 +242,7 @@
 				{#if assignment.attachments.length > 0}
 					<div class="flex flex-col gap-1.5">
 						<h3 class="text-xs font-medium text-muted-foreground">Lampiran</h3>
-						<div
-							class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-						>
+						<div class="divide-y divide-border border-y border-border">
 							{#each assignment.attachments as file (file.url)}
 								<a
 									href={file.url}
@@ -315,12 +311,12 @@
 						: 0}
 				/>
 				<ul
-					class="divide-y divide-dashed divide-border overflow-hidden rounded-xl border-2 border-border bg-card md:hidden"
+					class="divide-y divide-border overflow-hidden rounded-xl border-2 border-border bg-card md:hidden"
 				>
 					{#each roster.students as row (row.user.id)}
 						<li class="flex items-center justify-between gap-3 px-4 py-3">
 							<a
-								href={`/users/${row.user.username}`}
+								href={`/profile/${row.user.username}`}
 								class="flex min-w-0 flex-1 items-center gap-2.5 text-foreground hover:text-brand-ink"
 							>
 								<UserAvatar
@@ -364,7 +360,7 @@
 								<Table.Row>
 									<Table.Cell>
 										<a
-											href={`/users/${row.user.username}`}
+											href={`/profile/${row.user.username}`}
 											class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
 										>
 											<UserAvatar

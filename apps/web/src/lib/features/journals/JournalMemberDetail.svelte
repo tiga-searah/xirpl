@@ -145,7 +145,7 @@
 				<span class="text-sm text-muted-foreground">total poin</span>
 			</div>
 			<div
-				class="flex items-baseline gap-1.5 border-t border-dashed border-border/50 pt-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"
+				class="flex items-baseline gap-1.5 border-t border-border/50 pt-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"
 			>
 				<span
 					class="font-display text-2xl font-medium text-foreground tabular-nums"
@@ -231,7 +231,7 @@
 				maxScores={MODULE_TARGETS}
 			/>
 			<div
-				class="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-dashed border-border/70 pt-4 sm:grid-cols-2"
+				class="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-border/70 pt-4 sm:grid-cols-2"
 			>
 				{#each MODULE_META as mod (mod.key)}
 					{const avg = $derived(student.averageModules[mod.key])}
@@ -295,7 +295,7 @@
 		<p class="text-xs text-muted-foreground tabular-nums">
 			Rentang rekap: {from} s.d. {to}
 		</p>
-		<Button variant="outline" href={`/users/${student.user.username}`}>
+		<Button variant="outline" href={`/profile/${student.user.username}`}>
 			Buka profil lengkap
 		</Button>
 	</div>

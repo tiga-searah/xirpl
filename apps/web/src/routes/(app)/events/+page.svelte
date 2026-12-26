@@ -161,9 +161,7 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && events.length === 0}
-		<div
-			class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-		>
+		<div class="divide-y divide-border border-y border-border">
 			<Skeleton class="h-24 w-full rounded-none" />
 			<Skeleton class="h-24 w-full rounded-none" />
 		</div>
@@ -178,8 +176,8 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="elevation-1 overflow-hidden rounded-2xl border-border bg-card">
-			<ul class="divide-y divide-dashed divide-border">
+		<div class="border-y border-border">
+			<ul class="divide-y divide-border">
 				{#each events as item (item.id)}
 					<li
 						class={item.isActive

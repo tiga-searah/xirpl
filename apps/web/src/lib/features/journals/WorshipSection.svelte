@@ -3,6 +3,7 @@
 	import IconMoonStars from '@tabler/icons-svelte-runes/icons/moon-stars';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -37,21 +38,60 @@
 	);
 	let newExtraName = $state('');
 	let saving = $state(false);
+	let lastSavedSignature = '';
+	let saveTimer: ReturnType<typeof setTimeout> | null = null;
+	let saveSeq = 0;
+
+	function currentPayload() {
+		return {
+			core: { tahajud, dhuha, qobliyahSubuh, badiyahIsya },
+			extras: extras.map((item) => ({
+				name: item.name,
+				completed: item.completed,
+			})),
+		};
+	}
+
+	function signatureOf(payload: ReturnType<typeof currentPayload>) {
+		return JSON.stringify(payload);
+	}
+
+	function scheduleSave(delayMs = 0) {
+		if (!journal.isEditable) return;
+		if (saveTimer) clearTimeout(saveTimer);
+		saveTimer = setTimeout(() => {
+			saveTimer = null;
+			void handleSave();
+		}, delayMs);
+	}
+
+	onDestroy(() => {
+		if (saveTimer) clearTimeout(saveTimer);
+	});
+
+	function findCoreCompleted(
+		entries: JournalDetail['worshipEntries'],
+		names: readonly string[],
+	) {
+		return (
+			entries.find((item) => item.isCore && names.includes(item.name))
+				?.completed ?? false
+		);
+	}
 
 	$effect(() => {
 		const entries = journal.worshipEntries;
-		tahajud =
-			entries.find((item) => item.isCore && item.name === 'tahajud')
-				?.completed ?? false;
-		dhuha =
-			entries.find((item) => item.isCore && item.name === 'dhuha')?.completed ??
-			false;
-		qobliyahSubuh =
-			entries.find((item) => item.isCore && item.name === 'qobliyah_subuh')
-				?.completed ?? false;
-		badiyahIsya =
-			entries.find((item) => item.isCore && item.name === 'badiyah_isya')
-				?.completed ?? false;
+		tahajud = findCoreCompleted(entries, ['Salat Tahajud', 'tahajud']);
+		dhuha = findCoreCompleted(entries, ['Salat Dhuha', 'dhuha']);
+		qobliyahSubuh = findCoreCompleted(entries, [
+			'Salat Qobliyah Subuh',
+			'qobliyah_subuh',
+		]);
+		badiyahIsya = findCoreCompleted(entries, [
+			"Salat Ba'diah Isya",
+			"Salat Ba'diyah Isya",
+			'badiyah_isya',
+		]);
 		extras = entries
 			.filter((item) => !item.isCore)
 			.map((item) => ({
@@ -59,6 +99,7 @@
 				name: item.name,
 				completed: item.completed,
 			}));
+		lastSavedSignature = untrack(() => signatureOf(currentPayload()));
 	});
 
 	function getCoreValue(key: (typeof CORE_WORSHIP_FIELDS)[number]['key']) {
@@ -76,6 +117,7 @@
 		else if (key === 'dhuha') dhuha = value;
 		else if (key === 'qobliyahSubuh') qobliyahSubuh = value;
 		else badiyahIsya = value;
+		scheduleSave(0);
 	}
 
 	function addExtra() {
@@ -86,38 +128,42 @@
 			{ id: `new-${crypto.randomUUID()}`, name: trimmed, completed: true },
 		];
 		newExtraName = '';
+		scheduleSave(0);
 	}
 
 	function removeExtra(id: string) {
 		extras = extras.filter((item) => item.id !== id);
+		scheduleSave(0);
 	}
 
 	async function handleSave() {
+		if (!journal.isEditable) return;
+		const payload = currentPayload();
+		const sig = signatureOf(payload);
+		if (sig === lastSavedSignature) return;
+		const seq = ++saveSeq;
 		saving = true;
 		try {
-			const response = await api.journals({ date }).worship.put({
-				core: { tahajud, dhuha, qobliyahSubuh, badiyahIsya },
-				extras: extras.map((item) => ({
-					name: item.name,
-					completed: item.completed,
-				})),
-			});
-			const updated = unwrapApi(response, (payload) =>
-				gamification.enqueue(payload),
+			const response = await api.journals({ date }).worship.put(payload);
+			const updated = unwrapApi(response, (gamif) =>
+				gamification.enqueue(gamif),
 			).data as JournalDetail;
+			if (seq !== saveSeq) return;
+			lastSavedSignature = sig;
 			onSaved(updated);
-			toast.success('Catatan ibadah disimpan.');
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Gagal menyimpan ibadah.',
-			);
+			if (seq === saveSeq) {
+				toast.error(
+					err instanceof ApiError ? err.message : 'Gagal menyimpan ibadah.',
+				);
+			}
 		} finally {
-			saving = false;
+			if (seq === saveSeq) saving = false;
 		}
 	}
 </script>
 
-<section class="border-b border-dashed border-border/70 py-8 first:pt-0">
+<section class="border-b border-border/70 py-8 first:pt-0">
 	<h2 class="mb-4 flex items-center gap-2.5">
 		<IconMoonStars class="size-6 shrink-0 text-violet-500" stroke={2} />
 		<span class="font-display text-xl font-semibold text-foreground">
@@ -127,7 +173,14 @@
 			label="Ibadah"
 			text="Centang tiap salat sunah yang kamu kerjakan hari ini. Salat Duha, Tahajud, Qobliyah Subuh, dan Ba'diah Isya serta amalan tambahan."
 		/>
-		{#if tahajud || dhuha || qobliyahSubuh || badiyahIsya}
+		{#if saving}
+			<span
+				class="text-muted-foreground ml-auto inline-flex items-center gap-1.5 text-xs font-medium"
+			>
+				<Spinner class="size-3.5" />
+				Menyimpan...
+			</span>
+		{:else if tahajud || dhuha || qobliyahSubuh || badiyahIsya}
 			<span
 				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
@@ -137,7 +190,7 @@
 		{/if}
 	</h2>
 
-	<ul class="divide-y divide-dashed divide-border/70">
+	<ul class="divide-y divide-border/70">
 		{#each CORE_WORSHIP_FIELDS as item (item.key)}
 			<li>
 				<div
@@ -173,9 +226,7 @@
 		{/each}
 	</ul>
 
-	<div
-		class="mt-4 flex flex-col gap-3 border-t border-dashed border-border/70 pt-4"
-	>
+	<div class="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4">
 		<div class="flex items-center justify-between gap-2">
 			<span class="text-sm font-medium text-foreground">
 				Amalan tambahan ({extras.length}/20)
@@ -183,7 +234,7 @@
 		</div>
 
 		{#if extras.length > 0}
-			<ul class="divide-y divide-dashed divide-border/70">
+			<ul class="divide-y divide-border/70">
 				{#each extras as extra (extra.id)}
 					<li class="flex items-center gap-3 py-2.5">
 						<Checkbox
@@ -191,6 +242,7 @@
 							disabled={!journal.isEditable}
 							onCheckedChange={(checked) => {
 								extra.completed = checked === true;
+								scheduleSave(0);
 							}}
 						/>
 						<span
@@ -243,18 +295,4 @@
 			</div>
 		{/if}
 	</div>
-
-	{#if journal.isEditable}
-		<div class="mt-5 flex justify-end">
-			<Button disabled={saving} onclick={() => void handleSave()}>
-				{#if saving}
-					<Spinner data-icon="inline-start" />
-					Menyimpan...
-				{:else}
-					<IconCheck data-icon="inline-start" stroke={2.5} />
-					Simpan
-				{/if}
-			</Button>
-		</div>
-	{/if}
 </section>

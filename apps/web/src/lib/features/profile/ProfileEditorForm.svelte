@@ -914,7 +914,7 @@
 		</div>
 
 		<ul
-			class="divide-y divide-dashed divide-border/70 rounded-xl border border-border bg-card"
+			class="divide-y divide-border/70 rounded-xl border border-border bg-card"
 		>
 			{#each VISIBILITY_OPTIONS as option (option.key)}
 				<li class="flex items-center justify-between gap-3 px-3.5 py-2.5">

@@ -83,7 +83,7 @@
 			{#each visibleQuests as quest, i (quest.id)}
 				<div
 					class="flex flex-col gap-2 py-3 {i > 0
-						? 'border-t border-dashed border-border/80'
+						? 'border-t border-border/80'
 						: ''}"
 				>
 					<div class="flex items-start justify-between gap-3">

@@ -214,7 +214,7 @@
 		<div class="flex flex-col gap-4">
 			{#each items as item (item.id)}
 				<article
-					class="elevation-1 flex flex-col gap-4 rounded-2xl border-border bg-card p-5 sm:p-6"
+					class="flex flex-col gap-4 border-b border-border py-5 sm:py-6"
 				>
 					<div class="flex flex-col gap-3">
 						<div class="flex items-start justify-between gap-3">
@@ -376,10 +376,10 @@
 				</Empty.Header>
 			</Empty.Root>
 		{:else}
-			<div class="divide-y divide-dashed divide-border">
+			<div class="divide-y divide-border">
 				{#each attendeesDetail.attendees as attendee (attendee.id)}
 					<a
-						href={`/users/${attendee.username}`}
+						href={`/profile/${attendee.username}`}
 						onclick={() => (attendeesOpen = false)}
 						class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/50"
 					>

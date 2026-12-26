@@ -1,11 +1,11 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconNotebook from '@tabler/icons-svelte-runes/icons/notebook';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
@@ -35,6 +35,39 @@
 	let startProofUrl = $state<string | null>(null);
 	let finishProofUrl = $state<string | null>(null);
 	let saving = $state(false);
+	let lastSavedSignature = '';
+	let saveTimer: ReturnType<typeof setTimeout> | null = null;
+	let saveSeq = 0;
+
+	function currentSignature() {
+		return JSON.stringify({
+			performed,
+			skipReason: performed === 'no' ? skipReason.trim() || null : null,
+			topic: performed === 'yes' ? topic.trim() || null : null,
+			media: performed === 'yes' ? media.trim() || null : null,
+			durationMinutes:
+				performed === 'yes' &&
+				durationMinutes.trim() &&
+				!Number.isNaN(Number.parseInt(durationMinutes, 10))
+					? Number.parseInt(durationMinutes, 10)
+					: null,
+			startProofUrl: performed === 'yes' ? startProofUrl : null,
+			finishProofUrl: performed === 'yes' ? finishProofUrl : null,
+		});
+	}
+
+	function scheduleSave(delayMs = 0) {
+		if (!journal.isEditable) return;
+		if (saveTimer) clearTimeout(saveTimer);
+		saveTimer = setTimeout(() => {
+			saveTimer = null;
+			void handleSave();
+		}, delayMs);
+	}
+
+	onDestroy(() => {
+		if (saveTimer) clearTimeout(saveTimer);
+	});
 
 	$effect(() => {
 		const entry = journal.studyEntry;
@@ -46,6 +79,7 @@
 			durationMinutes = '';
 			startProofUrl = null;
 			finishProofUrl = null;
+			lastSavedSignature = untrack(() => currentSignature());
 			return;
 		}
 		performed = entry.performed ? 'yes' : 'no';
@@ -57,13 +91,15 @@
 			: '';
 		startProofUrl = entry.startProofUrl;
 		finishProofUrl = entry.finishProofUrl;
+		lastSavedSignature = untrack(() => currentSignature());
 	});
 
 	async function handleSave() {
-		if (performed === null && !journal.studyEntry) {
-			toast.info('Status masih kosong (+0 poin).');
-			return;
-		}
+		if (!journal.isEditable) return;
+		if (performed === null && !journal.studyEntry) return;
+		const sig = currentSignature();
+		if (sig === lastSavedSignature) return;
+		const seq = ++saveSeq;
 		saving = true;
 		try {
 			const response =
@@ -86,18 +122,17 @@
 			const updated = unwrapApi(response, (payload) =>
 				gamification.enqueue(payload),
 			).data as JournalDetail;
+			if (seq !== saveSeq) return;
+			lastSavedSignature = sig;
 			onSaved(updated);
-			toast.success(
-				performed === null
-					? 'Catatan belajar dikosongkan (+0 poin).'
-					: 'Catatan belajar disimpan.',
-			);
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Gagal menyimpan belajar.',
-			);
+			if (seq === saveSeq) {
+				toast.error(
+					err instanceof ApiError ? err.message : 'Gagal menyimpan belajar.',
+				);
+			}
 		} finally {
-			saving = false;
+			if (seq === saveSeq) saving = false;
 		}
 	}
 </script>
@@ -112,7 +147,14 @@
 			label="Gemar Belajar"
 			text="Catat topik, media belajar, durasi, serta bukti mulai dan selesai untuk mendapatkan poin belajar."
 		/>
-		{#if performed !== null}
+		{#if saving}
+			<span
+				class="text-muted-foreground ml-auto inline-flex items-center gap-1.5 text-xs font-medium"
+			>
+				<Spinner class="size-3.5" />
+				Menyimpan...
+			</span>
+		{:else if performed !== null}
 			<span
 				class="bg-success-soft text-success-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full"
 			>
@@ -138,6 +180,7 @@
 						aria-pressed={performed === choice}
 						onclick={() => {
 							performed = performed === choice ? null : choice;
+							scheduleSave(0);
 						}}
 						class={cn(
 							'px-3 py-1.5 text-xs font-semibold transition-colors',
@@ -178,6 +221,7 @@
 							rows={3}
 							disabled={!journal.isEditable}
 							bind:value={skipReason}
+							oninput={() => scheduleSave(500)}
 						/>
 					</Field.Field>
 				{:else}
@@ -191,6 +235,7 @@
 								placeholder="Contoh: struktur data - linked list"
 								disabled={!journal.isEditable}
 								bind:value={topic}
+								oninput={() => scheduleSave(500)}
 							/>
 						</Field.Field>
 
@@ -203,6 +248,7 @@
 								placeholder="Contoh: buku paket, video YouTube"
 								disabled={!journal.isEditable}
 								bind:value={media}
+								oninput={() => scheduleSave(500)}
 							/>
 						</Field.Field>
 					</div>
@@ -213,14 +259,20 @@
 							label="Mana bukti kamu mulai belajar?"
 							value={startProofUrl}
 							disabled={!journal.isEditable}
-							onChange={(key) => (startProofUrl = key)}
+							onChange={(key) => {
+								startProofUrl = key;
+								scheduleSave(0);
+							}}
 						/>
 						<ProofUploadField
 							id="study-proof-finish"
 							label="Mana bukti kamu selesai belajar?"
 							value={finishProofUrl}
 							disabled={!journal.isEditable}
-							onChange={(key) => (finishProofUrl = key)}
+							onChange={(key) => {
+								finishProofUrl = key;
+								scheduleSave(0);
+							}}
 						/>
 					</div>
 
@@ -236,25 +288,11 @@
 							placeholder="45"
 							disabled={!journal.isEditable}
 							bind:value={durationMinutes}
+							oninput={() => scheduleSave(500)}
 						/>
 					</Field.Field>
 				{/if}
 			</Field.FieldGroup>
 		{/if}
 	</div>
-
-	{#if journal.isEditable &&
-		(performed !== null || journal.studyEntry !== null)}
-		<div class="mt-5 flex justify-end">
-			<Button disabled={saving} onclick={() => void handleSave()}>
-				{#if saving}
-					<Spinner data-icon="inline-start" />
-					Menyimpan...
-				{:else}
-					<IconCheck data-icon="inline-start" stroke={2.5} />
-					Simpan
-				{/if}
-			</Button>
-		</div>
-	{/if}
 </section>

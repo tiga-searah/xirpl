@@ -95,12 +95,6 @@
 					{/if}
 				</button>
 			{/if}
-
-			{#if hiddenForSelf}
-				<span class="text-[11px] font-medium text-muted-foreground">
-					Tersembunyi
-				</span>
-			{/if}
 		</div>
 
 		{#if isSelf && xpLogsAvailable && onViewXpHistory}

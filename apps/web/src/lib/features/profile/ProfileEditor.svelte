@@ -43,10 +43,7 @@
 
 {#if isMobile.current}
 	<Sheet.Root bind:open>
-		<Sheet.Content
-			side="bottom"
-			class="max-h-[90dvh] overflow-y-auto rounded-t-2xl px-4 pt-4 pb-6"
-		>
+		<Sheet.Content side="bottom" class="max-h-[90dvh]">
 			<Sheet.Header class="pb-3">
 				<Sheet.Title>Edit profil</Sheet.Title>
 				<Sheet.Description>

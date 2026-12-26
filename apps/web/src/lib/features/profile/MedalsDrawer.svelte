@@ -618,10 +618,7 @@
 
 {#if isMobile.current}
 	<Sheet.Root bind:open>
-		<Sheet.Content
-			side="bottom"
-			class="max-h-[90dvh] overflow-y-auto rounded-t-3xl px-4 pt-0 pb-6"
-		>
+		<Sheet.Content side="bottom" class="max-h-[90dvh]">
 			<Sheet.Header class="pb-3">
 				<Sheet.Title>Lencana</Sheet.Title>
 				<Sheet.Description>

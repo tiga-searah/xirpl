@@ -106,12 +106,6 @@
 									{/if}
 								</button>
 							{/if}
-
-							{#if isSelf && !journalsVisible}
-								<span class="text-[11px] font-normal text-muted-foreground">
-									Tersembunyi
-								</span>
-							{/if}
 						</div>
 
 						{#if !isSelf && !journalsVisible}
@@ -198,12 +192,6 @@
 											<IconEyeOff class="size-3.5" aria-hidden="true" />
 										{/if}
 									</button>
-								{/if}
-
-								{#if isSelf && !assignmentsVisible}
-									<span class="text-[11px] font-normal text-muted-foreground">
-										Tersembunyi
-									</span>
 								{/if}
 							</div>
 

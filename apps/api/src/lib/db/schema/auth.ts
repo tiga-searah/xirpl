@@ -3,6 +3,7 @@ import {
 	boolean,
 	index,
 	integer,
+	jsonb,
 	snakeCase as pg,
 	text,
 	timestamp,
@@ -21,8 +22,24 @@ export const users = pg.table('users', {
 	role: userRoleEnum().default('student').notNull(),
 	gender: userGenderEnum(),
 	avatarUrl: text(),
+	bannerUrl: text(),
 	bio: text(),
 	profileColor: text(),
+	featuredAchievements: jsonb().$type<(string | null)[] | null>(),
+	profileVisibility: jsonb()
+		.$type<{
+			featuredMedals: boolean;
+			recentlyEarned: boolean;
+			journals: boolean;
+			assignments: boolean;
+		}>()
+		.notNull()
+		.default({
+			featuredMedals: true,
+			recentlyEarned: true,
+			journals: true,
+			assignments: true,
+		}),
 	xp: integer().default(0).notNull(),
 	streakCount: integer().default(0).notNull(),
 	streakUpdatedAt: timestamp({ withTimezone: true }),

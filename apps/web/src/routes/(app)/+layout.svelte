@@ -25,6 +25,7 @@
 	const notifications = getNotificationsContext();
 	const ui = getUiContext();
 	let isHome = $derived(page.url.pathname === '/');
+	let isProfile = $derived(page.url.pathname.startsWith('/users/'));
 
 	async function bootstrap() {
 		ui.setDayTheme(resolveDayTheme());
@@ -69,7 +70,7 @@
 			style="view-transition-name: main-content;"
 			class={cn(
 				'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16',
-				!isHome && 'mx-auto max-w-360 px-4 py-8 sm:px-6',
+				!isHome && !isProfile && 'mx-auto max-w-360 px-4 py-8 sm:px-6',
 			)}
 		>
 			{@render children()}

@@ -23,7 +23,7 @@ export const storage = new Elysia({ prefix: '/storage', tags: ['Storage'] })
 			detail: {
 				summary: 'Presign public upload URL',
 				description:
-					'Generates a 5-minute presigned PUT URL for the public RustFS bucket. Any authenticated user may presign purpose="avatar"; other purposes require storage.public.upload.',
+					'Generates a 5-minute presigned PUT URL for the public RustFS bucket. Any authenticated user may presign purpose="avatar" or purpose="banner"; other purposes require storage.public.upload.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},

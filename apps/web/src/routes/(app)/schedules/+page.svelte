@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-	<title>Jadwal · XI RPL</title>
+	<title>Jadwal | XI RPL</title>
 </svelte:head>
 
 <Tabs.Root bind:value={activeTab} class="flex flex-col gap-8">

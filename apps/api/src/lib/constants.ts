@@ -346,3 +346,10 @@ export const DEFAULT_USER_SETTINGS = {
 	emailAnnouncements: true,
 	pushAwards: true,
 } as const;
+
+export const DEFAULT_PROFILE_VISIBILITY = {
+	featuredMedals: true,
+	recentlyEarned: true,
+	journals: true,
+	assignments: true,
+} as const;

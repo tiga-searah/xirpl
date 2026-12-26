@@ -19,7 +19,7 @@ import type { PrivatePresignInput, PublicPresignInput } from './model';
 export const Storage = {
 	/**
 	 * Generates a presigned PUT URL for the public RustFS bucket.
-	 * Authenticated users may always upload avatars; other purposes require `storage.public.upload`.
+	 * Authenticated users may always upload avatars and banners; other purposes require `storage.public.upload`.
 	 * @param user Authenticated user record.
 	 * @param permissions User permission overrides.
 	 * @param input Upload purpose, MIME type, and optional byte size.
@@ -32,6 +32,7 @@ export const Storage = {
 	) {
 		if (
 			input.purpose !== 'avatar' &&
+			input.purpose !== 'banner' &&
 			!evaluatePermission(user.role, permissions, 'storage.public.upload')
 		) {
 			throw new AppError(

@@ -178,6 +178,7 @@
 						<Input
 							id="usr-username"
 							required
+							autocomplete="off"
 							bind:value={username}
 							placeholder="budi.santoso"
 						/>
@@ -273,6 +274,7 @@
 					</Field.FieldLabel>
 					<PasswordInput
 						id="usr-password"
+						autocomplete="new-password"
 						minlength={8}
 						bind:value={password}
 						placeholder={isEdit ? 'Biarkan kosong' : 'Opsional untuk OAuth'}

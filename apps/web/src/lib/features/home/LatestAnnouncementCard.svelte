@@ -81,7 +81,7 @@
 				>
 					<div class="flex min-w-0 items-start justify-between gap-2">
 						<h3
-							class="line-clamp-1 min-w-0 break-words text-base font-bold text-foreground"
+							class="font-sans line-clamp-1 min-w-0 break-words text-base font-semibold text-foreground"
 						>
 							{item.title}
 						</h3>

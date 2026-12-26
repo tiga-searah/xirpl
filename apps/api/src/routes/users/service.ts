@@ -7,11 +7,15 @@ import {
 	exists,
 	ilike,
 	inArray,
+	isNotNull,
 	isNull,
 	notExists,
 	or,
 } from 'drizzle-orm';
-import { DEFAULT_USER_SETTINGS } from '../../lib/constants';
+import {
+	DEFAULT_PROFILE_VISIBILITY,
+	DEFAULT_USER_SETTINGS,
+} from '../../lib/constants';
 import { db } from '../../lib/db';
 import {
 	classPositions,
@@ -20,6 +24,7 @@ import {
 	userSettings,
 	users,
 } from '../../lib/db/schema/auth';
+import { userAchievements } from '../../lib/db/schema/gamification';
 import { evaluateGamification } from '../../lib/gamification/engine';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import {
@@ -57,8 +62,11 @@ export const Users = {
 				role: true,
 				gender: true,
 				avatarUrl: true,
+				bannerUrl: true,
 				bio: true,
 				profileColor: true,
+				featuredAchievements: true,
+				profileVisibility: true,
 				xp: true,
 				streakCount: true,
 				streakUpdatedAt: true,
@@ -100,8 +108,14 @@ export const Users = {
 			role: user.role,
 			gender: user.gender,
 			avatarUrl: user.avatarUrl,
+			bannerUrl: user.bannerUrl,
 			bio: user.bio,
 			profileColor: user.profileColor,
+			featuredAchievements: user.featuredAchievements,
+			profileVisibility: {
+				...DEFAULT_PROFILE_VISIBILITY,
+				...user.profileVisibility,
+			},
 			xp: user.xp,
 			streakCount: user.streakCount,
 			streakUpdatedAt: user.streakUpdatedAt,
@@ -128,8 +142,16 @@ export const Users = {
 		const updates: {
 			username?: string;
 			avatarUrl?: string | null;
+			bannerUrl?: string | null;
 			bio?: string | null;
 			profileColor?: string | null;
+			featuredAchievements?: (string | null)[] | null;
+			profileVisibility?: {
+				featuredMedals: boolean;
+				recentlyEarned: boolean;
+				journals: boolean;
+				assignments: boolean;
+			};
 			updatedAt?: Date;
 		} = {};
 
@@ -141,9 +163,76 @@ export const Users = {
 			updates.username = normalized;
 		}
 		if (input.avatarUrl !== undefined) updates.avatarUrl = input.avatarUrl;
+		if (input.bannerUrl !== undefined) updates.bannerUrl = input.bannerUrl;
 		if (input.bio !== undefined) updates.bio = input.bio;
 		if (input.profileColor !== undefined) {
 			updates.profileColor = input.profileColor;
+		}
+		if (input.featuredAchievements !== undefined) {
+			if (input.featuredAchievements === null) {
+				updates.featuredAchievements = null;
+			} else {
+				const slugs = input.featuredAchievements.map((slug) =>
+					slug === null ? null : slug.trim(),
+				);
+				if (slugs.length > 9) {
+					throw new AppError(
+						'BAD_REQUEST',
+						'Maksimal 9 medali unggulan yang dapat dipilih.',
+					);
+				}
+				const nonNullSlugs = slugs.filter(
+					(slug): slug is string => slug !== null,
+				);
+				if (new Set(nonNullSlugs).size !== nonNullSlugs.length) {
+					throw new AppError(
+						'BAD_REQUEST',
+						'Terdapat duplikat medali unggulan.',
+					);
+				}
+				if (nonNullSlugs.length > 0) {
+					const unlockedRows = await db
+						.select({ slug: userAchievements.achievementSlug })
+						.from(userAchievements)
+						.where(
+							and(
+								eq(userAchievements.userId, userId),
+								inArray(userAchievements.achievementSlug, nonNullSlugs),
+								isNotNull(userAchievements.unlockedAt),
+							),
+						);
+					const unlockedSet = new Set(unlockedRows.map((row) => row.slug));
+					if (nonNullSlugs.some((slug) => !unlockedSet.has(slug))) {
+						throw new AppError(
+							'BAD_REQUEST',
+							'Medali yang dipilih belum terbuka atau tidak valid.',
+						);
+					}
+				}
+				updates.featuredAchievements = slugs;
+			}
+		}
+		if (input.profileVisibility !== undefined) {
+			const [existing] = await db
+				.select({ profileVisibility: users.profileVisibility })
+				.from(users)
+				.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+				.limit(1);
+			if (!existing) {
+				throw new AppError('NOT_FOUND', 'User not found.');
+			}
+			const current = {
+				...DEFAULT_PROFILE_VISIBILITY,
+				...existing.profileVisibility,
+			};
+			updates.profileVisibility = {
+				featuredMedals:
+					input.profileVisibility.featuredMedals ?? current.featuredMedals,
+				recentlyEarned:
+					input.profileVisibility.recentlyEarned ?? current.recentlyEarned,
+				journals: input.profileVisibility.journals ?? current.journals,
+				assignments: input.profileVisibility.assignments ?? current.assignments,
+			};
 		}
 
 		if (Object.keys(updates).length === 0) {
@@ -259,6 +348,7 @@ export const Users = {
 	 */
 	async getByTarget(target: string, authUserId: string) {
 		const resolved = await resolveTargetUser(target, authUserId);
+		const isSelf = resolved.userId === authUserId;
 		const user = await db.query.users.findFirst({
 			where: {
 				id: resolved.userId,
@@ -272,8 +362,11 @@ export const Users = {
 				role: true,
 				gender: true,
 				avatarUrl: true,
+				bannerUrl: true,
 				bio: true,
 				profileColor: true,
+				featuredAchievements: true,
+				profileVisibility: true,
 				xp: true,
 				streakCount: true,
 			},
@@ -293,6 +386,11 @@ export const Users = {
 			throw new AppError('NOT_FOUND', 'User not found.');
 		}
 
+		const profileVisibility = {
+			...DEFAULT_PROFILE_VISIBILITY,
+			...user.profileVisibility,
+		};
+
 		return {
 			id: user.id,
 			username: user.username,
@@ -301,8 +399,14 @@ export const Users = {
 			role: user.role,
 			gender: user.gender,
 			avatarUrl: user.avatarUrl,
+			bannerUrl: user.bannerUrl,
 			bio: user.bio,
 			profileColor: user.profileColor,
+			featuredAchievements:
+				!isSelf && !profileVisibility.featuredMedals
+					? []
+					: user.featuredAchievements,
+			profileVisibility,
 			xp: user.xp,
 			streakCount: user.streakCount,
 			equippedDecorations: user.decorations,
@@ -390,8 +494,11 @@ export const Users = {
 					role: users.role,
 					gender: users.gender,
 					avatarUrl: users.avatarUrl,
+					bannerUrl: users.bannerUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
+					featuredAchievements: users.featuredAchievements,
+					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
 					streakUpdatedAt: users.streakUpdatedAt,
@@ -684,8 +791,11 @@ export const Users = {
 					role: users.role,
 					gender: users.gender,
 					avatarUrl: users.avatarUrl,
+					bannerUrl: users.bannerUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
+					featuredAchievements: users.featuredAchievements,
+					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
 					streakUpdatedAt: users.streakUpdatedAt,
@@ -790,8 +900,11 @@ export const Users = {
 					role: users.role,
 					gender: users.gender,
 					avatarUrl: users.avatarUrl,
+					bannerUrl: users.bannerUrl,
 					bio: users.bio,
 					profileColor: users.profileColor,
+					featuredAchievements: users.featuredAchievements,
+					profileVisibility: users.profileVisibility,
 					xp: users.xp,
 					streakCount: users.streakCount,
 					streakUpdatedAt: users.streakUpdatedAt,
@@ -833,8 +946,11 @@ export const Users = {
 						role: users.role,
 						gender: users.gender,
 						avatarUrl: users.avatarUrl,
+						bannerUrl: users.bannerUrl,
 						bio: users.bio,
 						profileColor: users.profileColor,
+						featuredAchievements: users.featuredAchievements,
+						profileVisibility: users.profileVisibility,
 						xp: users.xp,
 						streakCount: users.streakCount,
 						streakUpdatedAt: users.streakUpdatedAt,

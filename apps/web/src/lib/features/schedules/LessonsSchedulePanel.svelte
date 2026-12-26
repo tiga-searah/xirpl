@@ -3,21 +3,14 @@
 	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
-	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
-	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 	import { onMount } from 'svelte';
-	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import {
 		formatShortClock,
 		getWibDayKey,
@@ -30,9 +23,16 @@
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { can } from '#lib/utils/permissions.js';
+	import LessonScheduleEditorDialog from './LessonScheduleEditorDialog.svelte';
 	import StatCard from './StatCard.svelte';
-	import { getSubjectColor } from './subject-colors.js';
-	import type { DayOfWeek, ScheduleLesson } from './types.js';
+	import {
+		getSubjectBorderStyle,
+		getSubjectCellStyle,
+		getSubjectColor,
+		loadSubjectColorOverrides,
+		saveSubjectColorOverride,
+	} from './subject-colors.js';
+	import type { DayOfWeek, ScheduleLesson, ScheduleSlot } from './types.js';
 
 	interface TimetableCell {
 		period: number;
@@ -61,20 +61,12 @@
 			: 'monday',
 	);
 	let lessons = $state<ScheduleLesson[]>([]);
+	let slots = $state<ScheduleSlot[]>([]);
+	let colorOverrides = $state<Record<string, string>>({});
 	let waliKelasName = $state<string | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let editOpen = $state(false);
-	let saving = $state(false);
-	let draftItems = $state<
-		{
-			startPeriod: number;
-			endPeriod: number;
-			subject: string;
-			teacherName: string;
-			room: string;
-		}[]
-	>([]);
 
 	let canManage = $derived(
 		can(
@@ -91,10 +83,6 @@
 			wib.getUTCHours() * 3600 + wib.getUTCMinutes() * 60 + wib.getUTCSeconds()
 		);
 	});
-
-	let editDayLabel = $derived(
-		DAYS.find((item) => item.key === editDay)?.label ?? editDay,
-	);
 
 	let lessonsByDay = $derived(
 		DAYS.map((day) => ({
@@ -188,19 +176,6 @@
 		return cells;
 	}
 
-	function loadDraftForDay(day: DayOfWeek) {
-		draftItems = lessons
-			.filter((item) => item.day === day)
-			.toSorted((a, b) => a.startPeriod - b.startPeriod)
-			.map((item) => ({
-				startPeriod: item.startPeriod,
-				endPeriod: item.endPeriod,
-				subject: item.subject,
-				teacherName: item.teacherName ?? '',
-				room: item.room ?? '',
-			}));
-	}
-
 	function resolveWaliKelasName(roots: StructureNode[]): string | null {
 		const nodes = flattenStructure(roots);
 		const exact = nodes.find(
@@ -213,15 +188,31 @@
 		return partial?.user?.displayName ?? null;
 	}
 
+	function handleColorChange(subject: string, presetKey: string | null) {
+		colorOverrides = saveSubjectColorOverride(
+			subject,
+			presetKey,
+			colorOverrides,
+		);
+	}
+
 	async function load() {
 		loading = true;
 		error = null;
 		try {
-			const [lessonsRes, structureRes] = await Promise.all([
+			const [lessonsRes, slotsRes, structureRes] = await Promise.all([
 				api.schedules.lessons.get(),
+				api.schedules.slots.get().catch(() => null),
 				api.users.structure.get().catch(() => null),
 			]);
 			lessons = unwrapApi(lessonsRes).data as ScheduleLesson[];
+			if (slotsRes) {
+				try {
+					slots = unwrapApi(slotsRes).data as ScheduleSlot[];
+				} catch {
+					slots = [];
+				}
+			}
 			if (structureRes) {
 				try {
 					const roots = unwrapApi(structureRes).data as StructureNode[];
@@ -242,67 +233,11 @@
 	}
 
 	function openEditor() {
-		loadDraftForDay(editDay);
 		editOpen = true;
 	}
 
-	function handleEditDayChange(nextDay: string) {
-		if (!DAYS.some((item) => item.key === nextDay)) return;
-		editDay = nextDay as DayOfWeek;
-		loadDraftForDay(editDay);
-	}
-
-	function addDraftRow() {
-		const lastEnd = draftItems.at(-1)?.endPeriod ?? 0;
-		draftItems = [
-			...draftItems,
-			{
-				startPeriod: lastEnd + 1,
-				endPeriod: lastEnd + 2,
-				subject: '',
-				teacherName: '',
-				room: '',
-			},
-		];
-	}
-
-	function removeDraftRow(index: number) {
-		draftItems = draftItems.filter((_, idx) => idx !== index);
-	}
-
-	async function saveDraft(event: SubmitEvent) {
-		event.preventDefault();
-		saving = true;
-		try {
-			const payload = draftItems
-				.map((item) => ({
-					day: editDay,
-					startPeriod: Number(item.startPeriod),
-					endPeriod: Number(item.endPeriod),
-					subject: item.subject.trim(),
-					teacherName: item.teacherName.trim() || null,
-					room: item.room.trim() || null,
-				}))
-				.filter((item) => item.subject);
-			unwrapApi(
-				await api.schedules.lessons.put({
-					day: editDay,
-					items: payload,
-				}),
-			);
-			toast.success(`Jadwal hari ${editDayLabel} disimpan.`);
-			editOpen = false;
-			await load();
-		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Jadwal gagal disimpan.',
-			);
-		} finally {
-			saving = false;
-		}
-	}
-
 	onMount(() => {
+		colorOverrides = loadSubjectColorOverrides();
 		void load();
 	});
 
@@ -424,7 +359,9 @@
 								{#each buildTimetableCells(day.items) as cell (cell.period)}
 									{#if cell.lesson}
 										{const lesson = $derived(cell.lesson)}
-										{const color = $derived(getSubjectColor(lesson.subject))}
+										{const color = $derived(
+											getSubjectColor(lesson.subject, colorOverrides),
+										)}
 										{const isSlotActive = $derived(
 											isTodayRow &&
 												isTimeInRange(lesson.startTime, lesson.endTime),
@@ -437,6 +374,7 @@
 												rowLine,
 												isSlotActive && 'ring-2 ring-brand ring-inset',
 											)}
+											style={getSubjectCellStyle(color)}
 										>
 											<p
 												class={cn(
@@ -526,7 +464,9 @@
 						</p>
 					{:else}
 						{#each day.items as lesson (lesson.id)}
-							{const color = $derived(getSubjectColor(lesson.subject))}
+							{const color = $derived(
+								getSubjectColor(lesson.subject, colorOverrides),
+							)}
 							{const isSlotActive = $derived(
 								isTodayCard && isTimeInRange(lesson.startTime, lesson.endTime),
 							)}
@@ -536,6 +476,7 @@
 									color.border,
 									isSlotActive && 'bg-brand-soft/20',
 								)}
+								style={getSubjectBorderStyle(color)}
 							>
 								<span
 									class="w-16 shrink-0 text-sm font-semibold text-foreground tabular-nums"
@@ -587,104 +528,12 @@
 	{/if}
 </div>
 
-<Dialog.Root bind:open={editOpen}>
-	<Dialog.Content class="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
-		<Dialog.Header>
-			<div class="flex flex-wrap items-center justify-between gap-3 pr-6">
-				<div>
-					<Dialog.Title>Atur Jadwal {editDayLabel}</Dialog.Title>
-					<Dialog.Description>
-						Mengganti seluruh daftar pelajaran untuk hari {editDayLabel}.
-					</Dialog.Description>
-				</div>
-				<Select.Root
-					type="single"
-					value={editDay}
-					onValueChange={handleEditDayChange}
-				>
-					<Select.Trigger size="sm" aria-label="Pilih hari">
-						{editDayLabel}
-					</Select.Trigger>
-					<Select.Content>
-						<Select.Group>
-							{#each DAYS as day (day.key)}
-								<Select.Item value={day.key} label={day.label}>
-									{day.label}
-								</Select.Item>
-							{/each}
-						</Select.Group>
-					</Select.Content>
-				</Select.Root>
-			</div>
-		</Dialog.Header>
-
-		<form class="flex flex-col gap-4" onsubmit={saveDraft}>
-			<div class="flex flex-col gap-3">
-				{#each draftItems as item, index (index)}
-					<div
-						class="grid gap-2 border-b border-dashed border-border pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[72px_72px_1fr_1fr_100px_auto]"
-					>
-						<Input
-							type="number"
-							min={0}
-							bind:value={item.startPeriod}
-							aria-label="Jam mulai"
-							placeholder="Mulai"
-						/>
-						<Input
-							type="number"
-							min={0}
-							bind:value={item.endPeriod}
-							aria-label="Jam selesai"
-							placeholder="Selesai"
-						/>
-						<Input
-							bind:value={item.subject}
-							placeholder="Mata pelajaran"
-							required
-						/>
-						<Input bind:value={item.teacherName} placeholder="Guru" />
-						<Input bind:value={item.room} placeholder="Ruang" />
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Hapus baris"
-							onclick={() => removeDraftRow(index)}
-						>
-							<IconTrash />
-						</Button>
-					</div>
-				{/each}
-			</div>
-
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				class="w-fit"
-				onclick={addDraftRow}
-			>
-				<IconPlus data-icon="inline-start" />
-				Tambah
-			</Button>
-
-			<Dialog.Footer>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={saving}
-					onclick={() => (editOpen = false)}
-				>
-					Batal
-				</Button>
-				<Button type="submit" disabled={saving}>
-					{#if saving}
-						<Spinner data-icon="inline-start" />
-					{/if}
-					Simpan
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+<LessonScheduleEditorDialog
+	bind:open={editOpen}
+	initialDay={editDay}
+	{lessons}
+	{slots}
+	{colorOverrides}
+	onColorChange={handleColorChange}
+	onSaved={load}
+/>

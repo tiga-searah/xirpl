@@ -32,7 +32,9 @@
 	let visible = $state(false);
 </script>
 
-<InputGroup.Root class={cn('h-10 rounded-xl border-2', className)}>
+<InputGroup.Root
+	class={cn('h-10 overflow-hidden rounded-xl border-2', className)}
+>
 	<InputGroup.Input
 		{id}
 		{name}

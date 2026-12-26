@@ -33,6 +33,7 @@ export const UsersModel = {
 			}),
 		),
 		avatarUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
+		bannerUrl: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
 		bio: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		profileColor: t.Optional(
 			t.Nullable(
@@ -41,6 +42,17 @@ export const UsersModel = {
 					description: 'Hex color (#RRGGBB).',
 				}),
 			),
+		),
+		featuredAchievements: t.Optional(
+			t.Nullable(t.Array(t.Nullable(t.String({ minLength: 1 })))),
+		),
+		profileVisibility: t.Optional(
+			t.Object({
+				featuredMedals: t.Optional(t.Boolean()),
+				recentlyEarned: t.Optional(t.Boolean()),
+				journals: t.Optional(t.Boolean()),
+				assignments: t.Optional(t.Boolean()),
+			}),
 		),
 	}),
 	createUserBody: t.Object({
@@ -131,6 +143,7 @@ export const UsersModel = {
 				'role',
 				'gender',
 				'avatarUrl',
+				'bannerUrl',
 				'bio',
 				'profileColor',
 				'xp',
@@ -144,6 +157,13 @@ export const UsersModel = {
 				'updatedAt',
 			]),
 			t.Object({
+				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				profileVisibility: t.Object({
+					featuredMedals: t.Boolean(),
+					recentlyEarned: t.Boolean(),
+					journals: t.Boolean(),
+					assignments: t.Boolean(),
+				}),
 				equippedDecorations: t.Array(
 					t.Pick(userDecorationSelectSchema, [
 						'decorationSlug',
@@ -167,6 +187,7 @@ export const UsersModel = {
 				'role',
 				'gender',
 				'avatarUrl',
+				'bannerUrl',
 				'bio',
 				'profileColor',
 				'xp',
@@ -180,6 +201,13 @@ export const UsersModel = {
 				'updatedAt',
 			]),
 			t.Object({
+				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				profileVisibility: t.Object({
+					featuredMedals: t.Boolean(),
+					recentlyEarned: t.Boolean(),
+					journals: t.Boolean(),
+					assignments: t.Boolean(),
+				}),
 				equippedDecorations: t.Array(
 					t.Pick(userDecorationSelectSchema, [
 						'decorationSlug',
@@ -203,12 +231,20 @@ export const UsersModel = {
 				'role',
 				'gender',
 				'avatarUrl',
+				'bannerUrl',
 				'bio',
 				'profileColor',
 				'xp',
 				'streakCount',
 			]),
 			t.Object({
+				featuredAchievements: t.Nullable(t.Array(t.Nullable(t.String()))),
+				profileVisibility: t.Object({
+					featuredMedals: t.Boolean(),
+					recentlyEarned: t.Boolean(),
+					journals: t.Boolean(),
+					assignments: t.Boolean(),
+				}),
 				equippedDecorations: t.Array(
 					t.Pick(userDecorationSelectSchema, [
 						'decorationSlug',

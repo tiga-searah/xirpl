@@ -9,7 +9,6 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
 	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -67,6 +66,10 @@
 	);
 	let savingFeatured = $state(false);
 	let savingFeaturedBadges = $state(false);
+	let featuredSaveSeq = 0;
+	let badgeSaveSeq = 0;
+	let featuredSaveTimer: ReturnType<typeof setTimeout> | null = null;
+	let badgeSaveTimer: ReturnType<typeof setTimeout> | null = null;
 	let lastOpenedState = $state(false);
 
 	// Pointer Events drag-and-drop state (mouse + touch)
@@ -158,6 +161,8 @@
 	$effect(() => {
 		return () => {
 			if (dropTimer) clearTimeout(dropTimer);
+			if (featuredSaveTimer) clearTimeout(featuredSaveTimer);
+			if (badgeSaveTimer) clearTimeout(badgeSaveTimer);
 		};
 	});
 
@@ -288,6 +293,7 @@
 			const next = [...selectedSlots];
 			next[existingIndex] = null;
 			selectedSlots = next;
+			scheduleSaveFeaturedMedals();
 			return;
 		}
 		const emptyIndex = selectedSlots.indexOf(null);
@@ -299,6 +305,7 @@
 		next[emptyIndex] = slug;
 		selectedSlots = next;
 		triggerDropFeedback(emptyIndex);
+		scheduleSaveFeaturedMedals();
 	}
 
 	function triggerDropFeedback(index: number) {
@@ -375,6 +382,7 @@
 		next[to] = temp;
 		selectedSlots = next;
 		triggerDropFeedback(to);
+		scheduleSaveFeaturedMedals();
 	}
 
 	function handleSlotPointerCancel(event: PointerEvent) {
@@ -387,7 +395,7 @@
 	}
 
 	function handleSlotKeyDown(event: KeyboardEvent, index: number) {
-		if (savingFeatured || !selectedSlots[index]) return;
+		if (!selectedSlots[index]) return;
 		let targetIndex = -1;
 		if (event.key === 'ArrowLeft') targetIndex = index - 1;
 		else if (event.key === 'ArrowRight') targetIndex = index + 1;
@@ -403,6 +411,7 @@
 		next[targetIndex] = temp;
 		selectedSlots = next;
 		triggerDropFeedback(targetIndex);
+		scheduleSaveFeaturedMedals();
 		queueMicrotask(() => {
 			const nextEl = document.querySelector<HTMLElement>(
 				`[data-slot-index="${targetIndex}"]`,
@@ -411,26 +420,39 @@
 		});
 	}
 
+	function scheduleSaveFeaturedMedals() {
+		if (featuredSaveTimer) clearTimeout(featuredSaveTimer);
+		featuredSaveTimer = setTimeout(() => {
+			featuredSaveTimer = null;
+			void saveFeaturedMedals();
+		}, 200);
+	}
+
 	async function saveFeaturedMedals() {
-		if (savingFeatured) return;
+		const seq = ++featuredSaveSeq;
+		const payload = [...selectedSlots];
 		savingFeatured = true;
 		try {
-			const payload = [...selectedSlots];
 			unwrapApi(
 				await api.users.me.patch({
 					featuredAchievements: payload,
 				} as Parameters<typeof api.users.me.patch>[0]),
 			);
-			toast.success('Pilihan pencapaian disimpan.');
-			onFeaturedSaved?.(payload);
+			if (seq === featuredSaveSeq) {
+				onFeaturedSaved?.(payload);
+			}
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError
-					? err.message
-					: 'Gagal menyimpan pilihan pencapaian.',
-			);
+			if (seq === featuredSaveSeq) {
+				toast.error(
+					err instanceof ApiError
+						? err.message
+						: 'Gagal menyimpan pilihan pencapaian.',
+				);
+			}
 		} finally {
-			savingFeatured = false;
+			if (seq === featuredSaveSeq) {
+				savingFeatured = false;
+			}
 		}
 	}
 
@@ -440,6 +462,7 @@
 			const next = [...selectedBadgeSlots];
 			next[existingIndex] = null;
 			selectedBadgeSlots = next;
+			scheduleSaveFeaturedBadges();
 			return;
 		}
 		const emptyIndex = selectedBadgeSlots.indexOf(null);
@@ -450,6 +473,7 @@
 		const next = [...selectedBadgeSlots];
 		next[emptyIndex] = slug;
 		selectedBadgeSlots = next;
+		scheduleSaveFeaturedBadges();
 	}
 
 	function moveFeaturedBadge(index: number, direction: -1 | 1) {
@@ -460,28 +484,42 @@
 		next[index] = next[target];
 		next[target] = temp;
 		selectedBadgeSlots = next;
+		scheduleSaveFeaturedBadges();
+	}
+
+	function scheduleSaveFeaturedBadges() {
+		if (badgeSaveTimer) clearTimeout(badgeSaveTimer);
+		badgeSaveTimer = setTimeout(() => {
+			badgeSaveTimer = null;
+			void saveFeaturedBadges();
+		}, 200);
 	}
 
 	async function saveFeaturedBadges() {
-		if (savingFeaturedBadges) return;
+		const seq = ++badgeSaveSeq;
+		const payload = [...selectedBadgeSlots];
 		savingFeaturedBadges = true;
 		try {
-			const payload = [...selectedBadgeSlots];
 			unwrapApi(
 				await api.users.me.patch({
 					featuredBadges: payload,
 				} as Parameters<typeof api.users.me.patch>[0]),
 			);
-			toast.success('Pilihan lencana disimpan.');
-			onFeaturedBadgesSaved?.(payload);
+			if (seq === badgeSaveSeq) {
+				onFeaturedBadgesSaved?.(payload);
+			}
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError
-					? err.message
-					: 'Gagal menyimpan pilihan lencana.',
-			);
+			if (seq === badgeSaveSeq) {
+				toast.error(
+					err instanceof ApiError
+						? err.message
+						: 'Gagal menyimpan pilihan lencana.',
+				);
+			}
 		} finally {
-			savingFeaturedBadges = false;
+			if (seq === badgeSaveSeq) {
+				savingFeaturedBadges = false;
+			}
 		}
 	}
 </script>
@@ -537,19 +575,14 @@
 								{selectedBadgeCount}/{MAX_FEATURED_BADGES} dipilih
 							</p>
 						</div>
-						<Button
-							type="button"
-							size="sm"
-							disabled={savingFeaturedBadges}
-							onclick={() => void saveFeaturedBadges()}
-						>
-							{#if savingFeaturedBadges}
-								<Spinner data-icon="inline-start" />
+						{#if savingFeaturedBadges}
+							<span
+								class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+							>
+								<Spinner class="size-3.5" />
 								Menyimpan...
-							{:else}
-								Simpan Lencana
-							{/if}
-						</Button>
+							</span>
+						{/if}
 					</div>
 
 					<ol
@@ -762,19 +795,14 @@
 								{selectedCount}/{MAX_FEATURED} dipilih
 							</p>
 						</div>
-						<Button
-							type="button"
-							size="sm"
-							disabled={savingFeatured}
-							onclick={() => void saveFeaturedMedals()}
-						>
-							{#if savingFeatured}
-								<Spinner data-icon="inline-start" />
+						{#if savingFeatured}
+							<span
+								class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+							>
+								<Spinner class="size-3.5" />
 								Menyimpan...
-							{:else}
-								Simpan Pilihan
-							{/if}
-						</Button>
+							</span>
+						{/if}
 					</div>
 
 					<p class="text-xs text-muted-foreground">

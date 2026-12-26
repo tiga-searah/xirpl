@@ -48,7 +48,7 @@
 	<title>Jurnal | XI RPL</title>
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-7xl flex-col gap-8">
+<div class="flex flex-col gap-8">
 	<div class="anim-enter">
 		<PageHero
 			pill="Habit"

@@ -120,7 +120,7 @@
 	</div>
 
 	<!-- Area identitas -->
-	<div class="px-4 sm:px-6 lg:px-8 xl:px-10">
+	<div class="mx-auto w-full max-w-360 px-4 sm:px-6">
 		<!-- Avatar bundar menumpuk banner + tombol edit untuk pemilik -->
 		<div class="-mt-12 flex items-end justify-between gap-4 sm:-mt-14">
 			<div class="relative inline-block shrink-0">

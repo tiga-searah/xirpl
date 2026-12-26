@@ -72,7 +72,10 @@
 	let hiddenForSelf = $derived(isSelf && !isVisible);
 </script>
 
-<section aria-labelledby="featured-medals-heading" class="space-y-4">
+<section
+	aria-labelledby="featured-medals-heading"
+	class="flex h-full flex-col space-y-4"
+>
 	<div class="flex items-start justify-between gap-3">
 		<div class="space-y-0.5">
 			<div class="flex flex-wrap items-center gap-2">
@@ -144,7 +147,7 @@
 	{:else if featuredCount > 0}
 		<div
 			class={cn(
-				'grid grid-cols-3 gap-x-4 gap-y-5 pt-1 transition-opacity',
+				'grid flex-1 grid-cols-3 overflow-hidden rounded-2xl border border-dashed border-border transition-opacity',
 				hiddenForSelf && 'opacity-65',
 			)}
 		>
@@ -154,7 +157,11 @@
 				{#if item}
 					<Popover.Root>
 						<Popover.Trigger
-							class="medal-entrance group flex flex-col items-center gap-2 rounded-xl py-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							class={cn(
+								'medal-entrance group flex min-h-28 flex-col items-center justify-center gap-2 px-2 py-3 text-center transition-colors outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+								index % 3 !== 2 && 'border-r border-dashed border-border',
+								index < 6 && 'border-b border-dashed border-border',
+							)}
 							style="--medal-delay: {index * 45}ms"
 						>
 							<div
@@ -227,7 +234,14 @@
 						</Popover.Content>
 					</Popover.Root>
 				{:else}
-					<div aria-hidden="true"></div>
+					<div
+						aria-hidden="true"
+						class={cn(
+							'min-h-28',
+							index % 3 !== 2 && 'border-r border-dashed border-border',
+							index < 6 && 'border-b border-dashed border-border',
+						)}
+					></div>
 				{/if}
 			{/each}
 		</div>

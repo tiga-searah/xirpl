@@ -328,10 +328,7 @@
 			>
 				<div class="flex items-center justify-between gap-2">
 					<div>
-						<h3 class="text-xs font-semibold text-foreground">
-							Medali Unggulan
-						</h3>
-						<p class="text-xs text-muted-foreground tabular-nums">
+						<p class="text-xs font-medium text-muted-foreground tabular-nums">
 							{selectedCount}/{MAX_FEATURED} dipilih
 						</p>
 					</div>
@@ -623,7 +620,7 @@
 	<Sheet.Root bind:open>
 		<Sheet.Content
 			side="bottom"
-			class="max-h-[90dvh] overflow-y-auto rounded-t-2xl px-4 pt-4 pb-6"
+			class="max-h-[90dvh] overflow-y-auto rounded-t-3xl px-4 pt-0 pb-6"
 		>
 			<Sheet.Header class="pb-3">
 				<Sheet.Title>Medali</Sheet.Title>
@@ -638,9 +635,7 @@
 	</Sheet.Root>
 {:else}
 	<Dialog.Root bind:open>
-		<Dialog.Content
-			class="max-h-[90dvh] overflow-y-auto sm:max-w-2xl md:max-w-3xl lg:max-w-4xl"
-		>
+		<Dialog.Content class="sm:max-w-3xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl">
 			<Dialog.Header>
 				<Dialog.Title>Medali</Dialog.Title>
 				<Dialog.Description>

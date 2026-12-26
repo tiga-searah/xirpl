@@ -63,7 +63,7 @@
 	}> = [
 		{
 			key: 'featuredMedals',
-			label: 'Medali Unggulan',
+			label: 'Medali',
 			hint: 'Koleksi medali 3×3 di halaman profil.',
 		},
 		{

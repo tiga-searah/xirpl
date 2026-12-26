@@ -288,7 +288,7 @@
 				<Skeleton
 					class="h-28 w-full rounded-none sm:h-36 md:h-44 lg:h-52 xl:h-60"
 				/>
-				<div class="px-4 sm:px-6 lg:px-8 xl:px-10">
+				<div class="mx-auto w-full max-w-360 px-4 sm:px-6">
 					<Skeleton
 						class="-mt-12 size-24 rounded-full border-4 border-background sm:-mt-14 sm:size-28"
 					/>
@@ -299,7 +299,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="flex flex-col gap-6 px-4 sm:px-6 lg:px-8 xl:px-10">
+			<div class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6">
 				<Skeleton class="h-16 w-full rounded-xl" />
 				<div
 					class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
@@ -323,7 +323,7 @@
 			</div>
 		</div>
 	{:else if error}
-		<div class="px-4 pt-6 sm:px-6 lg:px-8 xl:px-10">
+		<div class="mx-auto w-full max-w-360 px-4 pt-6 sm:px-6">
 			<Alert.Root variant="destructive">
 				<Alert.Description>{error}</Alert.Description>
 			</Alert.Root>
@@ -337,7 +337,7 @@
 			onEditPhoto={isSelf ? () => openEditor('avatar') : undefined}
 		/>
 
-		<div class="flex flex-col gap-6 px-4 sm:px-6 lg:px-8 xl:px-10">
+		<div class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6">
 			<ProfileStats
 				{profile}
 				assignmentSummary={summaries.assignments ?? null}
@@ -345,7 +345,7 @@
 			/>
 
 			<div
-				class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
+				class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10"
 			>
 				<div class="lg:col-span-5 xl:col-span-5">
 					<FeaturedMedals

@@ -283,7 +283,7 @@
 								>
 									{formatRupiah(treasurySummary.creditBalance)}
 								</p>
-								<p class="text-xs text-muted-foreground">Saldo kredit</p>
+								<p class="text-xs text-muted-foreground">Saldo lebih</p>
 							</div>
 						</div>
 					</div>

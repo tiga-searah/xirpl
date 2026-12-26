@@ -32,11 +32,10 @@
 	let thirdLabel = $derived(showAssignments ? 'Tugas selesai' : 'Medali');
 </script>
 
-<section
-	aria-label="Statistik profil"
-	class="grid grid-cols-3 border-y border-border/60 py-3.5"
->
-	<div class="flex flex-col items-center gap-0.5 text-center">
+<section aria-label="Statistik profil" class="grid grid-cols-3 gap-3 sm:gap-4">
+	<div
+		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	>
 		<div class="flex items-center gap-1.5">
 			<XpIcon class="size-4" />
 			<span
@@ -48,7 +47,9 @@
 		<span class="text-xs text-muted-foreground">Total XP</span>
 	</div>
 
-	<div class="flex flex-col items-center gap-0.5 text-center">
+	<div
+		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	>
 		<div class="flex items-center gap-1.5">
 			<StreakIcon state={streakState} class="size-4" />
 			<span
@@ -63,7 +64,9 @@
 		<span class="text-xs text-muted-foreground">Streak</span>
 	</div>
 
-	<div class="flex flex-col items-center gap-0.5 text-center">
+	<div
+		class="elevation-1 flex flex-col items-center gap-0.5 rounded-2xl border-border bg-card px-3 py-4 text-center sm:px-5"
+	>
 		<div class="flex items-center gap-1.5">
 			{#if showAssignments}
 				<IconChecklist class="size-4 text-brand-ink" />

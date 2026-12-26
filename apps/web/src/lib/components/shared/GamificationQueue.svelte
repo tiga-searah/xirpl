@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+	import IconPalette from '@tabler/icons-svelte-runes/icons/palette';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -39,7 +39,7 @@
 					{:else if current.kind === 'achievement'}
 						<IconTrophy class="size-9" stroke={2} />
 					{:else if current.kind === 'decoration'}
-						<IconSparkles class="size-9" stroke={2} />
+						<IconPalette class="size-9" stroke={2} />
 					{:else}
 						<IconTarget class="size-9" stroke={2} />
 					{/if}

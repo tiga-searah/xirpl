@@ -112,7 +112,7 @@
 	</Card.Header>
 
 	<Card.Footer
-		class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-dashed border-border/80 px-5 pt-2.5"
+		class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 pt-3 pb-4"
 	>
 		{#if error}
 			<span class="text-muted-foreground text-xs">Gagal memuat ringkasan</span>
@@ -147,9 +147,14 @@
 					</span>
 				{/if}
 			</div>
-			<Button variant="outline" size="sm" href="/journals/habit">
-				Isi jurnal
-				<IconArrowRight data-icon="inline-end" stroke={2} />
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				href="/journals/habit"
+				aria-label="Isi jurnal"
+				class="shrink-0"
+			>
+				<IconArrowRight stroke={2.25} />
 			</Button>
 		{/if}
 	</Card.Footer>

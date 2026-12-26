@@ -220,12 +220,10 @@
 		</Card.Header>
 
 		<Card.Footer
-			class="flex flex-wrap items-center justify-between gap-3 px-5 pt-0"
+			class="flex flex-wrap items-center justify-between gap-3 px-5 pt-3 pb-4"
 		>
 			{#if data.checkin}
-				<div
-					class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-border/80 pt-2.5 text-xs"
-				>
+				<div class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs">
 					<span
 						class="inline-flex items-center gap-1.5 font-semibold text-xp-ink tabular-nums"
 					>
@@ -243,7 +241,7 @@
 				<Button
 					variant={cutoffPassed ? 'warning' : 'success'}
 					size="default"
-					class="w-full sm:w-auto"
+					class="w-full min-w-28 px-6 sm:w-auto"
 					disabled={submitting}
 					onclick={() => void handleCheckin()}
 				>
@@ -251,7 +249,6 @@
 						<Spinner data-icon="inline-start" />
 						Menyimpan...
 					{:else}
-						<IconCheck data-icon="inline-start" stroke={2.5} />
 						Hadir
 					{/if}
 				</Button>

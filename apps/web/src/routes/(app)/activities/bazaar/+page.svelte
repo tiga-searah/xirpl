@@ -8,7 +8,6 @@
 	import IconBoxMultiple from '@tabler/icons-svelte-runes/icons/box-multiple';
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
-	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
 	import IconCoffee from '@tabler/icons-svelte-runes/icons/coffee';
 	import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
 	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
@@ -24,6 +23,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import ActiveIndicator from '#lib/components/shared/ActiveIndicator.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -305,10 +305,11 @@
 	let summary = $state<BazaarSummary | null>(null);
 	let viewMode = $state<'list' | 'table'>('list');
 	let groupBy = $state<GroupBy>('none');
+	let groupByRef = $state<HTMLElement | null>(null);
+	let viewModeRef = $state<HTMLElement | null>(null);
 	let sortKey = $state<SortKey>('createdAt');
 	let sortDir = $state<SortDir>('desc');
 	let search = $state('');
-	let doneFilter = $state<'all' | 'pending' | 'done'>('all');
 	let loading = $state(true);
 	let syncedAt = $state<Date | null>(null);
 	let error = $state<string | null>(null);
@@ -363,11 +364,6 @@
 					query: {
 						limit: 100,
 						...(search.trim() ? { search: search.trim() } : {}),
-						...(doneFilter === 'done'
-							? { done: 'true' }
-							: doneFilter === 'pending'
-								? { done: 'false' }
-								: {}),
 					},
 				}),
 				api.activities.bazaar.summary.get(),
@@ -750,7 +746,7 @@
 
 <div class="space-y-6">
 	<PageHero
-		pill="Kantin bazzar"
+		pill="Bazaar"
 		title="Pesanan Bazzar"
 		desc="Pangsit Sitt (Rp5.000/porsi) & Es Lemon Tea Mager (Rp5.000/cup)"
 	>
@@ -799,7 +795,7 @@
 						aria-hidden="true"
 					/>
 					{#if syncedAt}
-						Diperbarui {formatWibTime(syncedAt)} WIB · {orders.length} pesanan
+						Diperbarui {formatWibTime(syncedAt)} · {orders.length} pesanan
 					{:else}
 						Memuat
 					{/if}
@@ -839,85 +835,6 @@
 							<IconX class="size-3.5" />
 						</Button>
 					{/if}
-				</div>
-
-				<!-- Status Filter -->
-				<div class="border-border bg-card flex rounded-xl border p-1">
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<button
-									{...props}
-									type="button"
-									aria-pressed={doneFilter === 'all'}
-									aria-label="Semua status"
-									onclick={() => {
-										doneFilter = 'all';
-										void load();
-									}}
-									class={cn(
-										'min-h-9 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
-										doneFilter === 'all'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
-									)}
-								>
-									Semua
-								</button>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>Semua pesanan</Tooltip.Content>
-					</Tooltip.Root>
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<button
-									{...props}
-									type="button"
-									aria-pressed={doneFilter === 'pending'}
-									aria-label="Pesanan proses"
-									onclick={() => {
-										doneFilter = 'pending';
-										void load();
-									}}
-									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 transition-colors',
-										doneFilter === 'pending'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
-									)}
-								>
-									<IconClock class="size-5" />
-								</button>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>Proses</Tooltip.Content>
-					</Tooltip.Root>
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<button
-									{...props}
-									type="button"
-									aria-pressed={doneFilter === 'done'}
-									aria-label="Pesanan selesai"
-									onclick={() => {
-										doneFilter = 'done';
-										void load();
-									}}
-									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 transition-colors',
-										doneFilter === 'done'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
-									)}
-								>
-									<IconCheck class="size-5" />
-								</button>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>Selesai</Tooltip.Content>
-					</Tooltip.Root>
 				</div>
 
 				<!-- [Sort] -->
@@ -995,7 +912,18 @@
 				</div>
 
 				<!-- [None|Students|Item] -->
-				<div class="border-border bg-card flex rounded-xl border p-1">
+				<div
+					bind:this={groupByRef}
+					class="border-border bg-card relative flex rounded-xl border p-1"
+				>
+					<ActiveIndicator
+						container={groupByRef}
+						activeKey={groupBy}
+						activeSelector='[aria-pressed="true"]'
+						itemSelector="button"
+						orientation="horizontal"
+						class="rounded-lg border-0 bg-primary shadow-none"
+					/>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
 							{#snippet child({ props })}
@@ -1006,10 +934,10 @@
 									aria-label="Tanpa grup"
 									onclick={() => (groupBy = 'none')}
 									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'none'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
+											? 'text-primary-foreground'
+											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
 									<IconBan class="size-5" />
@@ -1036,10 +964,10 @@
 									aria-label="Grup berdasarkan murid"
 									onclick={() => (groupBy = 'sellers')}
 									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'sellers'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
+											? 'text-primary-foreground'
+											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
 									<IconUsers class="size-5" />
@@ -1066,10 +994,10 @@
 									aria-label="Grup berdasarkan item"
 									onclick={() => (groupBy = 'item')}
 									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										groupBy === 'item'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
+											? 'text-primary-foreground'
+											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
 									<IconBoxMultiple class="size-5" />
@@ -1088,7 +1016,18 @@
 				</div>
 
 				<!-- [Grid|Table] -->
-				<div class="border-border bg-card flex rounded-xl border p-1">
+				<div
+					bind:this={viewModeRef}
+					class="border-border bg-card relative flex rounded-xl border p-1"
+				>
+					<ActiveIndicator
+						container={viewModeRef}
+						activeKey={viewMode}
+						activeSelector='[aria-pressed="true"]'
+						itemSelector="button"
+						orientation="horizontal"
+						class="rounded-lg border-0 bg-primary shadow-none"
+					/>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
 							{#snippet child({ props })}
@@ -1099,10 +1038,10 @@
 									aria-label="Tampilan grid"
 									onclick={() => (viewMode = 'list')}
 									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										viewMode === 'list'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
+											? 'text-primary-foreground'
+											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
 									<IconLayoutList class="size-5" />
@@ -1129,10 +1068,10 @@
 									aria-label="Tampilan tabel"
 									onclick={() => (viewMode = 'table')}
 									class={cn(
-										'flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
 										viewMode === 'table'
-											? 'bg-primary text-primary-foreground'
-											: 'text-muted-foreground hover:bg-muted',
+											? 'text-primary-foreground'
+											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
 									<IconTable class="size-5" />
@@ -1233,110 +1172,121 @@
 				</div>
 			</section>
 
-			{#if orders.length === 0}
-				<div class="bg-card rounded-3xl border border-dashed p-8 text-center">
-					<p class="font-display text-lg font-semibold">Belum ada pesanan</p>
-					<p class="text-muted-foreground text-sm">
-						Pesanan yang dicatat akan muncul di sini otomatis.
-					</p>
-				</div>
-			{:else if activeGroups}
-				<div class="space-y-4">
-					{#each activeGroups as group (group.id)}
-						<details
-							open={group.orders.length > 0}
-							class="elevation-1 group bg-card overflow-hidden rounded-2xl transition-colors"
+			{#key `${groupBy}-${viewMode}-${sortKey}-${sortDir}`}
+				<div class="anim-enter">
+					{#if orders.length === 0}
+						<div
+							class="bg-card rounded-3xl border border-dashed p-8 text-center"
 						>
-							<summary
-								class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition-colors select-none hover:bg-muted/40 [&::-webkit-details-marker]:hidden"
-							>
-								<div class="flex items-center gap-3">
-									<span
-										class="border-brand/30 bg-brand-soft/60 text-brand-ink grid size-9 shrink-0 place-items-center rounded-xl border"
+							<p class="font-display text-lg font-semibold">
+								Belum ada pesanan
+							</p>
+							<p class="text-muted-foreground text-sm">
+								Pesanan yang dicatat akan muncul di sini otomatis.
+							</p>
+						</div>
+					{:else if activeGroups}
+						<div class="space-y-4">
+							{#each activeGroups as group (group.id)}
+								<details
+									open={group.orders.length > 0}
+									class="elevation-1 group bg-card overflow-hidden rounded-2xl transition-colors"
+								>
+									<summary
+										class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition-colors select-none hover:bg-muted/40 [&::-webkit-details-marker]:hidden"
 									>
-										{#if group.icon === 'food'}
-											<IconToolsKitchen2 class="size-5" aria-hidden="true" />
-										{:else if group.icon === 'drink'}
-											<IconCoffee class="size-5" aria-hidden="true" />
-										{:else}
-											<IconUsers class="size-5" aria-hidden="true" />
-										{/if}
-									</span>
-									<div>
-										<h3 class="font-display text-base font-semibold">
-											{group.title}
-										</h3>
-										{#if group.subtitle}
-											<p class="text-muted-foreground text-xs font-medium">
-												{group.subtitle}
-											</p>
-										{/if}
-									</div>
-								</div>
-								<div class="flex flex-wrap items-center gap-2">
-									<div
-										class="flex flex-wrap items-center gap-1.5 text-xs font-medium tabular-nums"
-									>
-										<span class="rounded-lg border bg-muted/60 px-2 py-0.5">
-											{group.summary.orderCount} pesanan
-										</span>
-										{#if group.summary.foodCount > 0}
+										<div class="flex items-center gap-3">
 											<span
-												class="rounded-lg border border-orange-300 bg-orange-100/80 px-2 py-0.5 text-orange-950 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200"
+												class="border-brand/30 bg-brand-soft/60 text-brand-ink grid size-9 shrink-0 place-items-center rounded-xl border"
 											>
-												{group.summary.foodCount} porsi
+												{#if group.icon === 'food'}
+													<IconToolsKitchen2
+														class="size-5"
+														aria-hidden="true"
+													/>
+												{:else if group.icon === 'drink'}
+													<IconCoffee class="size-5" aria-hidden="true" />
+												{:else}
+													<IconUsers class="size-5" aria-hidden="true" />
+												{/if}
 											</span>
-										{/if}
-										{#if group.summary.drinkCount > 0}
-											<span
-												class="bg-success-soft/70 rounded-lg border border-emerald-300 px-2 py-0.5 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+											<div>
+												<h3 class="font-display text-base font-semibold">
+													{group.title}
+												</h3>
+												{#if group.subtitle}
+													<p class="text-muted-foreground text-xs font-medium">
+														{group.subtitle}
+													</p>
+												{/if}
+											</div>
+										</div>
+										<div class="flex flex-wrap items-center gap-2">
+											<div
+												class="flex flex-wrap items-center gap-1.5 text-xs font-medium tabular-nums"
 											>
-												{group.summary.drinkCount} cup
-											</span>
-										{/if}
-										<span
-											class="rounded-lg border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary"
-										>
-											{formatRupiah(group.summary.totalPrice)}
-										</span>
-										{#if group.summary.doneCount > 0}
-											<span
-												class="rounded-lg bg-emerald-600 px-2 py-0.5 text-white"
-											>
-												{group.summary.doneCount} selesai
-											</span>
-										{/if}
-									</div>
-									<IconChevronDown
-										class="size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-										aria-hidden="true"
-									/>
-								</div>
-							</summary>
+												<span class="rounded-lg border bg-muted/60 px-2 py-0.5">
+													{group.summary.orderCount} pesanan
+												</span>
+												{#if group.summary.foodCount > 0}
+													<span
+														class="rounded-lg border border-orange-300 bg-orange-100/80 px-2 py-0.5 text-orange-950 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200"
+													>
+														{group.summary.foodCount} porsi
+													</span>
+												{/if}
+												{#if group.summary.drinkCount > 0}
+													<span
+														class="bg-success-soft/70 rounded-lg border border-emerald-300 px-2 py-0.5 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+													>
+														{group.summary.drinkCount} cup
+													</span>
+												{/if}
+												<span
+													class="rounded-lg border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary"
+												>
+													{formatRupiah(group.summary.totalPrice)}
+												</span>
+												{#if group.summary.doneCount > 0}
+													<span
+														class="rounded-lg bg-emerald-600 px-2 py-0.5 text-white"
+													>
+														{group.summary.doneCount} selesai
+													</span>
+												{/if}
+											</div>
+											<IconChevronDown
+												class="size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+												aria-hidden="true"
+											/>
+										</div>
+									</summary>
 
-							<div class="border-border border-t border-dashed p-4">
-								{#if viewMode === 'list'}
-									<ul class="grid gap-3 md:grid-cols-2">
-										{#each group.orders as order (order.id)}
-											{@render orderCard(order)}
-										{/each}
-									</ul>
-								{:else}
-									{@render ordersTable(group.orders)}
-								{/if}
-							</div>
-						</details>
-					{/each}
+									<div class="border-border border-t border-dashed p-4">
+										{#if viewMode === 'list'}
+											<ul class="grid gap-3 md:grid-cols-2">
+												{#each group.orders as order (order.id)}
+													{@render orderCard(order)}
+												{/each}
+											</ul>
+										{:else}
+											{@render ordersTable(group.orders)}
+										{/if}
+									</div>
+								</details>
+							{/each}
+						</div>
+					{:else if viewMode === 'list'}
+						<ul class="grid gap-3 md:grid-cols-2">
+							{#each sortedOrders as order (order.id)}
+								{@render orderCard(order)}
+							{/each}
+						</ul>
+					{:else}
+						{@render ordersTable(sortedOrders)}
+					{/if}
 				</div>
-			{:else if viewMode === 'list'}
-				<ul class="grid gap-3 md:grid-cols-2">
-					{#each sortedOrders as order (order.id)}
-						{@render orderCard(order)}
-					{/each}
-				</ul>
-			{:else}
-				{@render ordersTable(sortedOrders)}
-			{/if}
+			{/key}
 		{/if}
 	</section>
 </div>

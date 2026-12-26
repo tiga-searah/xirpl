@@ -9,7 +9,7 @@
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
 	import IconPalette from '@tabler/icons-svelte-runes/icons/palette';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
+	import IconStar from '@tabler/icons-svelte-runes/icons/star';
 	import IconTrendingUp from '@tabler/icons-svelte-runes/icons/trending-up';
 	import IconWallet from '@tabler/icons-svelte-runes/icons/wallet';
 	import { toast } from 'svelte-sonner';
@@ -271,9 +271,10 @@
 					<Button
 						{...props}
 						variant="ghost"
-						size="icon-sm"
+						size="icon"
 						href="/members"
 						aria-label="Kembali ke daftar anggota"
+						class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
 					>
 						<IconArrowLeft stroke={2.25} />
 					</Button>
@@ -428,7 +429,7 @@
 								{summaries.journals?.perfectDays ?? '—'}
 							</p>
 						</div>
-						<IconSparkles
+						<IconStar
 							class="size-5 shrink-0 text-warning-ink/80"
 							stroke={2}
 							aria-hidden="true"

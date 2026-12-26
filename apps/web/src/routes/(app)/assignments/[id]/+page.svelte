@@ -145,9 +145,15 @@
 
 <div class="flex flex-col gap-8">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<Button variant="ghost" size="sm" href="/assignments">
-			<IconArrowLeft data-icon="inline-start" />
-			Kembali ke Daftar Tugas
+		<Button
+			variant="ghost"
+			size="icon"
+			href="/assignments"
+			aria-label="Kembali ke daftar tugas"
+			title="Kembali"
+			class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+		>
+			<IconArrowLeft stroke={2.25} />
 		</Button>
 
 		{#if assignment && (canUpdate || canDelete)}

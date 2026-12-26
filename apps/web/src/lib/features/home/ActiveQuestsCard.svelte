@@ -40,7 +40,7 @@
 
 <section class="flex flex-col">
 	<SectionHeader
-		title="Misi Aktif"
+		title="Misi"
 		desc="Selesaikan untuk bonus XP"
 		href="/quests"
 		linkLabel="Semua"

@@ -274,9 +274,15 @@
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<Button variant="ghost" size="sm" href="/albums">
-			<IconArrowLeft data-icon="inline-start" />
-			Kembali ke Album
+		<Button
+			variant="ghost"
+			size="icon"
+			href="/albums"
+			aria-label="Kembali ke album"
+			title="Kembali"
+			class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+		>
+			<IconArrowLeft stroke={2.25} />
 		</Button>
 
 		{#if album}

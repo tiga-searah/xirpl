@@ -583,6 +583,7 @@ html.dark[data-day-theme="yellow"] {
 		min-height: 100%;
 		overflow-x: clip;
 		scroll-behavior: smooth;
+		scrollbar-gutter: stable;
 	}
 
 	* {

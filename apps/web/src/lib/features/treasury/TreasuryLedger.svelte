@@ -25,8 +25,13 @@
 
 	let {
 		refreshKey = 0,
+		typeFilter = 'all',
 		onUpdated,
-	}: { refreshKey?: number; onUpdated?: () => void } = $props();
+	}: {
+		refreshKey?: number;
+		typeFilter?: string;
+		onUpdated?: () => void;
+	} = $props();
 
 	const auth = getAuthContext();
 	const gamification = getGamificationContext();
@@ -34,7 +39,6 @@
 		.toISOString()
 		.slice(0, 10);
 
-	let typeFilter = $state('all');
 	let transactions = $state<TreasuryTransaction[]>([]);
 	let students = $state<SimpleStudent[]>([]);
 	let loading = $state(true);
@@ -152,23 +156,6 @@
 </script>
 
 <div class="flex flex-col gap-4">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<ToggleGroup.Root
-			type="single"
-			value={typeFilter}
-			onValueChange={(value) => {
-				if (value) typeFilter = value;
-			}}
-			variant="outline"
-			size="sm"
-			spacing={1}
-		>
-			<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
-			<ToggleGroup.Item value="income">Pemasukan</ToggleGroup.Item>
-			<ToggleGroup.Item value="expense">Pengeluaran</ToggleGroup.Item>
-		</ToggleGroup.Root>
-	</div>
-
 	{#if error}
 		<Alert.Root variant="destructive">
 			<Alert.Description

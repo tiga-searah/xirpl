@@ -1,18 +1,14 @@
 <script lang="ts">
 	import IconCalendarEvent from '@tabler/icons-svelte-runes/icons/calendar-event';
-	import IconSearch from '@tabler/icons-svelte-runes/icons/search';
-	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import DatePicker from '#lib/components/shared/DatePicker.svelte';
-	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -24,16 +20,17 @@
 
 	let {
 		refreshKey = 0,
+		month,
+		search = '',
 		onUpdated,
-	}: { refreshKey?: number; onUpdated?: () => void } = $props();
+	}: {
+		refreshKey?: number;
+		month: string;
+		search?: string;
+		onUpdated?: () => void;
+	} = $props();
 
 	const auth = getAuthContext();
-	const currentMonth = new Date(Date.now() + 7 * 60 * 60 * 1000)
-		.toISOString()
-		.slice(0, 7);
-
-	let month = $state(currentMonth);
-	let search = $state('');
 	let matrix = $state<TreasuryDuesMatrix | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
@@ -161,38 +158,6 @@
 </script>
 
 <div class="flex flex-col gap-4">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<MonthPicker
-			bind:value={month}
-			ariaLabel="Pilih bulan kas"
-			class="w-full sm:w-44"
-		/>
-		<div class="relative w-full sm:w-64">
-			<IconSearch
-				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-				aria-hidden="true"
-			/>
-			<Input
-				type="search"
-				bind:value={search}
-				placeholder="Cari nama siswa..."
-				class="h-10 rounded-xl pl-9 pr-9"
-			/>
-			{#if search}
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					onclick={() => (search = '')}
-					class="absolute top-1/2 right-1 size-8 -translate-y-1/2 rounded-lg text-muted-foreground hover:text-foreground"
-					aria-label="Hapus pencarian"
-				>
-					<IconX class="size-4" />
-				</Button>
-			{/if}
-		</div>
-	</div>
-
 	{#if error}
 		<Alert.Root variant="destructive">
 			<Alert.Description

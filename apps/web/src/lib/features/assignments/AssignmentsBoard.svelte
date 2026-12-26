@@ -161,8 +161,8 @@
 </script>
 
 <div class="flex flex-col gap-8">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-2">
+	<div class="flex items-center justify-between gap-2">
+		<div class="flex min-w-0 flex-wrap items-center gap-2">
 			<Select.Root
 				type="single"
 				value={statusFilter}
@@ -206,16 +206,18 @@
 
 		<Button
 			variant="outline"
-			size="sm"
+			size="icon-sm"
+			class="shrink-0"
 			disabled={syncing}
+			aria-label="Sinkron Classroom"
+			title="Sinkron Classroom"
 			onclick={syncClassroom}
 		>
 			{#if syncing}
-				<Spinner data-icon="inline-start" />
+				<Spinner />
 			{:else}
-				<IconRefresh data-icon="inline-start" />
+				<IconRefresh />
 			{/if}
-			Sinkron Classroom
 		</Button>
 	</div>
 
@@ -282,7 +284,7 @@
 								·
 								{#if item.deadline}
 									Tenggat {formatWibShortDate(item.deadline)} ·
-									{formatWibTime(item.deadline)} WIB
+									{formatWibTime(item.deadline)}
 								{:else}
 									Tanpa tenggat waktu
 								{/if}
@@ -360,7 +362,7 @@
 								·
 								{#if item.deadline}
 									Tenggat {formatWibShortDate(item.deadline)} ·
-									{formatWibTime(item.deadline)} WIB
+									{formatWibTime(item.deadline)}
 								{:else}
 									Tanpa tenggat waktu
 								{/if}

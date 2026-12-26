@@ -104,14 +104,16 @@
 <div in:fly={{ y: reduce ? 0 : 12, duration: reduce ? 0 : 350 }}>
 	<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 		<div class="min-w-0">
-			<button
-				type="button"
+			<Button
+				variant="ghost"
+				size="icon"
 				onclick={onBack}
-				class="mb-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+				aria-label="Kembali ke semua anggota"
+				title="Kembali"
+				class="mb-2 size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
 			>
-				<IconArrowLeft class="size-5" stroke={2} />
-				Semua anggota
-			</button>
+				<IconArrowLeft stroke={2.25} />
+			</Button>
 			<div class="flex items-center gap-3">
 				<UserAvatar
 					name={student.user.displayName}

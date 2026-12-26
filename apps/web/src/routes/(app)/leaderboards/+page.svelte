@@ -129,6 +129,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Tabs.Root
 			value={category}
+			class="w-full sm:w-auto"
 			onValueChange={(value) => {
 				if (value) category = value as Category;
 			}}
@@ -140,7 +141,7 @@
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="flex items-center gap-1.5">
+		<div class="flex w-full items-center justify-center gap-1.5 sm:w-auto">
 			<Button
 				size="icon"
 				variant="outline"

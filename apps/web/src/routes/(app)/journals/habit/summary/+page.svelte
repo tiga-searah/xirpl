@@ -134,7 +134,7 @@
 
 <div class="w-full">
 	<PageHero
-		pill="Rekap Kelas"
+		pill="Summary"
 		title="Rekap Kelas"
 		desc="Ringkasan aktivitas jurnal dan perkembangan seluruh anggota kelas."
 	>
@@ -155,11 +155,15 @@
 	<div
 		class="mt-5 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-5"
 	>
-		<p class="text-sm font-medium text-muted-foreground tabular-nums">
+		<p
+			class="w-full text-center text-sm font-medium text-muted-foreground tabular-nums sm:w-auto sm:text-left"
+		>
 			{metaLine}
 		</p>
 
-		<div class="flex flex-wrap items-center gap-2.5">
+		<div
+			class="flex w-full flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start"
+		>
 			<div
 				class="flex h-10 items-center gap-0.5 rounded-xl border-2 border-border bg-card p-1"
 			>
@@ -239,7 +243,9 @@
 				</Field.Field>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-1.5">
+			<div
+				class="flex w-full flex-wrap items-center justify-center gap-1.5 sm:w-auto sm:justify-start"
+			>
 				<Button
 					variant={activePreset === '7d' ? 'secondary' : 'outline'}
 					size="sm"

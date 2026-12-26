@@ -39,7 +39,7 @@
 
 <section class="flex flex-col">
 	<SectionHeader
-		title="Tugas Mendatang"
+		title="Tugas"
 		desc="Yang perlu segera diselesaikan"
 		href="/assignments"
 		linkLabel="Semua"

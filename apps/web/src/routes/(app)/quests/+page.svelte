@@ -4,7 +4,6 @@
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
 	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
-	import IconSparkles from '@tabler/icons-svelte-runes/icons/sparkles';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import { onMount } from 'svelte';
@@ -154,21 +153,25 @@
 	<Tabs.Root value="quests" class="anim-enter gap-6">
 		<div class="no-scrollbar w-full overflow-x-auto">
 			<Tabs.List>
-				<Tabs.Trigger value="quests">
+				<Tabs.Trigger value="quests" aria-label="Misi" title="Misi">
 					<IconTarget data-icon="inline-start" stroke={2} />
-					Misi
+					<span class="hidden sm:inline">Misi</span>
 				</Tabs.Trigger>
-				<Tabs.Trigger value="achievements">
+				<Tabs.Trigger
+					value="achievements"
+					aria-label="Pencapaian"
+					title="Pencapaian"
+				>
 					<IconTrophy data-icon="inline-start" stroke={2} />
-					Pencapaian
+					<span class="hidden sm:inline">Pencapaian</span>
 				</Tabs.Trigger>
-				<Tabs.Trigger value="badges">
+				<Tabs.Trigger value="badges" aria-label="Lencana" title="Lencana">
 					<IconAward data-icon="inline-start" stroke={2} />
-					Lencana
+					<span class="hidden sm:inline">Lencana</span>
 				</Tabs.Trigger>
-				<Tabs.Trigger value="xp-logs">
+				<Tabs.Trigger value="xp-logs" aria-label="Log XP" title="Log XP">
 					<IconHistory data-icon="inline-start" stroke={2} />
-					Log XP
+					<span class="hidden sm:inline">Log XP</span>
 				</Tabs.Trigger>
 			</Tabs.List>
 		</div>
@@ -275,7 +278,7 @@
 					class="rounded-2xl border border-dashed border-border py-12"
 				>
 					<Empty.Header>
-						<Empty.Media variant="icon"><IconSparkles /></Empty.Media>
+						<Empty.Media variant="icon"><IconTrophy /></Empty.Media>
 						<Empty.Title>Belum ada pencapaian</Empty.Title>
 					</Empty.Header>
 				</Empty.Root>

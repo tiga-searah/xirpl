@@ -195,11 +195,4 @@
 			{/each}
 		</ol>
 	{/if}
-
-	<a
-		href="/schedules"
-		class="elevation-2 border-brand/40 bg-card text-brand-ink mt-5 inline-flex h-11 items-center rounded-2xl px-5 text-sm font-medium"
-	>
-		Lihat jadwal lengkap →
-	</a>
 </section>

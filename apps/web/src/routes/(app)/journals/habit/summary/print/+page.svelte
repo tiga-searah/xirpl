@@ -62,11 +62,14 @@
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
 		<Button
-			variant="outline"
+			variant="ghost"
+			size="icon"
 			href={`/journals/habit/summary?from=${from}&to=${to}`}
+			aria-label="Kembali"
+			title="Kembali"
+			class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
 		>
-			<IconArrowLeft data-icon="inline-start" stroke={2} />
-			Kembali
+			<IconArrowLeft stroke={2.25} />
 		</Button>
 		<Button disabled={loading || !data} onclick={() => window.print()}>
 			<IconPrinter data-icon="inline-start" stroke={2} />

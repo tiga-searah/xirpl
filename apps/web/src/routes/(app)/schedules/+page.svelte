@@ -31,17 +31,15 @@
 		</Tabs.List>
 	</PageHero>
 
-	<div class="anim-enter">
-		<Tabs.Content value="lessons">
-			<LessonsSchedulePanel />
-		</Tabs.Content>
+	<Tabs.Content value="lessons">
+		<LessonsSchedulePanel />
+	</Tabs.Content>
 
-		<Tabs.Content value="slots">
-			<ScheduleSlotsPanel />
-		</Tabs.Content>
+	<Tabs.Content value="slots">
+		<ScheduleSlotsPanel />
+	</Tabs.Content>
 
-		<Tabs.Content value="duty">
-			<DutySchedulePanel />
-		</Tabs.Content>
-	</div>
+	<Tabs.Content value="duty">
+		<DutySchedulePanel />
+	</Tabs.Content>
 </Tabs.Root>

@@ -2,7 +2,7 @@
 	import { tv, type VariantProps } from 'tailwind-variants';
 
 	export const tabsListVariants = tv({
-		base: 'rounded-2xl border-2 border-border p-1.5 gap-1 group-data-horizontal/tabs:min-h-12 data-[variant=line]:rounded-none data-[variant=line]:border-0 data-[variant=line]:p-0 group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
+		base: 'rounded-2xl border-2 border-border p-1.5 gap-1 group-data-horizontal/tabs:min-h-12 data-[variant=line]:rounded-none data-[variant=line]:border-0 data-[variant=line]:p-0 group/tabs-list flex w-max min-w-full items-center justify-center sm:inline-flex sm:w-fit sm:min-w-0 text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
 		variants: {
 			variant: {
 				default: 'bg-secondary/70',

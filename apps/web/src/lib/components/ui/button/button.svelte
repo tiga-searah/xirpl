@@ -11,7 +11,7 @@
 		variants: {
 			variant: {
 				default:
-					'elevation-2 border-brand-ledge bg-brand text-brand-fg uppercase [--ledge-color:var(--brand-ledge)] hover:brightness-105',
+					'elevation-2 border-brand-ledge bg-brand text-brand-fg [--ledge-color:var(--brand-ledge)] hover:brightness-105',
 				success:
 					'elevation-2 border-success-ledge bg-success text-success-fg [--ledge-color:var(--success-ledge)] hover:brightness-105',
 				warning:

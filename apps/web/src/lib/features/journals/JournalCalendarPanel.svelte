@@ -378,7 +378,7 @@
 
 				<TrendArea series={trendSeries} height={150} name="Poin harian" />
 
-				<div class="border-t border-dashed border-border/70 pt-5">
+				<div class="border-t border-border/70 pt-5">
 					<div
 						class="flex items-center gap-3 rounded-xl bg-muted/30 px-3.5 py-3"
 					>
@@ -459,7 +459,7 @@
 					</div>
 				</div>
 
-				<div class="border-t border-dashed border-border/70 pt-5">
+				<div class="border-t border-border/70 pt-5">
 					<div class="mb-3 flex items-center gap-1.5">
 						<span class="text-sm font-semibold text-foreground">Per modul</span>
 						<InfoHint

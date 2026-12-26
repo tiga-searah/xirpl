@@ -84,7 +84,7 @@
 					href="/assignments/{task.id}"
 					class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors {i >
 					0
-						? 'border-t border-dashed border-border/80'
+						? 'border-t border-border/80'
 						: ''}"
 				>
 					<div class="flex min-w-0 flex-1 flex-col gap-0.5">

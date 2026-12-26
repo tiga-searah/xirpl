@@ -166,7 +166,7 @@
 					class="month-pill-enter min-w-34 px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground tabular-nums"
 				>
 					{#if board?.archived}
-						Arsip {monthLabel}
+						{monthLabel}
 					{:else}
 						{monthLabel}
 					{/if}
@@ -283,10 +283,8 @@
 			{/if}
 
 			{#if remainingEntries.length > 0}
-				<section
-					class="border overflow-hidden rounded-2xl border-border bg-card"
-				>
-					<ul class="divide-y divide-dashed divide-border">
+				<section class="border-y border-border">
+					<ul class="divide-y divide-border">
 						{#each remainingEntries as entry (entry.userId)}
 							<li
 								id={entry.userId === auth.user?.id ? 'peringkatmu' : undefined}
@@ -295,7 +293,7 @@
 									: undefined}
 							>
 								<a
-									href={`/users/${entry.username}`}
+									href={`/profile/${entry.username}`}
 									class={cn(
 										'flex items-center gap-3 px-4 py-3 transition-colors sm:px-5',
 										entry.userId === auth.user?.id

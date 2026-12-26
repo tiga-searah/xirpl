@@ -132,31 +132,33 @@
 	>
 		<div class="flex flex-wrap items-center gap-2">
 			<fieldset
-				class="flex items-center gap-1 rounded-lg border border-border px-0.5 py-0.5"
+				class="elevation-2 flex h-8.5 items-center overflow-hidden rounded-lg border-2 border-border bg-card [--ledge-color:var(--ledge)]"
 				aria-label="Pilih tahun"
 			>
 				<Button
 					variant="ghost"
 					size="icon-sm"
+					class="h-full w-8 rounded-none border-0"
 					aria-label="Tahun sebelumnya"
 					disabled={loading}
 					onclick={() => changeYear(-1)}
 				>
-					<IconChevronLeft />
+					<IconChevronLeft class="size-4" />
 				</Button>
 				<span
-					class="font-display min-w-14 text-center text-sm font-bold text-foreground tabular-nums"
+					class="font-display min-w-14 text-center text-[13px] font-bold text-foreground tabular-nums"
 				>
 					{year}
 				</span>
 				<Button
 					variant="ghost"
 					size="icon-sm"
+					class="h-full w-8 rounded-none border-0"
 					aria-label="Tahun berikutnya"
 					disabled={loading}
 					onclick={() => changeYear(1)}
 				>
-					<IconChevronRight />
+					<IconChevronRight class="size-4" />
 				</Button>
 			</fieldset>
 			<Button
@@ -200,16 +202,14 @@
 	{:else}
 		<Table.Root>
 			<Table.Header>
-				<Table.Row
-					class="border-b border-dashed border-border bg-muted/40 hover:bg-muted/40"
-				>
+				<Table.Row class="border-b border-border bg-muted/40 hover:bg-muted/40">
 					<Table.Head>Tanggal</Table.Head>
 					<Table.Head>Nama Libur</Table.Head>
 					<Table.Head>Sumber</Table.Head>
 					<Table.Head class="w-12"></Table.Head>
 				</Table.Row>
 			</Table.Header>
-			<Table.Body class="divide-y divide-dashed divide-border/60">
+			<Table.Body class="divide-y divide-border/60">
 				{#each holidays as holiday (holiday.id)}
 					<Table.Row class="transition-colors hover:bg-muted/35">
 						<Table.Cell class="font-semibold whitespace-nowrap tabular-nums">

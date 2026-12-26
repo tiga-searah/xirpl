@@ -129,5 +129,17 @@
 				{/each}
 			{/if}
 		</div>
+
+		<div class="border-border border-t p-1.5">
+			<Button
+				href="/notifications"
+				variant="ghost"
+				size="sm"
+				class="w-full justify-center"
+				onclick={() => (open = false)}
+			>
+				Lihat semua notifikasi
+			</Button>
+		</div>
 	</Popover.Content>
 </Popover.Root>

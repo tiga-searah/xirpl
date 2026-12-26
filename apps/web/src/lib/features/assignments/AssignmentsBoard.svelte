@@ -234,11 +234,6 @@
 	{/if}
 
 	<section class="flex flex-col gap-4">
-		<SectionHeader
-			title="Tugas Kelas"
-			desc="Klik judul untuk melihat detail, lampiran, dan status pengumpulan."
-		/>
-
 		{#if loading && !data}
 			<div class="flex flex-col gap-3">
 				<Skeleton class="h-20 w-full rounded-2xl" />
@@ -256,23 +251,23 @@
 				</Empty.Header>
 			</Empty.Root>
 		{:else if data}
-			<div
-				class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-			>
+			<div class="divide-y divide-border border-y border-border">
 				{#each data.items as item (item.id)}
 					<article
-						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
+						class="group/assignment relative flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
 							<div class="flex min-w-0 flex-wrap items-center gap-2">
 								<a
 									href={`/assignments/${item.id}`}
-									class="font-display min-w-0 max-w-full truncate text-lg font-semibold text-foreground hover:text-brand-ink"
+									class="font-display min-w-0 max-w-full truncate text-lg font-semibold text-foreground outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover/assignment:text-brand-ink"
 								>
 									{item.title}
 								</a>
 								{#if item.mySubmission?.status === 'done'}
-									<Badge variant="success" class="shrink-0">Selesai</Badge>
+									<Badge variant="success" class="relative z-10 shrink-0">
+										Selesai
+									</Badge>
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
@@ -294,7 +289,7 @@
 							</p>
 						</div>
 
-						<div class="flex shrink-0 items-center gap-2">
+						<div class="relative z-10 flex shrink-0 items-center gap-2">
 							{#if item.source === 'internal'}
 								<Button
 									variant={item.mySubmission?.status === 'done'
@@ -339,12 +334,10 @@
 				desc="Tugas aktif dari Classroom milikmu yang belum masuk daftar kelas."
 			/>
 
-			<div
-				class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-			>
+			<div class="divide-y divide-border border-y border-border">
 				{#each data.externalClassroom as item (item.classroomItemId)}
 					<article
-						class="-mx-2 flex flex-col gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
+						class="flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
 					>
 						<div class="min-w-0 flex-1">
 							<div class="flex min-w-0 flex-wrap items-center gap-2">

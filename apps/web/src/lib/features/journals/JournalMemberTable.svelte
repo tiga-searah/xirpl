@@ -80,10 +80,10 @@
 		<table class="w-full min-w-3xl text-sm">
 			<thead>
 				<tr
-					class="border-b border-dashed border-border/70 bg-muted/30 text-left text-xs font-medium text-muted-foreground"
+					class="border-b border-border/70 bg-muted/30 text-left text-xs font-medium text-muted-foreground"
 				>
 					<th
-						class="sticky left-0 z-10 border-r border-dashed border-border/50 bg-muted px-4 py-3"
+						class="sticky left-0 z-10 border-r border-border/50 bg-muted px-4 py-3"
 					>
 						Anggota
 					</th>
@@ -110,10 +110,10 @@
 								onSelect(student);
 							}
 						}}
-						class="group cursor-pointer border-b border-dashed border-border/50 transition-colors last:border-0 hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none"
+						class="group cursor-pointer border-b border-border/50 transition-colors last:border-0 hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none"
 					>
 						<td
-							class="sticky left-0 z-10 max-w-40 border-r border-dashed border-border/50 bg-card px-4 py-3 transition-colors group-hover:bg-muted group-focus-visible:bg-muted sm:max-w-none"
+							class="sticky left-0 z-10 max-w-40 border-r border-border/50 bg-card px-4 py-3 transition-colors group-hover:bg-muted group-focus-visible:bg-muted sm:max-w-none"
 						>
 							<p class="truncate font-medium text-foreground">
 								{student.user.displayName}

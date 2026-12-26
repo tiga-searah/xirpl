@@ -272,7 +272,6 @@ export const DEFAULT_ROLE_PERMISSIONS = {
 		'checkins.view',
 		'checkins.create',
 		'checkins.summary',
-		'holidays.view',
 		'journals.view',
 		'journals.submit',
 		'journals.summary',

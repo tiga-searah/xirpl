@@ -925,7 +925,7 @@
 					</Empty.Root>
 				{:else}
 					<ul
-						class="divide-y divide-dashed divide-border/70 rounded-2xl border border-border bg-card"
+						class="divide-y divide-border/70 rounded-2xl border border-border bg-card"
 					>
 						{#each filteredRows as row (row.item.slug)}
 							<li

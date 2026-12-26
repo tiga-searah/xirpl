@@ -170,9 +170,7 @@
 
 		<Tabs.Content value="quests">
 			{#if loading && quests.length === 0}
-				<div
-					class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-				>
+				<div class="divide-y divide-border border-y border-border">
 					<Skeleton class="h-20 w-full rounded-none" />
 					<Skeleton class="h-20 w-full rounded-none" />
 					<Skeleton class="h-20 w-full rounded-none" />
@@ -187,10 +185,8 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div
-					class="border overflow-hidden rounded-2xl border-border bg-card"
-				>
-					<ul class="divide-y divide-dashed divide-border">
+				<div class="border-y border-border">
+					<ul class="divide-y divide-border">
 						{#each quests as quest (quest.id)}
 							<li
 								class={quest.status === 'completed'
@@ -258,9 +254,7 @@
 
 		<Tabs.Content value="achievements">
 			{#if loading && achievementGroups.length === 0}
-				<div
-					class="divide-y divide-dashed divide-border border-y border-dashed border-border"
-				>
+				<div class="divide-y divide-border border-y border-border">
 					<Skeleton class="h-24 w-full rounded-none" />
 					<Skeleton class="h-24 w-full rounded-none" />
 					<Skeleton class="h-24 w-full rounded-none" />
@@ -275,10 +269,8 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div
-					class="border overflow-hidden rounded-2xl border-border bg-card"
-				>
-					<ul class="divide-y divide-dashed divide-border">
+				<div class="border-y border-border">
+					<ul class="divide-y divide-border">
 						{#each achievementGroups as group (group.family)}
 							<li
 								class={group.unlockedCount === group.totalCount
@@ -360,15 +352,13 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div
-					class="border overflow-hidden rounded-2xl border-border bg-card"
-				>
+				<div class="border-y border-border">
 					<ul class="sm:grid sm:grid-cols-2">
 						{#each badges as badge (badge.slug)}
 							<li
 								class={badge.awarded
-									? 'flex items-start justify-between gap-3 border-b border-dashed border-border px-5 py-4 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:border-dashed sm:odd:border-border'
-									: 'flex items-start justify-between gap-3 border-b border-dashed border-border px-5 py-4 opacity-70 transition-colors hover:bg-muted/30 sm:odd:border-r sm:odd:border-dashed sm:odd:border-border'}
+									? 'flex items-start justify-between gap-3 border-b border-border px-5 py-4 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:sm:odd:border-border'
+									: 'flex items-start justify-between gap-3 border-b border-border px-5 py-4 opacity-70 transition-colors hover:bg-muted/30 sm:odd:border-r sm:odd:sm:odd:border-border'}
 							>
 								<div class="flex min-w-0 items-start gap-3">
 									<CatalogBadge

@@ -61,7 +61,7 @@
 	content: Snippet,
 	info?: string,
 )}
-	<div class="border-t border-dashed border-border/70 pt-4">
+	<div class="border-t border-border/70 pt-4">
 		<h3
 			class="mb-2.5 flex items-center gap-2 text-sm font-semibold text-foreground"
 		>
@@ -112,7 +112,7 @@
 {:else if loading}
 	<div class="grid gap-6 sm:grid-cols-2">
 		{#each SKELETON_BLOCKS as block (block)}
-			<div class="border-t border-dashed border-border/70 pt-4">
+			<div class="border-t border-border/70 pt-4">
 				<div class="mb-4 flex items-center gap-2">
 					<Skeleton class="size-4 rounded-full" />
 					<Skeleton class="h-4 w-28" />
@@ -157,7 +157,7 @@
 				{/each}
 				{#if worship.extraCount > 0}
 					<li
-						class="flex items-center justify-between gap-2 border-t border-dashed border-border/60 pt-1.5"
+						class="flex items-center justify-between gap-2 border-t border-border/60 pt-1.5"
 					>
 						<span class="text-xs text-muted-foreground">Ibadah tambahan</span>
 						<span class="text-xs font-semibold text-foreground tabular-nums">

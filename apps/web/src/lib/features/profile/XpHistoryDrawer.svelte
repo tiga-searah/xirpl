@@ -43,7 +43,7 @@
 			</Empty.Root>
 		{:else}
 			<ul
-				class="divide-y divide-dashed divide-border/70 rounded-2xl border border-border bg-card"
+				class="divide-y divide-border/70 rounded-2xl border border-border bg-card"
 			>
 				{#each xpLogs as log (log.id)}
 					<li class="flex items-center gap-3 px-4 py-3">

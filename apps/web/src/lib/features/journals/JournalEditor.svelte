@@ -156,7 +156,7 @@
 			<div class="mt-6 flex flex-col gap-5">
 				{#each [0, 1, 2, 3] as i (i)}
 					<div
-						class="flex flex-col gap-3 border-t border-dashed border-border/70 pt-5 first:border-0 first:pt-0"
+						class="flex flex-col gap-3 border-t border-border/70 pt-5 first:border-0 first:pt-0"
 					>
 						<Skeleton class="h-5 w-36 rounded-md" />
 						<Skeleton class="h-12 w-full rounded-xl" />
@@ -181,9 +181,7 @@
 	{:else}
 		<WorshipSection {date} {journal} onSaved={handleSaved} />
 
-		<section
-			class="border-t border-dashed border-border/70 py-8 dark:border-border"
-		>
+		<section class="border-t border-border/70 py-8 dark:border-border">
 			<h2 class="mb-5 flex items-center gap-2.5">
 				<IconClock class="size-6 shrink-0 text-sky-500" stroke={2} />
 				<span class="text-xl font-semibold text-foreground">

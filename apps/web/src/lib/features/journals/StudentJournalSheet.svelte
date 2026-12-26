@@ -55,7 +55,7 @@
 					</div>
 				</div>
 				<div
-					class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed border-border/70 pt-3 text-xs text-muted-foreground tabular-nums"
+					class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border/70 pt-3 text-xs text-muted-foreground tabular-nums"
 				>
 					<span>
 						Rata-rata
@@ -85,7 +85,7 @@
 			</Sheet.Header>
 
 			<div
-				class="flex flex-col divide-y divide-dashed divide-border/70 border-t border-dashed border-border/70"
+				class="flex flex-col divide-y divide-border/70 border-t border-border/70"
 			>
 				{#each sortedDays as day (day.date)}
 					<div class="flex flex-col gap-2 py-4">
@@ -125,7 +125,7 @@
 
 						{#if day.exercise || day.study}
 							<div
-								class="flex flex-col gap-1.5 border-t border-dashed border-border/50 pt-2 text-xs"
+								class="flex flex-col gap-1.5 border-t border-border/50 pt-2 text-xs"
 							>
 								{#if day.exercise}
 									<div
@@ -244,7 +244,7 @@
 			<div class="pt-5">
 				<Button
 					variant="outline"
-					href={`/users/${student.user.username}`}
+					href={`/profile/${student.user.username}`}
 					class="w-full"
 				>
 					Buka profil lengkap

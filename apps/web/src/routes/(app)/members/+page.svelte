@@ -281,18 +281,16 @@
 					</Empty.Header>
 				</Empty.Root>
 			{:else}
-				<div
-					class="border grid overflow-hidden rounded-2xl border-border bg-card sm:grid-cols-2 lg:grid-cols-3"
-				>
+				<div class="grid border-y border-border sm:grid-cols-2 lg:grid-cols-3">
 					{#each filteredMembers as member (member.id)}
 						<div
 							class={cn(
-								'flex items-center gap-3 border-b border-dashed border-border/70 px-4 py-3 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:border-border/70 lg:odd:border-r-0 lg:not-[:nth-child(3n)]:border-r lg:not-[:nth-child(3n)]:border-border/70',
+								'flex items-center gap-3 border-b border-border/70 px-4 py-3 transition-colors hover:bg-muted/35 sm:odd:border-r sm:odd:border-border/70 lg:odd:border-r-0 lg:not-[:nth-child(3n)]:border-r lg:not-[:nth-child(3n)]:border-border/70',
 								member.deletedAt && 'opacity-65',
 							)}
 						>
 							<a
-								href={`/users/${member.username}`}
+								href={`/profile/${member.username}`}
 								class="flex min-w-0 flex-1 items-center gap-3"
 							>
 								<UserAvatar

@@ -155,8 +155,10 @@
 				try {
 					const payload = unwrapApi(xpRes.value);
 					xpLogs = payload.data;
-					xpPage = payload.meta.page;
-					xpHasMore = payload.meta.page < payload.meta.totalPages;
+					xpPage = payload.meta?.page ?? 1;
+					xpHasMore = payload.meta
+						? payload.meta.page < payload.meta.totalPages
+						: false;
 				} catch {
 					xpLogs = null;
 					xpHasMore = false;
@@ -198,8 +200,10 @@
 			const seen = new Set(existing.map((entry) => entry.id));
 			const appended = payload.data.filter((entry) => !seen.has(entry.id));
 			xpLogs = [...existing, ...appended];
-			xpPage = payload.meta.page;
-			xpHasMore = payload.meta.page < payload.meta.totalPages;
+			xpPage = payload.meta?.page ?? nextPage;
+			xpHasMore = payload.meta
+				? payload.meta.page < payload.meta.totalPages
+				: false;
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 403) {
 				xpHasMore = false;

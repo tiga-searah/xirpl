@@ -90,6 +90,8 @@
 			wednesday: [],
 			thursday: [],
 			friday: [],
+			saturday: [],
+			sunday: [],
 		};
 	}
 
@@ -179,6 +181,8 @@
 				wednesday: cloneDayItems(snapshot.wednesday),
 				thursday: cloneDayItems(snapshot.thursday),
 				friday: cloneDayItems(snapshot.friday),
+				saturday: cloneDayItems(snapshot.saturday),
+				sunday: cloneDayItems(snapshot.sunday),
 			};
 			selectedDay = DAYS.some((day) => day.key === initialDay)
 				? initialDay

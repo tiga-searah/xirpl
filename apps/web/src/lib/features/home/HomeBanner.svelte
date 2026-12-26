@@ -240,7 +240,7 @@
 				>
 					<div class="polaroid-float relative">
 						<div
-							class="absolute inset-0 rounded-3xl bg-(--banner-shadow-plate) opacity-80 will-change-transform sm:rounded-[2.25rem]"
+							class="absolute inset-0 rounded-3xl bg-(--banner-shadow-plate) opacity-80 will-change-transform sm:rounded-3xl"
 							style="transform: translate3d({(12 - pointerX * 12).toFixed(
 								2,
 							)}px, {(12 + scrollOffset * 0.03 - pointerY * 12).toFixed(
@@ -250,7 +250,7 @@
 						></div>
 
 						<div
-							class="relative rounded-3xl border-3 border-[#0a2540] bg-white p-3 pb-4 shadow-2xl will-change-transform sm:rounded-[2.25rem] sm:p-4 sm:pb-5"
+							class="relative rounded-3xl border-3 border-[#0a2540] bg-white p-3 pb-4 shadow-2xl will-change-transform sm:rounded-3xl sm:p-4 sm:pb-5"
 							style="transform: perspective(1000px) rotate(-3deg) rotateX({(
 								-pointerY * 5
 							).toFixed(2)}deg) rotateY({(pointerX * 6).toFixed(2)}deg);"

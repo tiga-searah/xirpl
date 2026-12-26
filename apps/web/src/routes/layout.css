@@ -542,7 +542,7 @@ html.dark[data-day-theme="yellow"] {
 }
 
 @utility anim-enter {
-	animation: enter-rise 380ms var(--ease-out-expo) both;
+	animation: enter-rise 380ms var(--ease-out-expo) backwards;
 }
 
 @utility anim-stagger {

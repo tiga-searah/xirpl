@@ -125,9 +125,10 @@
 
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="assignment-title"
-						>Judul Tugas</Field.FieldLabel
-					>
+					<Field.FieldLabel for="assignment-title">
+						Judul Tugas
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="assignment-title"
 						bind:value={title}

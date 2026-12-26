@@ -68,7 +68,7 @@
 <p
 	class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums"
 >
-	V2.2.0
+	V3.0.0
 </p>
 <p
 	class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums"

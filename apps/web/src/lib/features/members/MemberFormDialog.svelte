@@ -159,6 +159,7 @@
 				<Field.Field>
 					<Field.FieldLabel for="usr-display-name">
 						Nama Lengkap
+						<span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
 					<Input
 						id="usr-display-name"
@@ -170,7 +171,10 @@
 
 				<div class="grid gap-3 sm:grid-cols-2">
 					<Field.Field>
-						<Field.FieldLabel for="usr-username">Username</Field.FieldLabel>
+						<Field.FieldLabel for="usr-username">
+							Username
+							<span class="text-destructive" aria-hidden="true">*</span>
+						</Field.FieldLabel>
 						<Input
 							id="usr-username"
 							required
@@ -209,7 +213,11 @@
 				</div>
 
 				<Field.Field>
-					<Field.FieldLabel for="usr-email">Email</Field.FieldLabel>
+					<Field.FieldLabel for="usr-email">
+						Email{#if !isEdit}
+							<span class="text-destructive" aria-hidden="true">*</span>
+						{/if}
+					</Field.FieldLabel>
 					<Input
 						id="usr-email"
 						type="email"

@@ -250,11 +250,16 @@
 		<form class="flex flex-col gap-4" onsubmit={addHoliday}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="hol-date">Tanggal</Field.FieldLabel>
+					<Field.FieldLabel for="hol-date">
+						Tanggal <span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<DatePicker id="hol-date" bind:value={newDate} />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="hol-name">Nama Hari Libur</Field.FieldLabel>
+					<Field.FieldLabel for="hol-name">
+						Nama Hari Libur
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input id="hol-name" bind:value={newName} required />
 				</Field.Field>
 			</Field.FieldGroup>

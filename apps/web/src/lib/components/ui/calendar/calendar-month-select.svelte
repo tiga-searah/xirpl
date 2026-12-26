@@ -1,6 +1,6 @@
 <script lang="ts">
-	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import { Calendar as CalendarPrimitive } from 'bits-ui';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { cn, type WithoutChildrenOrChild } from '#lib/utils/cn.js';
 
 	let {
@@ -12,38 +12,53 @@
 	}: WithoutChildrenOrChild<CalendarPrimitive.MonthSelectProps> = $props();
 </script>
 
-<span
-	class={cn(
-		'border-input relative flex rounded-md border shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50',
-		className,
-	)}
->
-	<CalendarPrimitive.MonthSelect
-		bind:ref
-		class="bg-background text-foreground absolute inset-0 opacity-0"
-		{...restProps}
-	>
-		{#snippet child({ props, monthItems, selectedMonthItem })}
-			<select {...props} {value} {onchange}>
-				{#each monthItems as monthItem (monthItem.value)}
-					<option
-						value={monthItem.value}
-						selected={value !== undefined
-							? monthItem.value === value
-							: monthItem.value === selectedMonthItem?.value}
-					>
-						{monthItem.label}
-					</option>
-				{/each}
-			</select>
-			<span
-				class="flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
-				aria-hidden="true"
+<CalendarPrimitive.MonthSelect bind:ref {...restProps}>
+	{#snippet child({ props, monthItems, selectedMonthItem })}
+		<Select.Root
+			type="single"
+			value={String(value ?? selectedMonthItem?.value ?? '')}
+			onValueChange={(nextVal) => {
+				if (!nextVal) return;
+				const synthetic = {
+					currentTarget: { value: nextVal },
+					target: { value: nextVal },
+				} as unknown as Event & {
+					currentTarget: EventTarget & HTMLSelectElement;
+				};
+				(props.onchange as ((e: typeof synthetic) => void) | undefined)?.(
+					synthetic,
+				);
+				onchange?.(synthetic);
+			}}
+		>
+			<Select.Trigger
+				size="sm"
+				aria-label={props['aria-label'] as string | undefined}
+				class={cn(
+					'h-(--cell-size) gap-1 rounded-md border-input bg-card ps-2 pe-1.5 text-sm font-medium shadow-xs',
+					className,
+				)}
 			>
 				{monthItems.find((item) => item.value === value)?.label ||
 					selectedMonthItem?.label}
-				<IconChevronDown stroke={2} />
-			</span>
-		{/snippet}
-	</CalendarPrimitive.MonthSelect>
-</span>
+			</Select.Trigger>
+			<Select.Content
+				align="start"
+				sideOffset={6}
+				portalProps={{ disabled: true }}
+				class="z-[60] max-h-60 min-w-28"
+			>
+				<Select.Group>
+					{#each monthItems as monthItem (monthItem.value)}
+						<Select.Item
+							value={String(monthItem.value)}
+							label={monthItem.label}
+						>
+							{monthItem.label}
+						</Select.Item>
+					{/each}
+				</Select.Group>
+			</Select.Content>
+		</Select.Root>
+	{/snippet}
+</CalendarPrimitive.MonthSelect>

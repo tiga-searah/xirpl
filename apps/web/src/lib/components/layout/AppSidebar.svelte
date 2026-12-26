@@ -63,7 +63,9 @@
 	class="border-sidebar-border border-r-2"
 	style="view-transition-name: sidebar"
 >
-	<Sidebar.Header class="border-sidebar-border border-b-2 px-3 py-3">
+	<Sidebar.Header
+		class="border-sidebar-border flex h-16 shrink-0 justify-center border-b-2 px-3 py-0"
+	>
 		<div class="flex items-center justify-between gap-2">
 			<a
 				href="/"

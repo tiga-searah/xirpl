@@ -186,7 +186,10 @@
 		<form class="flex flex-col gap-4" onsubmit={handleCreate}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="album-title">Judul Album</Field.FieldLabel>
+					<Field.FieldLabel for="album-title">
+						Judul Album
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input id="album-title" bind:value={title} required />
 				</Field.Field>
 				<Field.Field>

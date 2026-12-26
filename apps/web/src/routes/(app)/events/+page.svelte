@@ -257,7 +257,10 @@
 		<form class="flex flex-col gap-4" onsubmit={handleCreate}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="ev-name">Nama Event</Field.FieldLabel>
+					<Field.FieldLabel for="ev-name">
+						Nama Event
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input id="ev-name" bind:value={name} required />
 				</Field.Field>
 				<Field.Field>
@@ -268,7 +271,10 @@
 				</Field.Field>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Field.Field>
-						<Field.FieldLabel for="ev-mult">Multiplier XP</Field.FieldLabel>
+						<Field.FieldLabel for="ev-mult">
+							Multiplier XP
+							<span class="text-destructive" aria-hidden="true">*</span>
+						</Field.FieldLabel>
 						<Input
 							id="ev-mult"
 							type="number"

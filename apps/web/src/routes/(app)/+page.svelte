@@ -20,7 +20,7 @@
 <div
 	class="anim-stagger mx-auto flex w-full max-w-360 flex-col gap-10 px-4 pt-8 sm:px-6 lg:px-8"
 >
-	<section class="grid gap-6 lg:grid-cols-2">
+	<section class="grid min-w-0 gap-6 lg:grid-cols-2">
 		<CheckinCard onCheckedIn={() => (refreshKey += 1)} />
 		<JournalScoreCard {refreshKey} />
 	</section>
@@ -29,7 +29,7 @@
 
 	<AlbumPreviewCard />
 
-	<div class="grid gap-10 md:grid-cols-2">
+	<div class="grid min-w-0 gap-10 md:grid-cols-2">
 		<DueAssignmentsCard />
 		<ActiveQuestsCard {refreshKey} />
 	</div>

@@ -33,7 +33,7 @@
 							{...mergeProps(tooltipProps, popoverProps)}
 							variant="outline"
 							size="icon-sm"
-							class="relative"
+							class="relative size-9"
 							aria-label="Notifikasi"
 						>
 							{#if open}
@@ -57,7 +57,11 @@
 		</Tooltip.Trigger>
 		<Tooltip.Content>Notifikasi</Tooltip.Content>
 	</Tooltip.Root>
-	<Popover.Content align="end" class="w-80 p-0">
+	<Popover.Content
+		align="end"
+		portalProps={{ disabled: true }}
+		class="w-80 p-0"
+	>
 		<div
 			class="border-border flex items-center justify-between border-b px-3.5 py-2.5"
 		>

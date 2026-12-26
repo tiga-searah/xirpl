@@ -146,7 +146,10 @@
 
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="pos-title">Nama Jabatan</Field.FieldLabel>
+					<Field.FieldLabel for="pos-title">
+						Nama Jabatan
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="pos-title"
 						required

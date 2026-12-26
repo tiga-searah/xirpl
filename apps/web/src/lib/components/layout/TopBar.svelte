@@ -185,7 +185,7 @@
 										<button
 											type="button"
 											{...mergeProps(tooltipProps, menuProps)}
-											class="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+											class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 											aria-label="Profil"
 										>
 											<UserAvatar
@@ -193,6 +193,7 @@
 												src={auth.user?.avatarUrl ?? null}
 												color={auth.user?.profileColor ?? null}
 												size="sm"
+												class="size-9"
 											/>
 										</button>
 									{/snippet}
@@ -203,6 +204,7 @@
 					</Tooltip.Root>
 					<DropdownMenu.Content
 						align="end"
+						portalProps={{ disabled: true }}
 						class="w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0"
 					>
 						<DropdownMenu.Item

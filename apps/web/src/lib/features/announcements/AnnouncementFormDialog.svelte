@@ -144,7 +144,9 @@
 
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="ann-title">Judul</Field.FieldLabel>
+					<Field.FieldLabel for="ann-title">
+						Judul <span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="ann-title"
 						bind:value={title}
@@ -154,7 +156,10 @@
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="ann-content">Isi Pengumuman</Field.FieldLabel>
+					<Field.FieldLabel for="ann-content">
+						Isi Pengumuman
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Textarea
 						id="ann-content"
 						bind:value={content}

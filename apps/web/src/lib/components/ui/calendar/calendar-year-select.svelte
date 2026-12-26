@@ -1,49 +1,62 @@
 <script lang="ts">
-	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import { Calendar as CalendarPrimitive } from 'bits-ui';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { cn, type WithoutChildrenOrChild } from '#lib/utils/cn.js';
 
 	let {
 		ref = $bindable(null),
 		class: className,
 		value,
+		onchange,
 		...restProps
 	}: WithoutChildrenOrChild<CalendarPrimitive.YearSelectProps> = $props();
 </script>
 
-<span
-	class={cn(
-		'border-input relative flex rounded-md border shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50',
-		className,
-	)}
->
-	<CalendarPrimitive.YearSelect
-		bind:ref
-		class="bg-background text-foreground absolute inset-0 opacity-0"
-		{...restProps}
-	>
-		{#snippet child({ props, yearItems, selectedYearItem })}
-			<select {...props} {value}>
-				{#each yearItems as yearItem (yearItem.value)}
-					<option
-						value={yearItem.value}
-						selected={value !== undefined
-							? yearItem.value === value
-							: yearItem.value === selectedYearItem?.value}
-					>
-						{yearItem.label}
-					</option>
-				{/each}
-			</select>
-			<span
-				class="flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
-				aria-hidden="true"
+<CalendarPrimitive.YearSelect bind:ref {...restProps}>
+	{#snippet child({ props, yearItems, selectedYearItem })}
+		<Select.Root
+			type="single"
+			value={String(value ?? selectedYearItem?.value ?? '')}
+			onValueChange={(nextVal) => {
+				if (!nextVal) return;
+				const synthetic = {
+					currentTarget: { value: nextVal },
+					target: { value: nextVal },
+				} as unknown as Event & {
+					currentTarget: EventTarget & HTMLSelectElement;
+				};
+				(props.onchange as ((e: typeof synthetic) => void) | undefined)?.(
+					synthetic,
+				);
+				onchange?.(synthetic);
+			}}
+		>
+			<Select.Trigger
+				size="sm"
+				aria-label={props['aria-label'] as string | undefined}
+				class={cn(
+					'h-(--cell-size) gap-1 rounded-md border-input bg-card ps-2 pe-1.5 text-sm font-medium shadow-xs',
+					className,
+				)}
 			>
 				{yearItems.find((item) => item.value === value)?.label ||
 					selectedYearItem?.label ||
 					value}
-				<IconChevronDown stroke={2} />
-			</span>
-		{/snippet}
-	</CalendarPrimitive.YearSelect>
-</span>
+			</Select.Trigger>
+			<Select.Content
+				align="start"
+				sideOffset={6}
+				portalProps={{ disabled: true }}
+				class="z-[60] max-h-60 min-w-24"
+			>
+				<Select.Group>
+					{#each yearItems as yearItem (yearItem.value)}
+						<Select.Item value={String(yearItem.value)} label={yearItem.label}>
+							{yearItem.label}
+						</Select.Item>
+					{/each}
+				</Select.Group>
+			</Select.Content>
+		</Select.Root>
+	{/snippet}
+</CalendarPrimitive.YearSelect>

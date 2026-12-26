@@ -5,6 +5,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
+	import SwipeToConfirm from '#lib/components/shared/SwipeToConfirm.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -84,6 +85,8 @@
 		}
 	}
 
+	let currentBalance = $state<number | null>(null);
+
 	async function openCreate() {
 		txType = 'income';
 		category = 'Kas Mingguan';
@@ -92,6 +95,15 @@
 		transactionDate = todayWib;
 		description = '';
 		createOpen = true;
+		void api.treasury.summary
+			.get()
+			.then((res) => {
+				const data = unwrapApi(res).data as { balance: number };
+				currentBalance = data.balance;
+			})
+			.catch(() => {
+				currentBalance = null;
+			});
 		if (students.length === 0) {
 			try {
 				const response = await api.users.get({
@@ -104,8 +116,39 @@
 		}
 	}
 
-	async function submitTransaction(event: SubmitEvent) {
-		event.preventDefault();
+	let expenseAmount = $derived(Number(amount) || 0);
+	let remainingBalance = $derived(
+		currentBalance !== null ? currentBalance - expenseAmount : null,
+	);
+	let isInsufficientBalance = $derived(
+		txType === 'expense' && remainingBalance !== null && remainingBalance < 0,
+	);
+	let canSubmitExpense = $derived(
+		category.trim().length > 0 &&
+			expenseAmount > 0 &&
+			description.trim().length > 0 &&
+			!isInsufficientBalance,
+	);
+	let formattedAmount = $derived(
+		amount ? Number(amount).toLocaleString('id-ID') : '',
+	);
+
+	function handleAmountInput(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const digits = input.value.replace(/\D/g, '');
+		amount = digits;
+		input.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+	}
+
+	async function saveTransaction() {
+		if (!description.trim()) {
+			toast.error('Keterangan wajib diisi.');
+			return;
+		}
+		if (isInsufficientBalance) {
+			toast.error('Saldo kas tidak mencukupi untuk pengeluaran ini.');
+			return;
+		}
 		saving = true;
 		try {
 			const result = unwrapApi(
@@ -113,7 +156,7 @@
 					type: txType,
 					amount: Number(amount),
 					category: category.trim(),
-					description: description.trim() || null,
+					description: description.trim(),
 					userId: txType === 'income' && userId ? userId : null,
 					transactionDate,
 				}),
@@ -130,6 +173,11 @@
 		} finally {
 			saving = false;
 		}
+	}
+
+	async function submitTransaction(event: SubmitEvent) {
+		event.preventDefault();
+		await saveTransaction();
 	}
 
 	async function deleteTx(id: string) {
@@ -299,18 +347,43 @@
 
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="tx-category">Kategori</Field.FieldLabel>
+					<Field.FieldLabel for="tx-category">
+						Kategori <span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input id="tx-category" bind:value={category} required />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="tx-amount">Nominal (Rp)</Field.FieldLabel>
+					<Field.FieldLabel for="tx-amount">
+						Nominal (Rp)
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="tx-amount"
-						type="number"
-						min={1}
-						bind:value={amount}
+						type="text"
+						inputmode="numeric"
+						value={formattedAmount}
+						oninput={handleAmountInput}
+						placeholder="5.000"
 						required
 					/>
+					{#if txType === 'expense' &&
+						currentBalance !== null &&
+						remainingBalance !== null}
+						<p
+							class={isInsufficientBalance
+								? 'text-destructive text-xs font-medium tabular-nums'
+								: 'text-muted-foreground text-xs tabular-nums'}
+						>
+							{#if isInsufficientBalance}
+								Saldo kurang {formatRupiah(Math.abs(remainingBalance))}
+							{:else}
+								Sisa saldo
+								<span class="font-semibold text-foreground">
+									{formatRupiah(remainingBalance)}
+								</span>
+							{/if}
+						</p>
+					{/if}
 				</Field.Field>
 				{#if txType === 'income'}
 					<Field.Field>
@@ -336,32 +409,44 @@
 					</Field.Field>
 				{/if}
 				<Field.Field>
-					<Field.FieldLabel for="tx-date">Tanggal</Field.FieldLabel>
+					<Field.FieldLabel for="tx-date">
+						Tanggal <span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<DatePicker id="tx-date" bind:value={transactionDate} />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="tx-desc"
-						>Keterangan (opsional)</Field.FieldLabel
-					>
-					<Textarea id="tx-desc" bind:value={description} rows={2} />
+					<Field.FieldLabel for="tx-desc">
+						Keterangan
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
+					<Textarea id="tx-desc" bind:value={description} rows={2} required />
 				</Field.Field>
 			</Field.FieldGroup>
 
 			<Dialog.Footer>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={saving}
-					onclick={() => (createOpen = false)}
-				>
-					Batal
-				</Button>
-				<Button type="submit" disabled={saving}>
-					{#if saving}
-						<Spinner data-icon="inline-start" />
-					{/if}
-					Simpan
-				</Button>
+				{#if txType === 'expense'}
+					<SwipeToConfirm
+						label={`Geser untuk bayar${Number(amount) > 0 ? ` ${formatRupiah(Number(amount))}` : ''}`}
+						disabled={!canSubmitExpense}
+						loading={saving}
+						onConfirm={saveTransaction}
+					/>
+				{:else}
+					<Button
+						type="button"
+						variant="outline"
+						disabled={saving}
+						onclick={() => (createOpen = false)}
+					>
+						Batal
+					</Button>
+					<Button type="submit" disabled={saving}>
+						{#if saving}
+							<Spinner data-icon="inline-start" />
+						{/if}
+						Simpan
+					</Button>
+				{/if}
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

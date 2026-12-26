@@ -78,7 +78,7 @@
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content class="w-auto overflow-hidden p-0" align="start">
+	<Popover.Content class="w-auto p-0" align="start">
 		<Calendar
 			type="single"
 			value={parsedValue}

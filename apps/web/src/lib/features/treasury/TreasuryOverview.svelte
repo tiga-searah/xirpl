@@ -254,17 +254,32 @@
 		<form class="flex flex-col gap-4" onsubmit={saveSettings}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="kas-fee">Iuran Mingguan (Rp)</Field.FieldLabel>
+					<Field.FieldLabel for="kas-fee">
+						Iuran Mingguan (Rp)
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="kas-fee"
-						type="number"
-						min={0}
-						bind:value={weeklyFee}
+						type="text"
+						inputmode="numeric"
+						value={weeklyFee ? Number(weeklyFee).toLocaleString('id-ID') : ''}
+						oninput={(e) => {
+							const input = e.currentTarget as HTMLInputElement;
+							const digits = input.value.replace(/\D/g, '');
+							weeklyFee = digits;
+							input.value = digits
+								? Number(digits).toLocaleString('id-ID')
+								: '';
+						}}
+						placeholder="5.000"
 						required
 					/>
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="kas-start">Tanggal Mulai</Field.FieldLabel>
+					<Field.FieldLabel for="kas-start">
+						Tanggal Mulai
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<DatePicker id="kas-start" bind:value={startDate} />
 				</Field.Field>
 				<Field.Field>

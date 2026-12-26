@@ -326,14 +326,31 @@
 	let location = $state('');
 	let notes = $state('');
 
+	const BAZAAR_READ_ONLY = true;
+
 	let canCreate = $derived(
-		can(auth.user?.role, auth.user?.effectivePermissions, 'activities.create'),
+		!BAZAAR_READ_ONLY &&
+			can(
+				auth.user?.role,
+				auth.user?.effectivePermissions,
+				'activities.create',
+			),
 	);
 	let canUpdate = $derived(
-		can(auth.user?.role, auth.user?.effectivePermissions, 'activities.update'),
+		!BAZAAR_READ_ONLY &&
+			can(
+				auth.user?.role,
+				auth.user?.effectivePermissions,
+				'activities.update',
+			),
 	);
 	let canDelete = $derived(
-		can(auth.user?.role, auth.user?.effectivePermissions, 'activities.delete'),
+		!BAZAAR_READ_ONLY &&
+			can(
+				auth.user?.role,
+				auth.user?.effectivePermissions,
+				'activities.delete',
+			),
 	);
 
 	let sortedOrders = $derived(sortOrderList(orders, sortKey, sortDir));
@@ -764,8 +781,12 @@
 		>
 			<IconLock class="size-5 shrink-0" aria-hidden="true" />
 			<span>
-				Halaman bazzar hanya lihat. Hubungi pengurus kelas untuk menambah,
-				mengubah, atau menghapus pesanan.
+				{#if BAZAAR_READ_ONLY}
+					Halaman pesanan bazzar dikunci (hanya lihat).
+				{:else}
+					Halaman bazzar hanya lihat. Hubungi pengurus kelas untuk menambah,
+					mengubah, atau menghapus pesanan.
+				{/if}
 			</span>
 		</div>
 	{/if}
@@ -1303,7 +1324,10 @@
 		<form class="flex flex-col gap-4" onsubmit={submitOrder}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="bz-buyer">Nama pelanggan</Field.FieldLabel>
+					<Field.FieldLabel for="bz-buyer">
+						Nama pelanggan
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="bz-buyer"
 						bind:value={buyerName}
@@ -1312,7 +1336,10 @@
 					/>
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="bz-seller">Nama penjual</Field.FieldLabel>
+					<Field.FieldLabel for="bz-seller">
+						Nama penjual
+						<span class="text-destructive" aria-hidden="true">*</span>
+					</Field.FieldLabel>
 					<Input
 						id="bz-seller"
 						bind:value={sellerName}

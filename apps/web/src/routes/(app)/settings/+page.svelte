@@ -153,98 +153,108 @@
 		/>
 	</PageHero>
 
-	<section class="max-w-2xl rounded-2xl border border-border bg-card">
-		<header class="px-6 pt-6 pb-4">
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<h2 class="font-display text-xl font-semibold text-foreground">
-					Tema Harian
-				</h2>
-				<Badge variant={themeBadgeVariant(activeDayTheme)}>
-					{activeDayThemeLabel}
-				</Badge>
-			</div>
-			<p class="mt-1 text-sm text-muted-foreground">
-				Sesuaikan warna aksen aplikasi secara otomatis berdasarkan hari.
-			</p>
-		</header>
-		<div class="border-t border-dashed border-border">
-			<Field.Field
-				orientation="horizontal"
-				class="justify-between gap-4 px-6 py-4"
-			>
-				<div>
-					<div class="flex items-center gap-1.5">
-						<Field.FieldLabel for="set-day-theme" class="font-semibold">
-							Tema Harian Dinamis
-						</Field.FieldLabel>
-						<InfoHint
-							label="Tema Harian Dinamis"
-							text="Saat aktif, warna aksen berubah mengikuti hari lokal perangkat: Selasa hijau, Jumat & 25 Nov (Hari Guru) kuning, dan hari lain biru. Matikan untuk selalu menggunakan tema biru."
-						/>
-					</div>
-					<Field.FieldDescription>
-						Selasa hijau, Jumat & 25 Nov kuning, hari lain biru. Disimpan di
-						perangkat ini.
-					</Field.FieldDescription>
-				</div>
-				<Switch
-					id="set-day-theme"
-					checked={dayThemeMode === 'dynamic'}
-					onCheckedChange={(checked) => handleDayThemeToggle(Boolean(checked))}
-				/>
-			</Field.Field>
-		</div>
-	</section>
-
-	{#if error}
-		<Alert.Root variant="destructive">
-			<Alert.Description
-				class="flex flex-wrap items-center justify-between gap-2"
-			>
-				<span>{error}</span>
-				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
-			</Alert.Description>
-		</Alert.Root>
-	{:else if loading && !settings}
-		<Skeleton class="h-64 w-full max-w-2xl rounded-2xl" />
-	{:else if settings}
-		<section class="elevation-1 max-w-2xl rounded-2xl border-border bg-card">
+	<div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+		<section
+			class="elevation-1 rounded-2xl border-border bg-card lg:col-span-5"
+		>
 			<header class="px-6 pt-6 pb-4">
-				<h2 class="font-display text-xl font-semibold text-foreground">
-					Notifikasi
-				</h2>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h2 class="font-display text-xl font-semibold text-foreground">
+						Tema Harian
+					</h2>
+					<Badge variant={themeBadgeVariant(activeDayTheme)}>
+						{activeDayThemeLabel}
+					</Badge>
+				</div>
 				<p class="mt-1 text-sm text-muted-foreground">
-					Notifikasi dalam aplikasi (ikon lonceng) tetap tersimpan meskipun
-					saluran eksternal dimatikan.
+					Sesuaikan warna aksen aplikasi secara otomatis berdasarkan hari.
 				</p>
 			</header>
-			<div
-				class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
-			>
-				{#each ITEMS as item (item.key)}
-					<Field.Field
-						orientation="horizontal"
-						class="justify-between gap-4 px-6 py-4"
-					>
-						<div>
-							<div class="flex items-center gap-1.5">
-								<Field.FieldLabel for={`set-${item.key}`} class="font-semibold">
-									{item.label}
-								</Field.FieldLabel>
-								<InfoHint label={item.label} text={item.hint} />
-							</div>
-							<Field.FieldDescription>{item.desc}</Field.FieldDescription>
+			<div class="border-t border-dashed border-border">
+				<Field.Field
+					orientation="horizontal"
+					class="justify-between gap-4 px-6 py-4"
+				>
+					<div>
+						<div class="flex items-center gap-1.5">
+							<Field.FieldLabel for="set-day-theme" class="font-semibold">
+								Tema Harian Dinamis
+							</Field.FieldLabel>
+							<InfoHint
+								label="Tema Harian Dinamis"
+								text="Saat aktif, warna aksen berubah mengikuti hari lokal perangkat: Selasa hijau, Jumat & 25 Nov (Hari Guru) kuning, dan hari lain biru. Matikan untuk selalu menggunakan tema biru."
+							/>
 						</div>
-						<Switch
-							id={`set-${item.key}`}
-							checked={settings[item.key]}
-							disabled={savingKey === item.key}
-							onCheckedChange={(checked) =>
-								updateSetting(item.key, Boolean(checked))}
-						/>
-					</Field.Field>
-				{/each}
+						<Field.FieldDescription>
+							Selasa hijau, Jumat & 25 Nov kuning, hari lain biru. Disimpan di
+							perangkat ini.
+						</Field.FieldDescription>
+					</div>
+					<Switch
+						id="set-day-theme"
+						checked={dayThemeMode === 'dynamic'}
+						onCheckedChange={(checked) =>
+							handleDayThemeToggle(Boolean(checked))}
+					/>
+				</Field.Field>
 			</div>
 		</section>
-	{/if}
+
+		{#if error}
+			<Alert.Root variant="destructive" class="lg:col-span-7">
+				<Alert.Description
+					class="flex flex-wrap items-center justify-between gap-2"
+				>
+					<span>{error}</span>
+					<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+				</Alert.Description>
+			</Alert.Root>
+		{:else if loading && !settings}
+			<Skeleton class="h-64 w-full rounded-2xl lg:col-span-7" />
+		{:else if settings}
+			<section
+				class="elevation-1 rounded-2xl border-border bg-card lg:col-span-7"
+			>
+				<header class="px-6 pt-6 pb-4">
+					<h2 class="font-display text-xl font-semibold text-foreground">
+						Notifikasi
+					</h2>
+					<p class="mt-1 text-sm text-muted-foreground">
+						Notifikasi dalam aplikasi (ikon lonceng) tetap tersimpan meskipun
+						saluran eksternal dimatikan.
+					</p>
+				</header>
+				<div
+					class="divide-y divide-dashed divide-border/70 border-t border-dashed border-border"
+				>
+					{#each ITEMS as item (item.key)}
+						<Field.Field
+							orientation="horizontal"
+							class="justify-between gap-4 px-6 py-4"
+						>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<Field.FieldLabel
+										for={`set-${item.key}`}
+										class="font-semibold"
+									>
+										{item.label}
+									</Field.FieldLabel>
+									<InfoHint label={item.label} text={item.hint} />
+								</div>
+								<Field.FieldDescription>{item.desc}</Field.FieldDescription>
+							</div>
+							<Switch
+								id={`set-${item.key}`}
+								checked={settings[item.key]}
+								disabled={savingKey === item.key}
+								onCheckedChange={(checked) =>
+									updateSetting(item.key, Boolean(checked))}
+							/>
+						</Field.Field>
+					{/each}
+				</div>
+			</section>
+		{/if}
+	</div>
 </div>

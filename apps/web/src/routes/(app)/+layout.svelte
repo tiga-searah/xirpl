@@ -44,7 +44,7 @@
 <Sidebar.Provider>
 	<AppSidebar />
 	<Sidebar.Inset
-		class="bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0"
+		class="@container bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0"
 	>
 		<TopBar />
 		{#if auth.error}

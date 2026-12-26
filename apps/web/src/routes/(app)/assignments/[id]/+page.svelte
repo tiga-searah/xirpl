@@ -206,7 +206,7 @@
 							? 'Google Classroom'
 							: 'Tugas Internal'}
 					</span>
-					<span class="text-muted-foreground/50">·</span>
+					<span class="text-muted-foreground" aria-hidden="true">·</span>
 					{#if assignment.mySubmission?.status === 'done'}
 						<Badge variant="success">Selesai</Badge>
 					{:else}

@@ -6,6 +6,7 @@
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import {
 		getBannerStyle,
@@ -135,15 +136,22 @@
 				</div>
 
 				{#if isSelf && onEditPhoto}
-					<button
-						type="button"
-						onclick={onEditPhoto}
-						aria-label="Ubah foto"
-						title="Ubah foto"
-						class="absolute right-1 bottom-1 inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-foreground text-background shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-					>
-						<IconCamera class="size-4" />
-					</button>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<button
+									{...props}
+									type="button"
+									onclick={onEditPhoto}
+									aria-label="Ubah foto"
+									class="absolute right-1 bottom-1 inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-foreground text-background shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								>
+									<IconCamera class="size-4" />
+								</button>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>Ubah foto</Tooltip.Content>
+					</Tooltip.Root>
 				{/if}
 			</div>
 

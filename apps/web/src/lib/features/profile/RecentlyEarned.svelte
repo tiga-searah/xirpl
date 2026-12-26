@@ -172,7 +172,7 @@
 			)}
 		>
 			<IconHistory
-				class="size-4.5 shrink-0 text-muted-foreground/60"
+				class="size-4.5 shrink-0 text-muted-foreground"
 				aria-hidden="true"
 			/>
 			<span>Belum ada aktivitas hadiah.</span>

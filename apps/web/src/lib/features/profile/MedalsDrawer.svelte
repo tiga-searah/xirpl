@@ -613,7 +613,7 @@
 							{:else}
 								<li
 									aria-label={`Slot lencana kosong ${slot.index + 1}`}
-									class="flex min-h-30 flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 text-xs font-medium tabular-nums text-muted-foreground/60"
+									class="flex min-h-30 flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 text-xs font-medium tabular-nums text-muted-foreground"
 								>
 									{slot.index + 1}
 								</li>
@@ -852,7 +852,7 @@
 									data-slot-index={slot.index}
 									aria-label={`Slot kosong ${slot.index + 1}`}
 									class={cn(
-										'flex aspect-square flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 text-xs font-medium text-muted-foreground/60 tabular-nums transition-colors',
+										'flex aspect-square flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 text-xs font-medium text-muted-foreground tabular-nums transition-colors',
 										hoverIndex === slot.index &&
 											dragIndex !== null &&
 											'border-primary/60 bg-primary/5 ring-2 ring-primary/60',

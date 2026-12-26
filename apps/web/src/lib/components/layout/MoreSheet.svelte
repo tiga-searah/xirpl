@@ -106,7 +106,7 @@
 									stroke={2}
 									class={cn(
 										'size-4 shrink-0',
-										active ? 'text-brand-ink/70' : 'text-muted-foreground/50',
+										active ? 'text-brand-ink' : 'text-muted-foreground',
 									)}
 								/>
 							</a>
@@ -169,7 +169,7 @@
 								stroke={2}
 								class={cn(
 									'size-4 shrink-0',
-									active ? 'text-brand-ink/70' : 'text-muted-foreground/50',
+									active ? 'text-brand-ink' : 'text-muted-foreground',
 								)}
 							/>
 						</a>

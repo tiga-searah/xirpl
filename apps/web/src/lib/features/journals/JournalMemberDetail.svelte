@@ -9,6 +9,7 @@
 	import TrendArea from '#lib/components/shared/TrendArea.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import HeatCalendar from './charts/HeatCalendar.svelte';
 	import ModuleRadar from './charts/ModuleRadar.svelte';
@@ -104,16 +105,23 @@
 <div in:fly={{ y: reduce ? 0 : 12, duration: reduce ? 0 : 350 }}>
 	<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 		<div class="min-w-0">
-			<Button
-				variant="ghost"
-				size="icon"
-				onclick={onBack}
-				aria-label="Kembali ke semua anggota"
-				title="Kembali"
-				class="mb-2 size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
-			>
-				<IconArrowLeft stroke={2.25} />
-			</Button>
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="ghost"
+							size="icon"
+							onclick={onBack}
+							aria-label="Kembali ke semua anggota"
+							class="mb-2 size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+						>
+							<IconArrowLeft stroke={2.25} />
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content>Kembali</Tooltip.Content>
+			</Tooltip.Root>
 			<div class="flex items-center gap-3">
 				<UserAvatar
 					name={student.user.displayName}

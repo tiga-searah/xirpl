@@ -406,7 +406,7 @@
 				hiddenForSelf && 'opacity-65',
 			)}
 		>
-			<IconAward class="size-7 text-muted-foreground/60" aria-hidden="true" />
+			<IconAward class="size-7 text-muted-foreground" aria-hidden="true" />
 			<p class="text-sm text-muted-foreground">
 				{isSelf
 					? 'Belum ada lencana terbuka. Selesaikan kebiasaan dan tugas untuk meraih lencana pertamamu.'

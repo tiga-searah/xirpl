@@ -267,7 +267,7 @@
 										class={cn(
 											'flex aspect-square items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
 											cell.isFuture
-												? 'cursor-not-allowed text-muted-foreground/40'
+												? 'cursor-not-allowed text-muted-foreground/70'
 												: cn('cursor-pointer', HEAT_BG[cell.level]),
 											cell.isToday &&
 												'ring-2 ring-streak ring-offset-2 ring-offset-card',

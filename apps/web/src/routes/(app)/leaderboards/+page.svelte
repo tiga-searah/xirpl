@@ -166,7 +166,7 @@
 					class="month-pill-enter min-w-34 px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground tabular-nums"
 				>
 					{#if board?.archived}
-						Arsip {monthLabel}
+						{monthLabel}
 					{:else}
 						{monthLabel}
 					{/if}

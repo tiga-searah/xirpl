@@ -100,7 +100,8 @@ export const Users = {
 		});
 
 		if (!user) {
-			throw new AppError('NOT_FOUND', 'User not found.');
+			invalidateUserSessionsCache(userId);
+			throw new AppError('UNAUTHORIZED', 'Invalid or expired session.');
 		}
 
 		return {

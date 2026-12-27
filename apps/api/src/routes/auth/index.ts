@@ -170,12 +170,25 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 					? cookieRefresh
 					: context.body?.refreshToken;
 
-			const result = await Auth.refresh({
-				refreshToken,
-				signAccessToken(payload) {
-					return context.jwt.sign(payload);
-				},
-			});
+			let result: Awaited<ReturnType<typeof Auth.refresh>>;
+			try {
+				result = await Auth.refresh({
+					refreshToken,
+					signAccessToken(payload) {
+						return context.jwt.sign(payload);
+					},
+				});
+			} catch (error) {
+				context.cookie[ACCESS_TOKEN_COOKIE]?.set({
+					value: '',
+					...cookieOptions(0),
+				});
+				context.cookie[REFRESH_TOKEN_COOKIE]?.set({
+					value: '',
+					...cookieOptions(0),
+				});
+				throw error;
+			}
 
 			context.cookie[ACCESS_TOKEN_COOKIE]?.set({
 				value: result.accessToken,

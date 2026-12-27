@@ -11,6 +11,7 @@
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import SwipeToConfirm from '#lib/components/shared/SwipeToConfirm.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -156,6 +157,7 @@
 	let saving = $state(false);
 	let deletingId = $state<string | null>(null);
 	let selectedTx = $state<TreasuryTransaction | null>(null);
+	let deleteTarget = $state<TreasuryTransaction | null>(null);
 
 	let isDuesIncome = $derived(txType === 'income' && incomeSource === 'dues');
 
@@ -292,11 +294,14 @@
 		await saveTransaction();
 	}
 
-	async function deleteTx(id: string) {
+	async function confirmDeleteTx() {
+		if (!deleteTarget) return;
+		const id = deleteTarget.id;
 		deletingId = id;
 		try {
 			unwrapApi(await api.treasury.transactions({ id }).delete());
 			if (selectedTx?.id === id) selectedTx = null;
+			deleteTarget = null;
 			toast.success('Transaksi dihapus dan alokasi dihitung ulang.');
 			await load();
 			onUpdated?.();
@@ -447,7 +452,7 @@
 													class="mr-3 shrink-0 sm:mr-4"
 													aria-label="Hapus transaksi"
 													disabled={deletingId === tx.id}
-													onclick={() => deleteTx(tx.id)}
+													onclick={() => (deleteTarget = tx)}
 												>
 													<IconTrash />
 												</Button>
@@ -653,5 +658,42 @@
 	bind:transaction={selectedTx}
 	{canDelete}
 	deleting={selectedTx !== null && deletingId === selectedTx.id}
-	onDelete={deleteTx}
+	onDelete={() => {
+		if (selectedTx) deleteTarget = selectedTx;
+	}}
 />
+
+<AlertDialog.Root
+	open={deleteTarget !== null}
+	onOpenChange={(next) => {
+		if (!next && deletingId === null) deleteTarget = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Hapus transaksi?</AlertDialog.Title>
+			<AlertDialog.Description>
+				{#if deleteTarget}
+					Transaksi "{deleteTarget.title}" ({formatRupiah(deleteTarget.amount)})
+					akan dihapus permanen. Alokasi iuran mingguan terkait akan dihitung
+					ulang.
+				{/if}
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={deletingId !== null}>
+				Batal
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deletingId !== null}
+				onclick={confirmDeleteTx}
+			>
+				{#if deletingId !== null}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

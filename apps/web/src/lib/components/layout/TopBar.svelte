@@ -17,6 +17,7 @@
 	} from '#lib/components/shared/StreakIcon.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import {
@@ -46,6 +47,7 @@
 	let accountsExpanded = $state(false);
 	let switchingSessionId = $state<string | null>(null);
 	let loggingOutAll = $state(false);
+	let logoutAllOpen = $state(false);
 	let otherAccounts = $derived(
 		savedAccounts.filter((account) => !account.isCurrent),
 	);
@@ -65,6 +67,7 @@
 		} finally {
 			savedAccounts = [];
 			accountsExpanded = false;
+			logoutAllOpen = false;
 			loggingOutAll = false;
 			auth.clear();
 			await goto('/login');
@@ -388,7 +391,7 @@
 										variant="destructive"
 										class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
 										disabled={loggingOutAll}
-										onclick={() => void handleLogoutAll()}
+										onclick={() => (logoutAllOpen = true)}
 									>
 										<IconLogout class="size-4" stroke={2} />
 										Keluar semua akun
@@ -447,3 +450,30 @@
 		</div>
 	</div>
 </header>
+
+<AlertDialog.Root
+	open={logoutAllOpen}
+	onOpenChange={(next) => {
+		if (!next && !loggingOutAll) logoutAllOpen = false;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Keluar dari semua akun?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Semua sesi akun yang tersimpan di perangkat ini akan dicabut. Kamu perlu
+				masuk kembali untuk mengaksesnya.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={loggingOutAll}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={loggingOutAll}
+				onclick={handleLogoutAll}
+			>
+				Keluar semua
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

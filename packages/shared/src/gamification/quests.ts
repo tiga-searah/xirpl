@@ -1,17 +1,4 @@
-import {
-	QUEST_XP_DAILY,
-	QUEST_XP_WEEKLY,
-	type QuestKind,
-} from './constants';
-
-export interface QuestMeta {
-	readonly slug: string;
-	readonly name: string;
-	readonly description: string;
-	readonly kind: QuestKind;
-	readonly target: number;
-	readonly xpReward: number;
-}
+import { QUEST_XP_DAILY, QUEST_XP_WEEKLY, type QuestKind } from './constants';
 
 export const QUESTS_META = [
 	{
@@ -100,8 +87,17 @@ export const QUESTS_META = [
 	},
 ] as const satisfies readonly QuestMeta[];
 
-export type QuestSlug = (typeof QUESTS_META)[number]['slug'];
-
 export const QUESTS_BY_SLUG = new Map<string, QuestMeta>(
 	QUESTS_META.map((item) => [item.slug, item]),
 );
+
+export type QuestSlug = (typeof QUESTS_META)[number]['slug'];
+
+export interface QuestMeta {
+	readonly slug: string;
+	readonly name: string;
+	readonly description: string;
+	readonly kind: QuestKind;
+	readonly target: number;
+	readonly xpReward: number;
+}

@@ -1,9 +1,10 @@
 import cors from '@elysia/cors';
 import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
+import { resolveCorsOrigin } from '#lib/utils/http';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
-import { hardening, resolveCorsOrigin } from './plugins/hardening';
+import { hardening } from './plugins/hardening';
 import { rateLimit } from './plugins/rate-limit';
 import { activities } from './routes/activities';
 import { albums } from './routes/albums';

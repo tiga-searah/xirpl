@@ -126,7 +126,9 @@ export interface PlottedDonutSegment extends DonutSegmentInput {
 
 const RADAR_RING_RATIOS = [0.25, 0.5, 0.75, 1] as const;
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+function round2(n: number) {
+	return Math.round(n * 100) / 100;
+}
 
 /**
  * Normalizes module scores against max targets for bar and radar charts.

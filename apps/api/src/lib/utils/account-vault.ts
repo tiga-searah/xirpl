@@ -1,11 +1,6 @@
 import { MAX_SAVED_ACCOUNTS } from '#lib/constants';
 import { decryptSecret, encryptSecret } from '#lib/utils/crypto';
 
-export interface SavedAccountEntry {
-	sessionId: string;
-	refreshToken: string;
-}
-
 /**
  * Parses and decrypts the `account_sessions` HttpOnly cookie payload.
  * Returns an empty array when absent, malformed, or encrypted with a different key.
@@ -70,4 +65,9 @@ export function removeAccountVault(
 	sessionId: string,
 ): SavedAccountEntry[] {
 	return entries.filter((entry) => entry.sessionId !== sessionId);
+}
+
+export interface SavedAccountEntry {
+	sessionId: string;
+	refreshToken: string;
 }

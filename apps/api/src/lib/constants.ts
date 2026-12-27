@@ -176,6 +176,11 @@ export const ERROR_STATUS = {
 	TOO_MANY_REQUESTS: 429,
 	INTERNAL_SERVER_ERROR: 500,
 } as const;
+export const SECURITY_HEADERS = {
+	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'DENY',
+	'referrer-policy': 'strict-origin-when-cross-origin',
+} as const;
 
 // -- Permissions & Defaults ----------
 // Re-exported from @xirpl/shared above.

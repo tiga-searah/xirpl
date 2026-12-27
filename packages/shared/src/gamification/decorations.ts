@@ -1,13 +1,5 @@
 import type { DecorationType } from './constants';
 
-export interface DecorationMeta {
-	readonly slug: string;
-	readonly name: string;
-	readonly type: DecorationType;
-	readonly description: string;
-	readonly unlockHint: string;
-}
-
 export const DECORATIONS_META = [
 	{
 		slug: 'frame-dawn',
@@ -207,8 +199,16 @@ export const DECORATIONS_META = [
 	},
 ] as const satisfies readonly DecorationMeta[];
 
-export type DecorationSlug = (typeof DECORATIONS_META)[number]['slug'];
-
 export const DECORATIONS_BY_SLUG = new Map<string, DecorationMeta>(
 	DECORATIONS_META.map((item) => [item.slug, item]),
 );
+
+export type DecorationSlug = (typeof DECORATIONS_META)[number]['slug'];
+
+export interface DecorationMeta {
+	readonly slug: string;
+	readonly name: string;
+	readonly type: DecorationType;
+	readonly description: string;
+	readonly unlockHint: string;
+}

@@ -75,7 +75,9 @@
 	} = $props();
 
 	const uid = $props.id();
-	const g = (n: string) => `${uid}-${n}`;
+	function g(n: string) {
+		return `${uid}-${n}`;
+	}
 
 	const stroke = '#0A2540';
 	const yellow = '#FFC93C';

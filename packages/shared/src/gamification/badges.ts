@@ -1,15 +1,5 @@
 import type { BadgeCategory } from './constants';
 
-export type GamificationAudience = 'student' | 'teacher' | 'all';
-
-export interface BadgeMeta {
-	readonly slug: string;
-	readonly name: string;
-	readonly description: string;
-	readonly category: BadgeCategory;
-	readonly audience?: GamificationAudience;
-}
-
 export const BADGES_META = [
 	{
 		slug: 'detik-detik-terakhir',
@@ -147,8 +137,18 @@ export const BADGES_META = [
 	},
 ] as const satisfies readonly BadgeMeta[];
 
-export type BadgeSlug = (typeof BADGES_META)[number]['slug'];
-
 export const BADGES_BY_SLUG = new Map<string, BadgeMeta>(
 	BADGES_META.map((item) => [item.slug, item]),
 );
+
+export type GamificationAudience = 'student' | 'teacher' | 'all';
+
+export type BadgeSlug = (typeof BADGES_META)[number]['slug'];
+
+export interface BadgeMeta {
+	readonly slug: string;
+	readonly name: string;
+	readonly description: string;
+	readonly category: BadgeCategory;
+	readonly audience?: GamificationAudience;
+}

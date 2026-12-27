@@ -1,232 +1,21 @@
 import { jwt } from '@elysia/jwt';
 import { Elysia, t } from 'elysia';
-import {
-	ACCESS_TOKEN_COOKIE,
-	RATE_LIMIT_WINDOW_MS,
-	REFRESH_TOKEN_COOKIE,
-} from '#lib/constants';
+import { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE } from '#lib/constants';
 import { AppError } from '#lib/utils/errors';
 import { extractBearerToken, resolveClientIp } from '#lib/utils/http';
-
-interface RateLimitBucket {
-	count: number;
-	resetAtMs: number;
-}
-
-export interface RateLimitRule {
-	name: string;
-	limit: number;
-	windowMs: number;
-}
-
-/**
- * Creates a lightweight in-memory fixed-window rate limiter with lazy pruning.
- * Timer-free so tests stay clean and deterministic.
- */
-export function createRateLimiter(maxBuckets = 10_000) {
-	const buckets = new Map<string, RateLimitBucket>();
-
-	const pruneExpired = (nowMs: number) => {
-		for (const [key, bucket] of buckets.entries()) {
-			if (bucket.resetAtMs <= nowMs) {
-				buckets.delete(key);
-			}
-		}
-	};
-
-	return {
-		consume(key: string, limit: number, windowMs: number, nowMs = Date.now()) {
-			if (buckets.size >= maxBuckets) {
-				pruneExpired(nowMs);
-			}
-
-			const existing = buckets.get(key);
-			if (!existing || existing.resetAtMs <= nowMs) {
-				const resetAtMs = nowMs + windowMs;
-				buckets.set(key, { count: 1, resetAtMs });
-				return {
-					allowed: true,
-					limit,
-					remaining: Math.max(0, limit - 1),
-					resetAtMs,
-				};
-			}
-
-			existing.count += 1;
-			const remaining = Math.max(0, limit - existing.count);
-			return {
-				allowed: existing.count <= limit,
-				limit,
-				remaining,
-				resetAtMs: existing.resetAtMs,
-			};
-		},
-
-		clear() {
-			buckets.clear();
-		},
-
-		get size() {
-			return buckets.size;
-		},
-	};
-}
-
-const SKIP_PATHS = ['/api/health', '/api/checkins/rfid'];
-
-const RULES = {
-	loginAccount: {
-		name: 'login-account',
-		limit: 10,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	loginIpBackstop: {
-		name: 'login-ip',
-		limit: 120,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	authToken: {
-		name: 'auth-token',
-		limit: 120,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	presign: {
-		name: 'storage-presign',
-		limit: 30,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	externalSync: {
-		name: 'external-sync',
-		limit: 10,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	globalUser: {
-		name: 'global-user',
-		limit: 240,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-	globalIp: {
-		name: 'global-ip',
-		limit: 600,
-		windowMs: RATE_LIMIT_WINDOW_MS,
-	},
-} satisfies Record<string, RateLimitRule>;
-
-function shouldSkipPath(pathname: string) {
-	return (
-		pathname === '/api/docs' ||
-		pathname.startsWith('/api/docs/') ||
-		SKIP_PATHS.includes(pathname)
-	);
-}
-
-/**
- * Classifies an incoming request into a route-specific rate-limit rule.
- * Keys authenticated traffic by verified JWT `sub` so students sharing school Wi-Fi NAT
- * do not throttle each other; unauthenticated routes use generous IP backstops.
- */
-export function resolveRateLimitChecks(input: {
-	method: string;
-	pathname: string;
-	userId: string | null;
-	ip: string;
-	loginIdentifier?: string | null;
-	refreshTokenHash?: string | null;
-}) {
-	const { method, pathname, userId, ip, loginIdentifier, refreshTokenHash } =
-		input;
-
-	if (method === 'POST' && pathname === '/api/auth/login') {
-		const checks: { key: string; rule: RateLimitRule }[] = [
-			{
-				key: `${RULES.loginIpBackstop.name}:ip:${ip}`,
-				rule: RULES.loginIpBackstop,
-			},
-		];
-		if (loginIdentifier) {
-			checks.push({
-				key: `${RULES.loginAccount.name}:acct:${ip}:${loginIdentifier}`,
-				rule: RULES.loginAccount,
-			});
-		}
-		return checks;
-	}
-
-	if (
-		(method === 'POST' && pathname === '/api/auth/refresh') ||
-		(method === 'GET' && pathname.startsWith('/api/auth/google'))
-	) {
-		const subject = refreshTokenHash
-			? `rt:${refreshTokenHash}`
-			: userId
-				? `user:${userId}`
-				: `ip:${ip}`;
-		return [
-			{
-				key: `${RULES.authToken.name}:${subject}`,
-				rule: RULES.authToken,
-			},
-		];
-	}
-
-	if (
-		method === 'POST' &&
-		(pathname === '/api/storage/public/presign' ||
-			pathname === '/api/storage/private/presign')
-	) {
-		const subject = userId ? `user:${userId}` : `ip:${ip}`;
-		return [
-			{
-				key: `${RULES.presign.name}:${subject}`,
-				rule: RULES.presign,
-			},
-		];
-	}
-
-	if (
-		method === 'POST' &&
-		(pathname === '/api/holidays/fetch' ||
-			(pathname.startsWith('/api/assignments/') && pathname.endsWith('/sync')))
-	) {
-		const subject = userId ? `user:${userId}` : `ip:${ip}`;
-		return [
-			{
-				key: `${RULES.externalSync.name}:${subject}`,
-				rule: RULES.externalSync,
-			},
-		];
-	}
-
-	if (userId) {
-		return [
-			{
-				key: `${RULES.globalUser.name}:user:${userId}`,
-				rule: RULES.globalUser,
-			},
-		];
-	}
-
-	return [
-		{
-			key: `${RULES.globalIp.name}:ip:${ip}`,
-			rule: RULES.globalIp,
-		},
-	];
-}
-
-function hashTokenPrefix(token: string) {
-	return new Bun.CryptoHasher('sha256')
-		.update(token)
-		.digest('hex')
-		.slice(0, 16);
-}
+import {
+	buildRateLimiter,
+	hashTokenPrefix,
+	resolveRateLimitChecks,
+	shouldSkipRateLimitPath,
+} from '#lib/utils/rate-limit';
 
 /**
  * Registers user-aware in-memory rate limiting tailored for shared school Wi-Fi NAT.
  * Uses verified JWT `sub` when present; otherwise falls back to generous IP backstops.
  */
 export function rateLimit() {
-	const limiter = createRateLimiter();
+	const limiter = buildRateLimiter();
 	const jwtSecret = process.env.JWT_SECRET ?? 'dev-rate-limit-fallback';
 
 	return new Elysia({ name: 'rate-limit' })
@@ -246,7 +35,7 @@ export function rateLimit() {
 
 			const url = new URL(context.request.url);
 			const pathname = url.pathname;
-			if (shouldSkipPath(pathname)) {
+			if (shouldSkipRateLimitPath(pathname)) {
 				return;
 			}
 

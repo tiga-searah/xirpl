@@ -43,6 +43,7 @@ import {
 	listIsoWeeksInMonth,
 	listIsoWeeksInRange,
 } from '#lib/utils/treasury';
+import { buildTreasuryWorkbook } from '#lib/utils/xlsx/treasury-recap';
 import type {
 	CreateTransactionInput,
 	ExportTreasuryQuery,
@@ -53,7 +54,6 @@ import type {
 	UpdateTransactionInput,
 	UpsertWeekOverrideInput,
 } from './model';
-import { buildTreasuryWorkbook } from './xlsx/treasury-recap';
 
 export const Treasury = {
 	/**

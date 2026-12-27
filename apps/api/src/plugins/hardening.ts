@@ -1,38 +1,9 @@
 import { Elysia } from 'elysia';
+import { SECURITY_HEADERS } from '#lib/constants';
 
-const SLOW_REQUEST_THRESHOLD_MS =
+const slowRequestThresholdMs =
 	Number(process.env.SLOW_REQUEST_THRESHOLD_MS) || 200;
-const SECURITY_HEADERS = {
-	'x-content-type-options': 'nosniff',
-	'x-frame-options': 'DENY',
-	'referrer-policy': 'strict-origin-when-cross-origin',
-} as const;
-
 const requestStarts = new WeakMap<Request, number>();
-
-/**
- * Resolves allowed CORS origins from `CORS_ORIGINS` (comma-separated) or `WEB_URL`.
- * Returns `true` (reflect origin) in non-production when no explicit origins are configured.
- */
-export function resolveCorsOrigin(): string[] | true {
-	const raw = process.env.CORS_ORIGINS?.trim();
-	if (raw) {
-		const list = raw
-			.split(',')
-			.map((origin) => origin.trim().replace(/\/$/, ''))
-			.filter(Boolean);
-		if (list.length > 0) {
-			return list;
-		}
-	}
-
-	const webUrl = process.env.WEB_URL?.trim().replace(/\/$/, '');
-	if (webUrl) {
-		return [webUrl];
-	}
-
-	return process.env.NODE_ENV === 'production' ? [] : true;
-}
 
 /**
  * Applies security response headers and slow-request logging.
@@ -58,7 +29,7 @@ export function hardening() {
 			requestStarts.delete(request);
 
 			const elapsedMs = performance.now() - startedAt;
-			if (elapsedMs >= SLOW_REQUEST_THRESHOLD_MS) {
+			if (elapsedMs >= slowRequestThresholdMs) {
 				const url = new URL(request.url);
 				const status = typeof set.status === 'number' ? set.status : 200;
 				console.warn(

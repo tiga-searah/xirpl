@@ -27,8 +27,6 @@
 	import { formatWibShortDate } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 
-	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
-
 	const auth = getAuthContext();
 	const currentYear = String(new Date().getFullYear());
 
@@ -129,6 +127,8 @@
 	onMount(() => {
 		void load();
 	});
+
+	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
 </script>
 
 <svelte:head>

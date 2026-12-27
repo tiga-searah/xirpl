@@ -1,18 +1,6 @@
 import { ACHIEVEMENT_XP_BY_TIER, type AchievementTier } from './constants';
 import type { DecorationSlug } from './decorations';
 
-export interface AchievementMeta {
-	readonly slug: string;
-	readonly family: string;
-	readonly name: string;
-	readonly description: string;
-	readonly tier: AchievementTier;
-	readonly target: number;
-	readonly xpReward: number;
-	readonly decorationSlug: DecorationSlug | null;
-	readonly audience?: 'student' | 'teacher' | 'all';
-}
-
 export const ACHIEVEMENTS_META = [
 	{
 		slug: 'penjaga-pagi-bronze',
@@ -367,8 +355,20 @@ export const ACHIEVEMENTS_META = [
 	},
 ] as const satisfies readonly AchievementMeta[];
 
-export type AchievementSlug = (typeof ACHIEVEMENTS_META)[number]['slug'];
-
 export const ACHIEVEMENTS_BY_SLUG = new Map<string, AchievementMeta>(
 	ACHIEVEMENTS_META.map((item) => [item.slug, item]),
 );
+
+export type AchievementSlug = (typeof ACHIEVEMENTS_META)[number]['slug'];
+
+export interface AchievementMeta {
+	readonly slug: string;
+	readonly family: string;
+	readonly name: string;
+	readonly description: string;
+	readonly tier: AchievementTier;
+	readonly target: number;
+	readonly xpReward: number;
+	readonly decorationSlug: DecorationSlug | null;
+	readonly audience?: 'student' | 'teacher' | 'all';
+}

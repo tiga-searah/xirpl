@@ -5,11 +5,34 @@ import {
 } from './constants';
 import type { EffectiveUser, UserPermissionOverride } from './types';
 
+export const sessionCache = buildTtlCache<CachedSessionValue>(
+	SESSION_CACHE_TTL_MS,
+	1_000,
+);
+export const schedulesCache = buildTtlCache<unknown>(
+	PUBLIC_DATA_CACHE_TTL_MS,
+	100,
+);
+export const holidaysCache = buildTtlCache<unknown>(
+	PUBLIC_DATA_CACHE_TTL_MS,
+	100,
+);
+export const structureCache = buildTtlCache<unknown>(
+	PUBLIC_DATA_CACHE_TTL_MS,
+	10,
+);
+export const leaderboardCache = buildTtlCache<unknown>(
+	LEADERBOARD_CACHE_TTL_MS,
+	100,
+);
+
 /**
  * Lightweight bounded in-memory TTL cache for single-process deployments.
  * Entries expire lazily on read and evict oldest inserted keys when `maxEntries` is reached.
+ * @param defaultTtlMs Default entry lifetime in milliseconds.
+ * @param maxEntries Maximum number of cached entries before oldest eviction.
  */
-export function createTtlCache<V>(defaultTtlMs: number, maxEntries = 500) {
+export function buildTtlCache<V>(defaultTtlMs: number, maxEntries = 500) {
 	const store = new Map<string, { value: V; expiresAtMs: number }>();
 
 	return {
@@ -63,36 +86,6 @@ export function createTtlCache<V>(defaultTtlMs: number, maxEntries = 500) {
 	};
 }
 
-export interface CachedSessionValue {
-	session: {
-		id: string;
-		expiresAt: Date;
-	};
-	user: EffectiveUser;
-	permissions: UserPermissionOverride[];
-}
-
-export const sessionCache = createTtlCache<CachedSessionValue>(
-	SESSION_CACHE_TTL_MS,
-	1_000,
-);
-export const schedulesCache = createTtlCache<unknown>(
-	PUBLIC_DATA_CACHE_TTL_MS,
-	100,
-);
-export const holidaysCache = createTtlCache<unknown>(
-	PUBLIC_DATA_CACHE_TTL_MS,
-	100,
-);
-export const structureCache = createTtlCache<unknown>(
-	PUBLIC_DATA_CACHE_TTL_MS,
-	10,
-);
-export const leaderboardCache = createTtlCache<unknown>(
-	LEADERBOARD_CACHE_TTL_MS,
-	100,
-);
-
 /**
  * Removes a single session entry from the in-memory session cache.
  * @param sessionId Session UUID.
@@ -108,4 +101,13 @@ export function invalidateSessionCache(sessionId: string) {
  */
 export function invalidateUserSessionsCache(userId: string) {
 	sessionCache.deleteWhere((_key, entry) => entry.user.id === userId);
+}
+
+export interface CachedSessionValue {
+	session: {
+		id: string;
+		expiresAt: Date;
+	};
+	user: EffectiveUser;
+	permissions: UserPermissionOverride[];
 }

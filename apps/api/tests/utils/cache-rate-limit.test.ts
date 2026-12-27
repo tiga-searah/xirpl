@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { createTtlCache } from '#lib/cache';
+import { buildTtlCache } from '#lib/cache';
 import {
-	createRateLimiter,
+	buildRateLimiter,
 	resolveRateLimitChecks,
-} from '#/plugins/rate-limit';
+} from '#lib/utils/rate-limit';
 
-describe('createTtlCache', () => {
+describe('buildTtlCache', () => {
 	test('stores, expires, and evicts oldest entries when maxEntries is reached', () => {
-		const cache = createTtlCache<string>(1_000, 2);
+		const cache = buildTtlCache<string>(1_000, 2);
 
 		cache.set('a', 'first', 1_000, 100);
 		cache.set('b', 'second', 1_000, 100);
@@ -24,7 +24,7 @@ describe('createTtlCache', () => {
 	});
 
 	test('supports deleteWhere predicate invalidation', () => {
-		const cache = createTtlCache<{ userId: string }>(1_000);
+		const cache = buildTtlCache<{ userId: string }>(1_000);
 		cache.set('s1', { userId: 'u1' });
 		cache.set('s2', { userId: 'u2' });
 		cache.set('s3', { userId: 'u1' });
@@ -38,7 +38,7 @@ describe('createTtlCache', () => {
 
 describe('rate limiting', () => {
 	test('enforces fixed-window limits and resets after window expires', () => {
-		const limiter = createRateLimiter();
+		const limiter = buildRateLimiter();
 
 		expect(limiter.consume('k', 2, 1_000, 0)).toEqual({
 			allowed: true,

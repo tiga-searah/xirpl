@@ -59,3 +59,27 @@ export function cookieOptions(maxAge: number) {
 		maxAge,
 	};
 }
+
+/**
+ * Resolves allowed CORS origins from `CORS_ORIGINS` (comma-separated) or `WEB_URL`.
+ * Returns `true` (reflect origin) in non-production when no explicit origins are configured.
+ */
+export function resolveCorsOrigin(): string[] | true {
+	const raw = process.env.CORS_ORIGINS?.trim();
+	if (raw) {
+		const list = raw
+			.split(',')
+			.map((origin) => origin.trim().replace(/\/$/, ''))
+			.filter(Boolean);
+		if (list.length > 0) {
+			return list;
+		}
+	}
+
+	const webUrl = process.env.WEB_URL?.trim().replace(/\/$/, '');
+	if (webUrl) {
+		return [webUrl];
+	}
+
+	return process.env.NODE_ENV === 'production' ? [] : true;
+}

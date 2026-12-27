@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import { invalidateSessionCache, sessionCache } from '#lib/cache';
 import {
 	ACCESS_TOKEN_TTL_SECONDS,
@@ -549,42 +549,48 @@ export const Auth = {
 		}
 
 		const now = new Date();
-		const rows = await db
-			.select({
-				sessionId: sessions.id,
-				userId: users.id,
-				username: users.username,
-				displayName: users.displayName,
-				role: users.role,
-				avatarUrl: users.avatarUrl,
-			})
-			.from(sessions)
-			.innerJoin(users, eq(sessions.userId, users.id))
-			.where(
-				and(
-					inArray(sessions.id, sessionIds),
-					isNull(sessions.revokedAt),
-					gt(sessions.expiresAt, now),
-					isNull(users.deletedAt),
-				),
-			);
+		const rows = await db.query.sessions.findMany({
+			where: {
+				id: { in: sessionIds },
+				revokedAt: { isNull: true },
+				expiresAt: { gt: now },
+			},
+			columns: {
+				id: true,
+			},
+			with: {
+				user: {
+					columns: {
+						id: true,
+						username: true,
+						displayName: true,
+						role: true,
+						avatarUrl: true,
+						deletedAt: true,
+					},
+				},
+			},
+		});
 
-		const bySessionId = new Map(rows.map((row) => [row.sessionId, row]));
-		const activeSessionIds = new Set(rows.map((row) => row.sessionId));
+		const activeRows = rows.filter(
+			(row): row is typeof row & { user: NonNullable<typeof row.user> } =>
+				row.user !== null && row.user.deletedAt === null,
+		);
+		const bySessionId = new Map(activeRows.map((row) => [row.id, row]));
+		const activeSessionIds = new Set(activeRows.map((row) => row.id));
 		const accounts = sessionIds.flatMap((sessionId) => {
 			const row = bySessionId.get(sessionId);
 			if (!row) return [];
 			return [
 				{
-					sessionId: row.sessionId,
-					isCurrent:
-						currentSessionId !== null && row.sessionId === currentSessionId,
+					sessionId: row.id,
+					isCurrent: currentSessionId !== null && row.id === currentSessionId,
 					user: {
-						id: row.userId,
-						username: row.username,
-						displayName: row.displayName,
-						role: row.role,
-						avatarUrl: row.avatarUrl,
+						id: row.user.id,
+						username: row.user.username,
+						displayName: row.user.displayName,
+						role: row.user.role,
+						avatarUrl: row.user.avatarUrl,
 					},
 				},
 			];
@@ -598,24 +604,27 @@ export const Auth = {
 	 * @param sessionId Target active session UUID.
 	 */
 	async getSessionPublicUser(sessionId: string) {
-		const [row] = await db
-			.select({
-				id: users.id,
-				email: users.email,
-				username: users.username,
-				displayName: users.displayName,
-				role: users.role,
-				avatarUrl: users.avatarUrl,
-				deletedAt: users.deletedAt,
-			})
-			.from(sessions)
-			.innerJoin(users, eq(sessions.userId, users.id))
-			.where(and(eq(sessions.id, sessionId), isNull(users.deletedAt)))
-			.limit(1);
-		if (!row) {
+		const row = await db.query.sessions.findFirst({
+			where: { id: sessionId },
+			columns: { id: true },
+			with: {
+				user: {
+					columns: {
+						id: true,
+						email: true,
+						username: true,
+						displayName: true,
+						role: true,
+						avatarUrl: true,
+						deletedAt: true,
+					},
+				},
+			},
+		});
+		if (!row?.user || row.user.deletedAt !== null) {
 			throw new AppError('UNAUTHORIZED', 'Invalid or expired session.');
 		}
-		return row;
+		return row.user;
 	},
 
 	/**

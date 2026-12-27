@@ -15,6 +15,7 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { cn } from '#lib/utils/cn.js';
 	import {
 		type DayTheme,
 		type DayThemeMode,
@@ -23,6 +24,34 @@
 		resolveDayTheme,
 		setDayThemeMode,
 	} from '#lib/utils/day-theme.js';
+
+	const THEME_OPTIONS: {
+		mode: DayThemeMode;
+		label: string;
+		swatchClass: string;
+	}[] = [
+		{
+			mode: 'dynamic',
+			label: 'Dinamis',
+			swatchClass:
+				'bg-[conic-gradient(from_180deg,#2563eb_0deg_120deg,#16a34a_120deg_240deg,#eab308_240deg_360deg)]',
+		},
+		{
+			mode: 'blue',
+			label: 'Biru',
+			swatchClass: 'bg-sky-500',
+		},
+		{
+			mode: 'green',
+			label: 'Hijau',
+			swatchClass: 'bg-emerald-500',
+		},
+		{
+			mode: 'yellow',
+			label: 'Kuning',
+			swatchClass: 'bg-amber-400',
+		},
+	];
 
 	type UserSettings = Treaty.Data<typeof api.users.me.settings.get>['data'];
 	type SettingKey = Exclude<keyof UserSettings, 'userId' | 'updatedAt'>;
@@ -81,9 +110,8 @@
 		activeDayThemeLabel = getDayThemeLabel(new Date(), mode);
 	}
 
-	function handleDayThemeToggle(checked: boolean) {
-		const nextMode: DayThemeMode = checked ? 'dynamic' : 'normal';
-		setDayThemeMode(nextMode);
+	function selectDayThemeMode(mode: DayThemeMode) {
+		setDayThemeMode(mode);
 		syncThemeState();
 	}
 
@@ -195,33 +223,39 @@
 					Sesuaikan warna aksen aplikasi secara otomatis berdasarkan hari.
 				</p>
 			</header>
-			<div class="border-t border-border">
-				<Field.Field
-					orientation="horizontal"
-					class="justify-between gap-4 py-4"
-				>
-					<div>
-						<div class="flex items-center gap-1.5">
-							<Field.FieldLabel for="set-day-theme" class="font-semibold">
-								Tema Harian Dinamis
-							</Field.FieldLabel>
-							<InfoHint
-								label="Tema Harian Dinamis"
-								text="Saat aktif, warna aksen berubah mengikuti hari lokal perangkat: Selasa hijau, Jumat & 25 Nov (Hari Guru) kuning, dan hari lain biru. Matikan untuk selalu menggunakan tema biru."
-							/>
-						</div>
-						<Field.FieldDescription>
-							Selasa hijau, Jumat & 25 Nov kuning, hari lain biru. Disimpan di
-							perangkat ini.
-						</Field.FieldDescription>
-					</div>
-					<Switch
-						id="set-day-theme"
-						checked={dayThemeMode === 'dynamic'}
-						onCheckedChange={(checked) =>
-							handleDayThemeToggle(Boolean(checked))}
-					/>
-				</Field.Field>
+			<div class="border-t border-border pt-4">
+				<fieldset aria-label="Pilih tema harian" class="grid grid-cols-4 gap-3">
+					{#each THEME_OPTIONS as option (option.mode)}
+						{const active = $derived(dayThemeMode === option.mode)}
+						<button
+							type="button"
+							aria-pressed={active}
+							onclick={() => selectDayThemeMode(option.mode)}
+							class={cn(
+								'flex flex-col items-center gap-2 rounded-xl px-2 py-2.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+								active
+									? 'bg-muted/70 text-foreground'
+									: 'text-muted-foreground hover:bg-muted/40 hover:text-foreground',
+							)}
+						>
+							<span
+								class={cn(
+									'size-9 rounded-full border transition-shadow',
+									option.swatchClass,
+									active
+										? 'border-foreground ring-2 ring-ring ring-offset-2 ring-offset-background'
+										: 'border-border/60',
+								)}
+								aria-hidden="true"
+							></span>
+							<span class="text-xs font-medium">{option.label}</span>
+						</button>
+					{/each}
+				</fieldset>
+				<p class="mt-3 text-xs text-muted-foreground">
+					Mode Dinamis mengikuti hari: Selasa hijau, Jumat &amp; 25 Nov kuning,
+					hari lain biru. Disimpan di perangkat ini.
+				</p>
 			</div>
 		</section>
 

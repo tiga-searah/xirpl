@@ -2,16 +2,18 @@ export const DAY_THEME_STORAGE_KEY = 'day-theme-mode';
 
 /**
  * Reads the persisted day-theme mode from `localStorage` (SSR-safe).
- * Any value other than `'normal'` defaults to `'dynamic'`.
+ * Legacy `'normal'` maps to `'blue'`; unknown values default to `'dynamic'`.
  */
 export function getDayThemeMode(): DayThemeMode {
 	if (typeof localStorage === 'undefined') {
 		return 'dynamic';
 	}
 	try {
-		return localStorage.getItem(DAY_THEME_STORAGE_KEY) === 'normal'
-			? 'normal'
-			: 'dynamic';
+		const raw = localStorage.getItem(DAY_THEME_STORAGE_KEY);
+		if (raw === 'normal' || raw === 'blue') return 'blue';
+		if (raw === 'green') return 'green';
+		if (raw === 'yellow') return 'yellow';
+		return 'dynamic';
 	} catch {
 		return 'dynamic';
 	}
@@ -34,18 +36,18 @@ export function setDayThemeMode(mode: DayThemeMode): void {
 }
 
 /**
- * Resolves the XI RPL uniform day theme using local browser date rules.
- * Priority: normal mode -> Nov 25 (yellow) -> Tue (green) -> Fri (yellow) -> blue.
+ * Resolves the XI RPL uniform day theme using mode override or local browser date rules.
+ * Priority: explicit color -> Nov 25 (yellow) -> Tue (green) -> Fri (yellow) -> blue.
  * @param now Instant to evaluate in local time.
- * @param mode Theme mode override (`'dynamic'` or `'normal'`).
+ * @param mode Theme mode override (`'dynamic'`, `'blue'`, `'green'`, or `'yellow'`).
  * @returns Theme identifier matching `html[data-day-theme]`.
  */
 export function resolveDayTheme(
 	now = new Date(),
 	mode: DayThemeMode = getDayThemeMode(),
 ): DayTheme {
-	if (mode === 'normal') {
-		return 'blue';
+	if (mode === 'blue' || mode === 'green' || mode === 'yellow') {
+		return mode;
 	}
 	const month = now.getMonth();
 	const date = now.getDate();
@@ -62,14 +64,26 @@ export function resolveDayTheme(
 	return 'blue';
 }
 
+let themeTransitionTimer: ReturnType<typeof setTimeout> | null = null;
+
 /**
  * Applies a day theme attribute directly on `document.documentElement`.
+ * Briefly enables smooth color transitions when switching themes.
  * @param theme Theme identifier to activate.
  */
 export function applyDayTheme(theme: DayTheme): void {
-	if (typeof document !== 'undefined') {
-		document.documentElement.dataset.dayTheme = theme;
+	if (typeof document === 'undefined') return;
+	const root = document.documentElement;
+	const prev = root.dataset.dayTheme;
+	if (prev && prev !== theme) {
+		root.classList.add('day-theme-transitioning');
+		if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
+		themeTransitionTimer = setTimeout(() => {
+			root.classList.remove('day-theme-transitioning');
+			themeTransitionTimer = null;
+		}, 650);
 	}
+	root.dataset.dayTheme = theme;
 }
 
 /**
@@ -81,9 +95,9 @@ export function getDayThemeLabel(
 	now = new Date(),
 	mode: DayThemeMode = getDayThemeMode(),
 ): string {
-	if (mode === 'normal') {
-		return 'Normal';
-	}
+	if (mode === 'blue') return 'Biru';
+	if (mode === 'green') return 'Hijau';
+	if (mode === 'yellow') return 'Kuning';
 	if (now.getMonth() === 10 && now.getDate() === 25) {
 		return 'Kuning (25 Nov)';
 	}
@@ -98,4 +112,4 @@ export function getDayThemeLabel(
 }
 
 export type DayTheme = 'blue' | 'green' | 'yellow';
-export type DayThemeMode = 'dynamic' | 'normal';
+export type DayThemeMode = 'dynamic' | 'blue' | 'green' | 'yellow';

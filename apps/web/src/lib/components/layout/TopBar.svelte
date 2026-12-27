@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
+	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import IconLogout from '@tabler/icons-svelte-runes/icons/logout';
 	import IconMoon from '@tabler/icons-svelte-runes/icons/moon';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import IconSun from '@tabler/icons-svelte-runes/icons/sun';
+	import IconUser from '@tabler/icons-svelte-runes/icons/user';
 	import IconUserPlus from '@tabler/icons-svelte-runes/icons/user-plus';
-	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { mergeProps } from 'bits-ui';
 	import { mode } from 'mode-watcher';
 	import { toast } from 'svelte-sonner';
@@ -42,10 +43,33 @@
 	let themeItemRef = $state<HTMLElement | null>(null);
 	let checkinToday = $state.raw<CheckinTodayData | null>(null);
 	let savedAccounts = $state<SavedAccountItem[]>([]);
+	let accountsExpanded = $state(false);
 	let switchingSessionId = $state<string | null>(null);
+	let loggingOutAll = $state(false);
 	let otherAccounts = $derived(
 		savedAccounts.filter((account) => !account.isCurrent),
 	);
+
+	async function handleLogoutAll() {
+		if (loggingOutAll) return;
+		loggingOutAll = true;
+		try {
+			const targets = savedAccounts.map((account) => account.sessionId);
+			if (targets.length > 0) {
+				await Promise.allSettled(
+					targets.map((sessionId) => api.auth.accounts({ sessionId }).delete()),
+				);
+			} else {
+				await api.auth.logout.post();
+			}
+		} finally {
+			savedAccounts = [];
+			accountsExpanded = false;
+			loggingOutAll = false;
+			auth.clear();
+			await goto('/login');
+		}
+	}
 
 	async function loadSavedAccounts() {
 		try {
@@ -236,7 +260,11 @@
 			{#if auth.user}
 				<DropdownMenu.Root
 					onOpenChange={(open) => {
-						if (open) void loadSavedAccounts();
+						if (open) {
+							void loadSavedAccounts();
+						} else {
+							accountsExpanded = false;
+						}
 					}}
 				>
 					<Tooltip.Root>
@@ -269,14 +297,11 @@
 						portalProps={{ disabled: true }}
 						class="w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0"
 					>
-						<DropdownMenu.Item
-							class="cursor-pointer gap-3 rounded-none px-4 py-3.5"
-							onclick={() =>
-								void goto(
-									auth.user
-										? `/u/${encodeURIComponent(auth.user.username)}`
-										: '/u/me',
-								)}
+						<button
+							type="button"
+							class="hover:bg-muted/60 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors"
+							aria-expanded={accountsExpanded}
+							onclick={() => (accountsExpanded = !accountsExpanded)}
 						>
 							<UserAvatar
 								name={auth.user.displayName}
@@ -285,21 +310,28 @@
 								size="sm"
 							/>
 							<div class="min-w-0 flex-1">
-								<p class="truncate font-semibold text-foreground">
+								<p class="truncate text-base font-semibold text-foreground">
 									{auth.user.displayName}
 								</p>
-								<p class="text-muted-foreground truncate text-xs">
+								<p class="text-muted-foreground truncate text-sm">
 									@{auth.user.username}
 								</p>
 							</div>
-						</DropdownMenu.Item>
-						<DropdownMenu.Separator class="m-0" />
-						{#if otherAccounts.length > 0}
-							<div class="py-1">
+							<IconChevronDown
+								class={cn(
+									'text-muted-foreground size-4 shrink-0 transition-transform duration-200',
+									accountsExpanded && 'rotate-180',
+								)}
+								stroke={2}
+							/>
+						</button>
+
+						{#if accountsExpanded}
+							<div class="bg-muted/30 border-t border-border py-1">
 								{#each otherAccounts as account (account.sessionId)}
-									<div class="flex items-center gap-1 px-2 hover:bg-muted/60">
+									<div class="hover:bg-muted/60 flex items-center gap-1 px-2">
 										<DropdownMenu.Item
-											class="min-w-0 flex-1 cursor-pointer gap-2.5 rounded-lg px-2 py-2 hover:bg-transparent"
+											class="min-w-0 flex-1 cursor-pointer justify-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-transparent"
 											disabled={switchingSessionId === account.sessionId}
 											onclick={() =>
 												void handleSwitchAccount(account.sessionId)}
@@ -311,7 +343,7 @@
 											/>
 											<div class="min-w-0 flex-1">
 												<p
-													class="truncate text-xs font-semibold text-foreground"
+													class="truncate text-sm font-semibold text-foreground"
 												>
 													{account.user.displayName}
 												</p>
@@ -323,31 +355,52 @@
 										<button
 											type="button"
 											class="text-muted-foreground hover:text-destructive flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
-											aria-label={`Hapus ${account.user.displayName}`}
+											aria-label={`Keluar dari ${account.user.displayName}`}
 											onclick={(event) =>
 												void handleRemoveAccount(event, account.sessionId)}
 										>
-											<IconX class="size-3.5" stroke={2} />
+											<IconLogout class="size-3.5" stroke={2} />
 										</button>
 									</div>
 								{/each}
+								<DropdownMenu.Item
+									class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
+									onclick={() =>
+										void goto(
+											`/login?addAccount=1&next=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`,
+										)}
+								>
+									<IconUserPlus class="size-4" stroke={2} />
+									Tambah akun
+								</DropdownMenu.Item>
+								<DropdownMenu.Item
+									variant="destructive"
+									class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
+									disabled={loggingOutAll}
+									onclick={() => void handleLogoutAll()}
+								>
+									<IconLogout class="size-4" stroke={2} />
+									Keluar semua akun
+								</DropdownMenu.Item>
 							</div>
-							<DropdownMenu.Separator class="m-0" />
 						{/if}
-						<DropdownMenu.Item
-							class="h-10 cursor-pointer justify-center rounded-none font-medium"
-							onclick={() =>
-								void goto(
-									`/login?addAccount=1&next=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`,
-								)}
-						>
-							<IconUserPlus stroke={2} />
-							Tambah akun
-						</DropdownMenu.Item>
+
 						<DropdownMenu.Separator class="m-0" />
 						<DropdownMenu.Item
+							class="h-11 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
+							onclick={() =>
+								void goto(
+									auth.user
+										? `/u/${encodeURIComponent(auth.user.username)}`
+										: '/u/me',
+								)}
+						>
+							<IconUser stroke={2} />
+							Profil
+						</DropdownMenu.Item>
+						<DropdownMenu.Item
 							bind:ref={themeItemRef}
-							class="h-10 cursor-pointer justify-center rounded-none font-medium"
+							class="h-11 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
 							onSelect={handleThemeSelect}
 						>
 							{#if mode.current === 'dark'}
@@ -358,9 +411,8 @@
 								Mode Gelap
 							{/if}
 						</DropdownMenu.Item>
-						<DropdownMenu.Separator class="m-0" />
 						<DropdownMenu.Item
-							class="h-10 cursor-pointer justify-center rounded-none font-medium"
+							class="h-11 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
 							onclick={() => void goto('/settings')}
 						>
 							<IconSettings stroke={2} />
@@ -369,7 +421,7 @@
 						<DropdownMenu.Separator class="m-0" />
 						<DropdownMenu.Item
 							variant="destructive"
-							class="min-h-11 cursor-pointer justify-center rounded-none font-medium"
+							class="min-h-11 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
 							onclick={() => void handleLogout()}
 						>
 							<IconLogout stroke={2} />

@@ -220,144 +220,140 @@
 		</div>
 	{:else}
 		<form
-			class="ml-[calc(50%-50cqi)] flex w-[100cqi] flex-1 flex-col border-t border-border lg:flex-row"
+			class="grid grid-cols-1 gap-8 pt-6 lg:grid-cols-12 lg:items-start"
 			onsubmit={handleSubmit}
 		>
-			<div class="flex-1 bg-background px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-				<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-					{#if error}
+			<div class="flex flex-col divide-y divide-border lg:col-span-8">
+				{#if error}
+					<div class="pb-6">
 						<Alert.Root variant="destructive">
 							<Alert.Description>{error}</Alert.Description>
 						</Alert.Root>
-					{/if}
+					</div>
+				{/if}
 
-					<section
-						class="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6"
-					>
-						<Field.FieldGroup class="gap-5">
-							<Field.Field>
-								<Field.FieldLabel for="assignment-title">
-									Judul
-									<span class="text-destructive" aria-hidden="true">*</span>
-								</Field.FieldLabel>
-								<Input
-									id="assignment-title"
-									bind:value={title}
-									placeholder="Latihan REST API Elysia"
-									maxlength={200}
-									disabled={saving}
-									class="h-11 text-base font-medium"
-									required
-								/>
-							</Field.Field>
+				<section class="pb-6">
+					<Field.FieldGroup class="gap-5">
+						<Field.Field>
+							<Field.FieldLabel for="assignment-title">
+								Judul
+								<span class="text-destructive" aria-hidden="true">*</span>
+							</Field.FieldLabel>
+							<Input
+								id="assignment-title"
+								bind:value={title}
+								placeholder="Latihan REST API Elysia"
+								maxlength={200}
+								disabled={saving}
+								class="h-11 text-base font-medium"
+								required
+							/>
+						</Field.Field>
 
-							<Field.Field>
-								<Field.FieldLabel for="assignment-desc">
-									Instruksi (Markdown, opsional)
-								</Field.FieldLabel>
-								<MarkdownEditor
-									id="assignment-desc"
-									bind:value={description}
-									placeholder="Instruksi pengerjaan (Ctrl+B tebal, Ctrl+I miring)..."
-									rows={6}
-								/>
-							</Field.Field>
-						</Field.FieldGroup>
-					</section>
+						<Field.Field>
+							<Field.FieldLabel for="assignment-desc">
+								Instruksi (Markdown, opsional)
+							</Field.FieldLabel>
+							<MarkdownEditor
+								id="assignment-desc"
+								bind:value={description}
+								placeholder="Instruksi pengerjaan (Ctrl+B tebal, Ctrl+I miring)..."
+								rows={6}
+							/>
+						</Field.Field>
+					</Field.FieldGroup>
+				</section>
 
-					<section
-						class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
-					>
-						<div class="flex flex-wrap items-center justify-between gap-3">
-							<div class="flex items-center gap-2">
-								<h2 class="text-sm font-semibold text-foreground">Lampiran</h2>
-								{#if attachments.length > 0}
-									<span class="text-xs text-muted-foreground tabular-nums">
-										{attachments.length}
-									</span>
-								{/if}
-							</div>
-							<div class="flex items-center gap-2">
-								<input
-									bind:this={fileInputEl}
-									type="file"
-									class="sr-only"
-									aria-label="Unggah file lampiran"
-									onchange={handleFileSelected}
-								>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									disabled={saving || uploadingFile}
-									onclick={() => fileInputEl?.click()}
-								>
-									{#if uploadingFile}
-										<Spinner data-icon="inline-start" />
-									{:else}
-										<IconUpload data-icon="inline-start" stroke={1.75} />
-									{/if}
-									Upload
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									disabled={saving}
-									onclick={addAttachment}
-								>
-									<IconLink data-icon="inline-start" stroke={1.75} />
-									Tautan
-								</Button>
-							</div>
+				<section class="flex flex-col gap-4 py-6">
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<div class="flex items-center gap-2">
+							<h2 class="text-sm font-semibold text-foreground">Lampiran</h2>
+							{#if attachments.length > 0}
+								<span class="text-xs text-muted-foreground tabular-nums">
+									{attachments.length}
+								</span>
+							{/if}
 						</div>
-
-						{#if attachments.length === 0}
-							<p class="text-xs text-muted-foreground">
-								Belum ada file atau tautan lampiran
-							</p>
-						{:else}
-							<div
-								class="divide-y divide-border/70 border-t border-border/70 pt-1"
+						<div class="flex items-center gap-2">
+							<input
+								bind:this={fileInputEl}
+								type="file"
+								class="sr-only"
+								aria-label="Unggah file lampiran"
+								onchange={handleFileSelected}
 							>
-								{#each attachments as attachment, index (index)}
-									<div
-										class="grid gap-3 py-3 last:pb-0 sm:grid-cols-[1fr_1.4fr_auto] sm:items-center"
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={saving || uploadingFile}
+								onclick={() => fileInputEl?.click()}
+							>
+								{#if uploadingFile}
+									<Spinner data-icon="inline-start" />
+								{:else}
+									<IconUpload data-icon="inline-start" stroke={1.75} />
+								{/if}
+								Upload
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={saving}
+								onclick={addAttachment}
+							>
+								<IconLink data-icon="inline-start" stroke={1.75} />
+								Tautan
+							</Button>
+						</div>
+					</div>
+
+					{#if attachments.length === 0}
+						<p class="text-xs text-muted-foreground">
+							Belum ada file atau tautan lampiran
+						</p>
+					{:else}
+						<div
+							class="divide-y divide-border/70 border-t border-border/70 pt-1"
+						>
+							{#each attachments as attachment, index (index)}
+								<div
+									class="grid gap-3 py-3 last:pb-0 sm:grid-cols-[1fr_1.4fr_auto] sm:items-center"
+								>
+									<Input
+										bind:value={attachment.title}
+										placeholder="Judul lampiran"
+										aria-label="Judul lampiran"
+										disabled={saving}
+									/>
+									<Input
+										bind:value={attachment.url}
+										type="url"
+										placeholder="https://example.com/materi"
+										aria-label="URL lampiran"
+										disabled={saving}
+									/>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										aria-label="Hapus lampiran"
+										disabled={saving}
+										class="text-muted-foreground hover:text-destructive"
+										onclick={() => removeAttachment(index)}
 									>
-										<Input
-											bind:value={attachment.title}
-											placeholder="Judul lampiran"
-											aria-label="Judul lampiran"
-											disabled={saving}
-										/>
-										<Input
-											bind:value={attachment.url}
-											type="url"
-											placeholder="https://example.com/materi"
-											aria-label="URL lampiran"
-											disabled={saving}
-										/>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-sm"
-											aria-label="Hapus lampiran"
-											disabled={saving}
-											class="text-muted-foreground hover:text-destructive"
-											onclick={() => removeAttachment(index)}
-										>
-											<IconTrash stroke={1.75} />
-										</Button>
-									</div>
-								{/each}
-							</div>
-						{/if}
-					</section>
-				</div>
+										<IconTrash stroke={1.75} />
+									</Button>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</section>
 			</div>
 
 			<aside
-				class="flex w-full shrink-0 flex-col gap-6 border-t border-border bg-background p-6 lg:w-80 lg:border-t-0 lg:border-l"
+				class="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-20 lg:col-span-4"
 			>
 				<Field.FieldGroup class="gap-5">
 					<div class="flex flex-col gap-2">
@@ -404,9 +400,11 @@
 									<div class="flex flex-col gap-1">
 										{#each students as student (student.id)}
 											<label
+												for={`recipient-${student.id}`}
 												class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted/60"
 											>
 												<Checkbox
+													id={`recipient-${student.id}`}
 													checked={selectedRecipientIds.includes(student.id)}
 													onCheckedChange={() => toggleRecipient(student.id)}
 												/>

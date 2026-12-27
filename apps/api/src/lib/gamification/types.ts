@@ -47,6 +47,7 @@ export interface JournalUpdatedEvent {
 	hasExercise: boolean;
 	exercisePerformed: boolean;
 	exerciseDurationMinutes: number;
+	exerciseType: string | null;
 	hasStudy: boolean;
 	hasExtraSunnah: boolean;
 }

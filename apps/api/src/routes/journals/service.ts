@@ -606,6 +606,7 @@ export const Journals = {
 			hasExercise: hydrated.exerciseEntry !== null,
 			exercisePerformed: hydrated.exerciseEntry?.performed ?? false,
 			exerciseDurationMinutes: hydrated.exerciseEntry?.durationMinutes ?? 0,
+			exerciseType: hydrated.exerciseEntry?.exerciseType ?? null,
 			hasStudy: hydrated.studyEntry !== null,
 			hasExtraSunnah: extraSunnah > 0,
 		});

@@ -173,14 +173,22 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 	{
 		slug: 'pelari-kalcer',
 		name: 'Pelari Kalcer',
-		description: 'Catat olahraga selama 90 menit atau lebih dalam satu hari.',
+		description:
+			'Catat olahraga jenis lari selama 60 menit atau lebih dalam satu hari.',
 		category: 'habits',
 		triggers: ['journal.updated'],
 		check(event) {
 			if (event.type !== 'journal.updated') {
 				return false;
 			}
-			return event.exercisePerformed && event.exerciseDurationMinutes >= 90;
+			const isRunning =
+				event.exerciseType !== null &&
+				/\b(lari|jogging|running)\b/i.test(event.exerciseType);
+			return (
+				event.exercisePerformed &&
+				event.exerciseDurationMinutes >= 60 &&
+				isRunning
+			);
 		},
 	},
 	{

@@ -34,6 +34,9 @@ export const AssignmentsModel = {
 	createBody: t.Object({
 		title: t.String({ minLength: 1, maxLength: 200 }),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 10_000 }))),
+		topic: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
+		maxPoints: t.Optional(t.Nullable(t.Integer({ minimum: 0, maximum: 1000 }))),
+		recipientUserIds: t.Optional(t.Array(t.String({ format: 'uuid' }))),
 		deadline: t.Optional(
 			t.Nullable(
 				t.String({
@@ -60,6 +63,9 @@ export const AssignmentsModel = {
 	updateBody: t.Object({
 		title: t.Optional(t.String({ minLength: 1, maxLength: 200 })),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 10_000 }))),
+		topic: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
+		maxPoints: t.Optional(t.Nullable(t.Integer({ minimum: 0, maximum: 1000 }))),
+		recipientUserIds: t.Optional(t.Array(t.String({ format: 'uuid' }))),
 		deadline: t.Optional(
 			t.Nullable(
 				t.String({
@@ -88,6 +94,9 @@ export const AssignmentsModel = {
 					id: t.String({ format: 'uuid' }),
 					title: t.String(),
 					description: t.Nullable(t.String()),
+					topic: t.Nullable(t.String()),
+					maxPoints: t.Nullable(t.Integer()),
+					recipientUserIds: t.Array(t.String({ format: 'uuid' })),
 					deadline: t.Nullable(t.Date()),
 					source: enums.source,
 					classroomCourseId: t.Nullable(t.String()),
@@ -153,6 +162,9 @@ export const AssignmentsModel = {
 			id: t.String({ format: 'uuid' }),
 			title: t.String(),
 			description: t.Nullable(t.String()),
+			topic: t.Nullable(t.String()),
+			maxPoints: t.Nullable(t.Integer()),
+			recipientUserIds: t.Array(t.String({ format: 'uuid' })),
 			deadline: t.Nullable(t.Date()),
 			source: enums.source,
 			classroomCourseId: t.Nullable(t.String()),

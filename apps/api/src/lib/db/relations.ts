@@ -7,7 +7,11 @@ import {
 	announcementTodoChecks,
 	announcementTodos,
 } from './schema/announcements';
-import { assignmentSubmissions, assignments } from './schema/assignments';
+import {
+	assignmentRecipients,
+	assignmentSubmissions,
+	assignments,
+} from './schema/assignments';
 import {
 	classPositions,
 	oauthAccounts,
@@ -70,6 +74,7 @@ export const relations = defineRelations(
 		journalExerciseEntries,
 		journalStudyEntries,
 		assignments,
+		assignmentRecipients,
 		assignmentSubmissions,
 		announcements,
 		announcementTodos,
@@ -159,6 +164,10 @@ export const relations = defineRelations(
 			assignmentSubmissions: r.many.assignmentSubmissions({
 				from: r.users.id,
 				to: r.assignmentSubmissions.userId,
+			}),
+			assignedAssignments: r.many.assignmentRecipients({
+				from: r.users.id,
+				to: r.assignmentRecipients.userId,
 			}),
 			createdAnnouncements: r.many.announcements({
 				from: r.users.id,
@@ -362,9 +371,23 @@ export const relations = defineRelations(
 				from: r.assignments.createdBy,
 				to: r.users.id,
 			}),
+			recipients: r.many.assignmentRecipients({
+				from: r.assignments.id,
+				to: r.assignmentRecipients.assignmentId,
+			}),
 			submissions: r.many.assignmentSubmissions({
 				from: r.assignments.id,
 				to: r.assignmentSubmissions.assignmentId,
+			}),
+		},
+		assignmentRecipients: {
+			assignment: r.one.assignments({
+				from: r.assignmentRecipients.assignmentId,
+				to: r.assignments.id,
+			}),
+			user: r.one.users({
+				from: r.assignmentRecipients.userId,
+				to: r.users.id,
 			}),
 		},
 		assignmentSubmissions: {

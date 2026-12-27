@@ -246,6 +246,8 @@ Tracks active login sessions, refresh token rotation, and device metadata.
 - `id` `uuid PK`
 - `title` `text NOT NULL`
 - `description` `text NULL`
+- `topic` `text NULL`
+- `max_points` `integer NULL` _(NULL = ungraded)_
 - `deadline` `timestamptz NULL`
 - `source` `assignment_source NOT NULL DEFAULT 'internal'`
 - `classroom_course_id` `text NULL`

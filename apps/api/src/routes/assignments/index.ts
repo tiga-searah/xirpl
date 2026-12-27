@@ -32,6 +32,8 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 					const result = await Assignments.list(
 						context.authUser.id,
 						context.query,
+						false,
+						context.authUser.role,
 					);
 					return {
 						success: true as const,
@@ -146,6 +148,7 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 					data: await Assignments.getById(
 						context.authUser.id,
 						context.params.id,
+						context.authUser.role,
 					),
 				}),
 			)

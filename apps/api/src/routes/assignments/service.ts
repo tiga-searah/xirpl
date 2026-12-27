@@ -1,3 +1,4 @@
+import type { UserRole } from '@xirpl/shared/permissions';
 import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
 import {
 	CLASSROOM_API_BASE_URL,
@@ -8,6 +9,7 @@ import {
 } from '../../lib/constants';
 import { db } from '../../lib/db';
 import {
+	assignmentRecipients,
 	assignmentSubmissions,
 	assignments,
 } from '../../lib/db/schema/assignments';
@@ -46,7 +48,12 @@ export const Assignments = {
 	 * @param userId Authenticated user ID.
 	 * @param query Pagination and source/status filter parameters.
 	 */
-	async list(userId: string, query: ListAssignmentsQuery, skipSync = false) {
+	async list(
+		userId: string,
+		query: ListAssignmentsQuery,
+		skipSync = false,
+		role?: UserRole,
+	) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
 		const sync = skipSync
@@ -63,6 +70,9 @@ export const Assignments = {
 		const rows = await db.query.assignments.findMany({
 			...(query.source ? { where: { source: query.source } } : {}),
 			with: {
+				recipients: {
+					columns: { userId: true },
+				},
 				submissions: {
 					where: { userId },
 					limit: 1,
@@ -110,6 +120,9 @@ export const Assignments = {
 				id: row.id,
 				title: row.title,
 				description: row.description,
+				topic: row.topic,
+				maxPoints: row.maxPoints,
+				recipientUserIds: row.recipients.map((r) => r.userId),
 				deadline: row.deadline,
 				source: row.source,
 				classroomCourseId: row.classroomCourseId,
@@ -129,12 +142,22 @@ export const Assignments = {
 			};
 		});
 
+		const visible =
+			role === 'student'
+				? hydrated.filter(
+						(item) =>
+							item.recipientUserIds.length === 0 ||
+							item.recipientUserIds.includes(userId) ||
+							item.createdBy === userId,
+					)
+				: hydrated;
+
 		const filtered = query.status
-			? hydrated.filter((item) => {
+			? visible.filter((item) => {
 					const currentStatus = item.mySubmission?.status ?? 'pending';
 					return currentStatus === query.status;
 				})
-			: hydrated;
+			: visible;
 
 		const total = filtered.length;
 		const start = (page - 1) * limit;
@@ -179,10 +202,13 @@ export const Assignments = {
 	 * @param userId Authenticated user ID.
 	 * @param id Assignment UUID.
 	 */
-	async getById(userId: string, id: string) {
+	async getById(userId: string, id: string, role?: UserRole) {
 		const row = await db.query.assignments.findFirst({
 			where: { id },
 			with: {
+				recipients: {
+					columns: { userId: true },
+				},
 				submissions: {
 					where: { userId },
 					limit: 1,
@@ -194,11 +220,24 @@ export const Assignments = {
 			throw new AppError('NOT_FOUND', 'Assignment not found.');
 		}
 
+		const recipientUserIds = row.recipients.map((r) => r.userId);
+		if (
+			role === 'student' &&
+			recipientUserIds.length > 0 &&
+			!recipientUserIds.includes(userId) &&
+			row.createdBy !== userId
+		) {
+			throw new AppError('NOT_FOUND', 'Assignment not found.');
+		}
+
 		const submission = row.submissions[0] ?? null;
 		return {
 			id: row.id,
 			title: row.title,
 			description: row.description,
+			topic: row.topic,
+			maxPoints: row.maxPoints,
+			recipientUserIds,
 			deadline: row.deadline,
 			source: row.source,
 			classroomCourseId: row.classroomCourseId,
@@ -244,31 +283,49 @@ export const Assignments = {
 			}
 		}
 
-		try {
-			const [created] = await db
-				.insert(assignments)
-				.values({
-					title: input.title.trim(),
-					description: input.description ?? null,
-					deadline,
-					source,
-					classroomCourseId,
-					classroomItemId,
-					classroomUrl,
-					attachments: input.attachments ?? [],
-					createdBy,
-				})
-				.returning();
+		const recipientUserIds = [...new Set(input.recipientUserIds ?? [])];
 
-			if (!created) {
-				throw new AppError(
-					'INTERNAL_SERVER_ERROR',
-					'Failed to create assignment.',
-				);
-			}
+		try {
+			const created = await db.transaction(async (tx) => {
+				const [row] = await tx
+					.insert(assignments)
+					.values({
+						title: input.title.trim(),
+						description: input.description ?? null,
+						topic: input.topic?.trim() || null,
+						maxPoints: input.maxPoints ?? null,
+						deadline,
+						source,
+						classroomCourseId,
+						classroomItemId,
+						classroomUrl,
+						attachments: input.attachments ?? [],
+						createdBy,
+					})
+					.returning();
+
+				if (!row) {
+					throw new AppError(
+						'INTERNAL_SERVER_ERROR',
+						'Failed to create assignment.',
+					);
+				}
+
+				if (recipientUserIds.length > 0) {
+					await tx.insert(assignmentRecipients).values(
+						recipientUserIds.map((userId) => ({
+							assignmentId: row.id,
+							userId,
+						})),
+					);
+				}
+
+				return row;
+			});
 
 			return {
 				...created,
+				recipientUserIds,
 				mySubmission: null,
 			};
 		} catch (error) {
@@ -297,6 +354,12 @@ export const Assignments = {
 		if (input.description !== undefined) {
 			patch.description = input.description;
 		}
+		if (input.topic !== undefined) {
+			patch.topic = input.topic?.trim() || null;
+		}
+		if (input.maxPoints !== undefined) {
+			patch.maxPoints = input.maxPoints;
+		}
 		if (input.deadline !== undefined) {
 			patch.deadline = this.parseDeadlineInput(input.deadline);
 		}
@@ -307,21 +370,41 @@ export const Assignments = {
 			patch.attachments = input.attachments;
 		}
 
-		if (Object.keys(patch).length === 0) {
+		const hasRecipientUpdate = input.recipientUserIds !== undefined;
+		if (Object.keys(patch).length === 0 && !hasRecipientUpdate) {
 			throw new AppError('BAD_REQUEST', 'No fields provided to update.');
 		}
 
 		patch.updatedAt = new Date();
 
-		const [updated] = await db
-			.update(assignments)
-			.set(patch)
-			.where(eq(assignments.id, id))
-			.returning({ id: assignments.id });
+		const updated = await db.transaction(async (tx) => {
+			const [row] = await tx
+				.update(assignments)
+				.set(patch)
+				.where(eq(assignments.id, id))
+				.returning({ id: assignments.id });
 
-		if (!updated) {
-			throw new AppError('NOT_FOUND', 'Assignment not found.');
-		}
+			if (!row) {
+				throw new AppError('NOT_FOUND', 'Assignment not found.');
+			}
+
+			if (hasRecipientUpdate) {
+				await tx
+					.delete(assignmentRecipients)
+					.where(eq(assignmentRecipients.assignmentId, id));
+				const uniqueRecipients = [...new Set(input.recipientUserIds ?? [])];
+				if (uniqueRecipients.length > 0) {
+					await tx.insert(assignmentRecipients).values(
+						uniqueRecipients.map((recipientId) => ({
+							assignmentId: id,
+							userId: recipientId,
+						})),
+					);
+				}
+			}
+
+			return row;
+		});
 
 		return this.getById(userId, updated.id);
 	},

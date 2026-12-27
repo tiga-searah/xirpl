@@ -213,6 +213,14 @@
 					{:else}
 						<Badge variant="warning">Belum Selesai</Badge>
 					{/if}
+					{#if assignment.topic}
+						<Badge variant="secondary">{assignment.topic}</Badge>
+					{/if}
+					{#if assignment.maxPoints !== null}
+						<Badge variant="outline" class="tabular-nums">
+							{assignment.maxPoints} poin
+						</Badge>
+					{/if}
 				</div>
 				<h1
 					class="font-display text-2xl font-semibold text-foreground sm:text-3xl"

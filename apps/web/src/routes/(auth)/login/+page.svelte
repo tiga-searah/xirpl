@@ -13,12 +13,11 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { sanitizeNextPath } from '#lib/utils/format.js';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	let nextPath = $derived(sanitizeNextPath(page.url.searchParams.get('next')));
 	let googleHref = $derived(
-		`/api/auth/google?redirect=${encodeURIComponent(nextPath)}`,
+		`/api/auth/google?redirect_to=${encodeURIComponent(nextPath)}`,
 	);
 
 	let identifier = $state('');
@@ -46,7 +45,7 @@
 				password,
 			});
 			unwrapApi(response);
-			await goto(nextPath);
+			window.location.assign(nextPath);
 		} catch (error) {
 			if (error instanceof ApiError) {
 				errorMessage = error.message;
@@ -79,9 +78,7 @@
 			XI RPL
 		</span>
 	</header>
-	<Card.Root
-		class="anim-enter w-[min(92vw,24rem)] rounded-2xl"
-	>
+	<Card.Root class="anim-enter w-[min(92vw,24rem)] rounded-2xl">
 		<Card.Header class="justify-items-center gap-2 pt-2 text-center">
 			<XiRplMascot
 				pose="happy"

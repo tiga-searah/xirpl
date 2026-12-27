@@ -1,14 +1,22 @@
 import { Elysia } from 'elysia';
+import { authGuard } from '#/plugins/auth';
 import {
 	ACCESS_TOKEN_COOKIE,
 	ACCESS_TOKEN_TTL_SECONDS,
+	ACCOUNT_SESSIONS_COOKIE,
 	OAUTH_COOKIE_TTL_SECONDS,
 	OAUTH_STATE_COOKIE,
 	REFRESH_TOKEN_COOKIE,
 	REFRESH_TOKEN_TTL_SECONDS,
 } from '#lib/constants';
+import {
+	parseAccountVault,
+	removeAccountVault,
+	serializeAccountVault,
+	upsertAccountVault,
+} from '#lib/utils/account-vault';
+import { AppError } from '#lib/utils/errors';
 import { cookieOptions, resolveClientIp } from '#lib/utils/http';
-import { authGuard } from '#/plugins/auth';
 import { AuthModel } from './model';
 import { Auth } from './service';
 
@@ -51,6 +59,15 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			});
 			context.cookie[REFRESH_TOKEN_COOKIE]?.set({
 				value: result.refreshToken,
+				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+			});
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const nextVault = upsertAccountVault(
+				parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
+				{ sessionId: result.sessionId, refreshToken: result.refreshToken },
+			);
+			context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+				value: serializeAccountVault(nextVault),
 				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
 			});
 
@@ -141,6 +158,15 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 					value: result.refreshToken,
 					...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
 				});
+				const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+				const nextVault = upsertAccountVault(
+					parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
+					{ sessionId: result.sessionId, refreshToken: result.refreshToken },
+				);
+				context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+					value: serializeAccountVault(nextVault),
+					...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+				});
 			}
 
 			return context.redirect(result.redirectUrl);
@@ -198,6 +224,15 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 				value: result.refreshToken,
 				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
 			});
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const nextVault = upsertAccountVault(
+				parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
+				{ sessionId: result.sessionId, refreshToken: result.refreshToken },
+			);
+			context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+				value: serializeAccountVault(nextVault),
+				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+			});
 
 			return {
 				success: true as const,
@@ -228,6 +263,15 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 		},
 		async (context) => {
 			const result = await Auth.logout(context.authSession.id);
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const nextVault = removeAccountVault(
+				parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
+				context.authSession.id,
+			);
+			context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+				value: nextVault.length > 0 ? serializeAccountVault(nextVault) : '',
+				...cookieOptions(nextVault.length > 0 ? REFRESH_TOKEN_TTL_SECONDS : 0),
+			});
 			context.cookie[ACCESS_TOKEN_COOKIE]?.set({
 				value: '',
 				...cookieOptions(0),
@@ -292,4 +336,196 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			success: true as const,
 			data: await Auth.revokeSession(context.authUser.id, context.params.id),
 		}),
+	)
+
+	// GET /api/auth/accounts - List active saved accounts on this browser
+	.get(
+		'/accounts',
+		{
+			response: {
+				200: AuthModel.savedAccountsResponse,
+				401: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'List saved accounts',
+				description:
+					'Lists active accounts stored in the encrypted HttpOnly account_sessions cookie and prunes revoked or expired sessions.',
+			},
+		},
+		async (context) => {
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const entries = parseAccountVault(
+				typeof vaultRaw === 'string' ? vaultRaw : null,
+			);
+
+			let currentSessionId: string | null = null;
+			const accessRaw = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
+			if (typeof accessRaw === 'string' && accessRaw.length > 0) {
+				const payload = await context.jwt.verify(accessRaw);
+				if (payload && typeof payload.sid === 'string') {
+					currentSessionId = payload.sid;
+				}
+			}
+
+			const { accounts, activeSessionIds } = await Auth.listSavedAccounts(
+				entries.map((entry) => entry.sessionId),
+				currentSessionId,
+			);
+
+			if (activeSessionIds.size !== entries.length) {
+				const pruned = entries.filter((entry) =>
+					activeSessionIds.has(entry.sessionId),
+				);
+				context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+					value: pruned.length > 0 ? serializeAccountVault(pruned) : '',
+					...cookieOptions(pruned.length > 0 ? REFRESH_TOKEN_TTL_SECONDS : 0),
+				});
+			}
+
+			return {
+				success: true as const,
+				data: accounts,
+			};
+		},
+	)
+
+	// POST /api/auth/accounts/switch - Switch active session to another saved account
+	.post(
+		'/accounts/switch',
+		{
+			body: AuthModel.switchAccountBody,
+			response: {
+				200: AuthModel.switchAccountResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+				422: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Switch active account',
+				description:
+					'Rotates tokens for a saved session inside account_sessions and swaps the active access_token and refresh_token cookies.',
+			},
+		},
+		async (context) => {
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const entries = parseAccountVault(
+				typeof vaultRaw === 'string' ? vaultRaw : null,
+			);
+			const target = entries.find(
+				(entry) => entry.sessionId === context.body.sessionId,
+			);
+			if (!target) {
+				throw new AppError('NOT_FOUND', 'Saved account not found.');
+			}
+
+			let result: Awaited<ReturnType<typeof Auth.refresh>>;
+			try {
+				result = await Auth.refresh({
+					refreshToken: target.refreshToken,
+					signAccessToken(payload) {
+						return context.jwt.sign(payload);
+					},
+				});
+			} catch (error) {
+				const pruned = removeAccountVault(entries, target.sessionId);
+				context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+					value: pruned.length > 0 ? serializeAccountVault(pruned) : '',
+					...cookieOptions(pruned.length > 0 ? REFRESH_TOKEN_TTL_SECONDS : 0),
+				});
+				throw error;
+			}
+
+			const user = await Auth.getSessionPublicUser(result.sessionId);
+			const nextVault = upsertAccountVault(entries, {
+				sessionId: result.sessionId,
+				refreshToken: result.refreshToken,
+			});
+
+			context.cookie[ACCESS_TOKEN_COOKIE]?.set({
+				value: result.accessToken,
+				...cookieOptions(ACCESS_TOKEN_TTL_SECONDS),
+			});
+			context.cookie[REFRESH_TOKEN_COOKIE]?.set({
+				value: result.refreshToken,
+				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+			});
+			context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+				value: serializeAccountVault(nextVault),
+				...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+			});
+
+			return {
+				success: true as const,
+				data: {
+					sessionId: result.sessionId,
+					user,
+				},
+			};
+		},
+	)
+
+	// DELETE /api/auth/accounts/:sessionId - Remove and revoke one saved account
+	.delete(
+		'/accounts/:sessionId',
+		{
+			params: AuthModel.savedAccountParams,
+			response: {
+				200: AuthModel.removeAccountResponse,
+				404: AuthModel.errorResponse,
+				422: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Remove saved account',
+				description:
+					'Revokes one saved session from this browser without logging out other saved accounts.',
+			},
+		},
+		async (context) => {
+			const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+			const entries = parseAccountVault(
+				typeof vaultRaw === 'string' ? vaultRaw : null,
+			);
+			const target = entries.find(
+				(entry) => entry.sessionId === context.params.sessionId,
+			);
+			if (!target) {
+				throw new AppError('NOT_FOUND', 'Saved account not found.');
+			}
+
+			await Auth.logout(target.sessionId);
+			const nextVault = removeAccountVault(entries, target.sessionId);
+			context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+				value: nextVault.length > 0 ? serializeAccountVault(nextVault) : '',
+				...cookieOptions(nextVault.length > 0 ? REFRESH_TOKEN_TTL_SECONDS : 0),
+			});
+
+			let wasCurrent = false;
+			const accessRaw = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
+			if (typeof accessRaw === 'string' && accessRaw.length > 0) {
+				const payload = await context.jwt.verify(accessRaw);
+				if (payload && payload.sid === target.sessionId) {
+					wasCurrent = true;
+				}
+			}
+
+			if (wasCurrent) {
+				context.cookie[ACCESS_TOKEN_COOKIE]?.set({
+					value: '',
+					...cookieOptions(0),
+				});
+				context.cookie[REFRESH_TOKEN_COOKIE]?.set({
+					value: '',
+					...cookieOptions(0),
+				});
+			}
+
+			return {
+				success: true as const,
+				data: {
+					sessionId: target.sessionId,
+					removed: true as const,
+					wasCurrent,
+				},
+			};
+		},
 	);

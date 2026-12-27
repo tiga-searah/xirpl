@@ -127,6 +127,57 @@ export const AuthModel = {
 			id: t.String({ format: 'uuid' }),
 		}),
 	}),
+	switchAccountBody: t.Object({
+		sessionId: t.String({
+			format: 'uuid',
+			description: 'Saved session UUID to switch into.',
+		}),
+	}),
+	savedAccountParams: t.Object({
+		sessionId: t.String({
+			format: 'uuid',
+			description: 'Saved session UUID to remove and revoke.',
+		}),
+	}),
+	savedAccountsResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Array(
+			t.Object({
+				sessionId: t.String({ format: 'uuid' }),
+				isCurrent: t.Boolean(),
+				user: t.Object({
+					id: t.String({ format: 'uuid' }),
+					username: t.String(),
+					displayName: t.String(),
+					role: t.UnionEnum(['student', 'teacher', 'admin']),
+					avatarUrl: t.Nullable(t.String()),
+				}),
+			}),
+		),
+	}),
+	switchAccountResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			sessionId: t.String({ format: 'uuid' }),
+			user: t.Pick(userSelectSchema, [
+				'id',
+				'email',
+				'username',
+				'displayName',
+				'role',
+				'avatarUrl',
+				'deletedAt',
+			]),
+		}),
+	}),
+	removeAccountResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			sessionId: t.String({ format: 'uuid' }),
+			removed: t.Literal(true),
+			wasCurrent: t.Boolean(),
+		}),
+	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
 		error: t.Object({

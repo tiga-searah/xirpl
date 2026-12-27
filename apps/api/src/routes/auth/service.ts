@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
 import { invalidateSessionCache, sessionCache } from '#lib/cache';
 import {
 	ACCESS_TOKEN_TTL_SECONDS,
@@ -259,6 +259,7 @@ export const Auth = {
 
 		return {
 			ok: true as const,
+			sessionId: issued.sessionId,
 			accessToken: issued.accessToken,
 			refreshToken: issued.refreshToken,
 			redirectUrl: `${webUrl}${sanitizeRedirectPath(cookieState.redirectPath)}`,
@@ -531,6 +532,90 @@ export const Auth = {
 			...row,
 			isCurrent: row.id === currentSessionId,
 		}));
+	},
+
+	/**
+	 * Lists active saved accounts for a browser's `account_sessions` vault entries,
+	 * pruning revoked, expired, or deleted-user sessions.
+	 * @param sessionIds Session UUIDs stored in the browser vault cookie.
+	 * @param currentSessionId Active session UUID from access token, if any.
+	 */
+	async listSavedAccounts(
+		sessionIds: string[],
+		currentSessionId: string | null,
+	) {
+		if (sessionIds.length === 0) {
+			return { accounts: [], activeSessionIds: new Set<string>() };
+		}
+
+		const now = new Date();
+		const rows = await db
+			.select({
+				sessionId: sessions.id,
+				userId: users.id,
+				username: users.username,
+				displayName: users.displayName,
+				role: users.role,
+				avatarUrl: users.avatarUrl,
+			})
+			.from(sessions)
+			.innerJoin(users, eq(sessions.userId, users.id))
+			.where(
+				and(
+					inArray(sessions.id, sessionIds),
+					isNull(sessions.revokedAt),
+					gt(sessions.expiresAt, now),
+					isNull(users.deletedAt),
+				),
+			);
+
+		const bySessionId = new Map(rows.map((row) => [row.sessionId, row]));
+		const activeSessionIds = new Set(rows.map((row) => row.sessionId));
+		const accounts = sessionIds.flatMap((sessionId) => {
+			const row = bySessionId.get(sessionId);
+			if (!row) return [];
+			return [
+				{
+					sessionId: row.sessionId,
+					isCurrent:
+						currentSessionId !== null && row.sessionId === currentSessionId,
+					user: {
+						id: row.userId,
+						username: row.username,
+						displayName: row.displayName,
+						role: row.role,
+						avatarUrl: row.avatarUrl,
+					},
+				},
+			];
+		});
+
+		return { accounts, activeSessionIds };
+	},
+
+	/**
+	 * Returns public user details for a session ID after verifying it is active.
+	 * @param sessionId Target active session UUID.
+	 */
+	async getSessionPublicUser(sessionId: string) {
+		const [row] = await db
+			.select({
+				id: users.id,
+				email: users.email,
+				username: users.username,
+				displayName: users.displayName,
+				role: users.role,
+				avatarUrl: users.avatarUrl,
+				deletedAt: users.deletedAt,
+			})
+			.from(sessions)
+			.innerJoin(users, eq(sessions.userId, users.id))
+			.where(and(eq(sessions.id, sessionId), isNull(users.deletedAt)))
+			.limit(1);
+		if (!row) {
+			throw new AppError('UNAUTHORIZED', 'Invalid or expired session.');
+		}
+		return row;
 	},
 
 	/**

@@ -1,12 +1,16 @@
 <script lang="ts">
+	import type { Treaty } from '@elysia/eden';
 	import IconLogout from '@tabler/icons-svelte-runes/icons/logout';
 	import IconMoon from '@tabler/icons-svelte-runes/icons/moon';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import IconSun from '@tabler/icons-svelte-runes/icons/sun';
+	import IconUserPlus from '@tabler/icons-svelte-runes/icons/user-plus';
+	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { mergeProps } from 'bits-ui';
 	import { mode } from 'mode-watcher';
+	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
-	import { unwrapApi } from '#lib/api/envelope.js';
+	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import StreakIcon, {
 		type StreakIconState,
 	} from '#lib/components/shared/StreakIcon.svelte';
@@ -25,13 +29,67 @@
 	import { cn } from '#lib/utils/cn.js';
 	import { toggleThemeWithReveal } from '#lib/utils/theme.js';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import NotificationBell from './NotificationBell.svelte';
+
+	type SavedAccountItem = Treaty.Data<
+		typeof api.auth.accounts.get
+	>['data'][number];
 
 	const auth = getAuthContext();
 	const sidebar = useSidebar();
 	let hideDesktopBrand = $derived(!sidebar.isMobile && sidebar.open);
 	let themeItemRef = $state<HTMLElement | null>(null);
 	let checkinToday = $state.raw<CheckinTodayData | null>(null);
+	let savedAccounts = $state<SavedAccountItem[]>([]);
+	let switchingSessionId = $state<string | null>(null);
+	let otherAccounts = $derived(
+		savedAccounts.filter((account) => !account.isCurrent),
+	);
+
+	async function loadSavedAccounts() {
+		try {
+			const res = await api.auth.accounts.get();
+			savedAccounts = unwrapApi(res).data;
+		} catch {
+			// Ignore transient errors while opening the menu.
+		}
+	}
+
+	async function handleSwitchAccount(sessionId: string) {
+		if (switchingSessionId) return;
+		switchingSessionId = sessionId;
+		try {
+			unwrapApi(await api.auth.accounts.switch.post({ sessionId }));
+			window.location.assign(`${page.url.pathname}${page.url.search}`);
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Gagal beralih akun.',
+			);
+			await loadSavedAccounts();
+		} finally {
+			switchingSessionId = null;
+		}
+	}
+
+	async function handleRemoveAccount(event: Event, sessionId: string) {
+		event.stopPropagation();
+		event.preventDefault();
+		try {
+			const res = unwrapApi(await api.auth.accounts({ sessionId }).delete());
+			savedAccounts = savedAccounts.filter(
+				(account) => account.sessionId !== sessionId,
+			);
+			if (res.data.wasCurrent) {
+				auth.clear();
+				await goto('/login');
+			}
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Gagal menghapus akun.',
+			);
+		}
+	}
 
 	$effect(() => {
 		if (!auth.user) {
@@ -176,7 +234,11 @@
 			<NotificationBell />
 
 			{#if auth.user}
-				<DropdownMenu.Root>
+				<DropdownMenu.Root
+					onOpenChange={(open) => {
+						if (open) void loadSavedAccounts();
+					}}
+				>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
 							{#snippet child({ props: tooltipProps })}
@@ -230,6 +292,57 @@
 									@{auth.user.username}
 								</p>
 							</div>
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator class="m-0" />
+						{#if otherAccounts.length > 0}
+							<div class="py-1">
+								{#each otherAccounts as account (account.sessionId)}
+									<div class="flex items-center gap-1 px-2 hover:bg-muted/60">
+										<DropdownMenu.Item
+											class="min-w-0 flex-1 cursor-pointer gap-2.5 rounded-lg px-2 py-2 hover:bg-transparent"
+											disabled={switchingSessionId === account.sessionId}
+											onclick={() =>
+												void handleSwitchAccount(account.sessionId)}
+										>
+											<UserAvatar
+												name={account.user.displayName}
+												src={account.user.avatarUrl}
+												size="sm"
+											/>
+											<div class="min-w-0 flex-1">
+												<p
+													class="truncate text-xs font-semibold text-foreground"
+												>
+													{account.user.displayName}
+												</p>
+												<p class="text-muted-foreground truncate text-xs">
+													@{account.user.username} · {account.user.role}
+												</p>
+											</div>
+										</DropdownMenu.Item>
+										<button
+											type="button"
+											class="text-muted-foreground hover:text-destructive flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
+											aria-label={`Hapus ${account.user.displayName}`}
+											onclick={(event) =>
+												void handleRemoveAccount(event, account.sessionId)}
+										>
+											<IconX class="size-3.5" stroke={2} />
+										</button>
+									</div>
+								{/each}
+							</div>
+							<DropdownMenu.Separator class="m-0" />
+						{/if}
+						<DropdownMenu.Item
+							class="h-10 cursor-pointer justify-center rounded-none font-medium"
+							onclick={() =>
+								void goto(
+									`/login?addAccount=1&next=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`,
+								)}
+						>
+							<IconUserPlus stroke={2} />
+							Tambah akun
 						</DropdownMenu.Item>
 						<DropdownMenu.Separator class="m-0" />
 						<DropdownMenu.Item

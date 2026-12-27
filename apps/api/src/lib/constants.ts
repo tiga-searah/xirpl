@@ -35,6 +35,8 @@ export const OAUTH_COOKIE_TTL_SECONDS = 600;
 export const LAST_SEEN_THROTTLE_SECONDS = 60;
 export const ACCESS_TOKEN_COOKIE = 'access_token';
 export const REFRESH_TOKEN_COOKIE = 'refresh_token';
+export const ACCOUNT_SESSIONS_COOKIE = 'account_sessions';
+export const MAX_SAVED_ACCOUNTS = 5;
 export const OAUTH_STATE_COOKIE = 'oauth_state';
 
 // -- Check-ins & Holidays ------------

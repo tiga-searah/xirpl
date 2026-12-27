@@ -17,6 +17,7 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
+	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -37,6 +38,8 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let uploading = $state(false);
+	let uploadStage = $state<'idle' | 'compressing' | 'uploading'>('idle');
+	let uploadProgress = $state(0);
 	let fileInput = $state<HTMLInputElement | null>(null);
 
 	// Delete confirmation states
@@ -197,8 +200,20 @@
 		target.value = '';
 		if (!file || !album) return;
 		uploading = true;
+		uploadStage = 'compressing';
+		uploadProgress = 0;
 		try {
-			const uploaded = await uploadPublicFile(file, 'album');
+			const uploaded = await uploadPublicFile(file, 'album', {
+				onStageChange: (nextStage) => {
+					uploadStage = nextStage;
+				},
+				onCompressProgress: (pct) => {
+					uploadProgress = pct;
+				},
+				onProgress: (pct) => {
+					uploadProgress = pct;
+				},
+			});
 			const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
 			unwrapApi(
 				await api.albums({ id: album.id }).media.post({
@@ -214,6 +229,8 @@
 			);
 		} finally {
 			uploading = false;
+			uploadStage = 'idle';
+			uploadProgress = 0;
 		}
 	}
 
@@ -305,10 +322,13 @@
 					>
 						{#if uploading}
 							<Spinner data-icon="inline-start" />
+							{uploadStage === 'compressing'
+								? `Mengompres ${uploadProgress}%`
+								: `Mengunggah ${uploadProgress}%`}
 						{:else}
 							<IconUpload data-icon="inline-start" />
+							Unggah
 						{/if}
-						Unggah
 					</Button>
 				{/if}
 				{#if canDelete}
@@ -324,6 +344,20 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if uploading}
+		<div class="flex items-center gap-3">
+			<span class="text-xs font-medium text-muted-foreground">
+				{uploadStage === 'compressing'
+					? 'Mengompres gambar...'
+					: 'Mengunggah media...'}
+			</span>
+			<Progress value={uploadProgress} max={100} class="h-2 flex-1" />
+			<span class="text-xs font-medium text-muted-foreground tabular-nums">
+				{uploadProgress}%
+			</span>
+		</div>
+	{/if}
 
 	{#if loading && !album}
 		<Skeleton class="h-64 w-full rounded-2xl" />

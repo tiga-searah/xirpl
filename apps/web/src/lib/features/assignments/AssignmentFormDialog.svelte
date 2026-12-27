@@ -14,6 +14,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import type { AssignmentAttachment, AssignmentItem } from './types.js';
 
@@ -46,6 +47,8 @@
 	let studentsLoaded = $state(false);
 	let studentsLoading = $state(false);
 	let uploadingFile = $state(false);
+	let uploadStage = $state<'idle' | 'compressing' | 'uploading'>('idle');
+	let uploadProgress = $state(0);
 	let saving = $state(false);
 	let error = $state<string | null>(null);
 	let fileInputEl = $state<HTMLInputElement | null>(null);
@@ -131,9 +134,21 @@
 		if (!file) return;
 
 		uploadingFile = true;
+		uploadStage = 'compressing';
+		uploadProgress = 0;
 		error = null;
 		try {
-			const uploaded = await uploadPublicFile(file, 'attachment');
+			const uploaded = await uploadPublicFile(file, 'attachment', {
+				onStageChange: (nextStage) => {
+					uploadStage = nextStage;
+				},
+				onCompressProgress: (pct) => {
+					uploadProgress = pct;
+				},
+				onProgress: (pct) => {
+					uploadProgress = pct;
+				},
+			});
 			if (!uploaded.publicUrl) {
 				throw new Error('URL publik file tidak tersedia.');
 			}
@@ -155,6 +170,8 @@
 						: 'File belum bisa diunggah.';
 		} finally {
 			uploadingFile = false;
+			uploadStage = 'idle';
+			uploadProgress = 0;
 		}
 	}
 
@@ -397,10 +414,13 @@
 						>
 							{#if uploadingFile}
 								<Spinner data-icon="inline-start" />
+								{uploadStage === 'compressing'
+									? `Mengompres ${uploadProgress}%`
+									: `Mengunggah ${uploadProgress}%`}
 							{:else}
 								<IconUpload data-icon="inline-start" />
+								Upload
 							{/if}
-							Upload
 						</Button>
 						<Button
 							type="button"
@@ -413,6 +433,22 @@
 						</Button>
 					</div>
 				</div>
+
+				{#if uploadingFile}
+					<div class="flex items-center gap-3">
+						<span class="text-xs font-medium text-muted-foreground">
+							{uploadStage === 'compressing'
+								? 'Mengompres gambar...'
+								: 'Mengunggah file...'}
+						</span>
+						<Progress value={uploadProgress} max={100} class="h-1.5 flex-1" />
+						<span
+							class="text-xs font-medium text-muted-foreground tabular-nums"
+						>
+							{uploadProgress}%
+						</span>
+					</div>
+				{/if}
 
 				{#each attachments as attachment, index (index)}
 					<div

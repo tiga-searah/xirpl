@@ -168,10 +168,12 @@
 	);
 
 	let uploadingAvatar = $state(false);
+	let avatarUploadStage = $state<'idle' | 'compressing' | 'uploading'>('idle');
 	let avatarUploadProgress = $state(0);
 	let avatarUploadError = $state<string | null>(null);
 
 	let uploadingBanner = $state(false);
+	let bannerUploadStage = $state<'idle' | 'compressing' | 'uploading'>('idle');
 	let bannerUploadProgress = $state(0);
 	let bannerUploadError = $state<string | null>(null);
 
@@ -240,7 +242,7 @@
 		if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
 			return 'Pilih gambar JPG, PNG, WebP, atau GIF.';
 		}
-		if (file.size > MAX_IMAGE_BYTES) {
+		if (file.type === 'image/gif' && file.size > MAX_IMAGE_BYTES) {
 			return 'Ukuran gambar maksimal 10 MB.';
 		}
 		return null;
@@ -262,9 +264,16 @@
 
 		const previousAvatarUrl = avatarUrl;
 		uploadingAvatar = true;
+		avatarUploadStage = 'compressing';
 		avatarUploadProgress = 0;
 		try {
 			const uploaded = await uploadPublicFile(file, 'avatar', {
+				onStageChange: (nextStage) => {
+					avatarUploadStage = nextStage;
+				},
+				onCompressProgress: (pct) => {
+					avatarUploadProgress = pct;
+				},
 				onProgress: (pct) => {
 					avatarUploadProgress = pct;
 				},
@@ -283,6 +292,7 @@
 			toast.error(msg);
 		} finally {
 			uploadingAvatar = false;
+			avatarUploadStage = 'idle';
 			avatarUploadProgress = 0;
 		}
 	}
@@ -303,9 +313,16 @@
 
 		const previousBannerUrl = bannerUrl;
 		uploadingBanner = true;
+		bannerUploadStage = 'compressing';
 		bannerUploadProgress = 0;
 		try {
 			const uploaded = await uploadPublicFile(file, 'banner', {
+				onStageChange: (nextStage) => {
+					bannerUploadStage = nextStage;
+				},
+				onCompressProgress: (pct) => {
+					bannerUploadProgress = pct;
+				},
 				onProgress: (pct) => {
 					bannerUploadProgress = pct;
 				},
@@ -324,6 +341,7 @@
 			toast.error(msg);
 		} finally {
 			uploadingBanner = false;
+			bannerUploadStage = 'idle';
 			bannerUploadProgress = 0;
 		}
 	}
@@ -574,7 +592,9 @@
 						>
 							{#if uploadingAvatar}
 								<Spinner data-icon="inline-start" />
-								Mengunggah
+								{avatarUploadStage === 'compressing'
+									? 'Mengompres'
+									: 'Mengunggah'}
 							{:else}
 								<IconUpload data-icon="inline-start" stroke={1.75} />
 								Ubah foto
@@ -590,7 +610,9 @@
 						>
 							{#if uploadingBanner}
 								<Spinner data-icon="inline-start" />
-								Mengunggah
+								{bannerUploadStage === 'compressing'
+									? 'Mengompres'
+									: 'Mengunggah'}
 							{:else}
 								<IconPhoto data-icon="inline-start" stroke={1.75} />
 								{bannerUrl ? 'Ganti banner' : 'Unggah banner'}
@@ -628,32 +650,34 @@
 				</div>
 
 				{#if uploadingAvatar}
-					<div class="flex items-center gap-3">
-						<Progress
-							value={avatarUploadProgress}
-							max={100}
-							class="h-2 flex-1"
-						/>
-						<span
-							class="text-xs font-medium text-muted-foreground tabular-nums"
-						>
-							{avatarUploadProgress}%
-						</span>
+					<div class="flex flex-col gap-1">
+						<div class="flex items-center justify-between gap-2 text-xs">
+							<span class="text-muted-foreground">
+								{avatarUploadStage === 'compressing'
+									? 'Mengompres gambar...'
+									: 'Mengunggah...'}
+							</span>
+							<span class="font-medium text-muted-foreground tabular-nums">
+								{avatarUploadProgress}%
+							</span>
+						</div>
+						<Progress value={avatarUploadProgress} max={100} class="h-2" />
 					</div>
 				{/if}
 
 				{#if uploadingBanner}
-					<div class="flex items-center gap-3">
-						<Progress
-							value={bannerUploadProgress}
-							max={100}
-							class="h-2 flex-1"
-						/>
-						<span
-							class="text-xs font-medium text-muted-foreground tabular-nums"
-						>
-							{bannerUploadProgress}%
-						</span>
+					<div class="flex flex-col gap-1">
+						<div class="flex items-center justify-between gap-2 text-xs">
+							<span class="text-muted-foreground">
+								{bannerUploadStage === 'compressing'
+									? 'Mengompres gambar...'
+									: 'Mengunggah...'}
+							</span>
+							<span class="font-medium text-muted-foreground tabular-nums">
+								{bannerUploadProgress}%
+							</span>
+						</div>
+						<Progress value={bannerUploadProgress} max={100} class="h-2" />
 					</div>
 				{/if}
 

@@ -1,3 +1,4 @@
+import { compressImageForUpload } from '#lib/utils/image.js';
 import { api } from './client';
 import { unwrapApi } from './envelope';
 
@@ -53,17 +54,23 @@ export async function uploadPublicFile(
 	purpose: 'avatar' | 'banner' | 'album' | 'attachment',
 	options?: UploadOptions,
 ): Promise<PresignedUploadResult> {
+	options?.onStageChange?.('compressing');
+	const preparedFile = await compressImageForUpload(file, {
+		purpose,
+		onProgress: options?.onCompressProgress,
+	});
+	options?.onStageChange?.('uploading');
 	const response = await api.storage.public.presign.post({
 		purpose,
-		contentType: file.type,
-		sizeBytes: file.size,
+		contentType: preparedFile.type,
+		sizeBytes: preparedFile.size,
 	});
 	const presign = unwrapApi(response).data as {
 		uploadUrl: string;
 		objectKey: string;
 		publicUrl?: string | null;
 	};
-	await putFileWithProgress(presign.uploadUrl, file, options);
+	await putFileWithProgress(presign.uploadUrl, preparedFile, options);
 	return { objectKey: presign.objectKey, publicUrl: presign.publicUrl };
 }
 
@@ -76,16 +83,22 @@ export async function uploadPrivateProof(
 	file: File,
 	options?: UploadOptions,
 ): Promise<PresignedUploadResult> {
+	options?.onStageChange?.('compressing');
+	const preparedFile = await compressImageForUpload(file, {
+		purpose: 'journal_proof',
+		onProgress: options?.onCompressProgress,
+	});
+	options?.onStageChange?.('uploading');
 	const response = await api.storage.private.presign.post({
 		purpose: 'journal_proof',
-		contentType: file.type,
-		sizeBytes: file.size,
+		contentType: preparedFile.type,
+		sizeBytes: preparedFile.size,
 	});
 	const presign = unwrapApi(response).data as {
 		uploadUrl: string;
 		objectKey: string;
 	};
-	await putFileWithProgress(presign.uploadUrl, file, options);
+	await putFileWithProgress(presign.uploadUrl, preparedFile, options);
 	return { objectKey: presign.objectKey };
 }
 
@@ -96,5 +109,7 @@ export interface PresignedUploadResult {
 
 export interface UploadOptions {
 	onProgress?: (percent: number) => void;
+	onCompressProgress?: (percent: number) => void;
+	onStageChange?: (stage: 'compressing' | 'uploading') => void;
 	signal?: AbortSignal;
 }

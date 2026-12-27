@@ -24,6 +24,8 @@
 	} = $props();
 
 	let uploading = $state(false);
+	let stage = $state<'idle' | 'compressing' | 'uploading'>('idle');
+	let compressProgress = $state(0);
 	let progress = $state(0);
 	let inputEl = $state<HTMLInputElement | null>(null);
 	let previewSrc = $derived(value ? getPrivateProofSrc(value) : null);
@@ -38,15 +40,23 @@
 			toast.error('Pilih file gambar (JPG, PNG, atau WebP).');
 			return;
 		}
-		if (file.size > 10 * 1024 * 1024) {
+		if (file.type === 'image/gif' && file.size > 10 * 1024 * 1024) {
 			toast.error('Ukuran gambar maksimal 10 MB.');
 			return;
 		}
 
 		uploading = true;
+		stage = 'compressing';
+		compressProgress = 0;
 		progress = 0;
 		try {
 			const uploaded = await uploadPrivateProof(file, {
+				onStageChange: (nextStage) => {
+					stage = nextStage;
+				},
+				onCompressProgress: (pct) => {
+					compressProgress = pct;
+				},
 				onProgress: (pct) => {
 					progress = pct;
 				},
@@ -59,6 +69,8 @@
 			);
 		} finally {
 			uploading = false;
+			stage = 'idle';
+			compressProgress = 0;
 			progress = 0;
 		}
 	}
@@ -118,10 +130,17 @@
 		>
 			{#if uploading}
 				<Spinner class="size-5 text-brand-ink" />
-				<span class="text-sm font-semibold text-foreground">
-					Mengunggah... {progress}%
-				</span>
-				<Progress value={progress} max={100} class="h-2 w-40" />
+				{#if stage === 'compressing'}
+					<span class="text-sm font-semibold text-foreground">
+						Mengompres gambar... {compressProgress}%
+					</span>
+					<Progress value={compressProgress} max={100} class="h-2 w-40" />
+				{:else}
+					<span class="text-sm font-semibold text-foreground">
+						Mengunggah... {progress}%
+					</span>
+					<Progress value={progress} max={100} class="h-2 w-40" />
+				{/if}
 			{:else}
 				<IconUpload class="text-muted-foreground size-5" stroke={2} />
 				<span class="text-sm font-semibold text-foreground">

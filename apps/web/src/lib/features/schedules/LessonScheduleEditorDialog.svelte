@@ -39,6 +39,7 @@
 		startPeriod: number;
 		endPeriod: number;
 		subject: string;
+		teacherId: string | null;
 		teacherName: string;
 		room: string;
 	}
@@ -109,7 +110,8 @@
 					startPeriod: item.startPeriod,
 					endPeriod: item.endPeriod,
 					subject: item.subject,
-					teacherName: item.teacherName ?? '',
+					teacherId: item.teacherId ?? null,
+					teacherName: item.teacher?.displayName ?? '',
 					room: item.room ?? '',
 				}));
 		}
@@ -132,7 +134,7 @@
 				startPeriod: Number(item.startPeriod),
 				endPeriod: Number(item.endPeriod),
 				subject: item.subject.trim(),
-				teacherName: item.teacherName.trim() || null,
+				teacherId: item.teacherId ?? null,
 				room: item.room.trim() || null,
 			}));
 		return JSON.stringify(normalized);
@@ -569,6 +571,12 @@
 			startPeriod: start,
 			endPeriod: end,
 			subject,
+			teacherId:
+				editingUid !== null
+					? ((draftByDay[selectedDay] ?? []).find(
+							(item) => item.uid === editingUid,
+						)?.teacherId ?? null)
+					: null,
 			teacherName,
 			room,
 		};
@@ -626,7 +634,7 @@
 						startPeriod: Number(item.startPeriod),
 						endPeriod: Number(item.endPeriod),
 						subject: item.subject.trim(),
-						teacherName: item.teacherName.trim() || null,
+						teacherId: item.teacherId ?? null,
 						room: item.room.trim() || null,
 					}));
 				unwrapApi(

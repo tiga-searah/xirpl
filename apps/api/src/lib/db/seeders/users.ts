@@ -1,10 +1,10 @@
+import { and, isNull } from 'drizzle-orm';
 import { db } from '../index';
 import { users } from '../schema/auth';
 
 const STUDENT_NIS_START = 258_707;
 const STUDENT_EMAIL_DOMAIN = 'student.smkn1kandeman.sch.id';
 const TEACHER_EMAIL_DOMAIN = 'smkn1kandeman.sch.id';
-const DUMMY_EMAIL_DOMAIN = 'xirpl.dev';
 
 const STUDENT_ROWS = [
 	['akmal', 'Akmal Ridho Maulana', 'male'],
@@ -70,26 +70,17 @@ const ADMIN_ROWS = [
 	['fayakunachmadisa2010@gmail.com', 'letsfaywme', 'OnlyFays', 'male'],
 ] as const;
 
-const DUMMY_ROWS = [
-	['admin', 'Admin', 'male', 'admin'],
-	['admin1', 'Fadmin', 'female', 'admin'],
-	['teacher', 'Guru', 'male', 'teacher'],
-	['student', 'Siswa', 'male', 'student'],
-	['student1', 'Siswi', 'female', 'student'],
-	['student2', 'Bendahara', 'female', 'student'],
-	['student3', 'Sekretaris', 'male', 'student'],
-] as const;
-
 /**
- * Seeds students, teachers, admins, and (outside production) development dummy accounts.
+ * Seeds students, teachers, and admins.
+ * Outside production, assigns the development seed password to all seeded users.
  */
 export async function seedUsers() {
 	if (!process.env.DATABASE_URL) {
 		throw new Error('DATABASE_URL is not configured.');
 	}
 
-	const includeDummy = process.env.NODE_ENV !== 'production';
-	const dummyPasswordHash = includeDummy
+	const isDev = process.env.NODE_ENV !== 'production';
+	const passwordHash = isDev
 		? await Bun.password.hash(process.env.SEED_PASSWORD ?? 'akurpl123')
 		: null;
 
@@ -103,7 +94,7 @@ export async function seedUsers() {
 				nis,
 				role: 'student' as const,
 				gender,
-				passwordHash: null,
+				passwordHash,
 			};
 		}),
 		...TEACHER_ROWS.map(([username, displayName, gender]) => ({
@@ -113,7 +104,7 @@ export async function seedUsers() {
 			nis: null,
 			role: 'teacher' as const,
 			gender,
-			passwordHash: null,
+			passwordHash,
 		})),
 		...ADMIN_ROWS.map(([email, username, displayName, gender]) => ({
 			email,
@@ -122,19 +113,8 @@ export async function seedUsers() {
 			nis: null,
 			role: 'admin' as const,
 			gender,
-			passwordHash: null,
+			passwordHash,
 		})),
-		...(includeDummy
-			? DUMMY_ROWS.map(([username, displayName, gender, role]) => ({
-					email: `${username}@${DUMMY_EMAIL_DOMAIN}`,
-					username,
-					displayName,
-					nis: null,
-					role,
-					gender,
-					passwordHash: dummyPasswordHash,
-				}))
-			: []),
 	];
 
 	const inserted = await db
@@ -146,6 +126,17 @@ export async function seedUsers() {
 			email: users.email,
 			role: users.role,
 		});
+
+	if (isDev && passwordHash) {
+		const updated = await db
+			.update(users)
+			.set({ passwordHash })
+			.where(and(isNull(users.passwordHash), isNull(users.deletedAt)))
+			.returning({ id: users.id });
+		if (updated.length > 0) {
+			console.log(`Backfilled dev password for ${updated.length} existing users.`);
+		}
+	}
 
 	console.log(
 		`Seeded ${inserted.length}/${seedRows.length} users (${seedRows.length - inserted.length} skipped).`,

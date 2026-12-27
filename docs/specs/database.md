@@ -604,7 +604,7 @@ Maps subjects to ranges of lesson periods (`period_number`) rather than raw `HH:
 - `start_period` `integer NOT NULL` _(e.g., `1`)_
 - `end_period` `integer NOT NULL` _(e.g., `3`, covering periods 1–3)_
 - `subject` `text NOT NULL`
-- `teacher_name` `text NULL`
+- `teacher_id` `uuid NULL FK -> users.id (SET NULL)`
 - `room` `text NULL`
 - `updated_by` `uuid NULL FK -> users.id (SET NULL)`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`

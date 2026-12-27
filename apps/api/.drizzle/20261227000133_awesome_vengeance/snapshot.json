@@ -1,0 +1,112 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "43ea65f8-02d5-41a3-bd91-3d116d8e5b4d",
+  "prevIds": [
+    "0e79cf63-dfa0-4607-8e5a-9c5e28201eb4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lesson_schedules",
+        "teacher_id"
+      ],
+      "writes": [
+        "s|col|public.lesson_schedules.teacher_id",
+        "n|col|public.lesson_schedules.teacher_id",
+        "e|col|public.lesson_schedules.teacher_id"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_schedules",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lesson_schedules",
+        "teacher_name"
+      ],
+      "writes": [
+        "s|col|public.lesson_schedules.teacher_name",
+        "n|col|public.lesson_schedules.teacher_name",
+        "e|col|public.lesson_schedules.teacher_name"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_schedules",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_schedules"
+      ],
+      "writes": [
+        "s|fk|public.lesson_schedules.lesson_schedules_teacher_id_users_id_fkey",
+        "n|fk|public.lesson_schedules.lesson_schedules_teacher_id_users_id_fkey",
+        "e|fk|public.lesson_schedules.lesson_schedules_teacher_id_users_id_fkey",
+        "n|con|public.lesson_schedules.lesson_schedules_teacher_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_schedules",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.lesson_schedules.teacher_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_schedules",
+        "name": "teacher_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_schedules",
+        "name": "lesson_schedules_teacher_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "teacher_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"lesson_schedules\",\"teacher_name\"]"
+    }
+  ]
+}

@@ -587,12 +587,12 @@
 											>
 												{matchedLesson?.subject ?? slot.label}
 											</h3>
-											{#if matchedLesson?.teacherName || slot.note}
+											{#if matchedLesson?.teacher || slot.note}
 												<p
 													class="flex items-center gap-2 font-medium text-muted-foreground"
 												>
 													<IconUsers class="h-5 w-5 shrink-0" />
-													{matchedLesson?.teacherName ?? slot.note}
+													{matchedLesson?.teacher?.displayName ?? slot.note}
 												</p>
 											{/if}
 										</div>
@@ -786,8 +786,8 @@
 									<span class="font-semibold text-foreground">
 										{draftMatchedLesson.subject}
 									</span>
-									{#if draftMatchedLesson.teacherName}
-										<span>· {draftMatchedLesson.teacherName}</span>
+									{#if draftMatchedLesson.teacher}
+										<span>· {draftMatchedLesson.teacher.displayName}</span>
 									{/if}
 									{#if draftMatchedLesson.room}
 										<span>· {draftMatchedLesson.room}</span>

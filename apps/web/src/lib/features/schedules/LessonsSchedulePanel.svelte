@@ -390,7 +390,7 @@
 													color.mutedText,
 												)}
 											>
-												{lesson.teacherName ?? 'Guru belum diisi'}
+												{lesson.teacher?.displayName ?? 'Guru belum diisi'}
 											</p>
 											{#if lesson.room}
 												<p
@@ -508,7 +508,7 @@
 									<span
 										class="truncate text-xs font-medium text-muted-foreground"
 									>
-										{lesson.teacherName ?? 'Guru belum diisi'}
+										{lesson.teacher?.displayName ?? 'Guru belum diisi'}
 									</span>
 								</div>
 								{#if lesson.room}

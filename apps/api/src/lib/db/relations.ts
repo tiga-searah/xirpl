@@ -192,6 +192,10 @@ export const relations = defineRelations(
 				from: r.users.id,
 				to: r.dutySchedules.userId,
 			}),
+			taughtLessons: r.many.lessonSchedules({
+				from: r.users.id,
+				to: r.lessonSchedules.teacherId,
+			}),
 			createdActivities: r.many.activities({
 				from: r.users.id,
 				to: r.activities.createdBy,
@@ -502,6 +506,10 @@ export const relations = defineRelations(
 			}),
 		},
 		lessonSchedules: {
+			teacher: r.one.users({
+				from: r.lessonSchedules.teacherId,
+				to: r.users.id,
+			}),
 			updater: r.one.users({
 				from: r.lessonSchedules.updatedBy,
 				to: r.users.id,

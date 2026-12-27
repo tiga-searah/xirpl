@@ -97,12 +97,19 @@ export const Schedules = {
 	 */
 	async listLessons(query: ScheduleDayQuery) {
 		const [lessonRows, slotRows] = await Promise.all([
-			query.day
-				? db
-						.select()
-						.from(lessonSchedules)
-						.where(eq(lessonSchedules.day, query.day))
-				: db.select().from(lessonSchedules),
+			db.query.lessonSchedules.findMany({
+				...(query.day ? { where: { day: query.day } } : {}),
+				with: {
+					teacher: {
+						columns: {
+							id: true,
+							username: true,
+							displayName: true,
+							avatarUrl: true,
+						},
+					},
+				},
+			}),
 			query.day
 				? db
 						.select()
@@ -179,6 +186,28 @@ export const Schedules = {
 			throw new AppError('BAD_REQUEST', validationError);
 		}
 
+		const uniqueTeacherIds = [
+			...new Set(
+				input.items
+					.map((item) => item.teacherId)
+					.filter((id): id is string => Boolean(id)),
+			),
+		];
+		if (uniqueTeacherIds.length > 0) {
+			const existingTeachers = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(and(inArray(users.id, uniqueTeacherIds), isNull(users.deletedAt)));
+			const existingIds = new Set(existingTeachers.map((row) => row.id));
+			const missingIds = uniqueTeacherIds.filter((id) => !existingIds.has(id));
+			if (missingIds.length > 0) {
+				throw new AppError(
+					'BAD_REQUEST',
+					`Unknown or inactive teacher(s): ${missingIds.join(', ')}.`,
+				);
+			}
+		}
+
 		const now = new Date();
 		const inserted = await db.transaction(async (tx) => {
 			if (input.day) {
@@ -189,25 +218,34 @@ export const Schedules = {
 				await tx.delete(lessonSchedules);
 			}
 
-			if (input.items.length === 0) {
-				return [];
-			}
-
-			return tx
-				.insert(lessonSchedules)
-				.values(
+			if (input.items.length > 0) {
+				await tx.insert(lessonSchedules).values(
 					input.items.map((item) => ({
 						day: item.day,
 						startPeriod: item.startPeriod,
 						endPeriod: item.endPeriod,
 						subject: item.subject.trim(),
-						teacherName: item.teacherName?.trim() || null,
+						teacherId: item.teacherId ?? null,
 						room: item.room?.trim() || null,
 						updatedBy: userId,
 						updatedAt: now,
 					})),
-				)
-				.returning();
+				);
+			}
+
+			return tx.query.lessonSchedules.findMany({
+				...(input.day ? { where: { day: input.day } } : {}),
+				with: {
+					teacher: {
+						columns: {
+							id: true,
+							username: true,
+							displayName: true,
+							avatarUrl: true,
+						},
+					},
+				},
+			});
 		});
 
 		return this.joinLessonsWithSlots(inserted, slotRows);
@@ -331,7 +369,19 @@ export const Schedules = {
 	 * @param lessonRows Raw `lesson_schedules` rows.
 	 * @param slotRows Relevant `schedule_slots` rows.
 	 */
-	joinLessonsWithSlots(lessonRows: LessonSchedule[], slotRows: ScheduleSlot[]) {
+	joinLessonsWithSlots(
+		lessonRows: Array<
+			LessonSchedule & {
+				teacher: {
+					id: string;
+					username: string;
+					displayName: string;
+					avatarUrl: string | null;
+				} | null;
+			}
+		>,
+		slotRows: ScheduleSlot[],
+	) {
 		const slotsByDay = new Map<DayOfWeek, ScheduleSlot[]>();
 		for (const slot of slotRows) {
 			if (slot.slotType !== 'lesson' || slot.periodNumber === null) {
@@ -368,7 +418,8 @@ export const Schedules = {
 					startPeriod: lesson.startPeriod,
 					endPeriod: lesson.endPeriod,
 					subject: lesson.subject,
-					teacherName: lesson.teacherName,
+					teacherId: lesson.teacherId,
+					teacher: lesson.teacher,
 					room: lesson.room,
 					startTime: first?.startTime ?? null,
 					endTime: last?.endTime ?? null,

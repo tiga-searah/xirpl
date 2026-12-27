@@ -144,11 +144,11 @@
 								>
 									{entry.item.subject}
 								</span>
-								{#if entry.item.teacherName}
+								{#if entry.item.teacher}
 									<span
 										class="text-muted-foreground truncate text-xs font-medium sm:text-sm"
 									>
-										{entry.item.teacherName}
+										{entry.item.teacher.displayName}
 									</span>
 								{/if}
 							</div>

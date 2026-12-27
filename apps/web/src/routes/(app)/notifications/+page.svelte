@@ -268,8 +268,8 @@
 	{:else}
 		<ul class="divide-border/70 border-border divide-y border-y">
 			{#each items as item (item.id)}
-				{@const meta = TYPE_META[item.type]}
-				{@const isUnread = !item.readAt}
+				{const meta = $derived(TYPE_META[item.type])}
+				{const isUnread = $derived(!item.readAt)}
 				<li
 					class={cn(
 						'-mx-2 rounded-lg transition-colors',

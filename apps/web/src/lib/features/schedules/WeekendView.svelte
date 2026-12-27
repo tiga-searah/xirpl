@@ -30,20 +30,3 @@
 		</div>
 	{/if}
 </Card.Root>
-
-<style>
-	@keyframes weekend-enter {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.weekend-card {
-		animation: weekend-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
-	}
-</style>

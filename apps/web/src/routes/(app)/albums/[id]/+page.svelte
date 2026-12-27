@@ -159,20 +159,10 @@
 		}
 	}
 
-	function nonPassiveWheel(
-		node: HTMLElement,
-		handler: (event: WheelEvent) => void,
-	) {
-		let currentHandler = handler;
-		const listener = (event: WheelEvent) => currentHandler(event);
-		node.addEventListener('wheel', listener, { passive: false });
-		return {
-			update(next: (event: WheelEvent) => void) {
-				currentHandler = next;
-			},
-			destroy() {
-				node.removeEventListener('wheel', listener);
-			},
+	function attachWheel(node: HTMLElement) {
+		node.addEventListener('wheel', handleWheel, { passive: false });
+		return () => {
+			node.removeEventListener('wheel', handleWheel);
 		};
 	}
 
@@ -534,10 +524,11 @@
 
 			{#key lightbox.id}
 				{#if lightbox.url && lightbox.type === 'image'}
+					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 					<div
 						role="application"
 						aria-label={`Area zoom dan geser foto ${album.title}`}
-						use:nonPassiveWheel={handleWheel}
+						{@attach attachWheel}
 						onmousedown={handleMouseDown}
 						onmousemove={handleMouseMove}
 						onmouseup={handleMouseUp}

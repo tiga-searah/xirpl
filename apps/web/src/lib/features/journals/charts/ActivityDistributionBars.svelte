@@ -32,9 +32,9 @@
 		Belum ada data aktivitas modul
 	</p>
 {:else}
-	<div
+	<fieldset
 		style:min-height={`${height}px`}
-		class="relative flex flex-col justify-center gap-3.5 select-none"
+		class="relative flex flex-col justify-center gap-3.5 border-0 p-0 select-none"
 		onpointerleave={() => (hoveredIndex = null)}
 	>
 		{#each items as item, index (item.key)}
@@ -43,8 +43,10 @@
 			)}
 			<button
 				type="button"
-				class="group relative block w-full cursor-default space-y-1.5 text-left transition-opacity duration-150 focus-visible:outline-none"
-				class:opacity-50={isDimmed}
+				class={[
+					'group relative block w-full cursor-default space-y-1.5 text-left transition-opacity duration-150 focus-visible:outline-none',
+					isDimmed && 'opacity-50',
+				]}
 				aria-label={`${item.label}: ${item.score} dari ${item.max} poin (${item.pct}%)`}
 				onpointerenter={() => (hoveredIndex = index)}
 				onpointerdown={() => (hoveredIndex = index)}
@@ -93,5 +95,5 @@
 				</p>
 			</div>
 		{/if}
-	</div>
+	</fieldset>
 {/if}

@@ -715,7 +715,7 @@
 			{:else}
 				<ul class="grid gap-3 sm:grid-cols-2">
 					{#each filteredBadges as badge (badge.slug)}
-						{@const isBadgeSelected = selectedBadgeSet.has(badge.slug)}
+						{const isBadgeSelected = $derived(selectedBadgeSet.has(badge.slug))}
 						<li
 							class={cn(
 								'flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5',
@@ -816,6 +816,7 @@
 					>
 						{#each previewSlots as slot (slot.index)}
 							{#if slot.item && slot.tier}
+								<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 								<li
 									data-slot-index={slot.index}
 									tabindex={0}

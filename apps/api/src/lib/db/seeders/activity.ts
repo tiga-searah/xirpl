@@ -40,11 +40,16 @@ export async function seedActivity(allUsers: User[]) {
 	const dayMs = 86_400_000;
 
 	// Check-ins for the last 7 days
+	// Students at index 1 and 2 miss yesterday and use a streak freeze today so dev can preview the frozen streak UI.
+	const frozenStudentIndices = new Set([1, 2]);
 	const checkinRows: Array<typeof checkins.$inferInsert> = [];
 	for (let d = 6; d >= 0; d -= 1) {
 		const date = isoDateDaysAgo(d);
 		for (const [idx, student] of sampleStudents.entries()) {
-			const isLate = d % 3 === 0 && idx % 4 === 0;
+			const isFrozenStudent = frozenStudentIndices.has(idx);
+			if (isFrozenStudent && d === 1) continue;
+			const freezeUsed = isFrozenStudent && d === 0;
+			const isLate = !freezeUsed && d % 3 === 0 && idx % 4 === 0;
 			const checkedInAt = new Date(now - d * dayMs);
 			checkedInAt.setUTCHours(isLate ? 0 : 23, isLate ? 15 : 40, 0, 0);
 			checkinRows.push({
@@ -56,7 +61,7 @@ export async function seedActivity(allUsers: User[]) {
 				isLate,
 				points: isLate ? 15 : 30,
 				xpEarned: isLate ? 10 : 20,
-				freezeUsed: false,
+				freezeUsed,
 			});
 		}
 	}

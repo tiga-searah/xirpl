@@ -415,12 +415,14 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 	for (const [idx, student] of sampleStudents.entries()) {
 		const xpValue = 420 - idx * 30;
 		const streakValue = Math.max(0, 12 - idx);
+		const isFrozenStudent = idx === 1 || idx === 2;
 
 		await db
 			.update(users)
 			.set({
 				xp: xpValue,
 				streakCount: streakValue,
+				streakFreezes: isFrozenStudent ? 1 : 2,
 				streakUpdatedAt: now,
 			})
 			.where(eq(users.id, student.id));
@@ -430,7 +432,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 			.values({
 				userId: student.id,
 				onTimeCheckins: 10 - (idx % 4),
-				freezeUsedCount: idx % 2,
+				freezeUsedCount: isFrozenStudent ? 1 : idx % 2,
 				totalJournalPoints: 520 - idx * 25,
 				perfectJournalDays: Math.max(0, 5 - idx),
 				fullCoreWorshipDays: 6 - (idx % 3),

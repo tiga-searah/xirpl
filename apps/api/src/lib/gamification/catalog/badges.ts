@@ -177,6 +177,24 @@ const BADGE_RULES: Record<BadgeSlug, BadgeRule> = {
 			return nextStats.completedChecklistsBeforeH0 >= 5;
 		},
 	},
+	'perancang-tugas': {
+		triggers: ['assignment.created'],
+		check() {
+			return true;
+		},
+	},
+	'pembawa-kabar': {
+		triggers: ['announcement.created'],
+		check() {
+			return true;
+		},
+	},
+	'pengawal-disiplin': {
+		triggers: ['journal.recap.exported'],
+		check() {
+			return true;
+		},
+	},
 	'pejuang-bazar': {
 		triggers: ['bazaar.order_recorded'],
 		check() {

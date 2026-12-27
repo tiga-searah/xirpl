@@ -327,19 +327,25 @@
 								{item.rsvpCount} ikut
 							</Button>
 
-							<Button
-								variant={item.myRsvp ? 'outline' : 'success'}
-								size="sm"
-								disabled={busyKey === `rsvp:${item.id}`}
-								onclick={() => toggleRsvp(item)}
-							>
-								{#if busyKey === `rsvp:${item.id}`}
-									<Spinner data-icon="inline-start" />
-								{:else if item.myRsvp}
-									<IconCheck data-icon="inline-start" />
-								{/if}
-								{item.myRsvp ? 'Sudah Ikut' : 'Ikut'}
-							</Button>
+							{#if can(
+								auth.user?.role,
+								auth.user?.effectivePermissions,
+								'announcements.rsvp',
+							)}
+								<Button
+									variant={item.myRsvp ? 'outline' : 'success'}
+									size="sm"
+									disabled={busyKey === `rsvp:${item.id}`}
+									onclick={() => toggleRsvp(item)}
+								>
+									{#if busyKey === `rsvp:${item.id}`}
+										<Spinner data-icon="inline-start" />
+									{:else if item.myRsvp}
+										<IconCheck data-icon="inline-start" />
+									{/if}
+									{item.myRsvp ? 'Sudah Ikut' : 'Ikut'}
+								</Button>
+							{/if}
 						</div>
 					{/if}
 				</article>

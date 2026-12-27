@@ -325,6 +325,15 @@ export const Assignments = {
 				return row;
 			});
 
+			void evaluateGamification({
+				type: 'assignment.created',
+				userId: createdBy,
+				now: new Date(),
+				assignmentId: created.id,
+			}).catch((error) => {
+				console.error('assignment.created gamification failed:', error);
+			});
+
 			return {
 				...created,
 				recipientUserIds,

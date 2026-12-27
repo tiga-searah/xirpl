@@ -220,6 +220,14 @@ export const Announcements = {
 			title,
 			content,
 		});
+		void evaluateGamification({
+			type: 'announcement.created',
+			userId: createdBy,
+			now: new Date(),
+			announcementId: createdId,
+		}).catch((error) => {
+			console.error('announcement.created gamification failed:', error);
+		});
 		const announcement = await this.getById(createdBy, createdId);
 
 		return {

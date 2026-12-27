@@ -27,6 +27,7 @@
 		{ prefix: '/settings/permissions', scopes: ['users.permissions.update'] },
 		{ prefix: '/settings/holidays', scopes: ['holidays.view'] },
 		{ prefix: '/journals/habit/summary', scopes: ['journals.class.summary'] },
+		{ prefix: '/journals/habit', scopes: ['journals.submit'] },
 		{ prefix: '/assignments/new', scopes: ['assignments.create'] },
 	];
 

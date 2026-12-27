@@ -94,6 +94,24 @@ export const BADGES_META = [
 		category: 'social',
 	},
 	{
+		slug: 'perancang-tugas',
+		name: 'Perancang Tugas',
+		description: 'Buat tugas pertama untuk kelas.',
+		category: 'social',
+	},
+	{
+		slug: 'pembawa-kabar',
+		name: 'Pembawa Kabar',
+		description: 'Publikasikan pengumuman pertama untuk kelas.',
+		category: 'social',
+	},
+	{
+		slug: 'pengawal-disiplin',
+		name: 'Pengawal Disiplin',
+		description: 'Ekspor rekap jurnal kelas untuk pertama kali.',
+		category: 'social',
+	},
+	{
 		slug: 'pejuang-bazar',
 		name: 'Pejuang Bazar',
 		description: 'Catat satu pesanan bazaar kelas.',

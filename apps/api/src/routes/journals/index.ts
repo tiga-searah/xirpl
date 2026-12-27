@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia';
+import { evaluateGamification } from '../../lib/gamification/engine';
 import { AppError } from '../../lib/utils/errors';
 import { evaluatePermission } from '../../lib/utils/permissions';
 import {
@@ -97,6 +98,13 @@ export const journals = new Elysia({ tags: ['Journals'] })
 				},
 				async (context) => {
 					const { filename, buffer } = await Journals.exportXlsx(context.query);
+					void evaluateGamification({
+						type: 'journal.recap.exported',
+						userId: context.authUser.id,
+						now: new Date(),
+					}).catch((error) => {
+						console.error('journal.recap.exported gamification failed:', error);
+					});
 					return new Response(new Uint8Array(buffer), {
 						headers: {
 							'content-type':

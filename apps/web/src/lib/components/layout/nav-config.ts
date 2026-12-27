@@ -51,7 +51,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 				href: '/journals/habit',
 				icon: IconBook2,
 				iconFilled: IconBook2Filled,
-				scopes: ['journals.view'],
+				scopes: ['journals.submit'],
 				matchExact: true,
 				children: [
 					{
@@ -199,7 +199,7 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 		href: '/journals/habit',
 		icon: IconBook2,
 		iconFilled: IconBook2Filled,
-		scopes: ['journals.view'],
+		scopes: ['journals.submit'],
 		matchExact: true,
 	},
 	{

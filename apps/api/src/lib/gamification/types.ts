@@ -4,9 +4,12 @@ export type GamificationEvent =
 	| CheckinSubmittedEvent
 	| JournalUpdatedEvent
 	| AssignmentCompletedEvent
+	| AssignmentCreatedEvent
 	| TreasuryDuePaidEvent
 	| TreasuryTransactionRecordedEvent
 	| AnnouncementTodoCheckedEvent
+	| AnnouncementCreatedEvent
+	| JournalRecapExportedEvent
 	| BazaarOrderRecordedEvent
 	| ProfileUpdatedEvent
 	| QuestsViewedEvent;
@@ -61,6 +64,26 @@ export interface AssignmentCompletedEvent {
 	createdAt: Date;
 	completedAt: Date;
 	isEarly: boolean;
+}
+
+export interface AssignmentCreatedEvent {
+	type: 'assignment.created';
+	userId: string;
+	now: Date;
+	assignmentId: string;
+}
+
+export interface AnnouncementCreatedEvent {
+	type: 'announcement.created';
+	userId: string;
+	now: Date;
+	announcementId: string;
+}
+
+export interface JournalRecapExportedEvent {
+	type: 'journal.recap.exported';
+	userId: string;
+	now: Date;
 }
 
 export interface TreasuryDuePaidEvent {

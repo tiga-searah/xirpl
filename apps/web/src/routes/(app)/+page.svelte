@@ -7,8 +7,19 @@
 	import JournalScoreCard from '#lib/features/home/JournalScoreCard.svelte';
 	import LatestAnnouncementCard from '#lib/features/home/LatestAnnouncementCard.svelte';
 	import TodayScheduleCard from '#lib/features/home/TodayScheduleCard.svelte';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { can } from '#lib/utils/permissions.js';
 
+	const auth = getAuthContext();
 	let refreshKey = $state(0);
+
+	let canCheckin = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'checkins.create'),
+	);
+	let canSubmitJournal = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'journals.submit'),
+	);
+	let isStudent = $derived(auth.user?.role === 'student');
 </script>
 
 <svelte:head>
@@ -20,10 +31,16 @@
 <div
 	class="anim-stagger mx-auto flex w-full max-w-360 flex-col gap-10 px-4 pt-8 sm:px-6 lg:px-8"
 >
-	<section class="grid min-w-0 gap-6 lg:grid-cols-2">
-		<CheckinCard onCheckedIn={() => (refreshKey += 1)} />
-		<JournalScoreCard {refreshKey} />
-	</section>
+	{#if canCheckin || canSubmitJournal}
+		<section class="grid min-w-0 gap-6 lg:grid-cols-2">
+			{#if canCheckin}
+				<CheckinCard onCheckedIn={() => (refreshKey += 1)} />
+			{/if}
+			{#if canSubmitJournal}
+				<JournalScoreCard {refreshKey} />
+			{/if}
+		</section>
+	{/if}
 
 	<TodayScheduleCard />
 
@@ -31,7 +48,9 @@
 
 	<div class="grid min-w-0 gap-10 md:grid-cols-2">
 		<DueAssignmentsCard />
-		<ActiveQuestsCard {refreshKey} />
+		{#if isStudent}
+			<ActiveQuestsCard {refreshKey} />
+		{/if}
 	</div>
 
 	<LatestAnnouncementCard />

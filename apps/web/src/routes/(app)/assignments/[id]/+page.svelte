@@ -275,7 +275,12 @@
 			</div>
 
 			<div class="flex flex-wrap gap-2">
-				{#if assignment.source === 'internal'}
+				{#if assignment.source === 'internal' &&
+					can(
+						auth.user?.role,
+						auth.user?.effectivePermissions,
+						'assignments.submit',
+					)}
 					<Button
 						variant={assignment.mySubmission?.status === 'done'
 							? 'outline'

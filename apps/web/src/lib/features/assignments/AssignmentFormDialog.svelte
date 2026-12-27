@@ -7,6 +7,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import { uploadPublicFile } from '#lib/api/upload.js';
 	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
+	import MarkdownEditor from '#lib/components/shared/MarkdownEditor.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -14,7 +15,6 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { AssignmentAttachment, AssignmentItem } from './types.js';
 
 	interface StudentOption {
@@ -252,11 +252,13 @@
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="assignment-desc">Deskripsi</Field.FieldLabel>
-					<Textarea
+					<Field.FieldLabel for="assignment-desc">
+						Instruksi (Markdown)
+					</Field.FieldLabel>
+					<MarkdownEditor
 						id="assignment-desc"
 						bind:value={description}
-						placeholder="Instruksi singkat pengerjaan tugas..."
+						placeholder="Instruksi singkat pengerjaan tugas (Ctrl+B tebal, Ctrl+I miring)..."
 						rows={4}
 					/>
 				</Field.Field>

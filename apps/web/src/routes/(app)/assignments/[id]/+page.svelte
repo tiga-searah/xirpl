@@ -8,6 +8,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import MarkdownContent from '#lib/components/shared/MarkdownContent.svelte';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -239,11 +240,7 @@
 
 			<div class="flex flex-col gap-5">
 				{#if assignment.description}
-					<p
-						class="whitespace-pre-line text-sm leading-relaxed text-foreground/90"
-					>
-						{assignment.description}
-					</p>
+					<MarkdownContent content={assignment.description} />
 				{:else}
 					<p class="text-muted-foreground text-sm">
 						Tidak ada deskripsi tambahan.

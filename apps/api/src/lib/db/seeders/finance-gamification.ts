@@ -1,4 +1,6 @@
+import { eq } from 'drizzle-orm';
 import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 import {
 	events,
 	leaderboardSnapshots,
@@ -16,9 +18,7 @@ import {
 	treasuryTransactions,
 	treasuryWeekOverrides,
 } from '#lib/db/schema/treasury';
-import { users } from '#lib/db/schema/auth';
 import type { User } from '#lib/db/types';
-import { eq } from 'drizzle-orm';
 
 function currentMonthKey(): string {
 	return new Date().toISOString().slice(0, 7);
@@ -102,14 +102,18 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 			});
 
 		const paidDues = insertedDues.filter((d) => d.amountPaid > 0);
+		const studentNameById = new Map(
+			sampleStudents.map((s) => [s.id, s.displayName]),
+		);
 		for (const due of paidDues.slice(0, 12)) {
 			const [tx] = await db
 				.insert(treasuryTransactions)
 				.values({
 					type: 'income',
+					incomeSource: 'dues',
 					amount: due.amountPaid,
-					category: 'kas_mingguan',
-					description: 'Pembayaran kas mingguan',
+					title: `Kas Mingguan oleh ${studentNameById.get(due.userId) ?? 'Siswa'}`,
+					description: null,
 					userId: due.userId,
 					transactionDate: isoDateDaysAgo(2),
 					recordedBy: admin.id,
@@ -131,24 +135,28 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		await db.insert(treasuryTransactions).values([
 			{
 				type: 'expense',
+				incomeSource: null,
 				amount: 25_000,
-				category: 'kebersihan',
-				description: 'Beli sapu dan pel baru kelas',
+				title: 'Beli sapu dan pel baru kelas',
+				description: 'Nota #INV-2026-014 — toko kebersihan dekat sekolah.',
 				userId: null,
 				transactionDate: isoDateDaysAgo(5),
 				recordedBy: admin.id,
 			},
 			{
 				type: 'income',
+				incomeSource: 'external',
 				amount: 50_000,
-				category: 'donasi',
-				description: 'Keuntungan penjualan bazar sesi 1',
+				title: 'Keuntungan penjualan bazar sesi 1',
+				description: 'Laba bersih jualan es teh dan snack hari pertama.',
 				userId: null,
 				transactionDate: isoDateDaysAgo(1),
 				recordedBy: admin.id,
 			},
 		]);
-		console.log('Seeded treasury settings, dues, transactions, and allocations.');
+		console.log(
+			'Seeded treasury settings, dues, transactions, and allocations.',
+		);
 	} else {
 		console.log('Skipped treasury transactions (already seeded).');
 	}

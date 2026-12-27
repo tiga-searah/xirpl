@@ -3,6 +3,7 @@ import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
 	txType: t.UnionEnum(['income', 'expense']),
+	incomeSource: t.UnionEnum(['dues', 'external']),
 	dueStatus: t.UnionEnum(['unpaid', 'partial', 'paid']),
 	dayOfWeek: t.UnionEnum([
 		'monday',
@@ -48,15 +49,16 @@ export const TreasuryModel = {
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
 		type: t.Optional(enums.txType),
-		category: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
+		incomeSource: t.Optional(enums.incomeSource),
 		userId: t.Optional(t.String({ format: 'uuid' })),
 		from: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
 		to: t.Optional(t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
 	}),
 	createTransactionBody: t.Object({
 		type: enums.txType,
+		incomeSource: t.Optional(t.Nullable(enums.incomeSource)),
 		amount: t.Integer({ minimum: 1 }),
-		category: t.String({ minLength: 1, maxLength: 100 }),
+		title: t.Optional(t.Nullable(t.String({ maxLength: 160 }))),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
 		transactionDate: t.Optional(
@@ -65,8 +67,9 @@ export const TreasuryModel = {
 	}),
 	updateTransactionBody: t.Object({
 		type: t.Optional(enums.txType),
+		incomeSource: t.Optional(t.Nullable(enums.incomeSource)),
 		amount: t.Optional(t.Integer({ minimum: 1 })),
-		category: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
+		title: t.Optional(t.Nullable(t.String({ maxLength: 160 }))),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
 		userId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
 		transactionDate: t.Optional(
@@ -127,8 +130,9 @@ export const TreasuryModel = {
 			t.Object({
 				id: t.String({ format: 'uuid' }),
 				type: enums.txType,
+				incomeSource: t.Nullable(enums.incomeSource),
 				amount: t.Integer(),
-				category: t.String(),
+				title: t.String(),
 				description: t.Nullable(t.String()),
 				userId: t.Nullable(t.String({ format: 'uuid' })),
 				transactionDate: t.String(),
@@ -139,6 +143,7 @@ export const TreasuryModel = {
 						id: t.String({ format: 'uuid' }),
 						username: t.String(),
 						displayName: t.String(),
+						avatarUrl: t.Nullable(t.String()),
 					}),
 				),
 				recorder: t.Nullable(
@@ -162,8 +167,9 @@ export const TreasuryModel = {
 		data: t.Object({
 			id: t.String({ format: 'uuid' }),
 			type: enums.txType,
+			incomeSource: t.Nullable(enums.incomeSource),
 			amount: t.Integer(),
-			category: t.String(),
+			title: t.String(),
 			description: t.Nullable(t.String()),
 			userId: t.Nullable(t.String({ format: 'uuid' })),
 			transactionDate: t.String(),

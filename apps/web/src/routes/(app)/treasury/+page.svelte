@@ -4,6 +4,7 @@
 	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
 	import IconBook2 from '@tabler/icons-svelte-runes/icons/book-2';
+	import IconCoins from '@tabler/icons-svelte-runes/icons/coins';
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import IconGridDots from '@tabler/icons-svelte-runes/icons/grid-dots';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
@@ -25,6 +26,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import TransactionDetailDialog from '#lib/features/treasury/TransactionDetailDialog.svelte';
 	import type {
 		DayOfWeek,
 		TreasuryDuesMatrix,
@@ -57,6 +59,7 @@
 	let debtors = $state<DebtorRow[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let selectedTx = $state<TreasuryTransaction | null>(null);
 
 	let settingsOpen = $state(false);
 	let weeklyFee = $state('0');
@@ -432,8 +435,10 @@
 						class="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card shadow-sm dark:shadow-none"
 					>
 						{#each recentTx as tx (tx.id)}
-							<div
-								class="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/30"
+							<button
+								type="button"
+								onclick={() => (selectedTx = tx)}
+								class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
 							>
 								<div class="flex min-w-0 items-center gap-3">
 									<span
@@ -445,7 +450,9 @@
 										)}
 										aria-hidden="true"
 									>
-										{#if tx.type === 'income'}
+										{#if tx.type === 'income' && tx.incomeSource === 'dues'}
+											<IconCoins class="size-4.5" stroke={2} />
+										{:else if tx.type === 'income'}
 											<IconArrowDownLeft class="size-4.5" stroke={2} />
 										{:else}
 											<IconArrowUpRight class="size-4.5" stroke={2} />
@@ -453,15 +460,12 @@
 									</span>
 									<div class="min-w-0">
 										<p class="truncate text-sm font-semibold text-foreground">
-											{tx.description?.trim() || tx.category}
+											{tx.title}
 										</p>
 										<p
 											class="text-muted-foreground truncate text-xs tabular-nums"
 										>
 											{formatWibShortDate(tx.transactionDate)}
-											{#if tx.student}
-												· {tx.student.displayName}
-											{/if}
 										</p>
 									</div>
 								</div>
@@ -475,7 +479,7 @@
 								>
 									{tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
 								</span>
-							</div>
+							</button>
 						{/each}
 					</div>
 				{/if}
@@ -637,3 +641,5 @@
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+<TransactionDetailDialog bind:transaction={selectedTx} />

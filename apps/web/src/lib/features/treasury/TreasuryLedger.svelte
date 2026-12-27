@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconArrowDownLeft from '@tabler/icons-svelte-runes/icons/arrow-down-left';
 	import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
+	import IconCoins from '@tabler/icons-svelte-runes/icons/coins';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { toast } from 'svelte-sonner';
@@ -25,6 +26,7 @@
 	import { cn } from '#lib/utils/cn.js';
 	import { formatRupiah } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
+	import TransactionDetailDialog from './TransactionDetailDialog.svelte';
 	import type { SimpleStudent, TreasuryTransaction } from './types.js';
 
 	let {
@@ -145,13 +147,17 @@
 
 	let createOpen = $state(false);
 	let txType = $state<'income' | 'expense'>('income');
-	let category = $state('Kas Mingguan');
+	let incomeSource = $state<'dues' | 'external'>('dues');
+	let title = $state('');
 	let amount = $state('5000');
 	let userId = $state('');
 	let transactionDate = $state(todayWib);
 	let description = $state('');
 	let saving = $state(false);
 	let deletingId = $state<string | null>(null);
+	let selectedTx = $state<TreasuryTransaction | null>(null);
+
+	let isDuesIncome = $derived(txType === 'income' && incomeSource === 'dues');
 
 	let canCreate = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'treasury.create'),
@@ -187,7 +193,8 @@
 
 	async function openCreate() {
 		txType = 'income';
-		category = 'Kas Mingguan';
+		incomeSource = 'dues';
+		title = '';
 		amount = '5000';
 		userId = '';
 		transactionDate = todayWib;
@@ -222,10 +229,7 @@
 		txType === 'expense' && remainingBalance !== null && remainingBalance < 0,
 	);
 	let canSubmitExpense = $derived(
-		category.trim().length > 0 &&
-			expenseAmount > 0 &&
-			description.trim().length > 0 &&
-			!isInsufficientBalance,
+		title.trim().length > 0 && expenseAmount > 0 && !isInsufficientBalance,
 	);
 	let formattedAmount = $derived(
 		amount ? Number(amount).toLocaleString('id-ID') : '',
@@ -239,8 +243,17 @@
 	}
 
 	async function saveTransaction() {
-		if (!description.trim()) {
-			toast.error('Keterangan wajib diisi.');
+		if (isDuesIncome) {
+			if (!userId) {
+				toast.error('Pilih siswa untuk pemasukan dari kas.');
+				return;
+			}
+		} else if (!title.trim()) {
+			toast.error('Judul wajib diisi.');
+			return;
+		}
+		if (expenseAmount <= 0) {
+			toast.error('Nominal harus lebih dari 0.');
 			return;
 		}
 		if (isInsufficientBalance) {
@@ -252,10 +265,11 @@
 			const result = unwrapApi(
 				await api.treasury.transactions.post({
 					type: txType,
+					incomeSource: txType === 'income' ? incomeSource : null,
 					amount: Number(amount),
-					category: category.trim(),
-					description: description.trim(),
-					userId: txType === 'income' && userId ? userId : null,
+					title: isDuesIncome ? null : title.trim(),
+					description: isDuesIncome ? null : description.trim() || null,
+					userId: isDuesIncome ? userId : null,
 					transactionDate,
 				}),
 			);
@@ -282,6 +296,7 @@
 		deletingId = id;
 		try {
 			unwrapApi(await api.treasury.transactions({ id }).delete());
+			if (selectedTx?.id === id) selectedTx = null;
 			toast.success('Transaksi dihapus dan alokasi dihitung ulang.');
 			await load();
 			onUpdated?.();
@@ -378,44 +393,43 @@
 								<div class="divide-y divide-border/60">
 									{#each dayGroup.items as tx (tx.id)}
 										<div
-											class="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/30 sm:px-5 sm:py-3.5"
+											class="flex items-center gap-2 transition-colors hover:bg-muted/30"
 										>
-											<div class="flex min-w-0 items-center gap-3">
-												<span
-													class={cn(
-														'flex size-10 shrink-0 items-center justify-center rounded-full',
-														tx.type === 'income'
-															? 'bg-success-soft text-success-ink'
-															: 'bg-danger-soft text-danger-ink',
-													)}
-													aria-hidden="true"
-												>
-													{#if tx.type === 'income'}
-														<IconArrowDownLeft class="size-5" stroke={2} />
-													{:else}
-														<IconArrowUpRight class="size-5" stroke={2} />
-													{/if}
-												</span>
-												<div class="min-w-0">
-													<p
-														class="truncate text-sm font-semibold text-foreground"
+											<button
+												type="button"
+												onclick={() => (selectedTx = tx)}
+												class="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5 sm:py-3.5"
+											>
+												<div class="flex min-w-0 items-center gap-3">
+													<span
+														class={cn(
+															'flex size-10 shrink-0 items-center justify-center rounded-full',
+															tx.type === 'income'
+																? 'bg-success-soft text-success-ink'
+																: 'bg-danger-soft text-danger-ink',
+														)}
+														aria-hidden="true"
 													>
-														{tx.description?.trim() || tx.category}
-													</p>
-													<p
-														class="text-muted-foreground mt-0.5 truncate text-xs"
-													>
-														{tx.category}
-														{#if tx.student}
-															· {tx.student.displayName}
+														{#if tx.type === 'income' &&
+															tx.incomeSource === 'dues'}
+															<IconCoins class="size-5" stroke={2} />
+														{:else if tx.type === 'income'}
+															<IconArrowDownLeft class="size-5" stroke={2} />
+														{:else}
+															<IconArrowUpRight class="size-5" stroke={2} />
 														{/if}
-													</p>
+													</span>
+													<div class="min-w-0">
+														<p
+															class="truncate text-sm font-semibold text-foreground"
+														>
+															{tx.title}
+														</p>
+													</div>
 												</div>
-											</div>
-											<div class="flex shrink-0 items-center gap-2">
 												<span
 													class={cn(
-														'text-sm font-semibold whitespace-nowrap tabular-nums',
+														'shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums',
 														tx.type === 'income'
 															? 'text-success-ink'
 															: 'text-foreground',
@@ -425,18 +439,19 @@
 														tx.amount,
 													)}
 												</span>
-												{#if canDelete}
-													<Button
-														variant="ghost"
-														size="icon-sm"
-														aria-label="Hapus transaksi"
-														disabled={deletingId === tx.id}
-														onclick={() => deleteTx(tx.id)}
-													>
-														<IconTrash />
-													</Button>
-												{/if}
-											</div>
+											</button>
+											{#if canDelete}
+												<Button
+													variant="ghost"
+													size="icon-sm"
+													class="mr-3 shrink-0 sm:mr-4"
+													aria-label="Hapus transaksi"
+													disabled={deletingId === tx.id}
+													onclick={() => deleteTx(tx.id)}
+												>
+													<IconTrash />
+												</Button>
+											{/if}
 										</div>
 									{/each}
 								</div>
@@ -454,8 +469,7 @@
 		<Dialog.Header>
 			<Dialog.Title>Catat Transaksi Kas</Dialog.Title>
 			<Dialog.Description>
-				Pembayaran kategori "Kas Mingguan" dengan nama siswa otomatis
-				dialokasikan secara FIFO.
+				Pemasukan dari kas otomatis dialokasikan FIFO ke iuran mingguan siswa.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -466,11 +480,6 @@
 				onValueChange={(value) => {
 					if (value === 'income' || value === 'expense') {
 						txType = value;
-						if (value === 'expense' && category === 'Kas Mingguan') {
-							category = 'Operasional';
-						} else if (value === 'income' && category === 'Operasional') {
-							category = 'Kas Mingguan';
-						}
 					}
 				}}
 				variant="outline"
@@ -485,13 +494,72 @@
 				>
 			</ToggleGroup.Root>
 
+			{#if txType === 'income'}
+				<ToggleGroup.Root
+					type="single"
+					value={incomeSource}
+					onValueChange={(value) => {
+						if (value === 'dues' || value === 'external') {
+							incomeSource = value;
+						}
+					}}
+					variant="outline"
+					class="w-full"
+					spacing={1}
+				>
+					<ToggleGroup.Item value="dues" class="flex-1"
+						>Dari Kas</ToggleGroup.Item
+					>
+					<ToggleGroup.Item value="external" class="flex-1"
+						>Dari Luar</ToggleGroup.Item
+					>
+				</ToggleGroup.Root>
+			{/if}
+
 			<Field.FieldGroup>
-				<Field.Field>
-					<Field.FieldLabel for="tx-category">
-						Kategori <span class="text-destructive" aria-hidden="true">*</span>
-					</Field.FieldLabel>
-					<Input id="tx-category" bind:value={category} required />
-				</Field.Field>
+				{#if isDuesIncome}
+					<Field.Field>
+						<Field.FieldLabel for="tx-student">
+							Siswa <span class="text-destructive" aria-hidden="true">*</span>
+						</Field.FieldLabel>
+						<Select.Root type="single" bind:value={userId}>
+							<Select.Trigger id="tx-student" class="w-full">
+								{students.find((s) => s.id === userId)?.displayName ??
+									'Pilih siswa'}
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									{#each students as student (student.id)}
+										<Select.Item value={student.id}>
+											{student.displayName}
+										</Select.Item>
+									{/each}
+								</Select.Group>
+							</Select.Content>
+						</Select.Root>
+						{#if userId}
+							<p class="text-muted-foreground text-xs">
+								Judul otomatis: Kas Mingguan oleh
+								{students.find((s) => s.id === userId)?.displayName}
+							</p>
+						{/if}
+					</Field.Field>
+				{:else}
+					<Field.Field>
+						<Field.FieldLabel for="tx-title">
+							Judul <span class="text-destructive" aria-hidden="true">*</span>
+						</Field.FieldLabel>
+						<Input
+							id="tx-title"
+							bind:value={title}
+							placeholder={txType === 'income'
+								? 'Contoh: Untung bazar kelas'
+								: 'Contoh: Beli spidol & penghapus'}
+							required
+						/>
+					</Field.Field>
+				{/if}
+
 				<Field.Field>
 					<Field.FieldLabel for="tx-amount">
 						Nominal (Rp)
@@ -525,42 +593,27 @@
 						</p>
 					{/if}
 				</Field.Field>
-				{#if txType === 'income'}
-					<Field.Field>
-						<Field.FieldLabel for="tx-student"
-							>Siswa (opsional)</Field.FieldLabel
-						>
-						<Select.Root type="single" bind:value={userId}>
-							<Select.Trigger id="tx-student" class="w-full">
-								{students.find((s) => s.id === userId)?.displayName ??
-									'Tidak terkait siswa'}
-							</Select.Trigger>
-							<Select.Content>
-								<Select.Group>
-									<Select.Item value="">Tidak terkait siswa</Select.Item>
-									{#each students as student (student.id)}
-										<Select.Item value={student.id}>
-											{student.displayName}
-										</Select.Item>
-									{/each}
-								</Select.Group>
-							</Select.Content>
-						</Select.Root>
-					</Field.Field>
-				{/if}
+
 				<Field.Field>
 					<Field.FieldLabel for="tx-date">
 						Tanggal <span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
 					<DatePicker id="tx-date" bind:value={transactionDate} />
 				</Field.Field>
-				<Field.Field>
-					<Field.FieldLabel for="tx-desc">
-						Keterangan
-						<span class="text-destructive" aria-hidden="true">*</span>
-					</Field.FieldLabel>
-					<Textarea id="tx-desc" bind:value={description} rows={2} required />
-				</Field.Field>
+
+				{#if !isDuesIncome}
+					<Field.Field>
+						<Field.FieldLabel for="tx-desc">
+							Keterangan (opsional)
+						</Field.FieldLabel>
+						<Textarea
+							id="tx-desc"
+							bind:value={description}
+							placeholder="Info tambahan seperti nomor struk belanja, dll."
+							rows={2}
+						/>
+					</Field.Field>
+				{/if}
 			</Field.FieldGroup>
 
 			<Dialog.Footer>
@@ -595,3 +648,10 @@
 {#if canCreate}
 	<FloatingActionButton label="Tambah" onclick={openCreate} />
 {/if}
+
+<TransactionDetailDialog
+	bind:transaction={selectedTx}
+	{canDelete}
+	deleting={selectedTx !== null && deletingId === selectedTx.id}
+	onDelete={deleteTx}
+/>

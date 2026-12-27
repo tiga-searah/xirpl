@@ -13,7 +13,6 @@ import {
 import {
 	TREASURY_DEFAULT_KAS_DAY,
 	TREASURY_DEFAULT_WEEKLY_FEE,
-	TREASURY_DUES_CATEGORY,
 } from '#lib/constants';
 import { db } from '#lib/db/index';
 import { users } from '#lib/db/schema/auth';
@@ -104,19 +103,15 @@ export const Treasury = {
 	/**
 	 * Checks whether a transaction qualifies as a student weekly dues payment.
 	 * @param type Transaction type.
-	 * @param category Transaction category string.
+	 * @param incomeSource Optional income source enum (`dues` or `external`).
 	 * @param userId Optional linked student UUID.
 	 */
 	isDuesTransaction(
 		type: 'income' | 'expense',
-		category: string,
+		incomeSource: 'dues' | 'external' | null | undefined,
 		userId: string | null | undefined,
 	) {
-		return (
-			type === 'income' &&
-			category.trim().toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase() &&
-			Boolean(userId)
-		);
+		return type === 'income' && incomeSource === 'dues' && Boolean(userId);
 	},
 
 	/**
@@ -184,7 +179,7 @@ export const Treasury = {
 					and(
 						eq(treasuryTransactions.userId, userId),
 						eq(treasuryTransactions.type, 'income'),
-						sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
+						eq(treasuryTransactions.incomeSource, 'dues'),
 					),
 				)
 				.orderBy(
@@ -438,7 +433,7 @@ export const Treasury = {
 				db
 					.select({
 						type: treasuryTransactions.type,
-						category: treasuryTransactions.category,
+						incomeSource: treasuryTransactions.incomeSource,
 						userId: treasuryTransactions.userId,
 						amount: treasuryTransactions.amount,
 					})
@@ -476,7 +471,9 @@ export const Treasury = {
 		for (const row of rows) {
 			if (row.type === 'expense') {
 				totalExpense += row.amount;
-			} else if (this.isDuesTransaction(row.type, row.category, row.userId)) {
+			} else if (
+				this.isDuesTransaction(row.type, row.incomeSource, row.userId)
+			) {
 				duesIncome += row.amount;
 			} else {
 				otherIncome += row.amount;
@@ -538,8 +535,10 @@ export const Treasury = {
 
 		const conditions: SQL[] = [];
 		if (query.type) conditions.push(eq(treasuryTransactions.type, query.type));
-		if (query.category) {
-			conditions.push(eq(treasuryTransactions.category, query.category.trim()));
+		if (query.incomeSource) {
+			conditions.push(
+				eq(treasuryTransactions.incomeSource, query.incomeSource),
+			);
 		}
 		if (query.userId) {
 			conditions.push(eq(treasuryTransactions.userId, query.userId));
@@ -559,14 +558,16 @@ export const Treasury = {
 				.where(whereClause),
 			db.query.treasuryTransactions.findMany({
 				...(query.type ||
-				query.category ||
+				query.incomeSource ||
 				query.userId ||
 				query.from ||
 				query.to
 					? {
 							where: {
 								...(query.type ? { type: query.type } : {}),
-								...(query.category ? { category: query.category.trim() } : {}),
+								...(query.incomeSource
+									? { incomeSource: query.incomeSource }
+									: {}),
 								...(query.userId ? { userId: query.userId } : {}),
 								...(query.from || query.to
 									? {
@@ -581,7 +582,12 @@ export const Treasury = {
 					: {}),
 				with: {
 					student: {
-						columns: { id: true, username: true, displayName: true },
+						columns: {
+							id: true,
+							username: true,
+							displayName: true,
+							avatarUrl: true,
+						},
 					},
 					recorder: {
 						columns: { id: true, username: true, displayName: true },
@@ -598,8 +604,9 @@ export const Treasury = {
 			data: rows.map((row) => ({
 				id: row.id,
 				type: row.type,
+				incomeSource: row.incomeSource,
 				amount: row.amount,
-				category: row.category,
+				title: row.title,
 				description: row.description,
 				userId: row.userId,
 				transactionDate: row.transactionDate,
@@ -618,8 +625,8 @@ export const Treasury = {
 	},
 
 	/**
-	 * Records a new income or expense entry. When `type = 'income'` and `category = 'Kas Mingguan'`,
-	 * requires `userId` and allocates the payment FIFO across the student's weekly dues.
+	 * Records a new income or expense entry. When `type = 'income'` and `incomeSource = 'dues'`,
+	 * requires `userId`, auto-generates `title`, sets `description = null`, and allocates FIFO across dues.
 	 * @param recordedBy Authenticated user UUID recording the entry.
 	 * @param input Validated transaction payload.
 	 */
@@ -629,40 +636,54 @@ export const Treasury = {
 			throw new AppError('BAD_REQUEST', 'Invalid transaction date.');
 		}
 
-		const normalizedCategory = input.category.trim();
-		const isDuesCategory =
-			input.type === 'income' &&
-			normalizedCategory.toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase();
-
-		if (isDuesCategory && !input.userId) {
+		const incomeSource =
+			input.type === 'income' ? (input.incomeSource ?? null) : null;
+		if (input.type === 'income' && !incomeSource) {
 			throw new AppError(
 				'BAD_REQUEST',
-				'userId is required for Kas Mingguan income transactions.',
+				'incomeSource is required for income transactions.',
 			);
 		}
 
+		const isDues = input.type === 'income' && incomeSource === 'dues';
+		if (isDues && !input.userId) {
+			throw new AppError(
+				'BAD_REQUEST',
+				'userId is required for Dari Kas income transactions.',
+			);
+		}
+
+		let studentDisplayName: string | null = null;
 		if (input.userId) {
 			const [student] = await db
-				.select({ id: users.id })
+				.select({ id: users.id, displayName: users.displayName })
 				.from(users)
 				.where(and(eq(users.id, input.userId), isNull(users.deletedAt)))
 				.limit(1);
 			if (!student) {
 				throw new AppError('NOT_FOUND', 'Referenced user not found.');
 			}
+			studentDisplayName = student.displayName;
 		}
+
+		const title = isDues
+			? `Kas Mingguan oleh ${studentDisplayName ?? 'Siswa'}`
+			: (input.title?.trim() ?? '');
+		if (!isDues && !title) {
+			throw new AppError('BAD_REQUEST', 'title is required.');
+		}
+		const description = isDues ? null : input.description?.trim() || null;
 
 		const result = await db.transaction(async (tx) => {
 			const [created] = await tx
 				.insert(treasuryTransactions)
 				.values({
 					type: input.type,
+					incomeSource,
 					amount: input.amount,
-					category: isDuesCategory
-						? TREASURY_DUES_CATEGORY
-						: normalizedCategory,
-					description: input.description?.trim() ?? null,
-					userId: input.userId ?? null,
+					title,
+					description,
+					userId: input.type === 'income' ? (input.userId ?? null) : null,
 					transactionDate: txDate,
 					recordedBy,
 				})
@@ -677,7 +698,7 @@ export const Treasury = {
 
 			await adjustUserStats(recordedBy, { recordedTxCount: 1 }, tx);
 
-			if (isDuesCategory && input.userId) {
+			if (isDues && input.userId) {
 				const recomputed = await this.recomputeStudentDues(
 					tx,
 					input.userId,
@@ -796,35 +817,66 @@ export const Treasury = {
 			}
 
 			const nextType = input.type ?? existing.type;
-			const nextCategory =
-				input.category !== undefined
-					? input.category.trim()
-					: existing.category;
+			const nextIncomeSource =
+				nextType === 'expense'
+					? null
+					: input.incomeSource !== undefined
+						? input.incomeSource
+						: existing.incomeSource;
+			if (nextType === 'income' && !nextIncomeSource) {
+				throw new AppError(
+					'BAD_REQUEST',
+					'incomeSource is required for income transactions.',
+				);
+			}
 			const nextUserId =
-				input.userId !== undefined ? input.userId : existing.userId;
+				nextType === 'expense'
+					? null
+					: input.userId !== undefined
+						? input.userId
+						: existing.userId;
 
-			const nextIsDues =
-				nextType === 'income' &&
-				nextCategory.toLowerCase() === TREASURY_DUES_CATEGORY.toLowerCase();
+			const nextIsDues = nextType === 'income' && nextIncomeSource === 'dues';
 			if (nextIsDues && !nextUserId) {
 				throw new AppError(
 					'BAD_REQUEST',
-					'userId is required for Kas Mingguan income transactions.',
+					'userId is required for Dari Kas income transactions.',
 				);
+			}
+
+			let nextTitle =
+				input.title !== undefined
+					? (input.title?.trim() ?? '')
+					: existing.title;
+			let nextDescription =
+				input.description !== undefined
+					? input.description?.trim() || null
+					: existing.description;
+
+			if (nextIsDues && nextUserId) {
+				const [student] = await tx
+					.select({ displayName: users.displayName })
+					.from(users)
+					.where(eq(users.id, nextUserId))
+					.limit(1);
+				if (!student) {
+					throw new AppError('NOT_FOUND', 'Referenced user not found.');
+				}
+				nextTitle = `Kas Mingguan oleh ${student.displayName}`;
+				nextDescription = null;
+			} else if (!nextTitle) {
+				throw new AppError('BAD_REQUEST', 'title is required.');
 			}
 
 			const [updated] = await tx
 				.update(treasuryTransactions)
 				.set({
-					...(input.type !== undefined ? { type: input.type } : {}),
+					type: nextType,
+					incomeSource: nextIncomeSource,
 					...(input.amount !== undefined ? { amount: input.amount } : {}),
-					...(input.category !== undefined
-						? { category: nextIsDues ? TREASURY_DUES_CATEGORY : nextCategory }
-						: {}),
-					...(input.description !== undefined
-						? { description: input.description?.trim() ?? null }
-						: {}),
-					...(input.userId !== undefined ? { userId: input.userId } : {}),
+					title: nextTitle,
+					description: nextDescription,
+					userId: nextUserId,
 					...(input.transactionDate !== undefined
 						? { transactionDate: input.transactionDate }
 						: {}),
@@ -840,7 +892,7 @@ export const Treasury = {
 			if (
 				this.isDuesTransaction(
 					existing.type,
-					existing.category,
+					existing.incomeSource,
 					existing.userId,
 				) &&
 				existing.userId
@@ -901,7 +953,7 @@ export const Treasury = {
 			if (
 				this.isDuesTransaction(
 					existing.type,
-					existing.category,
+					existing.incomeSource,
 					existing.userId,
 				) &&
 				existing.userId
@@ -973,7 +1025,7 @@ export const Treasury = {
 				.where(
 					and(
 						eq(treasuryTransactions.type, 'income'),
-						sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
+						eq(treasuryTransactions.incomeSource, 'dues'),
 					),
 				),
 		]);
@@ -1207,7 +1259,7 @@ export const Treasury = {
 						and(
 							eq(treasuryTransactions.userId, userId),
 							eq(treasuryTransactions.type, 'income'),
-							sql`lower(trim(${treasuryTransactions.category})) = ${TREASURY_DUES_CATEGORY.toLowerCase()}`,
+							eq(treasuryTransactions.incomeSource, 'dues'),
 						),
 					),
 			]);
@@ -1504,8 +1556,9 @@ export const Treasury = {
 			transactions: txRows.map((row) => ({
 				transactionDate: row.transactionDate,
 				type: row.type,
-				category: row.category,
+				incomeSource: row.incomeSource,
 				amount: row.amount,
+				title: row.title,
 				description: row.description,
 				studentName: row.student?.displayName ?? null,
 				recordedByName: row.recorder?.displayName ?? null,

@@ -10,7 +10,12 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './auth';
-import { dayOfWeekEnum, dueStatusEnum, treasuryTxTypeEnum } from './enums';
+import {
+	dayOfWeekEnum,
+	dueStatusEnum,
+	treasuryIncomeSourceEnum,
+	treasuryTxTypeEnum,
+} from './enums';
 
 export const treasurySettings = pg.table('treasury_settings', {
 	id: integer().primaryKey().default(1),
@@ -37,8 +42,9 @@ export const treasuryWeekOverrides = pg.table(
 export const treasuryTransactions = pg.table('treasury_transactions', {
 	id: uuid().defaultRandom().primaryKey(),
 	type: treasuryTxTypeEnum().notNull(),
+	incomeSource: treasuryIncomeSourceEnum(),
 	amount: integer().notNull(),
-	category: text().notNull(),
+	title: text().notNull(),
 	description: text(),
 	userId: uuid().references(() => users.id, { onDelete: 'set null' }),
 	transactionDate: date().notNull(),

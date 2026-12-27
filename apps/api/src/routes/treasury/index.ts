@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { resolveTargetUser } from '#lib/utils/user-scope';
 import { authGuard } from '#/plugins/auth';
+import { resolveTargetUser } from '#lib/utils/user-scope';
 import { TreasuryModel } from './model';
 import { Treasury } from './service';
 
@@ -50,7 +50,7 @@ export const treasury = new Elysia({ tags: ['Treasury'] })
 					detail: {
 						summary: 'List treasury transactions',
 						description:
-							'Returns paginated income and expense ledger entries filterable by `type`, `category`, `userId`, and date range.',
+							'Returns paginated income and expense ledger entries filterable by `type`, `incomeSource`, `userId`, and date range.',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},
@@ -77,7 +77,7 @@ export const treasury = new Elysia({ tags: ['Treasury'] })
 					detail: {
 						summary: 'Create treasury transaction',
 						description:
-							'Records a new income or expense entry. For `type: "income"` and `category: "Kas Mingguan"`, `userId` is required and the amount is allocated FIFO across weekly dues with excess held as `creditBalance`.',
+							'Records a new income or expense entry. For `type: "income"` and `incomeSource: "dues"`, `userId` is required, `title` is auto-generated, `description` is set to `null`, and the amount is allocated FIFO across weekly dues.',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},

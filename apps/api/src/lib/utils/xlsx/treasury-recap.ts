@@ -71,7 +71,8 @@ export function buildTreasuryWorkbook(data: TreasuryWorkbookData): Uint8Array {
 	const headers = [
 		'Date',
 		'Type',
-		'Category',
+		'Income Source',
+		'Title',
 		'Description',
 		'Student',
 		'Amount (IDR)',
@@ -81,14 +82,21 @@ export function buildTreasuryWorkbook(data: TreasuryWorkbookData): Uint8Array {
 		`<row r="1">${headers.map((h, i) => textCell(`${colName(i)}1`, h, 1)).join('')}</row>`,
 		...data.transactions.map((tx, idx) => {
 			const r = idx + 2;
+			const sourceLabel =
+				tx.type === 'income'
+					? tx.incomeSource === 'dues'
+						? 'Dari Kas'
+						: 'Dari Luar'
+					: '';
 			return `<row r="${r}">${[
 				textCell(`A${r}`, tx.transactionDate),
 				textCell(`B${r}`, tx.type),
-				textCell(`C${r}`, tx.category),
-				textCell(`D${r}`, tx.description ?? ''),
-				textCell(`E${r}`, tx.studentName ?? ''),
-				numberCell(`F${r}`, tx.amount),
-				textCell(`G${r}`, tx.recordedByName ?? ''),
+				textCell(`C${r}`, sourceLabel),
+				textCell(`D${r}`, tx.title),
+				textCell(`E${r}`, tx.description ?? ''),
+				textCell(`F${r}`, tx.studentName ?? ''),
+				numberCell(`G${r}`, tx.amount),
+				textCell(`H${r}`, tx.recordedByName ?? ''),
 			].join('')}</row>`;
 		}),
 	].join('');
@@ -98,11 +106,12 @@ export function buildTreasuryWorkbook(data: TreasuryWorkbookData): Uint8Array {
   <cols>
     <col min="1" max="1" width="14" customWidth="1"/>
     <col min="2" max="2" width="10" customWidth="1"/>
-    <col min="3" max="3" width="20" customWidth="1"/>
-    <col min="4" max="4" width="32" customWidth="1"/>
-    <col min="5" max="5" width="22" customWidth="1"/>
-    <col min="6" max="6" width="16" customWidth="1"/>
-    <col min="7" max="7" width="22" customWidth="1"/>
+    <col min="3" max="3" width="14" customWidth="1"/>
+    <col min="4" max="4" width="28" customWidth="1"/>
+    <col min="5" max="5" width="32" customWidth="1"/>
+    <col min="6" max="6" width="22" customWidth="1"/>
+    <col min="7" max="7" width="16" customWidth="1"/>
+    <col min="8" max="8" width="22" customWidth="1"/>
   </cols>
   <sheetData>${txRows}</sheetData>
 </worksheet>`;
@@ -184,7 +193,8 @@ interface TreasuryWorkbookData {
 	transactions: Array<{
 		transactionDate: string;
 		type: 'income' | 'expense';
-		category: string;
+		incomeSource: 'dues' | 'external' | null;
+		title: string;
 		description: string | null;
 		studentName: string | null;
 		amount: number;

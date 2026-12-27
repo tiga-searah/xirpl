@@ -1,0 +1,158 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1e63d3f5-69ec-419c-9614-db5f86dcccfe",
+  "prevIds": [
+    "6c23809c-0537-4320-80fe-319f165921da"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "treasury_income_source"
+      ],
+      "writes": [
+        "s|enum|public.treasury_income_source",
+        "n|enum|public.treasury_income_source",
+        "e|enum|public.treasury_income_source",
+        "n|type|public.treasury_income_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_transactions",
+        "income_source"
+      ],
+      "writes": [
+        "s|col|public.treasury_transactions.income_source",
+        "n|col|public.treasury_transactions.income_source",
+        "e|col|public.treasury_transactions.income_source"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_transactions",
+        "n|sch|public",
+        "n|enum|public.treasury_income_source"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_transactions",
+        "title"
+      ],
+      "writes": [
+        "s|col|public.treasury_transactions.title",
+        "n|col|public.treasury_transactions.title",
+        "e|col|public.treasury_transactions.title"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_transactions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "treasury_transactions",
+        "category"
+      ],
+      "writes": [
+        "s|col|public.treasury_transactions.category",
+        "n|col|public.treasury_transactions.category",
+        "e|col|public.treasury_transactions.category"
+      ],
+      "reads": [
+        "n|tbl|public.treasury_transactions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "profile_visibility"
+      ],
+      "writes": [
+        "s|colprop|public.users.profile_visibility.default"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.profile_visibility"
+      ],
+      "sqlHash": "88e1a86c410323b9"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "treasury_income_source",
+        "values": [
+          "dues",
+          "external"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_transactions",
+        "name": "income_source",
+        "type": "treasury_income_source",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "treasury_transactions",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"treasury_transactions\",\"category\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"profile_visibility\"]",
+      "set": {
+        "default": "'{\"featuredMedals\":true,\"featuredBadges\":true,\"recentlyEarned\":true,\"journals\":true,\"assignments\":true}'"
+      }
+    }
+  ]
+}

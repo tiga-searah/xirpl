@@ -63,8 +63,8 @@
 		transaction
 			? transaction.type === 'income'
 				? transaction.incomeSource === 'dues'
-					? 'Pemasukan · Dari Kas'
-					: 'Pemasukan · Dari Luar'
+					? 'Pemasukan dari Kas'
+					: 'Pemasukan dari Luar'
 				: 'Pengeluaran'
 			: '',
 	);

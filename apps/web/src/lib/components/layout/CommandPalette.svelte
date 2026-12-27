@@ -1,9 +1,4 @@
 <script lang="ts">
-	import {
-		ACHIEVEMENTS_META,
-		BADGES_META,
-		QUESTS_META,
-	} from '@xirpl/shared/gamification';
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconBell from '@tabler/icons-svelte-runes/icons/bell';
 	import IconBolt from '@tabler/icons-svelte-runes/icons/bolt';
@@ -12,6 +7,11 @@
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
+	import {
+		ACHIEVEMENTS_META,
+		BADGES_META,
+		QUESTS_META,
+	} from '@xirpl/shared/gamification';
 	import { api } from '#lib/api/client.js';
 	import { unwrapApi } from '#lib/api/envelope.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
@@ -19,6 +19,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
+	import { debounce } from '#lib/utils/debounce.js';
 	import { goto } from '$app/navigation';
 	import { getVisibleNavGroups, QUICK_LINKS } from './nav-config.js';
 
@@ -40,7 +41,7 @@
 	}
 
 	const MAX_PER_GROUP = 5;
-	const USER_SEARCH_DEBOUNCE_MS = 200;
+	const USER_SEARCH_DEBOUNCE_MS = 300;
 
 	const GAMIFICATION_ITEMS: SearchableItem[] = [
 		...QUESTS_META.map((q) => ({
@@ -195,7 +196,8 @@
 					assignments = list.map((a) => ({
 						id: a.id,
 						title: a.title,
-						subtitle: a.source === 'classroom' ? 'Google Classroom' : 'Internal',
+						subtitle:
+							a.source === 'classroom' ? 'Google Classroom' : 'Internal',
 						href: `/assignments/${a.id}`,
 						haystack: `${a.title} ${a.description ?? ''}`.toLowerCase(),
 					}));
@@ -252,11 +254,36 @@
 		}
 	});
 
+	const debouncedSearchUsers = debounce(async (term: string, seq: number) => {
+		try {
+			const res = await api.users.get({
+				query: { search: term, limit: MAX_PER_GROUP },
+			});
+			if (seq !== userSearchSeq) return;
+			users = unwrapApi(res).data.map((u) => ({
+				id: u.id,
+				username: u.username,
+				displayName: u.displayName,
+				avatarUrl: u.avatarUrl,
+				role: u.role,
+				nis: u.nis,
+			}));
+		} catch {
+			if (seq === userSearchSeq) users = [];
+		} finally {
+			if (seq === userSearchSeq) usersLoading = false;
+		}
+	}, USER_SEARCH_DEBOUNCE_MS);
+
 	$effect(() => {
-		if (!ui.commandOpen || !auth.user) return;
+		if (!ui.commandOpen || !auth.user) {
+			debouncedSearchUsers.cancel();
+			return;
+		}
 		const term = trimmedQuery;
 		if (term.length < 2) {
 			userSearchSeq += 1;
+			debouncedSearchUsers.cancel();
 			users = [];
 			usersLoading = false;
 			return;
@@ -264,28 +291,9 @@
 
 		const seq = ++userSearchSeq;
 		usersLoading = true;
-		const timer = setTimeout(async () => {
-			try {
-				const res = await api.users.get({
-					query: { search: term, limit: MAX_PER_GROUP },
-				});
-				if (seq !== userSearchSeq) return;
-				users = unwrapApi(res).data.map((u) => ({
-					id: u.id,
-					username: u.username,
-					displayName: u.displayName,
-					avatarUrl: u.avatarUrl,
-					role: u.role,
-					nis: u.nis,
-				}));
-			} catch {
-				if (seq === userSearchSeq) users = [];
-			} finally {
-				if (seq === userSearchSeq) usersLoading = false;
-			}
-		}, USER_SEARCH_DEBOUNCE_MS);
+		debouncedSearchUsers(term, seq);
 
-		return () => clearTimeout(timer);
+		return () => debouncedSearchUsers.cancel();
 	});
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -458,10 +466,7 @@
 		{#if matchedGamification.length > 0}
 			<Command.Group heading="Misi & Lencana">
 				{#each matchedGamification as item (item.id)}
-					<Command.Item
-						value={item.id}
-						onSelect={() => void jump(item.href)}
-					>
+					<Command.Item value={item.id} onSelect={() => void jump(item.href)}>
 						{#if item.id.startsWith('quest:')}
 							<IconTarget stroke={2} />
 						{:else if item.id.startsWith('achievement:')}

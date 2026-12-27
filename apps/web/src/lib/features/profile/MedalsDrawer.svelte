@@ -16,6 +16,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { debounce } from '#lib/utils/debounce.js';
 	import { formatWibShortDate } from '#lib/utils/format.js';
 	import {
 		deriveAchievementFamily,
@@ -68,8 +69,6 @@
 	let savingFeaturedBadges = $state(false);
 	let featuredSaveSeq = 0;
 	let badgeSaveSeq = 0;
-	let featuredSaveTimer: ReturnType<typeof setTimeout> | null = null;
-	let badgeSaveTimer: ReturnType<typeof setTimeout> | null = null;
 	let lastOpenedState = $state(false);
 
 	// Pointer Events drag-and-drop state (mouse + touch)
@@ -161,8 +160,8 @@
 	$effect(() => {
 		return () => {
 			if (dropTimer) clearTimeout(dropTimer);
-			if (featuredSaveTimer) clearTimeout(featuredSaveTimer);
-			if (badgeSaveTimer) clearTimeout(badgeSaveTimer);
+			scheduleSaveFeaturedMedals.cancel();
+			scheduleSaveFeaturedBadges.cancel();
 		};
 	});
 
@@ -420,13 +419,9 @@
 		});
 	}
 
-	function scheduleSaveFeaturedMedals() {
-		if (featuredSaveTimer) clearTimeout(featuredSaveTimer);
-		featuredSaveTimer = setTimeout(() => {
-			featuredSaveTimer = null;
-			void saveFeaturedMedals();
-		}, 200);
-	}
+	const scheduleSaveFeaturedMedals = debounce(() => {
+		void saveFeaturedMedals();
+	}, 300);
 
 	async function saveFeaturedMedals() {
 		const seq = ++featuredSaveSeq;
@@ -487,13 +482,9 @@
 		scheduleSaveFeaturedBadges();
 	}
 
-	function scheduleSaveFeaturedBadges() {
-		if (badgeSaveTimer) clearTimeout(badgeSaveTimer);
-		badgeSaveTimer = setTimeout(() => {
-			badgeSaveTimer = null;
-			void saveFeaturedBadges();
-		}, 200);
-	}
+	const scheduleSaveFeaturedBadges = debounce(() => {
+		void saveFeaturedBadges();
+	}, 300);
 
 	async function saveFeaturedBadges() {
 		const seq = ++badgeSaveSeq;

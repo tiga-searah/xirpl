@@ -5,7 +5,7 @@
 		PERMISSION_SCOPES,
 		type PermissionScope,
 	} from '@xirpl/shared/permissions';
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -18,6 +18,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { type DebouncedFunction, debounce } from '#lib/utils/debounce.js';
 
 	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
@@ -81,6 +82,15 @@
 	let busyScope = $state<string | null>(null);
 	let error = $state<string | null>(null);
 	let detailPanel = $state<HTMLElement | null>(null);
+	const scopeToggleTimers = new Map<
+		string,
+		DebouncedFunction<[userId: string, scope: string, allowed: boolean]>
+	>();
+
+	function cancelPendingToggles() {
+		for (const fn of scopeToggleTimers.values()) fn.cancel();
+		scopeToggleTimers.clear();
+	}
 
 	let filteredMembers = $derived.by(() => {
 		const keyword = search.trim().toLowerCase();
@@ -110,6 +120,7 @@
 	}
 
 	async function selectUser(member: MemberItem) {
+		cancelPendingToggles();
 		selected = member;
 		if (typeof window !== 'undefined' && window.innerWidth < 1024) {
 			await tick();
@@ -125,29 +136,63 @@
 		}
 	}
 
-	async function toggleScope(scope: string, allowed: boolean) {
-		if (!selected) return;
+	async function commitScopeToggle(
+		targetUserId: string,
+		scope: string,
+		allowed: boolean,
+	) {
 		busyScope = scope;
 		try {
 			const result = unwrapApi(
 				await api
-					.users({ id: selected.id })
+					.users({ id: targetUserId })
 					.permissions({ scope })
 					.put({ allowed }),
 			);
-			effective = [...result.data.effectivePermissions];
+			if (selected?.id === targetUserId) {
+				effective = [...result.data.effectivePermissions];
+			}
 			toast.success(`${scope} diperbarui.`);
 		} catch (err) {
+			if (selected?.id === targetUserId) {
+				effective = allowed
+					? effective.filter((item) => item !== scope)
+					: [...new Set([...effective, scope])];
+			}
 			toast.error(
 				err instanceof ApiError ? err.message : 'Gagal memperbarui izin.',
 			);
 		} finally {
-			busyScope = null;
+			if (busyScope === scope) busyScope = null;
 		}
+	}
+
+	function toggleScope(scope: string, allowed: boolean) {
+		if (!selected) return;
+		const targetUserId = selected.id;
+		effective = allowed
+			? [...new Set([...effective, scope])]
+			: effective.filter((item) => item !== scope);
+
+		let debounced = scopeToggleTimers.get(scope);
+		if (!debounced) {
+			debounced = debounce(
+				(uid: string, targetScope: string, nextAllowed: boolean) => {
+					void commitScopeToggle(uid, targetScope, nextAllowed);
+				},
+				300,
+			);
+			scopeToggleTimers.set(scope, debounced);
+		}
+		debounced(targetUserId, scope, allowed);
 	}
 
 	onMount(() => {
 		void load();
+	});
+
+	onDestroy(() => {
+		cancelPendingToggles();
 	});
 </script>
 

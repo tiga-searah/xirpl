@@ -14,6 +14,7 @@
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { debounce } from '#lib/utils/debounce.js';
 	import { SPORT_SUGGESTIONS } from './journal-dates.js';
 	import ProofUploadField from './ProofUploadField.svelte';
 	import type { JournalDetail } from './types.js';
@@ -38,7 +39,6 @@
 	let proofUrl = $state<string | null>(null);
 	let saving = $state(false);
 	let lastSavedSignature = '';
-	let saveTimer: ReturnType<typeof setTimeout> | null = null;
 	let saveSeq = 0;
 
 	function parseDuration(value: string | number | null | undefined) {
@@ -60,17 +60,30 @@
 		});
 	}
 
-	function scheduleSave(delayMs = 0) {
+	const debouncedQuickSave = debounce(() => {
+		debouncedTextSave.cancel();
+		void handleSave();
+	}, 300);
+
+	const debouncedTextSave = debounce(() => {
+		debouncedQuickSave.cancel();
+		void handleSave();
+	}, 500);
+
+	function scheduleSave(delayMs = 300) {
 		if (!journal.isEditable) return;
-		if (saveTimer) clearTimeout(saveTimer);
-		saveTimer = setTimeout(() => {
-			saveTimer = null;
-			void handleSave();
-		}, delayMs);
+		if (delayMs >= 500) {
+			debouncedQuickSave.cancel();
+			debouncedTextSave();
+		} else {
+			debouncedTextSave.cancel();
+			debouncedQuickSave();
+		}
 	}
 
 	onDestroy(() => {
-		if (saveTimer) clearTimeout(saveTimer);
+		debouncedQuickSave.cancel();
+		debouncedTextSave.cancel();
 	});
 
 	$effect(() => {

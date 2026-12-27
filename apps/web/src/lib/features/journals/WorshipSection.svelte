@@ -14,6 +14,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { debounce } from '#lib/utils/debounce.js';
 	import { CORE_WORSHIP_FIELDS } from './journal-dates.js';
 	import type { JournalDetail } from './types.js';
 
@@ -39,7 +40,6 @@
 	let newExtraName = $state('');
 	let saving = $state(false);
 	let lastSavedSignature = '';
-	let saveTimer: ReturnType<typeof setTimeout> | null = null;
 	let saveSeq = 0;
 
 	function currentPayload() {
@@ -56,17 +56,17 @@
 		return JSON.stringify(payload);
 	}
 
-	function scheduleSave(delayMs = 0) {
+	const debouncedSave = debounce(() => {
+		void handleSave();
+	}, 300);
+
+	function scheduleSave() {
 		if (!journal.isEditable) return;
-		if (saveTimer) clearTimeout(saveTimer);
-		saveTimer = setTimeout(() => {
-			saveTimer = null;
-			void handleSave();
-		}, delayMs);
+		debouncedSave();
 	}
 
 	onDestroy(() => {
-		if (saveTimer) clearTimeout(saveTimer);
+		debouncedSave.cancel();
 	});
 
 	function findCoreCompleted(
@@ -117,7 +117,7 @@
 		else if (key === 'dhuha') dhuha = value;
 		else if (key === 'qobliyahSubuh') qobliyahSubuh = value;
 		else badiyahIsya = value;
-		scheduleSave(0);
+		scheduleSave();
 	}
 
 	function addExtra() {
@@ -128,12 +128,12 @@
 			{ id: `new-${crypto.randomUUID()}`, name: trimmed, completed: true },
 		];
 		newExtraName = '';
-		scheduleSave(0);
+		scheduleSave();
 	}
 
 	function removeExtra(id: string) {
 		extras = extras.filter((item) => item.id !== id);
-		scheduleSave(0);
+		scheduleSave();
 	}
 
 	async function handleSave() {
@@ -244,7 +244,7 @@
 							disabled={!journal.isEditable}
 							onCheckedChange={(checked) => {
 								extra.completed = checked === true;
-								scheduleSave(0);
+								scheduleSave();
 							}}
 						/>
 						<span

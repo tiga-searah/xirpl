@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
-	import type { PermissionScope } from '@xirpl/shared/permissions';
+	import {
+		PERMISSION_SCOPES,
+		type PermissionScope,
+	} from '@xirpl/shared/permissions';
 	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -18,71 +21,57 @@
 
 	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
-	const SCOPE_GROUPS: { label: string; scopes: PermissionScope[] }[] = [
-		{
-			label: 'Jurnal',
-			scopes: [
-				'journals.view',
-				'journals.others.view',
-				'journals.class.summary',
-				'journals.class.export',
-			],
-		},
-		{
-			label: 'Tugas',
-			scopes: [
-				'assignments.create',
-				'assignments.update',
-				'assignments.delete',
-				'assignments.others.view',
-				'assignments.class.view',
-			],
-		},
-		{
-			label: 'Jadwal & Libur',
-			scopes: [
-				'schedules.lessons.update',
-				'schedules.duty.update',
-				'holidays.view',
-				'holidays.manage',
-			],
-		},
-		{
-			label: 'Pengumuman & Album',
-			scopes: [
-				'announcements.create',
-				'announcements.update',
-				'announcements.delete',
-				'albums.create',
-				'albums.update',
-				'albums.delete',
-				'albums.upload',
-			],
-		},
-		{
-			label: 'Kas & Aktivitas',
-			scopes: [
-				'treasury.create',
-				'treasury.update',
-				'treasury.delete',
-				'activities.create',
-			],
-		},
-		{
-			label: 'Pengguna, Event & Izin',
-			scopes: [
-				'users.list',
-				'users.create',
-				'users.update',
-				'users.delete',
-				'users.structure.manage',
-				'users.permissions.update',
-				'events.create',
-				'events.update',
-				'events.delete',
-			],
-		},
-	];
+	const GROUP_LABELS: Record<string, string> = {
+		users: 'Pengguna & Izin',
+		checkins: 'Presensi / Check-in',
+		holidays: 'Hari Libur',
+		journals: 'Jurnal',
+		assignments: 'Tugas',
+		announcements: 'Pengumuman',
+		treasury: 'Kas',
+		gamification: 'Gamifikasi',
+		leaderboards: 'Peringkat',
+		events: 'Event',
+		albums: 'Album',
+		schedules: 'Jadwal',
+		activities: 'Aktivitas',
+		notifications: 'Notifikasi',
+		storage: 'Penyimpanan',
+	};
+
+	const SCOPE_GROUPS: {
+		key: string;
+		label: string;
+		scopes: PermissionScope[];
+	}[] = (() => {
+		const grouped = new Map<string, PermissionScope[]>();
+		for (const scope of PERMISSION_SCOPES) {
+			const key = scope.split('.', 1)[0] ?? scope;
+			const list = grouped.get(key) ?? [];
+			list.push(scope);
+			grouped.set(key, list);
+		}
+		return [...grouped.entries()].map(([key, scopes]) => ({
+			key,
+			label: GROUP_LABELS[key] ?? key,
+			scopes,
+		}));
+	})();
+
+	let scopeSearch = $state('');
+
+	let filteredGroups = $derived.by(() => {
+		const keyword = scopeSearch.trim().toLowerCase();
+		if (!keyword) return SCOPE_GROUPS;
+		return SCOPE_GROUPS.map((group) => ({
+			...group,
+			scopes: group.scopes.filter(
+				(scope) =>
+					scope.toLowerCase().includes(keyword) ||
+					group.label.toLowerCase().includes(keyword),
+			),
+		})).filter((group) => group.scopes.length > 0);
+	});
 
 	let members = $state<MemberItem[]>([]);
 	let selected = $state<MemberItem | null>(null);
@@ -259,41 +248,64 @@
 					bind:this={detailPanel}
 					class="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border border-border bg-card"
 				>
-					<header class="px-6 pt-5 pb-4">
-						<h2 class="font-display text-xl font-semibold text-foreground">
-							{selected.displayName}
-						</h2>
-						<p class="mt-0.5 text-sm text-muted-foreground">
-							@{selected.username} · {selected.role}
-						</p>
+					<header
+						class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4"
+					>
+						<div>
+							<h2 class="font-display text-xl font-semibold text-foreground">
+								{selected.displayName}
+							</h2>
+							<p class="mt-0.5 text-sm text-muted-foreground">
+								@{selected.username} · {selected.role} ·
+								{PERMISSION_SCOPES.length}
+								izin
+							</p>
+						</div>
+						<Input
+							type="search"
+							bind:value={scopeSearch}
+							placeholder="Filter izin..."
+							class="w-full sm:w-56"
+						/>
 					</header>
 					<div class="divide-y divide-border/70 border-t border-border">
-						{#each SCOPE_GROUPS as group (group.label)}
-							<div class="flex flex-col gap-2.5 px-6 py-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									{group.label}
-								</h3>
-								<div class="grid gap-1 sm:grid-cols-2">
-									{#each group.scopes as scope (scope)}
-										<label
-											for={`scope-${scope}`}
-											class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-xs font-medium transition-colors hover:bg-muted/50 sm:py-1.5"
-										>
-											<Checkbox
-												id={`scope-${scope}`}
-												checked={effective.includes(scope) ||
-													effective.includes('*')}
-												disabled={busyScope === scope ||
-													effective.includes('*')}
-												onCheckedChange={(checked) =>
-													toggleScope(scope, Boolean(checked))}
-											/>
-											<span class="truncate">{scope}</span>
-										</label>
-									{/each}
+						{#if filteredGroups.length === 0}
+							<p class="text-muted-foreground px-6 py-10 text-center text-sm">
+								Izin tidak ditemukan.
+							</p>
+						{:else}
+							{#each filteredGroups as group (group.key)}
+								<div class="flex flex-col gap-2.5 px-6 py-4">
+									<div class="flex items-center justify-between gap-2">
+										<h3 class="text-sm font-semibold text-foreground">
+											{group.label}
+										</h3>
+										<span class="text-muted-foreground text-xs">
+											{group.scopes.length}
+										</span>
+									</div>
+									<div class="grid gap-1 sm:grid-cols-2">
+										{#each group.scopes as scope (scope)}
+											<label
+												for={`scope-${scope}`}
+												class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-xs font-medium transition-colors hover:bg-muted/50 sm:py-1.5"
+											>
+												<Checkbox
+													id={`scope-${scope}`}
+													checked={effective.includes(scope) ||
+														effective.includes('*')}
+													disabled={busyScope === scope ||
+														effective.includes('*')}
+													onCheckedChange={(checked) =>
+														toggleScope(scope, Boolean(checked))}
+												/>
+												<span class="truncate">{scope}</span>
+											</label>
+										{/each}
+									</div>
 								</div>
-							</div>
-						{/each}
+							{/each}
+						{/if}
 					</div>
 				</section>
 			{/if}

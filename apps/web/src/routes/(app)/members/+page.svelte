@@ -454,7 +454,11 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={deleting}>Batal</AlertDialog.Cancel>
-			<AlertDialog.Action disabled={deleting} onclick={confirmDeleteMember}>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deleting}
+				onclick={confirmDeleteMember}
+			>
 				{#if deleting}
 					<Spinner data-icon="inline-start" />
 				{/if}
@@ -480,7 +484,11 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={deleting}>Batal</AlertDialog.Cancel>
-			<AlertDialog.Action disabled={deleting} onclick={confirmDeleteNode}>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deleting}
+				onclick={confirmDeleteNode}
+			>
 				{#if deleting}
 					<Spinner data-icon="inline-start" />
 				{/if}

@@ -429,7 +429,11 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={deleting}>Batal</AlertDialog.Cancel>
-			<AlertDialog.Action disabled={deleting} onclick={handleDelete}>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={deleting}
+				onclick={handleDelete}
+			>
 				{#if deleting}
 					<Spinner data-icon="inline-start" />
 				{/if}

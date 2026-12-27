@@ -1316,7 +1316,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel>Batal</AlertDialog.Cancel>
-			<AlertDialog.Action onclick={confirmDeleteLesson}>
+			<AlertDialog.Action variant="destructive" onclick={confirmDeleteLesson}>
 				Hapus sesi
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
@@ -1338,7 +1338,10 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel>Batal</AlertDialog.Cancel>
-			<AlertDialog.Action onclick={confirmResetCurrentDay}>
+			<AlertDialog.Action
+				variant="destructive"
+				onclick={confirmResetCurrentDay}
+			>
 				Reset perubahan
 			</AlertDialog.Action>
 		</AlertDialog.Footer>

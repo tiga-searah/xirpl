@@ -111,7 +111,7 @@ export const storage = new Elysia({ prefix: '/storage', tags: ['Storage'] })
 	.delete(
 		'/:bucket/*',
 		{
-			permission: 'storage.delete',
+			auth: true,
 			params: StorageModel.deleteParams,
 			response: {
 				200: StorageModel.deleteResponse,
@@ -124,7 +124,7 @@ export const storage = new Elysia({ prefix: '/storage', tags: ['Storage'] })
 			detail: {
 				summary: 'Delete storage object',
 				description:
-					'Deletes an object from the public or private RustFS bucket. Private deletions enforce ownership unless the caller is an admin.',
+					'Deletes an object from the public or private RustFS bucket. Allowed for the object owner (path userId) or callers with storage.delete.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -132,6 +132,7 @@ export const storage = new Elysia({ prefix: '/storage', tags: ['Storage'] })
 			success: true as const,
 			data: await Storage.remove(
 				context.authUser,
+				context.authPermissions,
 				context.params.bucket,
 				context.params['*'],
 			),

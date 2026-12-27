@@ -2,8 +2,8 @@ import {
 	STORAGE_CONTENT_TYPE_EXT,
 	STORAGE_MAX_IMAGE_OR_DOC_BYTES,
 	STORAGE_MAX_VIDEO_BYTES,
-	type STORAGE_PRIVATE_PURPOSES,
-	type STORAGE_PUBLIC_PURPOSES,
+	STORAGE_PRIVATE_PURPOSES,
+	STORAGE_PUBLIC_PURPOSES,
 } from '../constants';
 import { isUuid } from './crypto';
 
@@ -172,7 +172,7 @@ export function validateUploadSpec(
 }
 
 /**
- * Generates a unique, owner-scoped object key for presigned uploads.
+ * Generates a unique, owner-scoped object key for presigned uploads using UUIDv7.
  * @param purpose Logical upload purpose prefix.
  * @param userId Owner user UUID.
  * @param extension Allowlisted file extension without leading dot.
@@ -183,7 +183,75 @@ export function buildObjectKey(
 	userId: string,
 	extension: string,
 ) {
-	return `${purpose}/${userId}/${crypto.randomUUID()}.${extension}`;
+	return `${purpose}/${userId}/${Bun.randomUUIDv7()}.${extension}`;
+}
+
+/**
+ * Verifies that an object key is structurally safe and belongs to a public storage purpose.
+ * @param key Candidate object key.
+ * @returns True when the key matches a public namespace.
+ */
+export function isValidPublicObjectKey(key: string) {
+	const parsed = parseObjectKey(key);
+	return (
+		parsed !== null &&
+		(STORAGE_PUBLIC_PURPOSES as readonly string[]).includes(parsed.purpose)
+	);
+}
+
+/**
+ * Verifies that an object key is structurally safe and belongs to a private storage purpose.
+ * @param key Candidate object key.
+ * @returns True when the key matches a private namespace.
+ */
+export function isValidPrivateObjectKey(key: string) {
+	const parsed = parseObjectKey(key);
+	return (
+		parsed !== null &&
+		(STORAGE_PRIVATE_PURPOSES as readonly string[]).includes(parsed.purpose)
+	);
+}
+
+/**
+ * Extracts a public-bucket object key from a configured public storage URL.
+ * Returns null for external URLs or unrecognized prefixes.
+ * @param url Candidate stored URL (e.g. avatarUrl, bannerUrl, attachment URL).
+ * @returns Valid public object key, or null.
+ */
+export function extractPublicObjectKeyFromUrl(
+	url: string | null | undefined,
+): string | null {
+	const trimmed = url?.trim();
+	if (!trimmed) {
+		return null;
+	}
+
+	const withoutQuery = trimmed.split(/[?#]/, 1)[0] ?? '';
+	const candidateBases: string[] = [];
+
+	const explicitBase = process.env.S3_PUBLIC_URL?.trim().replace(/\/$/, '');
+	if (explicitBase) {
+		candidateBases.push(explicitBase);
+	}
+
+	const endpoint = process.env.S3_ENDPOINT?.trim().replace(/\/$/, '');
+	if (endpoint) {
+		const bucketName = process.env.S3_PUBLIC_BUCKET?.trim() || 'public';
+		candidateBases.push(`${endpoint}/${bucketName}`);
+	}
+
+	for (const base of candidateBases) {
+		const prefix = `${base}/`;
+		if (!withoutQuery.startsWith(prefix)) {
+			continue;
+		}
+		const decoded = decodeObjectKey(withoutQuery.slice(prefix.length));
+		if (decoded && isValidPublicObjectKey(decoded)) {
+			return decoded;
+		}
+	}
+
+	return null;
 }
 
 /**

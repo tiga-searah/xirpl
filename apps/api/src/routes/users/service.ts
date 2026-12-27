@@ -31,7 +31,9 @@ import {
 	computeEffectivePermissions,
 	isValidPermissionScope,
 } from '../../lib/utils/permissions';
+import { extractPublicObjectKeyFromUrl } from '../../lib/utils/storage';
 import { resolveTargetUser } from '../../lib/utils/user-scope';
+import { Storage } from '../storage/service';
 import type {
 	CreatePositionInput,
 	CreateUserInput,
@@ -287,6 +289,22 @@ export const Users = {
 
 		updates.updatedAt = new Date();
 
+		let previousMedia: {
+			avatarUrl: string | null;
+			bannerUrl: string | null;
+		} | null = null;
+		if (input.avatarUrl !== undefined || input.bannerUrl !== undefined) {
+			const [existing] = await db
+				.select({
+					avatarUrl: users.avatarUrl,
+					bannerUrl: users.bannerUrl,
+				})
+				.from(users)
+				.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+				.limit(1);
+			previousMedia = existing ?? null;
+		}
+
 		try {
 			const [updated] = await db
 				.update(users)
@@ -302,6 +320,27 @@ export const Users = {
 				throw new AppError('CONFLICT', 'Username is already in use.');
 			}
 			throw error;
+		}
+
+		if (previousMedia) {
+			const keysToDelete: string[] = [];
+			if (
+				input.avatarUrl !== undefined &&
+				previousMedia.avatarUrl !== updates.avatarUrl
+			) {
+				const oldKey = extractPublicObjectKeyFromUrl(previousMedia.avatarUrl);
+				if (oldKey) keysToDelete.push(oldKey);
+			}
+			if (
+				input.bannerUrl !== undefined &&
+				previousMedia.bannerUrl !== updates.bannerUrl
+			) {
+				const oldKey = extractPublicObjectKeyFromUrl(previousMedia.bannerUrl);
+				if (oldKey) keysToDelete.push(oldKey);
+			}
+			if (keysToDelete.length > 0) {
+				await Storage.deletePublicObjectsBestEffort(keysToDelete);
+			}
 		}
 
 		const gamification = await evaluateGamification({
@@ -983,9 +1022,19 @@ export const Users = {
 		const now = new Date();
 		updates.updatedAt = now;
 
+		let previousAvatarUrl: string | null = null;
+		if (input.avatarUrl !== undefined) {
+			const [existing] = await db
+				.select({ avatarUrl: users.avatarUrl })
+				.from(users)
+				.where(eq(users.id, userId))
+				.limit(1);
+			previousAvatarUrl = existing?.avatarUrl ?? null;
+		}
+
 		try {
-			return await db.transaction(async (tx) => {
-				const [updated] = await tx
+			const updated = await db.transaction(async (tx) => {
+				const [row] = await tx
 					.update(users)
 					.set(updates)
 					.where(eq(users.id, userId))
@@ -1017,7 +1066,7 @@ export const Users = {
 						updatedAt: users.updatedAt,
 					});
 
-				if (!updated) {
+				if (!row) {
 					throw new AppError('NOT_FOUND', 'User not found.');
 				}
 
@@ -1030,8 +1079,20 @@ export const Users = {
 						);
 				}
 
-				return updated;
+				return row;
 			});
+
+			if (
+				input.avatarUrl !== undefined &&
+				previousAvatarUrl !== updates.avatarUrl
+			) {
+				const oldKey = extractPublicObjectKeyFromUrl(previousAvatarUrl);
+				if (oldKey) {
+					await Storage.deletePublicObjectsBestEffort([oldKey]);
+				}
+			}
+
+			return updated;
 		} catch (error) {
 			if (isUniqueViolation(error)) {
 				throw new AppError(

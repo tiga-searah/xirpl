@@ -6,10 +6,13 @@ import {
 import {
 	buildObjectKey,
 	decodeObjectKey,
+	extractPublicObjectKeyFromUrl,
 	inferMediaTypeFromKey,
 	isSafeObjectKey,
 	isValidAlbumObjectKey,
 	isValidJournalProofKey,
+	isValidPrivateObjectKey,
+	isValidPublicObjectKey,
 	parseObjectKey,
 	resolvePublicObjectUrl,
 	validateUploadSpec,
@@ -66,13 +69,68 @@ describe('storage key helpers', () => {
 		);
 	});
 
-	test('builds UUID-based owner-scoped object keys', () => {
+	test('builds UUIDv7-based owner-scoped object keys', () => {
 		const key = buildObjectKey('avatar', OWNER_ID, 'webp');
 		expect(key).toMatch(
 			new RegExp(
-				`^avatar/${OWNER_ID}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.webp$`,
+				`^avatar/${OWNER_ID}/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.webp$`,
 			),
 		);
+	});
+
+	test('validates public and private purpose namespaces', () => {
+		expect(isValidPublicObjectKey(`avatar/${OWNER_ID}/a.webp`)).toBe(true);
+		expect(isValidPublicObjectKey(`attachment/${OWNER_ID}/doc.pdf`)).toBe(true);
+		expect(isValidPublicObjectKey(`journal_proof/${OWNER_ID}/a.jpg`)).toBe(
+			false,
+		);
+		expect(isValidPrivateObjectKey(`journal_proof/${OWNER_ID}/a.jpg`)).toBe(
+			true,
+		);
+		expect(isValidPrivateObjectKey(`avatar/${OWNER_ID}/a.webp`)).toBe(false);
+	});
+
+	test('extracts public object keys from configured URLs and ignores external ones', () => {
+		const origPublicUrl = process.env.S3_PUBLIC_URL;
+		const origEndpoint = process.env.S3_ENDPOINT;
+		const origBucket = process.env.S3_PUBLIC_BUCKET;
+		const key = `avatar/${OWNER_ID}/pic.webp`;
+
+		try {
+			process.env.S3_PUBLIC_URL = 'https://cdn.example.com/public/';
+			process.env.S3_ENDPOINT = 'http://localhost:9000';
+			process.env.S3_PUBLIC_BUCKET = 'public';
+
+			expect(
+				extractPublicObjectKeyFromUrl(`https://cdn.example.com/public/${key}`),
+			).toBe(key);
+			expect(
+				extractPublicObjectKeyFromUrl(
+					`https://cdn.example.com/public/${key}?v=1`,
+				),
+			).toBe(key);
+			expect(
+				extractPublicObjectKeyFromUrl(`http://localhost:9000/public/${key}`),
+			).toBe(key);
+			expect(
+				extractPublicObjectKeyFromUrl(
+					'https://lh3.googleusercontent.com/a/avatar',
+				),
+			).toBeNull();
+			expect(
+				extractPublicObjectKeyFromUrl(
+					`https://cdn.example.com/public/journal_proof/${OWNER_ID}/x.jpg`,
+				),
+			).toBeNull();
+			expect(extractPublicObjectKeyFromUrl(null)).toBeNull();
+		} finally {
+			if (origPublicUrl === undefined) delete process.env.S3_PUBLIC_URL;
+			else process.env.S3_PUBLIC_URL = origPublicUrl;
+			if (origEndpoint === undefined) delete process.env.S3_ENDPOINT;
+			else process.env.S3_ENDPOINT = origEndpoint;
+			if (origBucket === undefined) delete process.env.S3_PUBLIC_BUCKET;
+			else process.env.S3_PUBLIC_BUCKET = origBucket;
+		}
 	});
 });
 

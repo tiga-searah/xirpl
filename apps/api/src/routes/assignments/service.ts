@@ -30,6 +30,8 @@ import {
 import { decryptSecret, encryptSecret } from '../../lib/utils/crypto';
 import { AppError, isUniqueViolation } from '../../lib/utils/errors';
 import { applyEventMultiplier } from '../../lib/utils/gamification';
+import { extractPublicObjectKeyFromUrl } from '../../lib/utils/storage';
+import { Storage } from '../storage/service';
 import type {
 	ClassroomSyncSummary,
 	CreateAssignmentInput,
@@ -377,34 +379,60 @@ export const Assignments = {
 
 		patch.updatedAt = new Date();
 
-		const updated = await db.transaction(async (tx) => {
-			const [row] = await tx
-				.update(assignments)
-				.set(patch)
-				.where(eq(assignments.id, id))
-				.returning({ id: assignments.id });
-
-			if (!row) {
-				throw new AppError('NOT_FOUND', 'Assignment not found.');
-			}
-
-			if (hasRecipientUpdate) {
-				await tx
-					.delete(assignmentRecipients)
-					.where(eq(assignmentRecipients.assignmentId, id));
-				const uniqueRecipients = [...new Set(input.recipientUserIds ?? [])];
-				if (uniqueRecipients.length > 0) {
-					await tx.insert(assignmentRecipients).values(
-						uniqueRecipients.map((recipientId) => ({
-							assignmentId: id,
-							userId: recipientId,
-						})),
-					);
+		const { updated, previousAttachments } = await db.transaction(
+			async (tx) => {
+				let prevAttachments: { title: string; url: string }[] | null = null;
+				if (input.attachments !== undefined) {
+					const [existing] = await tx
+						.select({ attachments: assignments.attachments })
+						.from(assignments)
+						.where(eq(assignments.id, id))
+						.limit(1);
+					prevAttachments = existing?.attachments ?? null;
 				}
-			}
 
-			return row;
-		});
+				const [row] = await tx
+					.update(assignments)
+					.set(patch)
+					.where(eq(assignments.id, id))
+					.returning({ id: assignments.id });
+
+				if (!row) {
+					throw new AppError('NOT_FOUND', 'Assignment not found.');
+				}
+
+				if (hasRecipientUpdate) {
+					await tx
+						.delete(assignmentRecipients)
+						.where(eq(assignmentRecipients.assignmentId, id));
+					const uniqueRecipients = [...new Set(input.recipientUserIds ?? [])];
+					if (uniqueRecipients.length > 0) {
+						await tx.insert(assignmentRecipients).values(
+							uniqueRecipients.map((recipientId) => ({
+								assignmentId: id,
+								userId: recipientId,
+							})),
+						);
+					}
+				}
+
+				return { updated: row, previousAttachments: prevAttachments };
+			},
+		);
+
+		if (previousAttachments && input.attachments !== undefined) {
+			const nextKeys = new Set(
+				input.attachments
+					.map((item) => extractPublicObjectKeyFromUrl(item.url))
+					.filter((key): key is string => key !== null),
+			);
+			const removedKeys = previousAttachments
+				.map((item) => extractPublicObjectKeyFromUrl(item.url))
+				.filter((key): key is string => key !== null && !nextKeys.has(key));
+			if (removedKeys.length > 0) {
+				await Storage.deletePublicObjectsBestEffort(removedKeys);
+			}
+		}
 
 		return this.getById(userId, updated.id);
 	},
@@ -417,10 +445,17 @@ export const Assignments = {
 		const [deleted] = await db
 			.delete(assignments)
 			.where(eq(assignments.id, id))
-			.returning({ id: assignments.id });
+			.returning({ id: assignments.id, attachments: assignments.attachments });
 
 		if (!deleted) {
 			throw new AppError('NOT_FOUND', 'Assignment not found.');
+		}
+
+		const keysToDelete = (deleted.attachments ?? [])
+			.map((item) => extractPublicObjectKeyFromUrl(item.url))
+			.filter((key): key is string => key !== null);
+		if (keysToDelete.length > 0) {
+			await Storage.deletePublicObjectsBestEffort(keysToDelete);
 		}
 
 		return {

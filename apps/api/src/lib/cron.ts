@@ -1,10 +1,12 @@
 import { Notifications } from '../routes/notifications/service';
+import { Storage } from '../routes/storage/service';
 import {
 	ANNOUNCEMENT_REMINDER_WIB,
 	CHECKIN_REMINDER_WEEKDAY_WIB,
 	CHECKIN_REMINDER_WEEKEND_WIB,
 	JOURNAL_REMINDER_WIB,
 	MONTHLY_ARCHIVE_WIB,
+	STORAGE_ORPHAN_SWEEP_WIB,
 } from './constants';
 import { archivePreviousMonthLeaderboards } from './gamification/engine';
 import { scheduleBunCron, wibTimeToLocalCron } from './utils/cron';
@@ -82,6 +84,19 @@ export function startCronJobs() {
 					await archivePreviousMonthLeaderboards();
 				} catch (error) {
 					console.error('[cron] monthly leaderboard archive failed:', error);
+				}
+			},
+		),
+		scheduleBunCron(
+			wibTimeToLocalCron(
+				STORAGE_ORPHAN_SWEEP_WIB.hour,
+				STORAGE_ORPHAN_SWEEP_WIB.minute,
+			),
+			async () => {
+				try {
+					await Storage.sweepOrphans();
+				} catch (error) {
+					console.error('[cron] storage orphan sweep failed:', error);
 				}
 			},
 		),

@@ -50,6 +50,7 @@ export const JOURNAL_XLSX_EMPTY_COLS_D_TO_T = 'DEFGHIJKLMNOPQRST'.split('');
 // -- Storage -------------------------
 export const STORAGE_PRESIGN_UPLOAD_TTL_SECONDS = 300;
 export const STORAGE_PRESIGN_READ_TTL_SECONDS = 300;
+export const STORAGE_ORPHAN_GRACE_MS = 24 * 60 * 60 * 1000;
 export const STORAGE_MAX_IMAGE_OR_DOC_BYTES = 10 * 1024 * 1024;
 export const STORAGE_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const STORAGE_PUBLIC_PURPOSES = [
@@ -142,6 +143,7 @@ export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;
 export const CHECKIN_REMINDER_WEEKDAY_WIB = { hour: 6, minute: 45 } as const;
 export const ANNOUNCEMENT_REMINDER_WIB = { hour: 19, minute: 0 } as const;
 export const JOURNAL_REMINDER_WIB = { hour: 21, minute: 0 } as const;
+export const STORAGE_ORPHAN_SWEEP_WIB = { hour: 3, minute: 0 } as const;
 
 // -- Google OAuth --------------------
 export const GOOGLE_OAUTH_AUTH_URL =

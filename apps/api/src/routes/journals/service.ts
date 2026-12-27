@@ -41,6 +41,7 @@ import {
 	listDateRange,
 	toWibDateString,
 } from '../../lib/utils/time';
+import { Storage } from '../storage/service';
 import type {
 	ExerciseBodyInput,
 	JournalRecapQuery,
@@ -264,24 +265,19 @@ export const Journals = {
 			proofUrl,
 		});
 
-		const { journalId, before } = await db.transaction(async (tx) => {
-			const id = await this.ensureJournalRow(tx, userId, date);
-			const prev = await this.snapshotJournalCounters(tx, id);
-			await tx
-				.insert(journalExerciseEntries)
-				.values({
-					journalId: id,
-					performed: input.performed,
-					skipReason,
-					exerciseType,
-					intensity,
-					durationMinutes,
-					proofUrl,
-					points,
-				})
-				.onConflictDoUpdate({
-					target: journalExerciseEntries.journalId,
-					set: {
+		const { journalId, before, prevProofUrl } = await db.transaction(
+			async (tx) => {
+				const id = await this.ensureJournalRow(tx, userId, date);
+				const prev = await this.snapshotJournalCounters(tx, id);
+				const [existing] = await tx
+					.select({ proofUrl: journalExerciseEntries.proofUrl })
+					.from(journalExerciseEntries)
+					.where(eq(journalExerciseEntries.journalId, id))
+					.limit(1);
+				await tx
+					.insert(journalExerciseEntries)
+					.values({
+						journalId: id,
 						performed: input.performed,
 						skipReason,
 						exerciseType,
@@ -289,11 +285,31 @@ export const Journals = {
 						durationMinutes,
 						proofUrl,
 						points,
-					},
-				});
-			await this.recomputeTotals(tx, userId, id, date);
-			return { journalId: id, before: prev };
-		});
+					})
+					.onConflictDoUpdate({
+						target: journalExerciseEntries.journalId,
+						set: {
+							performed: input.performed,
+							skipReason,
+							exerciseType,
+							intensity,
+							durationMinutes,
+							proofUrl,
+							points,
+						},
+					});
+				await this.recomputeTotals(tx, userId, id, date);
+				return {
+					journalId: id,
+					before: prev,
+					prevProofUrl: existing?.proofUrl ?? null,
+				};
+			},
+		);
+
+		if (prevProofUrl && prevProofUrl !== proofUrl) {
+			await Storage.deletePrivateObjectsBestEffort([prevProofUrl]);
+		}
 
 		const hydrated = await db.query.journals.findFirst({
 			where: { id: journalId },
@@ -423,15 +439,26 @@ export const Journals = {
 	async clearExercise(userId: string, date: string) {
 		this.assertEditable(date);
 
-		const { journalId, before } = await db.transaction(async (tx) => {
-			const id = await this.ensureJournalRow(tx, userId, date);
-			const prev = await this.snapshotJournalCounters(tx, id);
-			await tx
-				.delete(journalExerciseEntries)
-				.where(eq(journalExerciseEntries.journalId, id));
-			await this.recomputeTotals(tx, userId, id, date);
-			return { journalId: id, before: prev };
-		});
+		const { journalId, before, prevProofUrl } = await db.transaction(
+			async (tx) => {
+				const id = await this.ensureJournalRow(tx, userId, date);
+				const prev = await this.snapshotJournalCounters(tx, id);
+				const [deleted] = await tx
+					.delete(journalExerciseEntries)
+					.where(eq(journalExerciseEntries.journalId, id))
+					.returning({ proofUrl: journalExerciseEntries.proofUrl });
+				await this.recomputeTotals(tx, userId, id, date);
+				return {
+					journalId: id,
+					before: prev,
+					prevProofUrl: deleted?.proofUrl ?? null,
+				};
+			},
+		);
+
+		if (prevProofUrl) {
+			await Storage.deletePrivateObjectsBestEffort([prevProofUrl]);
+		}
 
 		const hydrated = await db.query.journals.findFirst({
 			where: { id: journalId },

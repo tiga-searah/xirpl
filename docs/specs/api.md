@@ -315,14 +315,14 @@ Two buckets are configured in **RustFS**:
 - **`public`** — Read-only public access (albums, avatars, banners, public attachments).
 - **`private`** — Restricted access (habit journal exercise/study proofs). The database stores only the **`object_key`**, never expiring presigned URLs.
 
-The backend generates object key prefixes based on `purpose` (e.g., `album`, `avatar`, `journal_proof`) so clients cannot overwrite arbitrary paths.
+The backend generates object keys as `<purpose>/<userId>/<uuidv7>.<ext>` (using `Bun.randomUUIDv7()`) so clients cannot overwrite arbitrary paths. Replaced or removed objects are cleaned up best-effort across albums, user avatars/banners, journal exercise proofs, and assignment attachments.
 
 | Method   | Endpoint                       | Access                                                | Description                                                                                                                                             |
 | -------- | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST`   | `/api/storage/public/presign`  | `{ auth: true }` (`avatar`); else `storage.public.upload` | Generate 5-min presigned `PUT` URL (`avatar`/`banner` image ≤10 MB, `album` image/video ≤50 MB, `attachment` image/video/PDF) via Bun native `S3Client` |
 | `POST`   | `/api/storage/private/presign` | `permission: 'storage.private.upload'`                | Generate 5-min presigned `PUT` URL for `journal_proof/<userId>/<uuid>.<ext>` (image ≤10 MB, video ≤50 MB)                                               |
 | `GET`    | `/api/storage/private/*`       | `permission: 'storage.private.read'`                  | Accept raw or URL-encoded key; verify ownership (or `journals.others.view` / `admin`), redirect `302` to 5-min presigned `GET` (`Cache-Control: private, no-store`) |
-| `DELETE` | `/api/storage/:bucket/*`       | `permission: 'storage.delete'`                        | Delete object (`public` or `private`, raw or URL-encoded key; enforces owner or `admin` for `private`)                                                  |
+| `DELETE` | `/api/storage/:bucket/*`       | `{ auth: true }` (owner or `storage.delete`)          | Delete object (`public` or `private`, raw or URL-encoded key; allowed for path owner `userId` or callers with `storage.delete`)                         |
 
 ---
 
@@ -337,3 +337,4 @@ Scheduled via native `Bun.cron` in `apps/api/src/lib/cron.ts`, started only from
 | `19:00` (Day before `reminder_at`) | Implemented | Push + email reminder for announcements whose `reminder_at` falls tomorrow WIB; atomically claims `reminded_at` to avoid duplicates |
 | `21:00` (Daily)              | Implemented | Push reminder to active students with no habit journal row or zero saved module entries for today                       |
 | `00:00` (1st of every month) | Implemented | Archive previous month `leaderboard_snapshots`, award `wong-jago` (rank #1 XP) & `pemalas` (0 journal pts) with `seen_at = null` + inbox/push alert, and refill `streak_freezes` to `GREATEST(streak_freezes, 2)` |
+| `03:00` (Daily)              | Implemented | Sweep orphaned RustFS objects in `public` and `private` buckets not referenced by the database and older than 24 hours (`Storage.sweepOrphans()`) |

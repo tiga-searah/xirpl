@@ -1,15 +1,23 @@
 import { S3Client } from 'bun';
 import {
+	STORAGE_ORPHAN_GRACE_MS,
 	STORAGE_PRESIGN_READ_TTL_SECONDS,
 	STORAGE_PRESIGN_UPLOAD_TTL_SECONDS,
 } from '../../lib/constants';
+import { db } from '../../lib/db';
+import { albumMedia, albums } from '../../lib/db/schema/albums';
+import { assignments } from '../../lib/db/schema/assignments';
+import { users } from '../../lib/db/schema/auth';
+import { journalExerciseEntries } from '../../lib/db/schema/journals';
 import type { EffectiveUser, UserPermissionOverride } from '../../lib/types';
 import { AppError } from '../../lib/utils/errors';
 import { evaluatePermission } from '../../lib/utils/permissions';
 import {
 	buildObjectKey,
 	decodeObjectKey,
-	isValidAlbumObjectKey,
+	extractPublicObjectKeyFromUrl,
+	isValidPrivateObjectKey,
+	isValidPublicObjectKey,
 	parseObjectKey,
 	resolvePublicObjectUrl,
 	validateUploadSpec,
@@ -139,14 +147,17 @@ export const Storage = {
 	},
 
 	/**
-	 * Deletes an object from the public or private bucket, enforcing ownership for private files.
+	 * Deletes an object from the public or private bucket.
+	 * Allowed for the object owner (`parsed.ownerId === user.id`) or callers with `storage.delete`.
 	 * @param user Authenticated user record.
+	 * @param permissions User permission overrides.
 	 * @param bucket Target bucket (`public` or `private`).
 	 * @param rawKey Raw or percent-encoded object key.
 	 * @returns Deletion confirmation payload.
 	 */
 	async remove(
 		user: EffectiveUser,
+		permissions: UserPermissionOverride[],
 		bucket: 'public' | 'private',
 		rawKey: string,
 	) {
@@ -157,9 +168,8 @@ export const Storage = {
 		}
 
 		if (
-			bucket === 'private' &&
 			parsed.ownerId !== user.id &&
-			user.role !== 'admin'
+			!evaluatePermission(user.role, permissions, 'storage.delete')
 		) {
 			throw new AppError(
 				'FORBIDDEN',
@@ -178,25 +188,41 @@ export const Storage = {
 	},
 
 	/**
-	 * Best-effort deletes public album objects after a DB delete commits.
+	 * Best-effort deletes public bucket objects after a DB write or delete commits.
 	 * Never throws when object storage is unconfigured or a delete call fails.
 	 * @param keys Candidate public-bucket object keys.
 	 * @returns Counts of deleted and failed object deletions.
 	 */
 	async deletePublicObjectsBestEffort(keys: string[]) {
-		const uniqueKeys = [...new Set(keys)].filter((key) =>
-			isValidAlbumObjectKey(key),
-		);
-		if (
-			uniqueKeys.length === 0 ||
-			!process.env.S3_ENDPOINT ||
-			!process.env.S3_ACCESS_KEY_ID ||
-			!process.env.S3_SECRET_ACCESS_KEY
-		) {
+		return this.deleteObjectsBestEffort('public', keys);
+	},
+
+	/**
+	 * Best-effort deletes private bucket objects after a DB write or delete commits.
+	 * Never throws when object storage is unconfigured or a delete call fails.
+	 * @param keys Candidate private-bucket object keys.
+	 * @returns Counts of deleted and failed object deletions.
+	 */
+	async deletePrivateObjectsBestEffort(keys: string[]) {
+		return this.deleteObjectsBestEffort('private', keys);
+	},
+
+	/**
+	 * Best-effort deletes validated objects from the given bucket.
+	 * Never throws when object storage is unconfigured or a delete call fails.
+	 * @param bucket Target bucket (`public` or `private`).
+	 * @param keys Candidate object keys.
+	 * @returns Counts of deleted and failed object deletions.
+	 */
+	async deleteObjectsBestEffort(bucket: 'public' | 'private', keys: string[]) {
+		const isValidKey =
+			bucket === 'public' ? isValidPublicObjectKey : isValidPrivateObjectKey;
+		const uniqueKeys = [...new Set(keys)].filter((key) => isValidKey(key));
+		if (uniqueKeys.length === 0 || !this.isConfigured()) {
 			return { deletedObjects: 0, failedObjects: 0 };
 		}
 
-		const { client } = this.getClient('public');
+		const { client } = this.getClient(bucket);
 		const results = await Promise.allSettled(
 			uniqueKeys.map((key) => client.delete(key)),
 		);
@@ -208,11 +234,178 @@ export const Storage = {
 				deletedObjects += 1;
 			} else {
 				failedObjects += 1;
-				console.error('Best-effort album object delete failed:', result.reason);
+				console.error(
+					`Best-effort ${bucket} object delete failed:`,
+					result.reason,
+				);
 			}
 		}
 
 		return { deletedObjects, failedObjects };
+	},
+
+	/**
+	 * Lists all objects in the given RustFS bucket using continuation token pagination.
+	 * @param bucket Target bucket (`public` or `private`).
+	 * @returns Array of object metadata containing key and lastModified.
+	 */
+	async listBucketObjects(bucket: 'public' | 'private') {
+		const { client } = this.getClient(bucket);
+		const objects: { key: string; lastModified?: string }[] = [];
+		let continuationToken: string | undefined;
+
+		do {
+			const page = await client.list({
+				maxKeys: 1000,
+				continuationToken,
+			});
+			for (const entry of page.contents ?? []) {
+				objects.push({
+					key: entry.key,
+					lastModified: entry.lastModified,
+				});
+			}
+			continuationToken = page.isTruncated
+				? page.nextContinuationToken
+				: undefined;
+		} while (continuationToken);
+
+		return objects;
+	},
+
+	/**
+	 * Collects all public and private object keys currently referenced by the database.
+	 * @returns Sets of referenced keys per bucket.
+	 */
+	async collectReferencedObjectKeys() {
+		const [albumRows, mediaRows, userRows, assignmentRows, exerciseRows] =
+			await Promise.all([
+				db.select({ coverKey: albums.coverKey }).from(albums),
+				db.select({ objectKey: albumMedia.objectKey }).from(albumMedia),
+				db
+					.select({ avatarUrl: users.avatarUrl, bannerUrl: users.bannerUrl })
+					.from(users),
+				db.select({ attachments: assignments.attachments }).from(assignments),
+				db
+					.select({ proofUrl: journalExerciseEntries.proofUrl })
+					.from(journalExerciseEntries),
+			]);
+
+		const publicKeys = new Set<string>();
+		const privateKeys = new Set<string>();
+
+		for (const row of albumRows) {
+			if (row.coverKey && isValidPublicObjectKey(row.coverKey)) {
+				publicKeys.add(row.coverKey);
+			}
+		}
+		for (const row of mediaRows) {
+			if (isValidPublicObjectKey(row.objectKey)) {
+				publicKeys.add(row.objectKey);
+			}
+		}
+		for (const row of userRows) {
+			const avatarKey = extractPublicObjectKeyFromUrl(row.avatarUrl);
+			if (avatarKey) publicKeys.add(avatarKey);
+			const bannerKey = extractPublicObjectKeyFromUrl(row.bannerUrl);
+			if (bannerKey) publicKeys.add(bannerKey);
+		}
+		for (const row of assignmentRows) {
+			for (const attachment of row.attachments ?? []) {
+				const key = extractPublicObjectKeyFromUrl(attachment.url);
+				if (key) publicKeys.add(key);
+			}
+		}
+		for (const row of exerciseRows) {
+			if (row.proofUrl && isValidPrivateObjectKey(row.proofUrl)) {
+				privateKeys.add(row.proofUrl);
+			}
+		}
+
+		return { publicKeys, privateKeys };
+	},
+
+	/**
+	 * Sweeps unreferenced public and private storage objects older than the grace window.
+	 * Skips silently when object storage environment variables are not configured.
+	 * @param now Reference timestamp for age checks.
+	 * @returns Summary counts of deleted and failed objects.
+	 */
+	async sweepOrphans(now = new Date()) {
+		if (!this.isConfigured()) {
+			return {
+				skipped: true as const,
+				publicDeleted: 0,
+				privateDeleted: 0,
+				failedObjects: 0,
+			};
+		}
+
+		const cutoffMs = now.getTime() - STORAGE_ORPHAN_GRACE_MS;
+		const [{ publicKeys, privateKeys }, publicObjects, privateObjects] =
+			await Promise.all([
+				this.collectReferencedObjectKeys(),
+				this.listBucketObjects('public'),
+				this.listBucketObjects('private'),
+			]);
+
+		const isExpiredOrphan = (
+			obj: { key: string; lastModified?: string },
+			referenced: Set<string>,
+			isValidKey: (key: string) => boolean,
+		) => {
+			if (!isValidKey(obj.key) || referenced.has(obj.key)) {
+				return false;
+			}
+			if (!obj.lastModified) {
+				return false;
+			}
+			const modifiedMs = Date.parse(obj.lastModified);
+			return !Number.isNaN(modifiedMs) && modifiedMs < cutoffMs;
+		};
+
+		const publicOrphans = publicObjects
+			.filter((obj) => isExpiredOrphan(obj, publicKeys, isValidPublicObjectKey))
+			.map((obj) => obj.key);
+		const privateOrphans = privateObjects
+			.filter((obj) =>
+				isExpiredOrphan(obj, privateKeys, isValidPrivateObjectKey),
+			)
+			.map((obj) => obj.key);
+
+		const [publicResult, privateResult] = await Promise.all([
+			this.deleteObjectsBestEffort('public', publicOrphans),
+			this.deleteObjectsBestEffort('private', privateOrphans),
+		]);
+
+		const totalDeleted =
+			publicResult.deletedObjects + privateResult.deletedObjects;
+		const failedObjects =
+			publicResult.failedObjects + privateResult.failedObjects;
+		if (totalDeleted > 0 || failedObjects > 0) {
+			console.info(
+				`[storage-sweep] deleted public=${publicResult.deletedObjects} private=${privateResult.deletedObjects} failed=${failedObjects}`,
+			);
+		}
+
+		return {
+			skipped: false as const,
+			publicDeleted: publicResult.deletedObjects,
+			privateDeleted: privateResult.deletedObjects,
+			failedObjects,
+		};
+	},
+
+	/**
+	 * Checks whether required RustFS environment variables are present.
+	 * @returns True when endpoint and credentials are configured.
+	 */
+	isConfigured() {
+		return Boolean(
+			process.env.S3_ENDPOINT?.trim() &&
+				process.env.S3_ACCESS_KEY_ID &&
+				process.env.S3_SECRET_ACCESS_KEY,
+		);
 	},
 
 	/**

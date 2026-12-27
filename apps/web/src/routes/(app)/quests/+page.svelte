@@ -19,6 +19,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { groupAchievementsByFamily } from '#lib/features/profile/achievement-groups.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
@@ -164,27 +165,55 @@
 		<div class="no-scrollbar w-full overflow-x-auto">
 			<Tabs.List>
 				{#if isStudent}
-					<Tabs.Trigger value="quests" aria-label="Misi" title="Misi">
-						<IconTarget data-icon="inline-start" stroke={2} />
-						<span class="hidden sm:inline">Misi</span>
-					</Tabs.Trigger>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<Tabs.Trigger {...props} value="quests" aria-label="Misi">
+									<IconTarget data-icon="inline-start" stroke={2} />
+									<span class="hidden sm:inline">Misi</span>
+								</Tabs.Trigger>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>Misi</Tooltip.Content>
+					</Tooltip.Root>
 				{/if}
-				<Tabs.Trigger
-					value="achievements"
-					aria-label="Pencapaian"
-					title="Pencapaian"
-				>
-					<IconTrophy data-icon="inline-start" stroke={2} />
-					<span class="hidden sm:inline">Pencapaian</span>
-				</Tabs.Trigger>
-				<Tabs.Trigger value="badges" aria-label="Lencana" title="Lencana">
-					<IconAward data-icon="inline-start" stroke={2} />
-					<span class="hidden sm:inline">Lencana</span>
-				</Tabs.Trigger>
-				<Tabs.Trigger value="xp-logs" aria-label="Log XP" title="Log XP">
-					<IconHistory data-icon="inline-start" stroke={2} />
-					<span class="hidden sm:inline">Log XP</span>
-				</Tabs.Trigger>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Tabs.Trigger
+								{...props}
+								value="achievements"
+								aria-label="Pencapaian"
+							>
+								<IconTrophy data-icon="inline-start" stroke={2} />
+								<span class="hidden sm:inline">Pencapaian</span>
+							</Tabs.Trigger>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Pencapaian</Tooltip.Content>
+				</Tooltip.Root>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Tabs.Trigger {...props} value="badges" aria-label="Lencana">
+								<IconAward data-icon="inline-start" stroke={2} />
+								<span class="hidden sm:inline">Lencana</span>
+							</Tabs.Trigger>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Lencana</Tooltip.Content>
+				</Tooltip.Root>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Tabs.Trigger {...props} value="xp-logs" aria-label="Log XP">
+								<IconHistory data-icon="inline-start" stroke={2} />
+								<span class="hidden sm:inline">Log XP</span>
+							</Tabs.Trigger>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>Log XP</Tooltip.Content>
+				</Tooltip.Root>
 			</Tabs.List>
 		</div>
 

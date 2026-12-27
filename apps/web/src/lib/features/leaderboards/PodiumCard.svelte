@@ -4,6 +4,7 @@
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 
 	const PODIUM_STYLES = [
@@ -130,9 +131,16 @@
 		class="flex max-w-full flex-col items-center gap-1.5 rounded-xl text-[#0a2540] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0a2540]"
 	>
 		<UserAvatar name={displayName} src={avatarUrl} size={style.avatarSize} />
-		<span class="max-w-full truncate text-sm font-semibold" title={displayName}>
-			{displayName}
-		</span>
+		<Tooltip.Root>
+			<Tooltip.Trigger>
+				{#snippet child({ props })}
+					<span {...props} class="max-w-full truncate text-sm font-semibold">
+						{displayName}
+					</span>
+				{/snippet}
+			</Tooltip.Trigger>
+			<Tooltip.Content>{displayName}</Tooltip.Content>
+		</Tooltip.Root>
 	</a>
 
 	<p class="flex items-center justify-center gap-1">

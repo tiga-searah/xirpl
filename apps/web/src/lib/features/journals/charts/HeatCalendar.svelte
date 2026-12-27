@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import {
 		formatIndonesianMonth,
@@ -76,12 +77,19 @@
 
 				<div class="mb-2 grid grid-cols-7 gap-1.5">
 					{#each WEEKDAY_NAMES as name, i (name)}
-						<abbr
-							title={name}
-							class="text-muted-foreground text-center text-xs font-medium no-underline"
-						>
-							{WEEKDAY_INITIALS[i]}
-						</abbr>
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props })}
+									<abbr
+										{...props}
+										class="text-muted-foreground text-center text-xs font-medium no-underline"
+									>
+										{WEEKDAY_INITIALS[i]}
+									</abbr>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content>{name}</Tooltip.Content>
+						</Tooltip.Root>
 					{/each}
 				</div>
 
@@ -102,34 +110,61 @@
 						{const level = $derived(
 							entry ? getHeatmapLevel(entry.totalPoints) : 0,
 						)}
-						<button
-							type="button"
-							{disabled}
-							onclick={() => onSelect(cell.date)}
-							aria-label={entry
-								? `${formatJournalDateHeading(cell.date)}, skor ${entry.totalPoints}`
-								: `${formatJournalDateHeading(cell.date)}, tidak ada data`}
-							aria-pressed={isSelected}
-							title={entry
-								? `${formatJournalDateHeading(cell.date)} · ${entry.totalPoints} poin`
-								: undefined}
-							class={cn(
-								'flex aspect-square items-center justify-center rounded-lg text-xs font-medium tabular-nums transition-all',
-								disabled
-									? 'text-muted-foreground/35 cursor-not-allowed'
-									: cn(
-											'cursor-pointer hover:brightness-95 dark:hover:brightness-110',
-											HEAT_STYLES[level],
-										),
-								isToday &&
-									!isSelected &&
-									'ring-streak ring-offset-background ring-2 ring-offset-2',
-								isSelected &&
-									'ring-brand ring-offset-background ring-2 ring-offset-2',
-							)}
-						>
-							{cell.day}
-						</button>
+						{#if entry}
+							<Tooltip.Root>
+								<Tooltip.Trigger>
+									{#snippet child({ props })}
+										<button
+											{...props}
+											type="button"
+											{disabled}
+											onclick={() => onSelect(cell.date)}
+											aria-label={`${formatJournalDateHeading(cell.date)}, skor ${entry.totalPoints}`}
+											aria-pressed={isSelected}
+											class={cn(
+												'flex aspect-square items-center justify-center rounded-lg text-xs font-medium tabular-nums transition-all',
+												disabled
+													? 'text-muted-foreground/35 cursor-not-allowed'
+													: cn(
+															'cursor-pointer hover:brightness-95 dark:hover:brightness-110',
+															HEAT_STYLES[level],
+														),
+												isToday &&
+													!isSelected &&
+													'ring-streak ring-offset-background ring-2 ring-offset-2',
+												isSelected &&
+													'ring-brand ring-offset-background ring-2 ring-offset-2',
+											)}
+										>
+											{cell.day}
+										</button>
+									{/snippet}
+								</Tooltip.Trigger>
+								<Tooltip.Content>
+									{formatJournalDateHeading(cell.date)} · {entry.totalPoints}
+									poin
+								</Tooltip.Content>
+							</Tooltip.Root>
+						{:else}
+							<button
+								type="button"
+								{disabled}
+								onclick={() => onSelect(cell.date)}
+								aria-label={`${formatJournalDateHeading(cell.date)}, tidak ada data`}
+								aria-pressed={isSelected}
+								class={cn(
+									'flex aspect-square items-center justify-center rounded-lg text-xs font-medium tabular-nums transition-all',
+									'text-muted-foreground/35 cursor-not-allowed',
+									isToday &&
+										!isSelected &&
+										'ring-streak ring-offset-background ring-2 ring-offset-2',
+									isSelected &&
+										'ring-brand ring-offset-background ring-2 ring-offset-2',
+								)}
+							>
+								{cell.day}
+							</button>
+						{/if}
 					{/each}
 				</div>
 			</div>
@@ -140,10 +175,17 @@
 		>
 			<span>Sedikit</span>
 			{#each HEAT_STYLES as styleClass, i (i)}
-				<span
-					title={HEAT_TITLES[i]}
-					class={cn('size-3 rounded-sm', styleClass)}
-				></span>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<span
+								{...props}
+								class={cn('size-3 rounded-sm', styleClass)}
+							></span>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{HEAT_TITLES[i]}</Tooltip.Content>
+				</Tooltip.Root>
 			{/each}
 			<span>Banyak</span>
 		</div>

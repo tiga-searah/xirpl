@@ -5,6 +5,7 @@
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { formatRupiah } from '#lib/utils/format.js';
 	import type {
@@ -64,28 +65,37 @@
 							<span>Jurnal</span>
 
 							{#if isSelf && onToggleVisibility}
-								<button
-									type="button"
-									onclick={() => onToggleVisibility('journals')}
-									aria-label={journalsVisible
-										? 'Tampil ke publik (klik untuk sembunyikan)'
-										: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-									title={journalsVisible
-										? 'Tampil ke publik (klik untuk sembunyikan)'
-										: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-									class={cn(
-										'inline-flex size-5 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-										journalsVisible
-											? 'text-muted-foreground hover:text-foreground'
-											: 'text-amber-600 dark:text-amber-400',
-									)}
-								>
-									{#if journalsVisible}
-										<IconEye class="size-3.5" aria-hidden="true" />
-									{:else}
-										<IconEyeOff class="size-3.5" aria-hidden="true" />
-									{/if}
-								</button>
+								<Tooltip.Root>
+									<Tooltip.Trigger>
+										{#snippet child({ props })}
+											<button
+												{...props}
+												type="button"
+												onclick={() => onToggleVisibility('journals')}
+												aria-label={journalsVisible
+													? 'Tampil ke publik (klik untuk sembunyikan)'
+													: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+												class={cn(
+													'inline-flex size-5 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+													journalsVisible
+														? 'text-muted-foreground hover:text-foreground'
+														: 'text-amber-600 dark:text-amber-400',
+												)}
+											>
+												{#if journalsVisible}
+													<IconEye class="size-3.5" aria-hidden="true" />
+												{:else}
+													<IconEyeOff class="size-3.5" aria-hidden="true" />
+												{/if}
+											</button>
+										{/snippet}
+									</Tooltip.Trigger>
+									<Tooltip.Content>
+										{journalsVisible
+											? 'Tampil ke publik (klik untuk sembunyikan)'
+											: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+									</Tooltip.Content>
+								</Tooltip.Root>
 							{/if}
 						</div>
 
@@ -151,28 +161,37 @@
 								<span>Tugas</span>
 
 								{#if isSelf && onToggleVisibility}
-									<button
-										type="button"
-										onclick={() => onToggleVisibility('assignments')}
-										aria-label={assignmentsVisible
-											? 'Tampil ke publik (klik untuk sembunyikan)'
-											: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-										title={assignmentsVisible
-											? 'Tampil ke publik (klik untuk sembunyikan)'
-											: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-										class={cn(
-											'inline-flex size-5 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-											assignmentsVisible
-												? 'text-muted-foreground hover:text-foreground'
-												: 'text-amber-600 dark:text-amber-400',
-										)}
-									>
-										{#if assignmentsVisible}
-											<IconEye class="size-3.5" aria-hidden="true" />
-										{:else}
-											<IconEyeOff class="size-3.5" aria-hidden="true" />
-										{/if}
-									</button>
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<button
+													{...props}
+													type="button"
+													onclick={() => onToggleVisibility('assignments')}
+													aria-label={assignmentsVisible
+														? 'Tampil ke publik (klik untuk sembunyikan)'
+														: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+													class={cn(
+														'inline-flex size-5 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+														assignmentsVisible
+															? 'text-muted-foreground hover:text-foreground'
+															: 'text-amber-600 dark:text-amber-400',
+													)}
+												>
+													{#if assignmentsVisible}
+														<IconEye class="size-3.5" aria-hidden="true" />
+													{:else}
+														<IconEyeOff class="size-3.5" aria-hidden="true" />
+													{/if}
+												</button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>
+											{assignmentsVisible
+												? 'Tampil ke publik (klik untuk sembunyikan)'
+												: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+										</Tooltip.Content>
+									</Tooltip.Root>
 								{/if}
 							</div>
 

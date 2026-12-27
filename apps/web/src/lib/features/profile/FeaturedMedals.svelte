@@ -158,28 +158,37 @@
 				</h2>
 
 				{#if isSelf && onToggleBadgesVisibility}
-					<button
-						type="button"
-						onclick={onToggleBadgesVisibility}
-						aria-label={isBadgesVisible
-							? 'Tampil ke publik (klik untuk sembunyikan)'
-							: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-						title={isBadgesVisible
-							? 'Tampil ke publik (klik untuk sembunyikan)'
-							: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-						class={cn(
-							'inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							isBadgesVisible
-								? 'text-muted-foreground hover:text-foreground'
-								: 'text-amber-600 dark:text-amber-400',
-						)}
-					>
-						{#if isBadgesVisible}
-							<IconEye class="size-3.5" aria-hidden="true" />
-						{:else}
-							<IconEyeOff class="size-3.5" aria-hidden="true" />
-						{/if}
-					</button>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<button
+									{...props}
+									type="button"
+									onclick={onToggleBadgesVisibility}
+									aria-label={isBadgesVisible
+										? 'Tampil ke publik (klik untuk sembunyikan)'
+										: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+									class={cn(
+										'inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+										isBadgesVisible
+											? 'text-muted-foreground hover:text-foreground'
+											: 'text-amber-600 dark:text-amber-400',
+									)}
+								>
+									{#if isBadgesVisible}
+										<IconEye class="size-3.5" aria-hidden="true" />
+									{:else}
+										<IconEyeOff class="size-3.5" aria-hidden="true" />
+									{/if}
+								</button>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>
+							{isBadgesVisible
+								? 'Tampil ke publik (klik untuk sembunyikan)'
+								: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+						</Tooltip.Content>
+					</Tooltip.Root>
 				{/if}
 			</div>
 
@@ -297,28 +306,37 @@
 				</h2>
 
 				{#if isSelf && onToggleVisibility}
-					<button
-						type="button"
-						onclick={onToggleVisibility}
-						aria-label={isVisible
-							? 'Tampil ke publik (klik untuk sembunyikan)'
-							: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-						title={isVisible
-							? 'Tampil ke publik (klik untuk sembunyikan)'
-							: 'Disembunyikan dari publik (klik untuk tampilkan)'}
-						class={cn(
-							'inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							isVisible
-								? 'text-muted-foreground hover:text-foreground'
-								: 'text-amber-600 dark:text-amber-400',
-						)}
-					>
-						{#if isVisible}
-							<IconEye class="size-3.5" aria-hidden="true" />
-						{:else}
-							<IconEyeOff class="size-3.5" aria-hidden="true" />
-						{/if}
-					</button>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<button
+									{...props}
+									type="button"
+									onclick={onToggleVisibility}
+									aria-label={isVisible
+										? 'Tampil ke publik (klik untuk sembunyikan)'
+										: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+									class={cn(
+										'inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+										isVisible
+											? 'text-muted-foreground hover:text-foreground'
+											: 'text-amber-600 dark:text-amber-400',
+									)}
+								>
+									{#if isVisible}
+										<IconEye class="size-3.5" aria-hidden="true" />
+									{:else}
+										<IconEyeOff class="size-3.5" aria-hidden="true" />
+									{/if}
+								</button>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>
+							{isVisible
+								? 'Tampil ke publik (klik untuk sembunyikan)'
+								: 'Disembunyikan dari publik (klik untuk tampilkan)'}
+						</Tooltip.Content>
+					</Tooltip.Root>
 				{/if}
 			</div>
 

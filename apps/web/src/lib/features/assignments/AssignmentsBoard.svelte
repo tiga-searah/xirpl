@@ -16,6 +16,7 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
@@ -208,21 +209,28 @@
 		</div>
 
 		<div class="flex shrink-0 items-center gap-2">
-			<Button
-				variant="outline"
-				size="icon-sm"
-				class="shrink-0"
-				disabled={syncing}
-				aria-label="Sinkron Classroom"
-				title="Sinkron Classroom"
-				onclick={syncClassroom}
-			>
-				{#if syncing}
-					<Spinner />
-				{:else}
-					<IconRefresh />
-				{/if}
-			</Button>
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="outline"
+							size="icon-sm"
+							class="shrink-0"
+							disabled={syncing}
+							aria-label="Sinkron Classroom"
+							onclick={syncClassroom}
+						>
+							{#if syncing}
+								<Spinner />
+							{:else}
+								<IconRefresh />
+							{/if}
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content>Sinkron Classroom</Tooltip.Content>
+			</Tooltip.Root>
 			{#if canCreate}
 				<Button size="sm" href="/assignments/new" class="hidden md:inline-flex">
 					<IconPlus data-icon="inline-start" stroke={1.75} />

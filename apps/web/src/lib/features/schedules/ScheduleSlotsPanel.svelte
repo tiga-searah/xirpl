@@ -790,39 +790,60 @@
 									<div
 										class="col-span-2 flex items-center justify-end gap-0.5 lg:col-span-1"
 									>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-xs"
-											aria-label="Naikkan slot"
-											title="Naikkan"
-											disabled={index === 0}
-											onclick={() => moveRow(index, -1)}
-										>
-											<IconArrowUp stroke={1.75} />
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-xs"
-											aria-label="Turunkan slot"
-											title="Turunkan"
-											disabled={index === draftSlots.length - 1}
-											onclick={() => moveRow(index, 1)}
-										>
-											<IconArrowDown stroke={1.75} />
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-xs"
-											aria-label="Hapus slot"
-											title="Hapus"
-											class="text-muted-foreground hover:text-destructive"
-											onclick={() => removeRow(index)}
-										>
-											<IconTrash stroke={1.75} />
-										</Button>
+										<Tooltip.Root>
+											<Tooltip.Trigger>
+												{#snippet child({ props })}
+													<Button
+														{...props}
+														type="button"
+														variant="ghost"
+														size="icon-xs"
+														aria-label="Naikkan slot"
+														disabled={index === 0}
+														onclick={() => moveRow(index, -1)}
+													>
+														<IconArrowUp stroke={1.75} />
+													</Button>
+												{/snippet}
+											</Tooltip.Trigger>
+											<Tooltip.Content>Naikkan</Tooltip.Content>
+										</Tooltip.Root>
+										<Tooltip.Root>
+											<Tooltip.Trigger>
+												{#snippet child({ props })}
+													<Button
+														{...props}
+														type="button"
+														variant="ghost"
+														size="icon-xs"
+														aria-label="Turunkan slot"
+														disabled={index === draftSlots.length - 1}
+														onclick={() => moveRow(index, 1)}
+													>
+														<IconArrowDown stroke={1.75} />
+													</Button>
+												{/snippet}
+											</Tooltip.Trigger>
+											<Tooltip.Content>Turunkan</Tooltip.Content>
+										</Tooltip.Root>
+										<Tooltip.Root>
+											<Tooltip.Trigger>
+												{#snippet child({ props })}
+													<Button
+														{...props}
+														type="button"
+														variant="ghost"
+														size="icon-xs"
+														aria-label="Hapus slot"
+														class="text-muted-foreground hover:text-destructive"
+														onclick={() => removeRow(index)}
+													>
+														<IconTrash stroke={1.75} />
+													</Button>
+												{/snippet}
+											</Tooltip.Trigger>
+											<Tooltip.Content>Hapus</Tooltip.Content>
+										</Tooltip.Root>
 									</div>
 								</div>
 

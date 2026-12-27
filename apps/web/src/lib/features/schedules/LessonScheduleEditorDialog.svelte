@@ -21,6 +21,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { formatShortClock } from '#lib/features/home/schedule-clock.js';
 	import { cn } from '#lib/utils/cn.js';
 	import ColorWheelPicker from './ColorWheelPicker.svelte';
@@ -806,29 +807,39 @@
 								{const isSelected = $derived(
 									!isCustomHexSelected && activeFormColor.key === preset.key,
 								)}
-								<label
-									title={preset.label}
-									class={cn(
-										'flex size-6 cursor-pointer items-center justify-center rounded-full transition-[transform,box-shadow,opacity] duration-150 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
-										preset.swatch,
-										isSelected
-											? 'ring-2 ring-foreground/80 ring-offset-2 ring-offset-background'
-											: 'opacity-80 hover:opacity-100',
-									)}
-								>
-									<input
-										type="radio"
-										name="lesson-color"
-										value={preset.key}
-										checked={isSelected}
-										aria-label={`Warna ${preset.label}`}
-										class="sr-only"
-										onchange={() => pickFormColor(preset.key)}
-									>
-									{#if isSelected}
-										<IconCheck class="size-3 text-slate-950" stroke={2.5} />
-									{/if}
-								</label>
+								<Tooltip.Root>
+									<Tooltip.Trigger>
+										{#snippet child({ props })}
+											<label
+												{...props}
+												class={cn(
+													'flex size-6 cursor-pointer items-center justify-center rounded-full transition-[transform,box-shadow,opacity] duration-150 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+													preset.swatch,
+													isSelected
+														? 'ring-2 ring-foreground/80 ring-offset-2 ring-offset-background'
+														: 'opacity-80 hover:opacity-100',
+												)}
+											>
+												<input
+													type="radio"
+													name="lesson-color"
+													value={preset.key}
+													checked={isSelected}
+													aria-label={`Warna ${preset.label}`}
+													class="sr-only"
+													onchange={() => pickFormColor(preset.key)}
+												>
+												{#if isSelected}
+													<IconCheck
+														class="size-3 text-slate-950"
+														stroke={2.5}
+													/>
+												{/if}
+											</label>
+										{/snippet}
+									</Tooltip.Trigger>
+									<Tooltip.Content>{preset.label}</Tooltip.Content>
+								</Tooltip.Root>
 							{/each}
 						</fieldset>
 
@@ -889,9 +900,7 @@
 					Atur jadwal pelajaran
 				</Dialog.Title>
 				{#if isAnyDirty}
-					<span
-						class="text-xs text-amber-600 tabular-nums dark:text-amber-400"
-					>
+					<span class="text-xs text-amber-600 tabular-nums dark:text-amber-400">
 						{dirtyDays.length} hari belum disimpan
 					</span>
 				{/if}
@@ -1005,9 +1014,7 @@
 										<span class="sr-only">belum disimpan</span>
 									{/if}
 								</span>
-								<span
-									class="text-xs text-muted-foreground tabular-nums"
-								>
+								<span class="text-xs text-muted-foreground tabular-nums">
 									{count}
 								</span>
 							</div>
@@ -1023,9 +1030,7 @@
 										style:transform={`scaleX(${count === 0 ? 0 : Math.max(0.08, loadPct / 100)})`}
 									></div>
 								</div>
-								<span
-									class="text-xs text-muted-foreground tabular-nums"
-								>
+								<span class="text-xs text-muted-foreground tabular-nums">
 									{getDayTimeSummary(day.key)}
 								</span>
 							</div>

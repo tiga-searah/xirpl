@@ -375,25 +375,22 @@ export const Journals = {
 			finishProofUrl,
 		});
 
-		const { journalId, before } = await db.transaction(async (tx) => {
-			const id = await this.ensureJournalRow(tx, userId, date);
-			const prev = await this.snapshotJournalCounters(tx, id);
-			await tx
-				.insert(journalStudyEntries)
-				.values({
-					journalId: id,
-					performed: input.performed,
-					skipReason,
-					topic,
-					media,
-					durationMinutes,
-					startProofUrl,
-					finishProofUrl,
-					points,
-				})
-				.onConflictDoUpdate({
-					target: journalStudyEntries.journalId,
-					set: {
+		const { journalId, before, prevStartProofUrl, prevFinishProofUrl } =
+			await db.transaction(async (tx) => {
+				const id = await this.ensureJournalRow(tx, userId, date);
+				const prev = await this.snapshotJournalCounters(tx, id);
+				const [existing] = await tx
+					.select({
+						startProofUrl: journalStudyEntries.startProofUrl,
+						finishProofUrl: journalStudyEntries.finishProofUrl,
+					})
+					.from(journalStudyEntries)
+					.where(eq(journalStudyEntries.journalId, id))
+					.limit(1);
+				await tx
+					.insert(journalStudyEntries)
+					.values({
+						journalId: id,
 						performed: input.performed,
 						skipReason,
 						topic,
@@ -402,11 +399,39 @@ export const Journals = {
 						startProofUrl,
 						finishProofUrl,
 						points,
-					},
-				});
-			await this.recomputeTotals(tx, userId, id, date);
-			return { journalId: id, before: prev };
-		});
+					})
+					.onConflictDoUpdate({
+						target: journalStudyEntries.journalId,
+						set: {
+							performed: input.performed,
+							skipReason,
+							topic,
+							media,
+							durationMinutes,
+							startProofUrl,
+							finishProofUrl,
+							points,
+						},
+					});
+				await this.recomputeTotals(tx, userId, id, date);
+				return {
+					journalId: id,
+					before: prev,
+					prevStartProofUrl: existing?.startProofUrl ?? null,
+					prevFinishProofUrl: existing?.finishProofUrl ?? null,
+				};
+			});
+
+		const removedStudyProofs: string[] = [];
+		if (prevStartProofUrl && prevStartProofUrl !== startProofUrl) {
+			removedStudyProofs.push(prevStartProofUrl);
+		}
+		if (prevFinishProofUrl && prevFinishProofUrl !== finishProofUrl) {
+			removedStudyProofs.push(prevFinishProofUrl);
+		}
+		if (removedStudyProofs.length > 0) {
+			await Storage.deletePrivateObjectsBestEffort(removedStudyProofs);
+		}
 
 		const hydrated = await db.query.journals.findFirst({
 			where: { id: journalId },
@@ -491,15 +516,32 @@ export const Journals = {
 	async clearStudy(userId: string, date: string) {
 		this.assertEditable(date);
 
-		const { journalId, before } = await db.transaction(async (tx) => {
-			const id = await this.ensureJournalRow(tx, userId, date);
-			const prev = await this.snapshotJournalCounters(tx, id);
-			await tx
-				.delete(journalStudyEntries)
-				.where(eq(journalStudyEntries.journalId, id));
-			await this.recomputeTotals(tx, userId, id, date);
-			return { journalId: id, before: prev };
-		});
+		const { journalId, before, prevStartProofUrl, prevFinishProofUrl } =
+			await db.transaction(async (tx) => {
+				const id = await this.ensureJournalRow(tx, userId, date);
+				const prev = await this.snapshotJournalCounters(tx, id);
+				const [deleted] = await tx
+					.delete(journalStudyEntries)
+					.where(eq(journalStudyEntries.journalId, id))
+					.returning({
+						startProofUrl: journalStudyEntries.startProofUrl,
+						finishProofUrl: journalStudyEntries.finishProofUrl,
+					});
+				await this.recomputeTotals(tx, userId, id, date);
+				return {
+					journalId: id,
+					before: prev,
+					prevStartProofUrl: deleted?.startProofUrl ?? null,
+					prevFinishProofUrl: deleted?.finishProofUrl ?? null,
+				};
+			});
+
+		const removedStudyProofs = [prevStartProofUrl, prevFinishProofUrl].filter(
+			(key): key is string => Boolean(key),
+		);
+		if (removedStudyProofs.length > 0) {
+			await Storage.deletePrivateObjectsBestEffort(removedStudyProofs);
+		}
 
 		const hydrated = await db.query.journals.findFirst({
 			where: { id: journalId },

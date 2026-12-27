@@ -315,7 +315,7 @@ Two buckets are configured in **RustFS**:
 - **`public`** — Read-only public access (albums, avatars, banners, public attachments).
 - **`private`** — Restricted access (habit journal exercise/study proofs). The database stores only the **`object_key`**, never expiring presigned URLs.
 
-The backend generates object keys as `<purpose>/<userId>/<uuidv7>.<ext>` (using `Bun.randomUUIDv7()`) so clients cannot overwrite arbitrary paths. Replaced or removed objects are cleaned up best-effort across albums, user avatars/banners, journal exercise proofs, and assignment attachments.
+The backend generates object keys as `<purpose>/<userId>/<uuidv7>.<ext>` (using `Bun.randomUUIDv7()`) so clients cannot overwrite arbitrary paths. Replaced or removed objects are cleaned up best-effort across albums, user avatars/banners, journal exercise/study proofs, and assignment attachments.
 
 | Method   | Endpoint                       | Access                                                | Description                                                                                                                                             |
 | -------- | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |

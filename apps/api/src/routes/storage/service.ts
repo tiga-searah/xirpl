@@ -8,7 +8,10 @@ import { db } from '../../lib/db';
 import { albumMedia, albums } from '../../lib/db/schema/albums';
 import { assignments } from '../../lib/db/schema/assignments';
 import { users } from '../../lib/db/schema/auth';
-import { journalExerciseEntries } from '../../lib/db/schema/journals';
+import {
+	journalExerciseEntries,
+	journalStudyEntries,
+} from '../../lib/db/schema/journals';
 import type { EffectiveUser, UserPermissionOverride } from '../../lib/types';
 import { AppError } from '../../lib/utils/errors';
 import { evaluatePermission } from '../../lib/utils/permissions';
@@ -278,18 +281,30 @@ export const Storage = {
 	 * @returns Sets of referenced keys per bucket.
 	 */
 	async collectReferencedObjectKeys() {
-		const [albumRows, mediaRows, userRows, assignmentRows, exerciseRows] =
-			await Promise.all([
-				db.select({ coverKey: albums.coverKey }).from(albums),
-				db.select({ objectKey: albumMedia.objectKey }).from(albumMedia),
-				db
-					.select({ avatarUrl: users.avatarUrl, bannerUrl: users.bannerUrl })
-					.from(users),
-				db.select({ attachments: assignments.attachments }).from(assignments),
-				db
-					.select({ proofUrl: journalExerciseEntries.proofUrl })
-					.from(journalExerciseEntries),
-			]);
+		const [
+			albumRows,
+			mediaRows,
+			userRows,
+			assignmentRows,
+			exerciseRows,
+			studyRows,
+		] = await Promise.all([
+			db.select({ coverKey: albums.coverKey }).from(albums),
+			db.select({ objectKey: albumMedia.objectKey }).from(albumMedia),
+			db
+				.select({ avatarUrl: users.avatarUrl, bannerUrl: users.bannerUrl })
+				.from(users),
+			db.select({ attachments: assignments.attachments }).from(assignments),
+			db
+				.select({ proofUrl: journalExerciseEntries.proofUrl })
+				.from(journalExerciseEntries),
+			db
+				.select({
+					startProofUrl: journalStudyEntries.startProofUrl,
+					finishProofUrl: journalStudyEntries.finishProofUrl,
+				})
+				.from(journalStudyEntries),
+		]);
 
 		const publicKeys = new Set<string>();
 		const privateKeys = new Set<string>();
@@ -319,6 +334,14 @@ export const Storage = {
 		for (const row of exerciseRows) {
 			if (row.proofUrl && isValidPrivateObjectKey(row.proofUrl)) {
 				privateKeys.add(row.proofUrl);
+			}
+		}
+		for (const row of studyRows) {
+			if (row.startProofUrl && isValidPrivateObjectKey(row.startProofUrl)) {
+				privateKeys.add(row.startProofUrl);
+			}
+			if (row.finishProofUrl && isValidPrivateObjectKey(row.finishProofUrl)) {
+				privateKeys.add(row.finishProofUrl);
 			}
 		}
 

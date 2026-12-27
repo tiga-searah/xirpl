@@ -24,9 +24,7 @@
 		"@biomejs/biome": "2.6.11",
 		"@types/bun": "latest",
 		"portless": "^0.19.0",
-		"turbo": "^2.11.17"
-	},
-	"peerDependencies": {
+		"turbo": "^2.11.17",
 		"typescript": "^7.1.2"
 	}
 }

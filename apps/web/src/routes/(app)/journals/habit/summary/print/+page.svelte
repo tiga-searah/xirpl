@@ -12,6 +12,7 @@
 		toWibDateString,
 	} from '#lib/features/journals/journal-dates.js';
 	import type { ClassJournalSummary } from '#lib/features/journals/types.js';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	const todayWib = toWibDateString();
@@ -28,6 +29,14 @@
 	});
 
 	let data = $state.raw<ClassJournalSummary | null>(null);
+
+	function handleBack() {
+		if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+		} else {
+			void goto(`/journals/habit/summary?from=${from}&to=${to}`);
+		}
+	}
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
@@ -64,7 +73,7 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			href={`/journals/habit/summary?from=${from}&to=${to}`}
+			onclick={handleBack}
 			aria-label="Kembali"
 			title="Kembali"
 			class="group/back size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"

@@ -38,6 +38,14 @@
 	let roster = $state<AssignmentRosterData | null>(null);
 	let loading = $state(true);
 	let busyDone = $state(false);
+
+	function handleBack() {
+		if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+		} else {
+			void goto('/assignments');
+		}
+	}
 	let deleting = $state(false);
 	let editOpen = $state(false);
 	let deleteOpen = $state(false);
@@ -149,8 +157,8 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			href="/assignments"
-			aria-label="Kembali ke daftar tugas"
+			onclick={handleBack}
+			aria-label="Kembali"
 			title="Kembali"
 			class="group/back size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"
 		>

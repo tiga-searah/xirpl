@@ -28,6 +28,14 @@
 	import { page } from '$app/state';
 
 	type AlbumDetail = Treaty.Data<ReturnType<typeof api.albums>['get']>['data'];
+
+	function handleBack() {
+		if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+		} else {
+			void goto('/albums');
+		}
+	}
 	type AlbumMedia = AlbumDetail['media'][number];
 
 	const MIN_ZOOM = 1;
@@ -523,8 +531,8 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			href="/albums"
-			aria-label="Kembali ke album"
+			onclick={handleBack}
+			aria-label="Kembali"
 			title="Kembali"
 			class="group/back size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"
 		>

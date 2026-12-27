@@ -322,7 +322,7 @@
 							Saldo Kelas
 						</p>
 						<p
-							class="font-display truncate text-2xl font-bold tracking-tight tabular-nums sm:text-4xl"
+							class="font-display truncate text-3xl leading-tight font-bold tracking-tight tabular-nums sm:text-[2.75rem]"
 						>
 							{formatRupiah(summary.balance)}
 						</p>

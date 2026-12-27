@@ -1,6 +1,10 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+	import IconDeviceMobile from '@tabler/icons-svelte-runes/icons/device-mobile';
+	import IconDeviceMobileFilled from '@tabler/icons-svelte-runes/icons/device-mobile-filled';
+	import IconMail from '@tabler/icons-svelte-runes/icons/mail';
+	import IconMailFilled from '@tabler/icons-svelte-runes/icons/mail-filled';
 	import IconUserEdit from '@tabler/icons-svelte-runes/icons/user-edit';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -12,9 +16,8 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Field from '#lib/components/ui/field/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import {
 		type DayTheme,
@@ -53,44 +56,35 @@
 		},
 	];
 
-	type UserSettings = Treaty.Data<typeof api.users.me.settings.get>['data'];
-	type SettingKey = Exclude<keyof UserSettings, 'userId' | 'updatedAt'>;
-
-	const ITEMS: {
-		key: SettingKey;
-		label: string;
-		desc: string;
-		hint: string;
-	}[] = [
+	const NOTIFICATION_ROWS: NotificationRow[] = [
 		{
-			key: 'pushCheckinReminder',
-			label: 'Pengingat Check-in (Push)',
+			id: 'checkin',
+			label: 'Pengingat Check-in',
 			desc: 'Ingatkan sebelum batas waktu check-in pagi berakhir.',
 			hint: 'Notifikasi push dikirim ke perangkat yang terdaftar sebelum jam check-in pagi ditutup agar absen tidak terlewat.',
+			pushKey: 'pushCheckinReminder',
 		},
 		{
-			key: 'pushJournalReminder',
-			label: 'Pengingat Jurnal (Push)',
+			id: 'journal',
+			label: 'Pengingat Jurnal',
 			desc: 'Ingatkan mengisi jurnal kebiasaan sebelum pergantian hari.',
 			hint: 'Membantu menjaga streak harian dengan pengingat push jika jurnal kebiasaan hari ini belum diisi.',
+			pushKey: 'pushJournalReminder',
 		},
 		{
-			key: 'pushAnnouncements',
-			label: 'Pengumuman (Push)',
-			desc: 'Terima push notification saat ada pengumuman baru.',
-			hint: 'Mengirim notifikasi langsung ke perangkatmu setiap ada pengumuman baru dari guru atau pengurus kelas.',
+			id: 'announcements',
+			label: 'Pengumuman',
+			desc: 'Terima pemberitahuan saat ada pengumuman baru.',
+			hint: 'Pilih saluran push ke perangkat, email ke akun, atau keduanya untuk pengumuman dari guru atau pengurus kelas.',
+			pushKey: 'pushAnnouncements',
+			emailKey: 'emailAnnouncements',
 		},
 		{
-			key: 'emailAnnouncements',
-			label: 'Pengumuman (Email)',
-			desc: 'Kirim salinan pengumuman penting ke email akun.',
-			hint: 'Salinan pengumuman penting akan dikirim ke email yang terhubung dengan akunmu sebagai arsip cadangan.',
-		},
-		{
-			key: 'pushAwards',
-			label: 'Penghargaan & Lencana (Push)',
+			id: 'awards',
+			label: 'Penghargaan & Lencana',
 			desc: 'Notifikasi saat kamu meraih badge atau peringkat baru.',
 			hint: 'Memberi tahu secara langsung saat kamu membuka pencapaian, lencana, atau naik peringkat di papan skor.',
+			pushKey: 'pushAwards',
 		},
 	];
 
@@ -162,6 +156,18 @@
 			window.removeEventListener('storage', syncThemeState);
 		};
 	});
+
+	type UserSettings = Treaty.Data<typeof api.users.me.settings.get>['data'];
+	type SettingKey = Exclude<keyof UserSettings, 'userId' | 'updatedAt'>;
+
+	interface NotificationRow {
+		id: string;
+		label: string;
+		desc: string;
+		hint: string;
+		pushKey?: SettingKey;
+		emailKey?: SettingKey;
+	}
 </script>
 
 <svelte:head>
@@ -282,31 +288,88 @@
 					</p>
 				</header>
 				<div class="divide-y divide-border/70 border-t border-border">
-					{#each ITEMS as item (item.key)}
-						<Field.Field
-							orientation="horizontal"
-							class="justify-between gap-4 py-4"
-						>
-							<div>
+					{#each NOTIFICATION_ROWS as row (row.id)}
+						<div class="flex items-center justify-between gap-4 py-4">
+							<div class="min-w-0">
 								<div class="flex items-center gap-1.5">
-									<Field.FieldLabel
-										for={`set-${item.key}`}
-										class="font-semibold"
-									>
-										{item.label}
-									</Field.FieldLabel>
-									<InfoHint label={item.label} text={item.hint} />
+									<span class="text-sm font-semibold text-foreground">
+										{row.label}
+									</span>
+									<InfoHint label={row.label} text={row.hint} />
 								</div>
-								<Field.FieldDescription>{item.desc}</Field.FieldDescription>
+								<p class="mt-0.5 text-xs text-muted-foreground">{row.desc}</p>
 							</div>
-							<Switch
-								id={`set-${item.key}`}
-								checked={settings[item.key]}
-								disabled={savingKey === item.key}
-								onCheckedChange={(checked) =>
-									updateSetting(item.key, Boolean(checked))}
-							/>
-						</Field.Field>
+							<div class="flex shrink-0 items-center gap-2">
+								{#if row.pushKey}
+									{const pushKey = $derived(row.pushKey)}
+									{const active = $derived(settings[pushKey])}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													variant="outline"
+													size="icon-sm"
+													aria-pressed={active}
+													aria-label={`${row.label} push`}
+													disabled={savingKey === pushKey}
+													onclick={() => updateSetting(pushKey, !active)}
+													class={cn(
+														'size-9',
+														active
+															? 'border-brand bg-brand-soft/60 text-brand hover:bg-brand-soft/80 hover:text-brand [--ledge-color:color-mix(in_srgb,var(--brand)_55%,var(--ledge))]'
+															: 'text-muted-foreground hover:text-foreground',
+													)}
+												>
+													{#if active}
+														<IconDeviceMobileFilled class="size-4.5" />
+													{:else}
+														<IconDeviceMobile class="size-4.5" stroke={2} />
+													{/if}
+												</Button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>
+											Push {active ? 'aktif' : 'nonaktif'}
+										</Tooltip.Content>
+									</Tooltip.Root>
+								{/if}
+								{#if row.emailKey}
+									{const emailKey = $derived(row.emailKey)}
+									{const active = $derived(settings[emailKey])}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													variant="outline"
+													size="icon-sm"
+													aria-pressed={active}
+													aria-label={`${row.label} email`}
+													disabled={savingKey === emailKey}
+													onclick={() => updateSetting(emailKey, !active)}
+													class={cn(
+														'size-9',
+														active
+															? 'border-brand bg-brand-soft/60 text-brand hover:bg-brand-soft/80 hover:text-brand [--ledge-color:color-mix(in_srgb,var(--brand)_55%,var(--ledge))]'
+															: 'text-muted-foreground hover:text-foreground',
+													)}
+												>
+													{#if active}
+														<IconMailFilled class="size-4.5" />
+													{:else}
+														<IconMail class="size-4.5" stroke={2} />
+													{/if}
+												</Button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>
+											Email {active ? 'aktif' : 'nonaktif'}
+										</Tooltip.Content>
+									</Tooltip.Root>
+								{/if}
+							</div>
+						</div>
 					{/each}
 				</div>
 			</section>

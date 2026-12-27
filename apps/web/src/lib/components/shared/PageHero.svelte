@@ -78,9 +78,12 @@
 							size="icon"
 							onclick={handleBack}
 							aria-label="Kembali"
-							class="size-11 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+							class="group/back size-11 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-7"
 						>
-							<IconArrowLeft stroke={2.25} />
+							<IconArrowLeft
+								stroke={2.25}
+								class="transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+							/>
 						</Button>
 					{/snippet}
 				</Tooltip.Trigger>

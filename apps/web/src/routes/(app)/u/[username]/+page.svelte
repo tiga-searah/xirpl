@@ -6,7 +6,6 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import FeaturedMedals from '#lib/features/profile/FeaturedMedals.svelte';
 	import MedalsDrawer from '#lib/features/profile/MedalsDrawer.svelte';
-	import ProfileEditor from '#lib/features/profile/ProfileEditor.svelte';
 	import ProfileHeader from '#lib/features/profile/ProfileHeader.svelte';
 	import ProfileStats from '#lib/features/profile/ProfileStats.svelte';
 	import ProfileSummary from '#lib/features/profile/ProfileSummary.svelte';
@@ -14,8 +13,6 @@
 	import type {
 		AchievementItem,
 		BadgeItem,
-		DecorationItem,
-		EquippedDecoration,
 		UserProfile,
 		UserSummary,
 		XpLogItem,
@@ -49,14 +46,9 @@
 	let xpPage = $state(1);
 	let xpHasMore = $state(false);
 	let xpLoadingMore = $state(false);
-	let decorations = $state<DecorationItem[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
-	let editorOpen = $state(false);
-	let editorSection = $state<'profile' | 'avatar' | 'banner' | 'frame'>(
-		'profile',
-	);
 	let medalsDrawerOpen = $state(false);
 	let xpDrawerOpen = $state(false);
 
@@ -90,7 +82,6 @@
 		xpLogs = null;
 		xpPage = 1;
 		xpHasMore = false;
-		decorations = [];
 		try {
 			const profileRes = await api.users({ id: username }).get();
 			profile = unwrapApi(profileRes).data;
@@ -162,16 +153,6 @@
 				} catch {
 					xpLogs = null;
 					xpHasMore = false;
-				}
-			}
-
-			if (auth.user && profile.id === auth.user.id) {
-				try {
-					decorations = unwrapApi(
-						await api.gamification.decorations.get(),
-					).data;
-				} catch {
-					decorations = [];
 				}
 			}
 		} catch (err) {
@@ -275,35 +256,11 @@
 	}
 
 	function openEditor(section: 'profile' | 'avatar' | 'banner' | 'frame') {
-		editorSection = section;
-		editorOpen = true;
-	}
-
-	function handleProfileSaved(updated: {
-		profile?: Partial<UserProfile>;
-		equippedDecorations?: EquippedDecoration[];
-	}) {
-		if (!profile) return;
-		const nextEquipped =
-			updated.equippedDecorations ?? profile.equippedDecorations;
-
-		profile = {
-			...profile,
-			...(updated.profile ?? {}),
-			equippedDecorations: nextEquipped,
-		};
-
-		if (updated.equippedDecorations) {
-			const equippedSlugs = new Set(
-				updated.equippedDecorations.map((item) => item.decorationSlug),
-			);
-			decorations = decorations.map((item) => ({
-				...item,
-				isEquipped: equippedSlugs.has(item.slug),
-			}));
-		}
-
-		void auth.load({ force: true });
+		void goto(
+			section === 'profile'
+				? '/settings/profile'
+				: `/settings/profile?section=${section}`,
+		);
 	}
 
 	$effect(() => {
@@ -337,7 +294,9 @@
 					</div>
 				</div>
 			</div>
-			<div class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6 lg:px-8">
+			<div
+				class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6 lg:px-8"
+			>
 				<Skeleton class="h-16 w-full rounded-xl" />
 				<div
 					class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
@@ -375,7 +334,9 @@
 			onEditPhoto={isSelf ? () => openEditor('avatar') : undefined}
 		/>
 
-		<div class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6 lg:px-8">
+		<div
+			class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6 lg:px-8"
+		>
 			<ProfileStats
 				{profile}
 				assignmentSummary={summaries.assignments ?? null}
@@ -427,16 +388,6 @@
 				</div>
 			</div>
 		</div>
-
-		{#if isSelf}
-			<ProfileEditor
-				bind:open={editorOpen}
-				{profile}
-				{decorations}
-				initialSection={editorSection}
-				onSaved={handleProfileSaved}
-			/>
-		{/if}
 
 		<MedalsDrawer
 			bind:open={medalsDrawerOpen}

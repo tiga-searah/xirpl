@@ -320,7 +320,7 @@
 									<li>
 										<a
 											href={entry.user
-												? `/profile/${entry.user.username}`
+												? `/u/${entry.user.username}`
 												: '#'}
 											class="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
 										>

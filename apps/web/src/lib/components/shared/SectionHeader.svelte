@@ -50,9 +50,12 @@
 						size="icon"
 						{href}
 						aria-label={linkLabel}
-						class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-5"
+						class="group/arrow size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-5"
 					>
-						<IconArrowRight stroke={2.25} />
+						<IconArrowRight
+							stroke={2.25}
+							class="transition-transform duration-200 ease-out group-hover/arrow:translate-x-1"
+						/>
 					</Button>
 				{/snippet}
 			</Tooltip.Trigger>

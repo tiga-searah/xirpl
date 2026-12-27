@@ -290,7 +290,7 @@
 							)}
 						>
 							<a
-								href={`/profile/${member.username}`}
+								href={`/u/${member.username}`}
 								class="flex min-w-0 flex-1 items-center gap-3"
 							>
 								<UserAvatar

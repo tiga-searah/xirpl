@@ -94,26 +94,32 @@
 						onclick={onBack}
 						aria-label="Kembali"
 						class={cn(
-							'inline-flex size-10 items-center justify-center transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+							'group/back inline-flex size-10 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 							bannerUrl
 								? 'text-white'
 								: 'text-foreground/90 hover:text-foreground',
 						)}
 					>
-						<IconArrowLeft class="size-6 sm:size-7" stroke={2.25} />
+						<IconArrowLeft
+							class="size-6 transition-transform duration-200 ease-out group-hover/back:-translate-x-1 sm:size-7"
+							stroke={2.25}
+						/>
 					</button>
 				{:else if backHref}
 					<a
 						href={backHref}
 						aria-label="Kembali"
 						class={cn(
-							'inline-flex size-10 items-center justify-center transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+							'group/back inline-flex size-10 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 							bannerUrl
 								? 'text-white'
 								: 'text-foreground/90 hover:text-foreground',
 						)}
 					>
-						<IconArrowLeft class="size-6 sm:size-7" stroke={2.25} />
+						<IconArrowLeft
+							class="size-6 transition-transform duration-200 ease-out group-hover/back:-translate-x-1 sm:size-7"
+							stroke={2.25}
+						/>
 					</a>
 				{/if}
 			</div>
@@ -222,7 +228,7 @@
 				class="mt-2.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
 			>
 				<IconPencil class="size-3.5" />
-				<span>Belum ada bio — tambahkan sekarang</span>
+				<span>Tambah bio</span>
 			</button>
 		{/if}
 	</div>

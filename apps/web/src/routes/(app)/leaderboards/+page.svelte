@@ -293,7 +293,7 @@
 									: undefined}
 							>
 								<a
-									href={`/profile/${entry.username}`}
+									href={`/u/${entry.username}`}
 									class={cn(
 										'flex items-center gap-3 px-4 py-3 transition-colors sm:px-5',
 										entry.userId === auth.user?.id

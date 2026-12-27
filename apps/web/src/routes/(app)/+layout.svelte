@@ -25,7 +25,7 @@
 	const notifications = getNotificationsContext();
 	const ui = getUiContext();
 	let isHome = $derived(page.url.pathname === '/');
-	let isProfile = $derived(page.url.pathname.startsWith('/profile/'));
+	let isProfile = $derived(page.url.pathname.startsWith('/u/'));
 
 	async function bootstrap() {
 		ui.setDayTheme(resolveDayTheme());

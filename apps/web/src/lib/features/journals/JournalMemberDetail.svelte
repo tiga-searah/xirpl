@@ -114,9 +114,12 @@
 							size="icon"
 							onclick={onBack}
 							aria-label="Kembali ke semua anggota"
-							class="mb-2 size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+							class="group/back mb-2 size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"
 						>
-							<IconArrowLeft stroke={2.25} />
+							<IconArrowLeft
+								stroke={2.25}
+								class="transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+							/>
 						</Button>
 					{/snippet}
 				</Tooltip.Trigger>
@@ -303,7 +306,7 @@
 		<p class="text-xs text-muted-foreground tabular-nums">
 			Rentang rekap: {from} s.d. {to}
 		</p>
-		<Button variant="outline" href={`/profile/${student.user.username}`}>
+		<Button variant="outline" href={`/u/${student.user.username}`}>
 			Buka profil lengkap
 		</Button>
 	</div>

@@ -379,7 +379,7 @@
 			<div class="divide-y divide-border">
 				{#each attendeesDetail.attendees as attendee (attendee.id)}
 					<a
-						href={`/profile/${attendee.username}`}
+						href={`/u/${attendee.username}`}
 						onclick={() => (attendeesOpen = false)}
 						class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/50"
 					>

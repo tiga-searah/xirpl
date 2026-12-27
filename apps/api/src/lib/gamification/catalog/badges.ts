@@ -143,7 +143,14 @@ const BADGE_RULES: Record<BadgeSlug, BadgeRule> = {
 			if (event.type !== 'journal.updated') {
 				return false;
 			}
-			return event.exercisePerformed && event.exerciseDurationMinutes >= 90;
+			const isRunning =
+				event.exerciseType !== null &&
+				/\b(lari|jogging|running)\b/i.test(event.exerciseType);
+			return (
+				event.exercisePerformed &&
+				event.exerciseDurationMinutes >= 60 &&
+				isRunning
+			);
 		},
 	},
 	'wong-jago': {

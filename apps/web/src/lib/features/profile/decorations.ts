@@ -163,7 +163,7 @@ export function getBannerStyle(
 // -- Titles --------------------------
 export const TITLE_STYLES = {
 	'title-unstoppable': {
-		label: 'Tak Terhentikan',
+		label: 'Unstoppable',
 		className:
 			'border-orange-400/50 bg-orange-500/12 text-orange-700 dark:border-orange-400/40 dark:bg-orange-500/15 dark:text-orange-300',
 	},
@@ -176,6 +176,61 @@ export const TITLE_STYLES = {
 		label: 'Pemburu Misi',
 		className:
 			'border-sky-400/50 bg-sky-500/12 text-sky-700 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300',
+	},
+	'title-morning-guard': {
+		label: 'Penjaga Pagi',
+		className:
+			'border-emerald-400/50 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300',
+	},
+	'title-comeback-kid': {
+		label: 'Comeback Kid',
+		className:
+			'border-cyan-400/50 bg-cyan-500/12 text-cyan-700 dark:border-cyan-400/40 dark:bg-cyan-500/15 dark:text-cyan-300',
+	},
+	'title-habit-marathon': {
+		label: 'Maraton Kebiasaan',
+		className:
+			'border-indigo-400/50 bg-indigo-500/12 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-500/15 dark:text-indigo-300',
+	},
+	'title-devout': {
+		label: 'Ahli Ibadah',
+		className:
+			'border-teal-400/50 bg-teal-500/12 text-teal-700 dark:border-teal-400/40 dark:bg-teal-500/15 dark:text-teal-300',
+	},
+	'title-extra-mile': {
+		label: 'Extra Mile',
+		className:
+			'border-amber-400/50 bg-amber-500/12 text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300',
+	},
+	'title-athlete': {
+		label: 'Atlet RPL',
+		className:
+			'border-rose-400/50 bg-rose-500/12 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-300',
+	},
+	'title-bookworm': {
+		label: 'Kutu Buku',
+		className:
+			'border-blue-400/50 bg-blue-500/12 text-blue-700 dark:border-blue-400/40 dark:bg-blue-500/15 dark:text-blue-300',
+	},
+	'title-task-conqueror': {
+		label: 'Penakluk Tugas',
+		className:
+			'border-violet-400/50 bg-violet-500/12 text-violet-700 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-300',
+	},
+	'title-proactive': {
+		label: 'Proaktif',
+		className:
+			'border-pink-400/50 bg-pink-500/12 text-pink-700 dark:border-pink-400/40 dark:bg-pink-500/15 dark:text-pink-300',
+	},
+	'title-treasury-champion': {
+		label: 'Warga Taat Kas',
+		className:
+			'border-yellow-400/50 bg-yellow-500/12 text-yellow-800 dark:border-yellow-400/40 dark:bg-yellow-500/15 dark:text-yellow-300',
+	},
+	'title-identity': {
+		label: 'Punya Identitas',
+		className:
+			'border-slate-400/50 bg-slate-500/12 text-slate-700 dark:border-slate-400/40 dark:bg-slate-500/15 dark:text-slate-300',
 	},
 } as const;
 

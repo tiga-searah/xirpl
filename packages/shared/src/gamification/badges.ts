@@ -65,7 +65,8 @@ export const BADGES_META = [
 	{
 		slug: 'pelari-kalcer',
 		name: 'Pelari Kalcer',
-		description: 'Catat olahraga selama 90 menit atau lebih dalam satu hari.',
+		description:
+			'Catat olahraga jenis lari selama 60 menit atau lebih dalam satu hari.',
 		category: 'habits',
 	},
 	{

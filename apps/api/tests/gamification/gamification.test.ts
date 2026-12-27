@@ -61,6 +61,7 @@ describe('gamification engine helpers', () => {
 			hasExercise: true,
 			exercisePerformed: true,
 			exerciseDurationMinutes: 30,
+			exerciseType: null,
 			hasStudy: true,
 			hasExtraSunnah: true,
 		});

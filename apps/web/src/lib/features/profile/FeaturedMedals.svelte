@@ -75,11 +75,6 @@
 		}
 		return badges.filter((badge) => badge.awarded).slice(0, MAX_DISPLAY_BADGES);
 	});
-	let lockedPreviewBadge = $derived(
-		isSelf && awardedBadges.length < MAX_DISPLAY_BADGES
-			? (badges.find((badge) => !badge.awarded) ?? null)
-			: null,
-	);
 
 	let achievementGroups = $derived(groupAchievementsByFamily(achievements));
 	let groupByFamily = $derived(
@@ -153,11 +148,6 @@
 				>
 					Lencana &amp; Pencapaian
 				</h2>
-				{#if isSelf}
-					<span class="text-xs tabular-nums text-muted-foreground">
-						{featuredCount}/{MAX_FEATURED}
-					</span>
-				{/if}
 
 				{#if isSelf && onToggleVisibility}
 					<button
@@ -206,11 +196,11 @@
 			/>
 			<span>Disembunyikan</span>
 		</div>
-	{:else if featuredCount > 0 || awardedBadges.length > 0 || lockedPreviewBadge}
+	{:else if featuredCount > 0 || awardedBadges.length > 0}
 		<div
 			class={cn('flex flex-1 flex-col gap-5', hiddenForSelf && 'opacity-65')}
 		>
-			{#if awardedBadges.length > 0 || lockedPreviewBadge}
+			{#if awardedBadges.length > 0}
 				<div class="space-y-2">
 					<p class="text-xs font-medium text-muted-foreground">Lencana</p>
 					<div class="flex flex-wrap items-center gap-3">
@@ -259,22 +249,6 @@
 								</Popover.Content>
 							</Popover.Root>
 						{/each}
-						{#if lockedPreviewBadge}
-							<button
-								type="button"
-								onclick={onViewAll}
-								title={`Berikutnya: ${lockedPreviewBadge.name}`}
-								aria-label={`Lihat lencana terkunci: ${lockedPreviewBadge.name}`}
-								class="rounded-full opacity-80 outline-none transition-transform duration-200 hover:scale-105 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
-							>
-								<CatalogBadge
-									slug={lockedPreviewBadge.slug}
-									category={lockedPreviewBadge.category}
-									locked
-									class="size-12 sm:size-14"
-								/>
-							</button>
-						{/if}
 					</div>
 				</div>
 			{/if}

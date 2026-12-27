@@ -41,7 +41,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'gold',
 		target: 100,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-morning-guard',
 	},
 	{
 		slug: 'unstoppable-bronze',
@@ -81,7 +81,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'bronze',
 		target: 3,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: null,
+		decorationSlug: 'title-comeback-kid',
 	},
 	{
 		slug: 'maraton-kebiasaan-bronze',
@@ -101,7 +101,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 1_500,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-habit-marathon',
 	},
 	{
 		slug: 'maraton-kebiasaan-gold',
@@ -161,7 +161,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 21,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-devout',
 	},
 	{
 		slug: 'ahli-ibadah-gold',
@@ -181,7 +181,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 20,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-extra-mile',
 	},
 	{
 		slug: 'atlet-rpl-bronze',
@@ -211,7 +211,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'gold',
 		target: 50,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-athlete',
 	},
 	{
 		slug: 'kutu-buku-bronze',
@@ -241,7 +241,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'gold',
 		target: 50,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: null,
+		decorationSlug: 'title-bookworm',
 	},
 	{
 		slug: 'penakluk-tugas-bronze',
@@ -261,7 +261,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 25,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-task-conqueror',
 	},
 	{
 		slug: 'penakluk-tugas-gold',
@@ -291,7 +291,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 15,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-proactive',
 	},
 	{
 		slug: 'warga-taat-kas-bronze',
@@ -311,7 +311,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'silver',
 		target: 12,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.silver,
-		decorationSlug: null,
+		decorationSlug: 'title-treasury-champion',
 	},
 	{
 		slug: 'warga-taat-kas-gold',
@@ -361,7 +361,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'bronze',
 		target: 4,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: null,
+		decorationSlug: 'title-identity',
 	},
 ] as const satisfies readonly AchievementMeta[];
 

@@ -49,6 +49,7 @@ export function collectDescendantIds(roots: StructureNode[], targetId: string) {
  */
 export function buildOrgTiers(roots: StructureNode[]): OrgTier[] {
 	const flat = flattenStructure(roots);
+	const kepalaJurusan: StructureNode[] = [];
 	const pembimbing: StructureNode[] = [];
 	const pimpinan: StructureNode[] = [];
 	const wakil: StructureNode[] = [];
@@ -56,7 +57,9 @@ export function buildOrgTiers(roots: StructureNode[]): OrgTier[] {
 
 	for (const node of flat) {
 		const title = normalizeTitle(node.title);
-		if (isPembimbingTitle(title)) {
+		if (isKepalaJurusanTitle(title)) {
+			kepalaJurusan.push(node);
+		} else if (isPembimbingTitle(title)) {
 			pembimbing.push(node);
 		} else if (isWakilTitle(title)) {
 			wakil.push(node);
@@ -67,12 +70,14 @@ export function buildOrgTiers(roots: StructureNode[]): OrgTier[] {
 		}
 	}
 
+	kepalaJurusan.sort(compareByOrderThenTitle);
 	pembimbing.sort(comparePembimbing);
 	pimpinan.sort(compareByOrderThenTitle);
 	wakil.sort(compareByOrderThenTitle);
 	administrasi.sort(compareAdministrasi);
 
 	const candidates: OrgTier[] = [
+		{ id: 'kepala-jurusan', depth: 0, nodes: kepalaJurusan },
 		{ id: 'pembimbing', depth: 0, nodes: pembimbing },
 		{ id: 'pimpinan', depth: 1, nodes: pimpinan },
 		{ id: 'wakil', depth: 1, nodes: wakil },
@@ -84,6 +89,10 @@ export function buildOrgTiers(roots: StructureNode[]): OrgTier[] {
 
 function normalizeTitle(title: string) {
 	return title.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isKepalaJurusanTitle(title: string) {
+	return title.includes('kepala jurusan') || title.includes('ketua jurusan');
 }
 
 function isPembimbingTitle(title: string) {
@@ -109,9 +118,41 @@ function isAdministrasiTitle(title: string) {
 function getPembimbingRank(title: string) {
 	const normalized = normalizeTitle(title);
 	if (normalized.includes('guru bk')) return 0;
-	if (normalized.includes('guru kkk')) return 1;
-	if (normalized.includes('wali kelas')) return 2;
-	return 3;
+	if (normalized.includes('wali kelas')) return 1;
+	if (
+		normalized.includes('kepala jurusan') ||
+		normalized.includes('ketua jurusan')
+	) {
+		return 2;
+	}
+	if (normalized.includes('guru kkk')) return 3;
+	return 4;
+}
+
+/**
+ * Splits administration nodes into vertical columns (Sekretaris and Bendahara).
+ * @param nodes Nodes belonging to the `administrasi` tier.
+ * @returns Non-empty columns preserving sort order inside each group.
+ */
+export function groupAdministrasiColumns(nodes: StructureNode[]) {
+	const sekretaris = nodes
+		.filter((node) => normalizeTitle(node.title).includes('sekretaris'))
+		.sort(compareByOrderThenTitle);
+	const bendahara = nodes
+		.filter((node) => normalizeTitle(node.title).includes('bendahara'))
+		.sort(compareByOrderThenTitle);
+	const lainnya = nodes
+		.filter((node) => {
+			const title = normalizeTitle(node.title);
+			return !title.includes('sekretaris') && !title.includes('bendahara');
+		})
+		.sort(compareByOrderThenTitle);
+
+	return [
+		{ id: 'sekretaris', nodes: sekretaris },
+		{ id: 'bendahara', nodes: bendahara },
+		{ id: 'lainnya', nodes: lainnya },
+	].filter((col) => col.nodes.length > 0);
 }
 
 function getAdministrasiRank(title: string) {
@@ -179,7 +220,7 @@ export interface StructureNode {
 }
 
 export interface OrgTier {
-	id: 'pembimbing' | 'pimpinan' | 'wakil' | 'administrasi';
+	id: 'kepala-jurusan' | 'pembimbing' | 'pimpinan' | 'wakil' | 'administrasi';
 	depth: number;
 	nodes: StructureNode[];
 }

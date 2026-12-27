@@ -209,7 +209,12 @@
 					>
 						<DropdownMenu.Item
 							class="cursor-pointer gap-3 rounded-none px-4 py-3.5"
-							onclick={() => void goto('/profile')}
+							onclick={() =>
+								void goto(
+									auth.user
+										? `/u/${encodeURIComponent(auth.user.username)}`
+										: '/u/me',
+								)}
 						>
 							<UserAvatar
 								name={auth.user.displayName}

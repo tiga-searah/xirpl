@@ -56,7 +56,7 @@
 		badge_awarded: {
 			label: 'Lencana Baru',
 			iconClass: 'bg-warning-soft text-warning-ink',
-			href: '/profile',
+			href: '/u/me',
 		},
 	};
 

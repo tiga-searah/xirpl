@@ -215,7 +215,7 @@ const MOBILE_PRIMARY_HREFS = new Set(
 );
 
 export const QUICK_LINKS: readonly NavItem[] = [
-	{ label: 'Profil', href: '/profile', icon: IconUser },
+	{ label: 'Profil', href: '/u/me', icon: IconUser },
 	{ label: 'Pengaturan', href: '/settings', icon: IconSettings },
 ];
 

@@ -53,7 +53,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		.values({
 			id: 1,
 			weeklyFee: 5_000,
-			startDate: isoDateDaysAgo(28),
+			startDate: isoDateDaysAgo(110),
 			kasDay: 'friday',
 			updatedBy: admin.id,
 		})
@@ -76,8 +76,8 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 	if (existingTxs.length === 0) {
 		const dueRows: Array<typeof treasuryDues.$inferInsert> = [];
 		for (const [idx, student] of sampleStudents.entries()) {
-			for (const week of [1, 2, 3]) {
-				const paid = week <= 2 || idx < 5;
+			for (const week of [1, 2, 3, 4]) {
+				const paid = week <= 2 || idx < 6;
 				dueRows.push({
 					userId: student.id,
 					periodYear: year,
@@ -85,7 +85,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 					amountDue: 5_000,
 					amountPaid: paid ? 5_000 : 0,
 					status: paid ? 'paid' : 'unpaid',
-					paidAt: paid ? new Date(now.getTime() - week * 86_400_000 * 3) : null,
+					paidAt: paid ? new Date(now.getTime() - week * 86_400_000 * 7) : null,
 					xpEarned: paid ? 15 : 0,
 				});
 			}
@@ -105,7 +105,12 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		const studentNameById = new Map(
 			sampleStudents.map((s) => [s.id, s.displayName]),
 		);
-		for (const due of paidDues.slice(0, 12)) {
+		const duesDayOffsets = [
+			106, 99, 92, 85, 78, 72, 65, 58, 52, 46, 40, 35, 29, 25, 21, 18, 15, 12,
+			10, 8, 6, 5, 3, 2, 1, 0,
+		];
+		for (const [idx, due] of paidDues.slice(0, 26).entries()) {
+			const daysAgo = duesDayOffsets[idx] ?? idx;
 			const [tx] = await db
 				.insert(treasuryTransactions)
 				.values({
@@ -115,7 +120,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 					title: `Kas Mingguan oleh ${studentNameById.get(due.userId) ?? 'Siswa'}`,
 					description: null,
 					userId: due.userId,
-					transactionDate: isoDateDaysAgo(2),
+					transactionDate: isoDateDaysAgo(daysAgo),
 					recordedBy: admin.id,
 				})
 				.returning({ id: treasuryTransactions.id });
@@ -133,24 +138,238 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		}
 
 		await db.insert(treasuryTransactions).values([
+			// > 90 days ago
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 150_000,
+				title: 'Saldo awal kas semester ganjil',
+				description: 'Sisa kas kepengurusan sebelumnya.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(108),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 35_000,
+				title: 'Beli spidol whiteboard & penghapus',
+				description: 'Nota #INV-2026-001 — toko alat tulis seberang sekolah.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(102),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 75_000,
+				title: 'Donasi wali kelas untuk inventaris',
+				description: 'Titipan untuk perlengkapan kebersihan dan P3K.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(95),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 60_000,
+				title: 'Cetak jadwal & struktur organisasi',
+				description: 'Print A3 laminasi di fotokopi simpang.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(91),
+				recordedBy: admin.id,
+			},
+			// 31 - 90 days ago
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 120_000,
+				title: 'Keuntungan jualan danus minggu 1',
+				description: 'Penjualan risol mayo & es cokelat di jam istirahat.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(82),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 85_000,
+				title: 'Dekorasi kelas lomba kebersihan',
+				description: 'Karton, lem tembak, pita, dan stiker dinding.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(75),
+				recordedBy: admin.id,
+			},
 			{
 				type: 'expense',
 				incomeSource: null,
 				amount: 25_000,
-				title: 'Beli sapu dan pel baru kelas',
+				title: 'Isi ulang galon air kelas',
+				description: 'Depot air minum langganan.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(68),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 200_000,
+				title: 'Hadiah juara 2 lomba kebersihan',
+				description: 'Uang pembinaan dari OSIS.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(61),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 95_000,
+				title: 'Konsumsi kerja bakti kelas',
+				description: 'Roti dan minuman untuk 19 orang piket.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(55),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 42_000,
+				title: 'Beli kotak P3K & obat dasar',
+				description: 'Plester, betadine, minyak kayu putih.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(48),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 90_000,
+				title: 'Sisa patungan buku modul RPL',
+				description: 'Pengembalian kelebihan cetak modul.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(42),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 65_000,
+				title: 'Kabel rol & stop kontak lab',
+				description: 'Nota toko listrik — 5 meter 4 lubang.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(36),
+				recordedBy: admin.id,
+			},
+			// 8 - 30 days ago
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 140_000,
+				title: 'Keuntungan bazar kelas sesi 1',
+				description: 'Laba bersih jualan es teh dan snack hari pertama.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(28),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 55_000,
+				title: 'Beli taplak meja & tempat tisu',
+				description: 'Ganti perlengkapan meja guru.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(24),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 30_000,
+				title: 'Fotokopi lembar latihan UTS',
+				description: 'Paket soal basis data & PBO.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(20),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 110_000,
+				title: 'Keuntungan bazar kelas sesi 2',
+				description: 'Rekap hasil jualan hari kedua.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(16),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 78_000,
+				title: 'Beli sapu, pel, dan kemoceng',
 				description: 'Nota #INV-2026-014 — toko kebersihan dekat sekolah.',
 				userId: null,
-				transactionDate: isoDateDaysAgo(5),
+				transactionDate: isoDateDaysAgo(13),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 40_000,
+				title: 'Beli baterai jam dinding & remot AC',
+				description: 'Baterai AA dan AAA alkaline.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(9),
+				recordedBy: admin.id,
+			},
+			// Last 7 days
+			{
+				type: 'income',
+				incomeSource: 'external',
+				amount: 85_000,
+				title: 'Keuntungan pre-order stiker XI RPL',
+				description: 'Batch pertama 25 lembar stiker vinyl.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(6),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 32_000,
+				title: 'Isi ulang tinta spidol & tisu',
+				description: 'Tinta hitam 1 botol dan tisu wajah 2 pack.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(4),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 20_000,
+				title: 'Isi ulang galon air kelas',
+				description: 'Depot air minum langganan.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(2),
 				recordedBy: admin.id,
 			},
 			{
 				type: 'income',
 				incomeSource: 'external',
 				amount: 50_000,
-				title: 'Keuntungan penjualan bazar sesi 1',
-				description: 'Laba bersih jualan es teh dan snack hari pertama.',
+				title: 'Sponsor acara kumpul akhir semester',
+				description: 'Tambahan dana konsumsi kelas.',
 				userId: null,
 				transactionDate: isoDateDaysAgo(1),
+				recordedBy: admin.id,
+			},
+			{
+				type: 'expense',
+				incomeSource: null,
+				amount: 15_000,
+				title: 'Beli amplop & lakban arsip',
+				description: 'Keperluan berkas laporan wali kelas.',
+				userId: null,
+				transactionDate: isoDateDaysAgo(0),
 				recordedBy: admin.id,
 			},
 		]);

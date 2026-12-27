@@ -95,6 +95,10 @@ export const TREASURY_XP_LATE = 5;
 
 // -- Gamification & Events -----------
 export const MULTIPLIER_CACHE_TTL_MS = 30_000;
+export const SESSION_CACHE_TTL_MS = 20_000;
+export const PUBLIC_DATA_CACHE_TTL_MS = 300_000;
+export const LEADERBOARD_CACHE_TTL_MS = 45_000;
+export const RATE_LIMIT_WINDOW_MS = 60_000;
 export const MONTHLY_ARCHIVE_WIB = { hour: 0, minute: 0 } as const;
 export const STREAK_FREEZE_MONTHLY_REFILL = 2;
 export const EVENT_TARGET_MODULES = [

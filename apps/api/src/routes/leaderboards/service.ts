@@ -1,4 +1,6 @@
 import { desc } from 'drizzle-orm';
+import { leaderboardCache } from '../../lib/cache';
+import { PUBLIC_DATA_CACHE_TTL_MS } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { leaderboardSnapshots } from '../../lib/db/schema/gamification';
 import { computeLeaderboard } from '../../lib/gamification/engine';
@@ -14,26 +16,46 @@ export const Leaderboards = {
 	async getCurrent(query: LeaderboardQuery) {
 		const category = query.category ?? 'xp';
 		const periodMonth = toWibDateString().slice(0, 7);
-		const entries = await computeLeaderboard(periodMonth, category);
+		const cacheKey = `current:${periodMonth}:${category}`;
+		const cached = leaderboardCache.get(cacheKey);
+		if (cached) {
+			return cached as {
+				periodMonth: string;
+				category: typeof category;
+				archived: boolean;
+				entries: Awaited<ReturnType<typeof computeLeaderboard>>;
+			};
+		}
 
-		return {
+		const entries = await computeLeaderboard(periodMonth, category);
+		const result = {
 			periodMonth,
 			category,
 			archived: false,
 			entries,
 		};
+		leaderboardCache.set(cacheKey, result);
+		return result;
 	},
 
 	/**
 	 * Lists all archived leaderboard months ordered from newest to oldest.
 	 */
 	async listArchivedMonths() {
+		const cacheKey = 'archived:months';
+		const cached = leaderboardCache.get(cacheKey) as string[] | undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const rows = await db
 			.selectDistinct({ periodMonth: leaderboardSnapshots.periodMonth })
 			.from(leaderboardSnapshots)
 			.orderBy(desc(leaderboardSnapshots.periodMonth));
 
-		return rows.map((row) => row.periodMonth);
+		const months = rows.map((row) => row.periodMonth);
+		leaderboardCache.set(cacheKey, months, PUBLIC_DATA_CACHE_TTL_MS);
+		return months;
 	},
 
 	/**

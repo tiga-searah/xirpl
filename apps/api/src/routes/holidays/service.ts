@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
+import { holidaysCache } from '../../lib/cache';
 import { HOLIDAYS_API_URL } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { holidays } from '../../lib/db/schema/checkins';
@@ -16,7 +17,15 @@ export const Holidays = {
 	 * @param query Optional year and source filter parameters.
 	 * @returns Holidays ordered by date ascending.
 	 */
-	list(query: ListHolidaysQuery) {
+	async list(query: ListHolidaysQuery) {
+		const cacheKey = `${query.year ?? 'all'}:${query.source ?? 'all'}`;
+		const cached = holidaysCache.get(cacheKey) as
+			| (typeof holidays.$inferSelect)[]
+			| undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const conditions = [];
 		if (query.year) {
 			conditions.push(gte(holidays.date, `${query.year}-01-01`));
@@ -26,11 +35,13 @@ export const Holidays = {
 			conditions.push(eq(holidays.source, query.source));
 		}
 
-		return db
+		const rows = await db
 			.select()
 			.from(holidays)
 			.where(conditions.length > 0 ? and(...conditions) : undefined)
 			.orderBy(asc(holidays.date));
+		holidaysCache.set(cacheKey, rows);
+		return rows;
 	},
 
 	/**
@@ -58,6 +69,7 @@ export const Holidays = {
 				);
 			}
 
+			holidaysCache.clear();
 			return created;
 		} catch (error) {
 			if (isUniqueViolation(error)) {
@@ -110,6 +122,7 @@ export const Holidays = {
 				throw new AppError('NOT_FOUND', 'Holiday not found.');
 			}
 
+			holidaysCache.clear();
 			return updated;
 		} catch (error) {
 			if (isUniqueViolation(error)) {
@@ -137,6 +150,7 @@ export const Holidays = {
 			throw new AppError('NOT_FOUND', 'Holiday not found.');
 		}
 
+		holidaysCache.clear();
 		return {
 			id: deleted.id,
 			deleted: true as const,
@@ -236,6 +250,7 @@ export const Holidays = {
 			}
 		});
 
+		holidaysCache.clear();
 		return {
 			year,
 			fetched: byDate.size,

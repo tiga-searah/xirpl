@@ -3,6 +3,7 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { rateLimit } from './plugins/rate-limit';
 import { activities } from './routes/activities';
 import { albums } from './routes/albums';
 import { announcements } from './routes/announcements';
@@ -151,6 +152,7 @@ export const app = new Elysia({ prefix: '/api' })
 		}),
 	)
 	.use(errorHandler())
+	.use(rateLimit())
 	.use(authGuard())
 	.use(auth)
 	.use(users)

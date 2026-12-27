@@ -12,6 +12,7 @@ import {
 	notExists,
 	or,
 } from 'drizzle-orm';
+import { invalidateUserSessionsCache, structureCache } from '../../lib/cache';
 import {
 	DEFAULT_PROFILE_VISIBILITY,
 	DEFAULT_USER_SETTINGS,
@@ -343,6 +344,15 @@ export const Users = {
 			}
 		}
 
+		invalidateUserSessionsCache(userId);
+		if (
+			input.username !== undefined ||
+			input.avatarUrl !== undefined ||
+			input.profileColor !== undefined
+		) {
+			structureCache.clear();
+		}
+
 		const gamification = await evaluateGamification({
 			type: 'profile.updated',
 			userId,
@@ -666,6 +676,13 @@ export const Users = {
 	 * Fetches the class structure organization tree ordered by `order ASC, title ASC`.
 	 */
 	async getStructure() {
+		const cached = structureCache.get('structure') as
+			| StructureNode[]
+			| undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const rows = await db.query.classPositions.findMany({
 			with: {
 				user: {
@@ -708,6 +725,7 @@ export const Users = {
 			}
 		}
 
+		structureCache.set('structure', roots);
 		return roots;
 	},
 
@@ -751,6 +769,7 @@ export const Users = {
 		if (!created) {
 			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to create position.');
 		}
+		structureCache.clear();
 		return created;
 	},
 
@@ -823,6 +842,7 @@ export const Users = {
 		if (!updated) {
 			throw new AppError('NOT_FOUND', 'Position not found.');
 		}
+		structureCache.clear();
 		return updated;
 	},
 
@@ -838,6 +858,7 @@ export const Users = {
 		if (!deleted) {
 			throw new AppError('NOT_FOUND', 'Position not found.');
 		}
+		structureCache.clear();
 		return { id: deleted.id, deleted: true as const };
 	},
 
@@ -1092,6 +1113,19 @@ export const Users = {
 				}
 			}
 
+			invalidateUserSessionsCache(userId);
+			if (
+				input.username !== undefined ||
+				input.displayName !== undefined ||
+				input.nis !== undefined ||
+				input.role !== undefined ||
+				input.avatarUrl !== undefined ||
+				input.profileColor !== undefined ||
+				input.deletedAt !== undefined
+			) {
+				structureCache.clear();
+			}
+
 			return updated;
 		} catch (error) {
 			if (isUniqueViolation(error)) {
@@ -1253,6 +1287,8 @@ export const Users = {
 			.from(userPermissions)
 			.where(eq(userPermissions.userId, userId));
 
+		invalidateUserSessionsCache(userId);
+
 		return {
 			override,
 			effectivePermissions: computeEffectivePermissions(user.role, overrides),
@@ -1303,6 +1339,8 @@ export const Users = {
 			})
 			.from(userPermissions)
 			.where(eq(userPermissions.userId, userId));
+
+		invalidateUserSessionsCache(userId);
 
 		return {
 			deleted: true as const,

@@ -1,4 +1,5 @@
 import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
+import { invalidateSessionCache, sessionCache } from '../../lib/cache';
 import {
 	ACCESS_TOKEN_TTL_SECONDS,
 	GOOGLE_OAUTH_AUTH_URL,
@@ -397,6 +398,16 @@ export const Auth = {
 		}
 
 		const now = new Date();
+		const cached = sessionCache.get(payload.sid, now.getTime());
+		if (
+			cached &&
+			cached.user.id === payload.sub &&
+			cached.user.deletedAt === null &&
+			cached.session.expiresAt > now
+		) {
+			return cached;
+		}
+
 		const session = await db.query.sessions.findFirst({
 			where: {
 				id: payload.sid,
@@ -451,7 +462,7 @@ export const Auth = {
 				),
 			);
 
-		return {
+		const resolved = {
 			session: {
 				id: session.id,
 				expiresAt: session.expiresAt,
@@ -467,6 +478,11 @@ export const Auth = {
 			} satisfies EffectiveUser,
 			permissions: session.user.permissions,
 		};
+		const remainingMs = session.expiresAt.getTime() - now.getTime();
+		if (remainingMs > 0) {
+			sessionCache.set(payload.sid, resolved, remainingMs, now.getTime());
+		}
+		return resolved;
 	},
 
 	/**
@@ -479,6 +495,7 @@ export const Auth = {
 			.update(sessions)
 			.set({ revokedAt: new Date() })
 			.where(and(eq(sessions.id, sessionId), isNull(sessions.revokedAt)));
+		invalidateSessionCache(sessionId);
 
 		return { revoked: true };
 	},
@@ -538,6 +555,7 @@ export const Auth = {
 		if (!revoked) {
 			throw new AppError('NOT_FOUND', 'Session not found.');
 		}
+		invalidateSessionCache(sessionId);
 
 		return { id: revoked.id };
 	},

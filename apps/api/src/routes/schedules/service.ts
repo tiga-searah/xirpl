@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { schedulesCache } from '../../lib/cache';
 import { DAY_ORDER } from '../../lib/constants';
 import { db } from '../../lib/db';
 import { users } from '../../lib/db/schema/auth';
@@ -28,6 +29,12 @@ export const Schedules = {
 	 * @param query Optional day filter.
 	 */
 	async listSlots(query: ScheduleDayQuery) {
+		const cacheKey = `slots:${query.day ?? 'all'}`;
+		const cached = schedulesCache.get(cacheKey) as ScheduleSlot[] | undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const rows = query.day
 			? await db
 					.select()
@@ -35,10 +42,12 @@ export const Schedules = {
 					.where(eq(scheduleSlots.day, query.day))
 			: await db.select().from(scheduleSlots);
 
-		return rows.sort(
+		const sorted = rows.sort(
 			(a, b) =>
 				DAY_ORDER[a.day] - DAY_ORDER[b.day] || a.sortOrder - b.sortOrder,
 		);
+		schedulesCache.set(cacheKey, sorted);
+		return sorted;
 	},
 
 	/**
@@ -85,6 +94,7 @@ export const Schedules = {
 				.returning();
 		});
 
+		schedulesCache.clear();
 		return rows.sort(
 			(a, b) =>
 				DAY_ORDER[a.day] - DAY_ORDER[b.day] || a.sortOrder - b.sortOrder,
@@ -96,6 +106,14 @@ export const Schedules = {
 	 * @param query Optional day filter.
 	 */
 	async listLessons(query: ScheduleDayQuery) {
+		const cacheKey = `lessons:${query.day ?? 'all'}`;
+		const cached = schedulesCache.get(cacheKey) as
+			| ReturnType<typeof this.joinLessonsWithSlots>
+			| undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const [lessonRows, slotRows] = await Promise.all([
 			db.query.lessonSchedules.findMany({
 				...(query.day ? { where: { day: query.day } } : {}),
@@ -118,7 +136,9 @@ export const Schedules = {
 				: db.select().from(scheduleSlots),
 		]);
 
-		return this.joinLessonsWithSlots(lessonRows, slotRows);
+		const joined = this.joinLessonsWithSlots(lessonRows, slotRows);
+		schedulesCache.set(cacheKey, joined);
+		return joined;
 	},
 
 	/**
@@ -197,7 +217,9 @@ export const Schedules = {
 			const existingTeachers = await db
 				.select({ id: users.id })
 				.from(users)
-				.where(and(inArray(users.id, uniqueTeacherIds), isNull(users.deletedAt)));
+				.where(
+					and(inArray(users.id, uniqueTeacherIds), isNull(users.deletedAt)),
+				);
 			const existingIds = new Set(existingTeachers.map((row) => row.id));
 			const missingIds = uniqueTeacherIds.filter((id) => !existingIds.has(id));
 			if (missingIds.length > 0) {
@@ -248,6 +270,7 @@ export const Schedules = {
 			});
 		});
 
+		schedulesCache.clear();
 		return this.joinLessonsWithSlots(inserted, slotRows);
 	},
 
@@ -256,6 +279,27 @@ export const Schedules = {
 	 * @param query Optional day filter.
 	 */
 	async listDuty(query: ScheduleDayQuery) {
+		const cacheKey = `duty:${query.day ?? 'all'}`;
+		const cached = schedulesCache.get(cacheKey) as
+			| {
+					id: string;
+					day: DayOfWeek;
+					userId: string;
+					user: {
+						id: string;
+						username: string;
+						displayName: string;
+						avatarUrl: string | null;
+					} | null;
+					notes: string | null;
+					updatedBy: string | null;
+					createdAt: Date;
+			  }[]
+			| undefined;
+		if (cached) {
+			return cached;
+		}
+
 		const rows = await db.query.dutySchedules.findMany({
 			...(query.day ? { where: { day: query.day } } : {}),
 			with: {
@@ -270,7 +314,7 @@ export const Schedules = {
 			},
 		});
 
-		return rows
+		const sorted = rows
 			.map((row) => ({
 				id: row.id,
 				day: row.day,
@@ -285,6 +329,8 @@ export const Schedules = {
 					DAY_ORDER[a.day] - DAY_ORDER[b.day] ||
 					(a.user?.displayName ?? '').localeCompare(b.user?.displayName ?? ''),
 			);
+		schedulesCache.set(cacheKey, sorted);
+		return sorted;
 	},
 
 	/**
@@ -347,6 +393,7 @@ export const Schedules = {
 			});
 		});
 
+		schedulesCache.clear();
 		return rows
 			.map((row) => ({
 				id: row.id,

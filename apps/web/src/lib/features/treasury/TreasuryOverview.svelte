@@ -48,11 +48,7 @@
 	let saving = $state(false);
 
 	let canUpdateSettings = $derived(
-		can(
-			auth.user?.role,
-			auth.user?.effectivePermissions,
-			'treasury.settings.update',
-		),
+		can(auth.user?.role, auth.user?.effectivePermissions, 'treasury.update'),
 	);
 
 	async function load() {

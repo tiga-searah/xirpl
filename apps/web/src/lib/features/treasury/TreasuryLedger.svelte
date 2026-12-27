@@ -1,4 +1,6 @@
 <script lang="ts">
+	import IconArrowDownLeft from '@tabler/icons-svelte-runes/icons/arrow-down-left';
+	import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { toast } from 'svelte-sonner';
@@ -16,12 +18,12 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
-	import { formatRupiah, formatWibShortDate } from '#lib/utils/format.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { formatRupiah } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 	import type { SimpleStudent, TreasuryTransaction } from './types.js';
 
@@ -45,6 +47,101 @@
 	let students = $state<SimpleStudent[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+
+	const monthFormatter = new Intl.DateTimeFormat('id-ID', {
+		timeZone: 'Asia/Jakarta',
+		month: 'long',
+		year: 'numeric',
+	});
+	const weekdayFormatter = new Intl.DateTimeFormat('id-ID', {
+		timeZone: 'Asia/Jakarta',
+		weekday: 'long',
+	});
+	const dayDateFormatter = new Intl.DateTimeFormat('id-ID', {
+		timeZone: 'Asia/Jakarta',
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+	});
+
+	function toDateKey(value: Date | string) {
+		if (typeof value === 'string') return value.slice(0, 10);
+		return new Date(value.getTime() + 7 * 60 * 60 * 1000)
+			.toISOString()
+			.slice(0, 10);
+	}
+
+	let groupedMonths = $derived.by(() => {
+		const monthMap = new Map<
+			string,
+			{
+				key: string;
+				label: string;
+				income: number;
+				expense: number;
+				days: Map<
+					string,
+					{
+						dateKey: string;
+						weekday: string;
+						dateLabel: string;
+						items: TreasuryTransaction[];
+					}
+				>;
+			}
+		>();
+
+		const sorted = [...transactions].sort((a, b) =>
+			toDateKey(b.transactionDate).localeCompare(toDateKey(a.transactionDate)),
+		);
+
+		for (const tx of sorted) {
+			const dateKey = toDateKey(tx.transactionDate);
+			const monthKey = dateKey.slice(0, 7);
+			const refDate = new Date(`${dateKey}T12:00:00+07:00`);
+
+			let monthGroup = monthMap.get(monthKey);
+			if (!monthGroup) {
+				monthGroup = {
+					key: monthKey,
+					label: Number.isNaN(refDate.getTime())
+						? monthKey
+						: monthFormatter.format(refDate),
+					income: 0,
+					expense: 0,
+					days: new Map(),
+				};
+				monthMap.set(monthKey, monthGroup);
+			}
+
+			if (tx.type === 'income') {
+				monthGroup.income += tx.amount;
+			} else {
+				monthGroup.expense += tx.amount;
+			}
+
+			let dayGroup = monthGroup.days.get(dateKey);
+			if (!dayGroup) {
+				dayGroup = {
+					dateKey,
+					weekday: Number.isNaN(refDate.getTime())
+						? ''
+						: weekdayFormatter.format(refDate),
+					dateLabel: Number.isNaN(refDate.getTime())
+						? dateKey
+						: dayDateFormatter.format(refDate),
+					items: [],
+				};
+				monthGroup.days.set(dateKey, dayGroup);
+			}
+			dayGroup.items.push(tx);
+		}
+
+		return [...monthMap.values()].map((m) => ({
+			...m,
+			days: [...m.days.values()],
+		}));
+	});
 
 	let createOpen = $state(false);
 	let txType = $state<'income' | 'expense'>('income');
@@ -70,7 +167,7 @@
 			const response = await api.treasury.transactions.get({
 				query: {
 					page: 1,
-					limit: 50,
+					limit: 100,
 					...(typeFilter !== 'all'
 						? { type: typeFilter as 'income' | 'expense' }
 						: {}),
@@ -235,85 +332,120 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<Table.Root>
-			<Table.Header>
-				<Table.Row class="border-b border-border bg-muted/40 hover:bg-muted/40">
-					<Table.Head class="text-xs font-semibold text-foreground">
-						Tanggal
-					</Table.Head>
-					<Table.Head class="text-xs font-semibold text-foreground">
-						Kategori
-					</Table.Head>
-					<Table.Head class="text-xs font-semibold text-foreground">
-						Keterangan
-					</Table.Head>
-					<Table.Head class="text-xs font-semibold text-foreground">
-						Siswa
-					</Table.Head>
-					<Table.Head class="text-right text-xs font-semibold text-foreground">
-						Nominal
-					</Table.Head>
-					{#if canDelete}
-						<Table.Head class="w-12"></Table.Head>
-					{/if}
-				</Table.Row>
-			</Table.Header>
-			<Table.Body class="divide-y divide-border/60">
-				{#each transactions as tx (tx.id)}
-					<Table.Row class="transition-colors hover:bg-muted/35">
-						<Table.Cell
-							class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+		<div class="flex flex-col gap-8">
+			{#each groupedMonths as monthGroup (monthGroup.key)}
+				<section class="flex flex-col gap-3">
+					<header class="space-y-1">
+						<h2
+							class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
 						>
-							{formatWibShortDate(tx.transactionDate)}
-						</Table.Cell>
-						<Table.Cell>
-							<span
-								class={`text-xs font-semibold ${
-									tx.type === 'income' ? 'text-success-ink' : 'text-danger-ink'
-								}`}
-							>
-								{tx.category}
+							{monthGroup.label}
+						</h2>
+						<p
+							class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tabular-nums sm:text-sm"
+						>
+							<span class="text-muted-foreground">
+								Pengeluaran:
+								<span class="font-semibold text-foreground">
+									-{formatRupiah(monthGroup.expense)}
+								</span>
 							</span>
-						</Table.Cell>
-						<Table.Cell class="max-w-64 truncate text-sm">
-							{tx.description ?? '—'}
-						</Table.Cell>
-						<Table.Cell class="text-sm">
-							{#if tx.student}
-								<a
-									href={`/u/${tx.student.username}`}
-									class="font-semibold hover:text-brand-ink"
+							<span class="text-border">|</span>
+							<span class="text-muted-foreground">
+								Pemasukan:
+								<span class="font-semibold text-success-ink">
+									{formatRupiah(monthGroup.income)}
+								</span>
+							</span>
+						</p>
+					</header>
+
+					<div class="flex flex-col gap-3">
+						{#each monthGroup.days as dayGroup (dayGroup.dateKey)}
+							<div
+								class="overflow-hidden rounded-2xl border border-border bg-card shadow-sm dark:shadow-none"
+							>
+								<div
+									class="border-b border-border/70 bg-muted/35 px-4 py-2.5 text-xs font-medium sm:px-5 sm:text-sm"
 								>
-									{tx.student.displayName}
-								</a>
-							{:else}
-								—
-							{/if}
-						</Table.Cell>
-						<Table.Cell
-							class={`text-right font-semibold tabular-nums ${
-								tx.type === 'income' ? 'text-success-ink' : 'text-danger-ink'
-							}`}
-						>
-							{tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
-						</Table.Cell>
-						{#if canDelete}
-							<Table.Cell>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Hapus transaksi"
-									disabled={deletingId === tx.id}
-									onclick={() => deleteTx(tx.id)}
-								>
-									<IconTrash />
-								</Button>
-							</Table.Cell>
-						{/if}
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
+									<span class="font-semibold text-foreground">
+										{dayGroup.weekday}
+									</span>
+									<span class="ml-1.5 text-muted-foreground tabular-nums">
+										{dayGroup.dateLabel}
+									</span>
+								</div>
+								<div class="divide-y divide-border/60">
+									{#each dayGroup.items as tx (tx.id)}
+										<div
+											class="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/30 sm:px-5 sm:py-3.5"
+										>
+											<div class="flex min-w-0 items-center gap-3">
+												<span
+													class={cn(
+														'flex size-10 shrink-0 items-center justify-center rounded-full',
+														tx.type === 'income'
+															? 'bg-success-soft text-success-ink'
+															: 'bg-danger-soft text-danger-ink',
+													)}
+													aria-hidden="true"
+												>
+													{#if tx.type === 'income'}
+														<IconArrowDownLeft class="size-5" stroke={2} />
+													{:else}
+														<IconArrowUpRight class="size-5" stroke={2} />
+													{/if}
+												</span>
+												<div class="min-w-0">
+													<p
+														class="truncate text-sm font-semibold text-foreground"
+													>
+														{tx.description?.trim() || tx.category}
+													</p>
+													<p
+														class="text-muted-foreground mt-0.5 truncate text-xs"
+													>
+														{tx.category}
+														{#if tx.student}
+															· {tx.student.displayName}
+														{/if}
+													</p>
+												</div>
+											</div>
+											<div class="flex shrink-0 items-center gap-2">
+												<span
+													class={cn(
+														'text-sm font-semibold whitespace-nowrap tabular-nums',
+														tx.type === 'income'
+															? 'text-success-ink'
+															: 'text-foreground',
+													)}
+												>
+													{tx.type === 'income' ? '+' : '-'}{formatRupiah(
+														tx.amount,
+													)}
+												</span>
+												{#if canDelete}
+													<Button
+														variant="ghost"
+														size="icon-sm"
+														aria-label="Hapus transaksi"
+														disabled={deletingId === tx.id}
+														onclick={() => deleteTx(tx.id)}
+													>
+														<IconTrash />
+													</Button>
+												{/if}
+											</div>
+										</div>
+									{/each}
+								</div>
+							</div>
+						{/each}
+					</div>
+				</section>
+			{/each}
+		</div>
 	{/if}
 </div>
 

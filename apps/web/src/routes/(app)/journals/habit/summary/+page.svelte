@@ -129,13 +129,13 @@
 </script>
 
 <svelte:head>
-	<title>Rekap Kelas | XI RPL</title>
+	<title>Rekap Jurnal | XI RPL</title>
 </svelte:head>
 
 <div class="w-full">
 	<PageHero
 		pill="Summary"
-		title="Rekap Kelas"
+		title="Rekap Jurnal"
 		desc="Ringkasan aktivitas jurnal dan perkembangan seluruh anggota kelas."
 	>
 		{#if !selectedMember}

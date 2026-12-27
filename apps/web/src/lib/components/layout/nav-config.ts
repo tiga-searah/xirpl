@@ -156,7 +156,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 		label: 'Kelola',
 		items: [
 			{
-				label: 'Rekap Kelas',
+				label: 'Rekap Jurnal',
 				href: '/journals/habit/summary',
 				icon: IconChartPie,
 				iconFilled: IconChartPieFilled,

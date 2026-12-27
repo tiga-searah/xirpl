@@ -62,7 +62,7 @@
 					class="shrink-0"
 				>
 					<IconChartPie data-icon="inline-start" stroke={2} />
-					Rekap Kelas
+					Rekap Jurnal
 				</Button>
 			{/if}
 		</PageHero>

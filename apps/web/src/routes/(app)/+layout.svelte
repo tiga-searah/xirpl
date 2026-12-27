@@ -20,6 +20,7 @@
 	import { cn } from '#lib/utils/cn.js';
 	import { resolveDayTheme } from '#lib/utils/day-theme.js';
 	import { canAny } from '#lib/utils/permissions.js';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
@@ -67,6 +68,65 @@
 			void notifications.refresh();
 		}
 	}
+
+	const scrollPositions = new Map<string, number>();
+	let cancelScrollRestore: (() => void) | null = null;
+
+	beforeNavigate(({ from }) => {
+		cancelScrollRestore?.();
+		cancelScrollRestore = null;
+		if (from?.url) {
+			scrollPositions.set(
+				`${from.url.pathname}${from.url.search}`,
+				window.scrollY,
+			);
+		}
+	});
+
+	afterNavigate(({ to, type }) => {
+		if (type !== 'popstate' || !to?.url) return;
+		const key = `${to.url.pathname}${to.url.search}`;
+		const targetY = scrollPositions.get(key);
+		if (!targetY || targetY <= 0) return;
+
+		let stopped = false;
+		const cleanup = () => {
+			if (stopped) return;
+			stopped = true;
+			observer.disconnect();
+			window.clearTimeout(timer);
+			window.removeEventListener('wheel', cleanup);
+			window.removeEventListener('touchstart', cleanup);
+			window.removeEventListener('keydown', cleanup);
+		};
+
+		const tryScroll = () => {
+			if (stopped) return;
+			const maxScroll = Math.max(
+				0,
+				document.documentElement.scrollHeight - window.innerHeight,
+			);
+			window.scrollTo({
+				top: Math.min(targetY, maxScroll),
+				behavior: 'instant',
+			});
+			if (maxScroll >= targetY - 2) {
+				cleanup();
+			}
+		};
+
+		const observer = new ResizeObserver(tryScroll);
+		observer.observe(document.documentElement);
+		window.addEventListener('wheel', cleanup, { passive: true, once: true });
+		window.addEventListener('touchstart', cleanup, {
+			passive: true,
+			once: true,
+		});
+		window.addEventListener('keydown', cleanup, { passive: true, once: true });
+		const timer = window.setTimeout(cleanup, 2_000);
+		cancelScrollRestore = cleanup;
+		requestAnimationFrame(tryScroll);
+	});
 
 	onMount(() => {
 		void bootstrap();

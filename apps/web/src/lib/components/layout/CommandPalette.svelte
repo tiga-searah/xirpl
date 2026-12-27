@@ -331,7 +331,7 @@
 					{#each users as user (user.id)}
 						<Command.Item
 							value={`user:${user.id}`}
-							onSelect={() => void jump(`/profile/${user.username}`)}
+							onSelect={() => void jump(`/u/${user.username}`)}
 						>
 							<UserAvatar
 								name={user.displayName}

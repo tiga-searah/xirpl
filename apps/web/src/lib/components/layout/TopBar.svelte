@@ -299,7 +299,7 @@
 					>
 						<button
 							type="button"
-							class="hover:bg-muted/60 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors"
+							class="bg-muted/30 hover:bg-muted/60 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors"
 							aria-expanded={accountsExpanded}
 							onclick={() => (accountsExpanded = !accountsExpanded)}
 						>
@@ -326,64 +326,75 @@
 							/>
 						</button>
 
-						{#if accountsExpanded}
-							<div class="bg-muted/30 border-t border-border py-1">
-								{#each otherAccounts as account (account.sessionId)}
-									<div class="hover:bg-muted/60 flex items-center gap-1 px-2">
-										<DropdownMenu.Item
-											class="min-w-0 flex-1 cursor-pointer justify-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-transparent"
-											disabled={switchingSessionId === account.sessionId}
-											onclick={() =>
-												void handleSwitchAccount(account.sessionId)}
-										>
-											<UserAvatar
-												name={account.user.displayName}
-												src={account.user.avatarUrl}
-												size="sm"
-											/>
-											<div class="min-w-0 flex-1">
-												<p
-													class="truncate text-sm font-semibold text-foreground"
-												>
-													{account.user.displayName}
-												</p>
-												<p class="text-muted-foreground truncate text-xs">
-													@{account.user.username} · {account.user.role}
-												</p>
-											</div>
-										</DropdownMenu.Item>
-										<button
-											type="button"
-											class="text-muted-foreground hover:text-destructive flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
-											aria-label={`Keluar dari ${account.user.displayName}`}
-											onclick={(event) =>
-												void handleRemoveAccount(event, account.sessionId)}
-										>
-											<IconLogout class="size-3.5" stroke={2} />
-										</button>
-									</div>
-								{/each}
-								<DropdownMenu.Item
-									class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
-									onclick={() =>
-										void goto(
-											`/login?addAccount=1&next=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`,
-										)}
-								>
-									<IconUserPlus class="size-4" stroke={2} />
-									Tambah akun
-								</DropdownMenu.Item>
-								<DropdownMenu.Item
-									variant="destructive"
-									class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
-									disabled={loggingOutAll}
-									onclick={() => void handleLogoutAll()}
-								>
-									<IconLogout class="size-4" stroke={2} />
-									Keluar semua akun
-								</DropdownMenu.Item>
+						<div
+							aria-hidden={!accountsExpanded}
+							inert={!accountsExpanded}
+							class={cn(
+								'grid transition-[grid-template-rows,opacity] duration-300 ease-(--ease-out-expo)',
+								accountsExpanded
+									? 'grid-rows-[1fr] opacity-100'
+									: 'grid-rows-[0fr] opacity-0',
+							)}
+						>
+							<div class="overflow-hidden">
+								<div class="py-1">
+									{#each otherAccounts as account (account.sessionId)}
+										<div class="hover:bg-muted/60 flex items-center gap-1 px-2">
+											<DropdownMenu.Item
+												class="min-w-0 flex-1 cursor-pointer justify-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-transparent"
+												disabled={switchingSessionId === account.sessionId}
+												onclick={() =>
+													void handleSwitchAccount(account.sessionId)}
+											>
+												<UserAvatar
+													name={account.user.displayName}
+													src={account.user.avatarUrl}
+													size="sm"
+												/>
+												<div class="min-w-0 flex-1">
+													<p
+														class="truncate text-sm font-semibold text-foreground"
+													>
+														{account.user.displayName}
+													</p>
+													<p class="text-muted-foreground truncate text-xs">
+														@{account.user.username} · {account.user.role}
+													</p>
+												</div>
+											</DropdownMenu.Item>
+											<button
+												type="button"
+												class="text-muted-foreground hover:text-destructive flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
+												aria-label={`Keluar dari ${account.user.displayName}`}
+												onclick={(event) =>
+													void handleRemoveAccount(event, account.sessionId)}
+											>
+												<IconLogout class="size-3.5" stroke={2} />
+											</button>
+										</div>
+									{/each}
+									<DropdownMenu.Item
+										class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
+										onclick={() =>
+											void goto(
+												`/login?addAccount=1&next=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`,
+											)}
+									>
+										<IconUserPlus class="size-4" stroke={2} />
+										Tambah akun
+									</DropdownMenu.Item>
+									<DropdownMenu.Item
+										variant="destructive"
+										class="h-10 cursor-pointer justify-start gap-2.5 rounded-none px-4 text-left text-sm font-medium"
+										disabled={loggingOutAll}
+										onclick={() => void handleLogoutAll()}
+									>
+										<IconLogout class="size-4" stroke={2} />
+										Keluar semua akun
+									</DropdownMenu.Item>
+								</div>
 							</div>
-						{/if}
+						</div>
 
 						<DropdownMenu.Separator class="m-0" />
 						<DropdownMenu.Item

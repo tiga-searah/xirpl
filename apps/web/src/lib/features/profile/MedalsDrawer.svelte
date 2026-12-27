@@ -421,7 +421,7 @@
 
 	const scheduleSaveFeaturedMedals = debounce(() => {
 		void saveFeaturedMedals();
-	}, 300);
+	}, 500);
 
 	async function saveFeaturedMedals() {
 		const seq = ++featuredSaveSeq;
@@ -484,7 +484,7 @@
 
 	const scheduleSaveFeaturedBadges = debounce(() => {
 		void saveFeaturedBadges();
-	}, 300);
+	}, 500);
 
 	async function saveFeaturedBadges() {
 		const seq = ++badgeSaveSeq;

@@ -58,7 +58,7 @@
 
 	const debouncedSave = debounce(() => {
 		void handleSave();
-	}, 300);
+	}, 500);
 
 	function scheduleSave() {
 		if (!journal.isEditable) return;

@@ -62,14 +62,14 @@
 	const debouncedQuickSave = debounce(() => {
 		debouncedTextSave.cancel();
 		void handleSave();
-	}, 300);
+	}, 500);
 
 	const debouncedTextSave = debounce(() => {
 		debouncedQuickSave.cancel();
 		void handleSave();
-	}, 500);
+	}, 800);
 
-	function scheduleSave(delayMs = 300) {
+	function scheduleSave(delayMs = 500) {
 		if (!journal.isEditable) return;
 		if (delayMs >= 500) {
 			debouncedQuickSave.cancel();

@@ -41,7 +41,7 @@
 	}
 
 	const MAX_PER_GROUP = 5;
-	const USER_SEARCH_DEBOUNCE_MS = 300;
+	const USER_SEARCH_DEBOUNCE_MS = 500;
 
 	const GAMIFICATION_ITEMS: SearchableItem[] = [
 		...QUESTS_META.map((q) => ({

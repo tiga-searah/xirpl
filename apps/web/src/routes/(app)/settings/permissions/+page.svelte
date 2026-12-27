@@ -180,7 +180,7 @@
 				(uid: string, targetScope: string, nextAllowed: boolean) => {
 					void commitScopeToggle(uid, targetScope, nextAllowed);
 				},
-				300,
+				500,
 			);
 			scopeToggleTimers.set(scope, debounced);
 		}

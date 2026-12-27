@@ -9,7 +9,7 @@ export interface DebouncedFunction<TArgs extends unknown[]> {
  */
 export function debounce<TArgs extends unknown[]>(
 	fn: (...args: TArgs) => void,
-	delayMs = 300,
+	delayMs = 500,
 ): DebouncedFunction<TArgs> {
 	let timer: ReturnType<typeof setTimeout> | null = null;
 

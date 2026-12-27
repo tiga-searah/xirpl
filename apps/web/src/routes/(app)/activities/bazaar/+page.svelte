@@ -471,7 +471,7 @@
 
 	const debouncedLoad = debounce(() => {
 		void load();
-	}, 300);
+	}, 500);
 
 	onMount(() => {
 		void load();

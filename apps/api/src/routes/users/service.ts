@@ -12,29 +12,29 @@ import {
 	notExists,
 	or,
 } from 'drizzle-orm';
-import { invalidateUserSessionsCache, structureCache } from '../../lib/cache';
+import { invalidateUserSessionsCache, structureCache } from '#lib/cache';
 import {
 	DEFAULT_PROFILE_VISIBILITY,
 	DEFAULT_USER_SETTINGS,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
 import {
 	classPositions,
 	sessions,
 	userPermissions,
 	userSettings,
 	users,
-} from '../../lib/db/schema/auth';
-import { userAchievements, userBadges } from '../../lib/db/schema/gamification';
-import { evaluateGamification } from '../../lib/gamification/engine';
-import { AppError, isUniqueViolation } from '../../lib/utils/errors';
+} from '#lib/db/schema/auth';
+import { userAchievements, userBadges } from '#lib/db/schema/gamification';
+import { evaluateGamification } from '#lib/gamification/engine';
+import { AppError, isUniqueViolation } from '#lib/utils/errors';
 import {
 	computeEffectivePermissions,
 	isValidPermissionScope,
-} from '../../lib/utils/permissions';
-import { extractPublicObjectKeyFromUrl } from '../../lib/utils/storage';
-import { resolveTargetUser } from '../../lib/utils/user-scope';
-import { Storage } from '../storage/service';
+} from '#lib/utils/permissions';
+import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
+import { resolveTargetUser } from '#lib/utils/user-scope';
+import { Storage } from '#/routes/storage/service';
 import type {
 	CreatePositionInput,
 	CreateUserInput,

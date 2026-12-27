@@ -1,12 +1,12 @@
 import { Elysia } from 'elysia';
-import { evaluateGamification } from '../../lib/gamification/engine';
-import { AppError } from '../../lib/utils/errors';
-import { evaluatePermission } from '../../lib/utils/permissions';
+import { evaluateGamification } from '#lib/gamification/engine';
+import { AppError } from '#lib/utils/errors';
+import { evaluatePermission } from '#lib/utils/permissions';
 import {
 	authorizeScopedRead,
 	resolveTargetUser,
-} from '../../lib/utils/user-scope';
-import { authGuard } from '../../plugins/auth';
+} from '#lib/utils/user-scope';
+import { authGuard } from '#/plugins/auth';
 import { JournalsModel } from './model';
 import { Journals } from './service';
 

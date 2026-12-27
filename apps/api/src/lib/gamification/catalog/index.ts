@@ -4,7 +4,7 @@ import type {
 	DecorationDef,
 	GamificationEventType,
 	QuestDef,
-} from '../types';
+} from '#lib/gamification/types';
 import { ACHIEVEMENTS_CATALOG } from './achievements';
 import { BADGES_CATALOG } from './badges';
 import { DECORATIONS_CATALOG } from './decorations';

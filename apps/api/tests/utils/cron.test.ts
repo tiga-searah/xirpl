@@ -3,7 +3,7 @@ import {
 	getWibDayUtcBounds,
 	isJournalEmptyForReminder,
 	wibTimeToLocalCron,
-} from '../../src/lib/utils/cron';
+} from '#lib/utils/cron';
 
 describe('cron helpers', () => {
 	test('wibTimeToLocalCron converts WIB times using process local offset', () => {

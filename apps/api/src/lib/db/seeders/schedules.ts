@@ -1,10 +1,10 @@
-import { db } from '../index';
+import { db } from '#lib/db/index';
 import {
 	dutySchedules,
 	lessonSchedules,
 	scheduleSlots,
-} from '../schema/schedules';
-import type { User } from '../types';
+} from '#lib/db/schema/schedules';
+import type { User } from '#lib/db/types';
 
 type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday';
 

@@ -1,11 +1,11 @@
 import { desc } from 'drizzle-orm';
-import { leaderboardCache } from '../../lib/cache';
-import { PUBLIC_DATA_CACHE_TTL_MS } from '../../lib/constants';
-import { db } from '../../lib/db';
-import { leaderboardSnapshots } from '../../lib/db/schema/gamification';
-import { computeLeaderboard } from '../../lib/gamification/engine';
-import { AppError } from '../../lib/utils/errors';
-import { toWibDateString } from '../../lib/utils/time';
+import { leaderboardCache } from '#lib/cache';
+import { PUBLIC_DATA_CACHE_TTL_MS } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { leaderboardSnapshots } from '#lib/db/schema/gamification';
+import { computeLeaderboard } from '#lib/gamification/engine';
+import { AppError } from '#lib/utils/errors';
+import { toWibDateString } from '#lib/utils/time';
 import type { LeaderboardQuery } from './model';
 
 export const Leaderboards = {

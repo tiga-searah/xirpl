@@ -1,5 +1,5 @@
 import { t, type UnwrapSchema } from 'elysia';
-import { GamificationModel } from '../gamification/model';
+import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
 	status: t.UnionEnum(['active', 'archived']),

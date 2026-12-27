@@ -4,44 +4,44 @@ import {
 	JOURNAL_EXTRA_WORSHIP_POINTS,
 	JOURNAL_INTENSITY_LABELS,
 	JOURNAL_TARGET_POINTS,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
-import { users } from '../../lib/db/schema/auth';
-import { checkins } from '../../lib/db/schema/checkins';
-import { xpLogs } from '../../lib/db/schema/gamification';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
+import { checkins } from '#lib/db/schema/checkins';
+import { xpLogs } from '#lib/db/schema/gamification';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
 	journals,
 	journalWorshipEntries,
-} from '../../lib/db/schema/journals';
+} from '#lib/db/schema/journals';
 import type {
 	Checkin,
 	Journal,
 	JournalExerciseEntry,
 	JournalStudyEntry,
 	JournalWorshipEntry,
-} from '../../lib/db/types';
-import { evaluateGamification } from '../../lib/gamification/engine';
-import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
-import { AppError } from '../../lib/utils/errors';
-import { applyEventMultiplier } from '../../lib/utils/gamification';
+} from '#lib/db/types';
+import { evaluateGamification } from '#lib/gamification/engine';
+import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
+import { AppError } from '#lib/utils/errors';
+import { applyEventMultiplier } from '#lib/utils/gamification';
 import {
 	computeJournalXp,
 	isEditableJournalDate,
 	scoreExercise,
 	scoreStudy,
 	scoreWorshipEntry,
-} from '../../lib/utils/journals';
-import { isValidJournalProofKey } from '../../lib/utils/storage';
+} from '#lib/utils/journals';
+import { isValidJournalProofKey } from '#lib/utils/storage';
 import {
 	diffDays,
 	getWibMinutes,
 	isValidDateString,
 	listDateRange,
 	toWibDateString,
-} from '../../lib/utils/time';
-import { Storage } from '../storage/service';
+} from '#lib/utils/time';
+import { Storage } from '#/routes/storage/service';
 import type {
 	ExerciseBodyInput,
 	JournalRecapQuery,

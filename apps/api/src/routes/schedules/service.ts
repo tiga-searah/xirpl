@@ -1,20 +1,20 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { schedulesCache } from '../../lib/cache';
-import { DAY_ORDER } from '../../lib/constants';
-import { db } from '../../lib/db';
-import { users } from '../../lib/db/schema/auth';
+import { schedulesCache } from '#lib/cache';
+import { DAY_ORDER } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 import {
 	dutySchedules,
 	lessonSchedules,
 	scheduleSlots,
-} from '../../lib/db/schema/schedules';
-import type { LessonSchedule, ScheduleSlot } from '../../lib/db/types';
-import { AppError } from '../../lib/utils/errors';
+} from '#lib/db/schema/schedules';
+import type { LessonSchedule, ScheduleSlot } from '#lib/db/types';
+import { AppError } from '#lib/utils/errors';
 import {
 	validateDutyEntries,
 	validateLessonMappings,
 	validateScheduleSlots,
-} from '../../lib/utils/schedules';
+} from '#lib/utils/schedules';
 import type {
 	DayOfWeek,
 	ReplaceDutyInput,

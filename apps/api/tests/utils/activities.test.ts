@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
 	computeBazaarOrderPrice,
 	normalizeBazaarFlavors,
-} from '../../src/lib/utils/activities';
+} from '#lib/utils/activities';
 
 describe('normalizeBazaarFlavors', () => {
 	test('collapses duplicates, handles mixed picks, and normalizes original/unknowns', () => {

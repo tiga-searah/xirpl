@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createTtlCache } from '../../src/lib/cache';
+import { createTtlCache } from '#lib/cache';
 import {
 	createRateLimiter,
 	resolveRateLimitChecks,
-} from '../../src/plugins/rate-limit';
+} from '#/plugins/rate-limit';
 
 describe('createTtlCache', () => {
 	test('stores, expires, and evicts oldest entries when maxEntries is reached', () => {

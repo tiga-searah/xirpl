@@ -5,8 +5,8 @@ import {
 	journalSelectSchema,
 	journalStudyEntrySelectSchema,
 	journalWorshipEntrySelectSchema,
-} from '../../lib/db/types';
-import { GamificationModel } from '../gamification/model';
+} from '#lib/db/types';
+import { GamificationModel } from '#/routes/gamification/model';
 
 export const JournalsModel = {
 	dateParams: t.Object({

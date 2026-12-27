@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
-import { invalidateSessionCache, sessionCache } from '../../lib/cache';
+import { invalidateSessionCache, sessionCache } from '#lib/cache';
 import {
 	ACCESS_TOKEN_TTL_SECONDS,
 	GOOGLE_OAUTH_AUTH_URL,
@@ -8,19 +8,19 @@ import {
 	GOOGLE_USERINFO_URL,
 	LAST_SEEN_THROTTLE_SECONDS,
 	REFRESH_TOKEN_TTL_SECONDS,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
-import { oauthAccounts, sessions, users } from '../../lib/db/schema/auth';
-import type { AuthTokenPayload, EffectiveUser } from '../../lib/types';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { oauthAccounts, sessions, users } from '#lib/db/schema/auth';
+import type { AuthTokenPayload, EffectiveUser } from '#lib/types';
 import {
 	createPkcePair,
 	encryptSecret,
 	generateOpaqueToken,
 	hashToken,
 	safeEqual,
-} from '../../lib/utils/crypto';
-import { AppError } from '../../lib/utils/errors';
-import { sanitizeRedirectPath } from '../../lib/utils/http';
+} from '#lib/utils/crypto';
+import { AppError } from '#lib/utils/errors';
+import { sanitizeRedirectPath } from '#lib/utils/http';
 
 const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';
 const apiUrl = process.env.API_URL ?? 'http://localhost:3000';

@@ -1,13 +1,13 @@
 import { and, count, eq, inArray } from 'drizzle-orm';
-import { db } from '../../lib/db';
-import { albumMedia, albums } from '../../lib/db/schema/albums';
-import { AppError } from '../../lib/utils/errors';
+import { db } from '#lib/db/index';
+import { albumMedia, albums } from '#lib/db/schema/albums';
+import { AppError } from '#lib/utils/errors';
 import {
 	inferMediaTypeFromKey,
 	isValidAlbumObjectKey,
 	resolvePublicObjectUrl,
-} from '../../lib/utils/storage';
-import { Storage } from '../storage/service';
+} from '#lib/utils/storage';
+import { Storage } from '#/routes/storage/service';
 import type {
 	AddAlbumMediaInput,
 	AlbumDetailQuery,

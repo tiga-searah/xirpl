@@ -1,4 +1,4 @@
-import { db } from '../index';
+import { db } from '#lib/db/index';
 import {
 	events,
 	leaderboardSnapshots,
@@ -8,16 +8,16 @@ import {
 	userQuests,
 	userStats,
 	xpLogs,
-} from '../schema/gamification';
+} from '#lib/db/schema/gamification';
 import {
 	treasuryDueAllocations,
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
 	treasuryWeekOverrides,
-} from '../schema/treasury';
-import { users } from '../schema/auth';
-import type { User } from '../types';
+} from '#lib/db/schema/treasury';
+import { users } from '#lib/db/schema/auth';
+import type { User } from '#lib/db/types';
 import { eq } from 'drizzle-orm';
 
 function currentMonthKey(): string {

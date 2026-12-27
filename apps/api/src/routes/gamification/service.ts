@@ -1,13 +1,13 @@
 import { and, count, desc, eq, isNotNull, isNull } from 'drizzle-orm';
-import { db } from '../../lib/db';
-import { users } from '../../lib/db/schema/auth';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 import {
 	userAchievements,
 	userBadges,
 	userDecorations,
 	userQuests,
 	xpLogs,
-} from '../../lib/db/schema/gamification';
+} from '#lib/db/schema/gamification';
 import {
 	ACHIEVEMENTS_CATALOG,
 	achievementBySlug,
@@ -16,13 +16,13 @@ import {
 	DECORATIONS_CATALOG,
 	decorationBySlug,
 	questBySlug,
-} from '../../lib/gamification/catalog';
+} from '#lib/gamification/catalog/index';
 import {
 	computeLeaderboard,
 	evaluateGamification,
-} from '../../lib/gamification/engine';
-import { AppError } from '../../lib/utils/errors';
-import { toWibDateString } from '../../lib/utils/time';
+} from '#lib/gamification/engine';
+import { AppError } from '#lib/utils/errors';
+import { toWibDateString } from '#lib/utils/time';
 import type { XpLogsQuery } from './model';
 
 const decorationCatalogSlugs = new Set<string>(decorationBySlug.keys());

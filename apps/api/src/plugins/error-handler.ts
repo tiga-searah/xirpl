@@ -1,5 +1,5 @@
 import { Elysia, NotFound, ParseError, ValidationError } from 'elysia';
-import { AppError } from '../lib/utils/errors';
+import { AppError } from '#lib/utils/errors';
 
 export function errorHandler() {
 	return new Elysia({ name: 'error-handler' }).onError(

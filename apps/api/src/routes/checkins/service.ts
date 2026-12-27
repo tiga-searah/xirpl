@@ -1,27 +1,27 @@
 import { and, count, desc, eq, gte, isNull, lt, lte, sql } from 'drizzle-orm';
-import { db } from '../../lib/db';
-import { users } from '../../lib/db/schema/auth';
-import { checkins } from '../../lib/db/schema/checkins';
-import { xpLogs } from '../../lib/db/schema/gamification';
-import { evaluateGamification } from '../../lib/gamification/engine';
-import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
+import { checkins } from '#lib/db/schema/checkins';
+import { xpLogs } from '#lib/db/schema/gamification';
+import { evaluateGamification } from '#lib/gamification/engine';
+import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
 import {
 	computeStreakUpdate,
 	evaluateCheckin,
 	resolveCheckinWindow,
-} from '../../lib/utils/checkins';
-import { safeEqual } from '../../lib/utils/crypto';
-import { AppError, isUniqueViolation } from '../../lib/utils/errors';
+} from '#lib/utils/checkins';
+import { safeEqual } from '#lib/utils/crypto';
+import { AppError, isUniqueViolation } from '#lib/utils/errors';
 import {
 	applyEventMultiplier,
 	computeStreakAlert,
-} from '../../lib/utils/gamification';
+} from '#lib/utils/gamification';
 import {
 	formatWibMinute,
 	getWibMinutes,
 	isWeekendDate,
 	toWibDateString,
-} from '../../lib/utils/time';
+} from '#lib/utils/time';
 import type { CheckinHistoryQuery } from './model';
 
 export const Checkins = {

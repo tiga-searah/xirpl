@@ -5,7 +5,7 @@ import {
 	chunkItems,
 	escapeHtml,
 	signGoogleServiceAccountJwt,
-} from '../../src/lib/utils/notifications';
+} from '#lib/utils/notifications';
 
 describe('escapeHtml', () => {
 	test('escapes all five HTML-sensitive characters', () => {

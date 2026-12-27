@@ -1,4 +1,4 @@
-import { BAZAAR_MAX_FLAVOR_ITEMS, BAZAAR_UNIT_PRICE } from '../constants';
+import { BAZAAR_MAX_FLAVOR_ITEMS, BAZAAR_UNIT_PRICE } from '#lib/constants';
 
 const BAZAAR_FLAVOR_LOOKUP: Record<string, true> = {
 	pedas: true,

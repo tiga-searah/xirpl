@@ -1,14 +1,14 @@
 import { and, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
-import { Notifications } from '../../routes/notifications/service';
+import { Notifications } from '#/routes/notifications/service';
 import {
 	LEADERBOARD_CATEGORIES,
 	STREAK_FREEZE_MONTHLY_REFILL,
 	TREASURY_DEFAULT_KAS_DAY,
-} from '../constants';
-import { db } from '../db';
-import { announcementTodos } from '../db/schema/announcements';
-import { assignmentSubmissions } from '../db/schema/assignments';
-import { users } from '../db/schema/auth';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { announcementTodos } from '#lib/db/schema/announcements';
+import { assignmentSubmissions } from '#lib/db/schema/assignments';
+import { users } from '#lib/db/schema/auth';
 import {
 	leaderboardSnapshots,
 	userAchievements,
@@ -17,24 +17,24 @@ import {
 	userQuests,
 	userStats,
 	xpLogs,
-} from '../db/schema/gamification';
-import { journals } from '../db/schema/journals';
-import { treasurySettings, treasuryWeekOverrides } from '../db/schema/treasury';
+} from '#lib/db/schema/gamification';
+import { journals } from '#lib/db/schema/journals';
+import { treasurySettings, treasuryWeekOverrides } from '#lib/db/schema/treasury';
 import {
 	getPreviousWibMonth,
 	getWibMonthUtcBounds,
 	sortLeaderboardEntries,
-} from '../utils/gamification';
+} from '#lib/utils/gamification';
 import {
 	getWibDayOfWeek,
 	shiftDateString,
 	toWibDateString,
-} from '../utils/time';
+} from '#lib/utils/time';
 import {
 	getDateForDayInIsoWeek,
 	getDueDeadlineDate,
 	getIsoWeek,
-} from '../utils/treasury';
+} from '#lib/utils/treasury';
 import {
 	achievementsByTrigger,
 	badgeBySlug,

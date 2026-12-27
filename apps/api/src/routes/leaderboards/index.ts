@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia';
-import { authGuard } from '../../plugins/auth';
+import { authGuard } from '#/plugins/auth';
 import { LeaderboardsModel } from './model';
 import { Leaderboards } from './service';
 

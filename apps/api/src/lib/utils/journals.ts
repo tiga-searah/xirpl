@@ -8,7 +8,7 @@ import {
 	JOURNAL_STUDY_MEDIA_POINTS,
 	JOURNAL_STUDY_PROOF_POINTS,
 	JOURNAL_STUDY_TOPIC_POINTS,
-} from '../constants';
+} from '#lib/constants';
 import { getWibMinutes, shiftDateString, toWibDateString } from './time';
 
 /**

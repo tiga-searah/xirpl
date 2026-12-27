@@ -1,11 +1,11 @@
 import { and, asc, eq, gte, type SQL } from 'drizzle-orm';
-import { db } from '../../lib/db';
-import { events } from '../../lib/db/schema/gamification';
+import { db } from '#lib/db/index';
+import { events } from '#lib/db/schema/gamification';
 import {
 	findOverlappingEvents,
 	invalidateMultiplierCache,
-} from '../../lib/gamification/multiplier-cache';
-import { AppError } from '../../lib/utils/errors';
+} from '#lib/gamification/multiplier-cache';
+import { AppError } from '#lib/utils/errors';
 import type {
 	CreateEventInput,
 	ListEventsQuery,

@@ -1,4 +1,4 @@
-import type { Checkin, UserQuest, UserStats } from '../db/types';
+import type { Checkin, UserQuest, UserStats } from '#lib/db/types';
 
 export type GamificationEvent =
 	| CheckinSubmittedEvent

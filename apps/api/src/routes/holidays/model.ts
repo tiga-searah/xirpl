@@ -1,5 +1,5 @@
 import { t, type UnwrapSchema } from 'elysia';
-import { holidaySelectSchema } from '../../lib/db/types';
+import { holidaySelectSchema } from '#lib/db/types';
 
 export const HolidaysModel = {
 	listQuery: t.Object({

@@ -3,7 +3,7 @@ import {
 	CHECKIN_WINDOWS,
 	CHECKIN_XP_LATE,
 	CHECKIN_XP_ON_TIME,
-} from '../constants';
+} from '#lib/constants';
 import { diffDays } from './time';
 
 /**

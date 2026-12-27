@@ -5,12 +5,12 @@ import {
 	scoreExercise,
 	scoreStudy,
 	scoreWorshipEntry,
-} from '../../src/lib/utils/journals';
+} from '#lib/utils/journals';
 import {
 	isValidDateString,
 	listDateRange,
 	shiftDateString,
-} from '../../src/lib/utils/time';
+} from '#lib/utils/time';
 
 describe('journal date helpers', () => {
 	test('validates calendar dates, shifts, and expands inclusive ranges', () => {

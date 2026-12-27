@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
 	STORAGE_MAX_IMAGE_OR_DOC_BYTES,
 	STORAGE_MAX_VIDEO_BYTES,
-} from '../../src/lib/constants';
+} from '#lib/constants';
 import {
 	buildObjectKey,
 	decodeObjectKey,
@@ -16,7 +16,7 @@ import {
 	parseObjectKey,
 	resolvePublicObjectUrl,
 	validateUploadSpec,
-} from '../../src/lib/utils/storage';
+} from '#lib/utils/storage';
 
 const OWNER_ID = '11111111-1111-4111-8111-111111111111';
 const OTHER_ID = '22222222-2222-4222-8222-222222222222';

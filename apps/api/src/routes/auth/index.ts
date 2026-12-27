@@ -6,9 +6,9 @@ import {
 	OAUTH_STATE_COOKIE,
 	REFRESH_TOKEN_COOKIE,
 	REFRESH_TOKEN_TTL_SECONDS,
-} from '../../lib/constants';
-import { cookieOptions, resolveClientIp } from '../../lib/utils/http';
-import { authGuard } from '../../plugins/auth';
+} from '#lib/constants';
+import { cookieOptions, resolveClientIp } from '#lib/utils/http';
+import { authGuard } from '#/plugins/auth';
 import { AuthModel } from './model';
 import { Auth } from './service';
 

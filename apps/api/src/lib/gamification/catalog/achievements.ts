@@ -2,7 +2,7 @@ import {
 	ACHIEVEMENTS_META,
 	type AchievementSlug,
 } from '@xirpl/shared/gamification';
-import type { AchievementDef } from '../types';
+import type { AchievementDef } from '#lib/gamification/types';
 
 type AchievementRule = Pick<AchievementDef, 'triggers' | 'progress'>;
 

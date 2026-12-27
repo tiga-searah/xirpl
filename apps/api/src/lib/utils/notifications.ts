@@ -1,5 +1,5 @@
 import { createSign } from 'node:crypto';
-import { GOOGLE_OAUTH_TOKEN_URL } from '../constants';
+import { GOOGLE_OAUTH_TOKEN_URL } from '#lib/constants';
 
 const HTML_ESCAPES = {
 	'&': '&amp;',

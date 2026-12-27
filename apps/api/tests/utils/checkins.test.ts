@@ -3,14 +3,14 @@ import {
 	computeStreakUpdate,
 	evaluateCheckin,
 	resolveCheckinWindow,
-} from '../../src/lib/utils/checkins';
+} from '#lib/utils/checkins';
 import {
 	diffDays,
 	formatWibMinute,
 	getWibMinutes,
 	isWeekendDate,
 	toWibDateString,
-} from '../../src/lib/utils/time';
+} from '#lib/utils/time';
 
 describe('WIB time helpers', () => {
 	test('converts UTC boundary around WIB midnight accurately', () => {

@@ -1,7 +1,7 @@
-import { db } from '../index';
-import { assignments, assignmentSubmissions } from '../schema/assignments';
-import { holidays } from '../schema/checkins';
-import type { User } from '../types';
+import { db } from '#lib/db/index';
+import { assignments, assignmentSubmissions } from '#lib/db/schema/assignments';
+import { holidays } from '#lib/db/schema/checkins';
+import type { User } from '#lib/db/types';
 
 const WEEKDAYS = [
 	'monday',

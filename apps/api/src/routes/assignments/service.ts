@@ -6,32 +6,32 @@ import {
 	CLASSROOM_SYNC_COOLDOWN_SECONDS,
 	CLASSROOM_TOKEN_REFRESH_BUFFER_MS,
 	GOOGLE_OAUTH_TOKEN_URL,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
 import {
 	assignmentRecipients,
 	assignmentSubmissions,
 	assignments,
-} from '../../lib/db/schema/assignments';
-import { oauthAccounts, users } from '../../lib/db/schema/auth';
-import { xpLogs } from '../../lib/db/schema/gamification';
+} from '#lib/db/schema/assignments';
+import { oauthAccounts, users } from '#lib/db/schema/auth';
+import { xpLogs } from '#lib/db/schema/gamification';
 import {
 	adjustUserStats,
 	evaluateGamification,
-} from '../../lib/gamification/engine';
-import { getActiveMultiplier } from '../../lib/gamification/multiplier-cache';
+} from '#lib/gamification/engine';
+import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
 import {
 	computeAssignmentXp,
 	computeClassroomCooldownRemainingSeconds,
 	isClassroomSubmissionDone,
 	mapClassroomMaterials,
 	parseClassroomDueDate,
-} from '../../lib/utils/assignments';
-import { decryptSecret, encryptSecret } from '../../lib/utils/crypto';
-import { AppError, isUniqueViolation } from '../../lib/utils/errors';
-import { applyEventMultiplier } from '../../lib/utils/gamification';
-import { extractPublicObjectKeyFromUrl } from '../../lib/utils/storage';
-import { Storage } from '../storage/service';
+} from '#lib/utils/assignments';
+import { decryptSecret, encryptSecret } from '#lib/utils/crypto';
+import { AppError, isUniqueViolation } from '#lib/utils/errors';
+import { applyEventMultiplier } from '#lib/utils/gamification';
+import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
+import { Storage } from '#/routes/storage/service';
 import type {
 	ClassroomSyncSummary,
 	CreateAssignmentInput,

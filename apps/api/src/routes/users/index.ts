@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { evaluatePermission } from '../../lib/utils/permissions';
-import { authGuard } from '../../plugins/auth';
+import { evaluatePermission } from '#lib/utils/permissions';
+import { authGuard } from '#/plugins/auth';
 import { UsersModel } from './model';
 import { Users } from './service';
 

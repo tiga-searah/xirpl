@@ -10,7 +10,7 @@ import {
 	isDuesPaymentOnTime,
 	isValidIsoWeek,
 	listIsoWeeksInMonth,
-} from '../../src/lib/utils/treasury';
+} from '#lib/utils/treasury';
 
 describe('treasury helpers', () => {
 	test('getIsoWeek handles year boundaries accurately', () => {

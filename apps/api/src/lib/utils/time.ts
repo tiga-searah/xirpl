@@ -1,4 +1,4 @@
-import { WIB_OFFSET_MINUTES } from '../constants';
+import { WIB_OFFSET_MINUTES } from '#lib/constants';
 
 const DAY_MS = 86_400_000;
 

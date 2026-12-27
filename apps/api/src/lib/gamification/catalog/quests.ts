@@ -1,6 +1,6 @@
 import { QUESTS_META, type QuestSlug } from '@xirpl/shared/gamification';
-import { shiftDateString } from '../../utils/time';
-import type { EvalContext, QuestDef } from '../types';
+import { shiftDateString } from '#lib/utils/time';
+import type { EvalContext, QuestDef } from '#lib/gamification/types';
 
 type QuestRule = Pick<QuestDef, 'triggers' | 'shouldAssign' | 'progress'>;
 

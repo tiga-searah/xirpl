@@ -1,4 +1,4 @@
-import type { DAYS_OF_WEEK, SCHEDULE_SLOT_TYPES } from '../constants';
+import type { DAYS_OF_WEEK, SCHEDULE_SLOT_TYPES } from '#lib/constants';
 
 const CLOCK_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 

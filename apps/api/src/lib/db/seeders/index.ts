@@ -1,6 +1,6 @@
 import { asc, isNull } from 'drizzle-orm';
-import { db } from '../index';
-import { users } from '../schema/auth';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 import { seedAcademics } from './academics';
 import { seedActivity } from './activity';
 import { seedClassStructure } from './class-structure';

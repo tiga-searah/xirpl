@@ -1,21 +1,21 @@
-import { db } from '../index';
-import { activities, bazaarOrders } from '../schema/activities';
-import { albums } from '../schema/albums';
+import { db } from '#lib/db/index';
+import { activities, bazaarOrders } from '#lib/db/schema/activities';
+import { albums } from '#lib/db/schema/albums';
 import {
 	announcementRsvps,
 	announcements,
 	announcementTodoChecks,
 	announcementTodos,
-} from '../schema/announcements';
-import { checkins } from '../schema/checkins';
+} from '#lib/db/schema/announcements';
+import { checkins } from '#lib/db/schema/checkins';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
 	journals,
 	journalWorshipEntries,
-} from '../schema/journals';
-import { notifications } from '../schema/notifications';
-import type { User } from '../types';
+} from '#lib/db/schema/journals';
+import { notifications } from '#lib/db/schema/notifications';
+import type { User } from '#lib/db/types';
 
 function isoDateDaysAgo(daysAgo: number): string {
 	const d = new Date();

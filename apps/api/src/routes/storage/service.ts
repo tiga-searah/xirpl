@@ -3,18 +3,18 @@ import {
 	STORAGE_ORPHAN_GRACE_MS,
 	STORAGE_PRESIGN_READ_TTL_SECONDS,
 	STORAGE_PRESIGN_UPLOAD_TTL_SECONDS,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
-import { albumMedia, albums } from '../../lib/db/schema/albums';
-import { assignments } from '../../lib/db/schema/assignments';
-import { users } from '../../lib/db/schema/auth';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { albumMedia, albums } from '#lib/db/schema/albums';
+import { assignments } from '#lib/db/schema/assignments';
+import { users } from '#lib/db/schema/auth';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
-} from '../../lib/db/schema/journals';
-import type { EffectiveUser, UserPermissionOverride } from '../../lib/types';
-import { AppError } from '../../lib/utils/errors';
-import { evaluatePermission } from '../../lib/utils/permissions';
+} from '#lib/db/schema/journals';
+import type { EffectiveUser, UserPermissionOverride } from '#lib/types';
+import { AppError } from '#lib/utils/errors';
+import { evaluatePermission } from '#lib/utils/permissions';
 import {
 	buildObjectKey,
 	decodeObjectKey,
@@ -24,7 +24,7 @@ import {
 	parseObjectKey,
 	resolvePublicObjectUrl,
 	validateUploadSpec,
-} from '../../lib/utils/storage';
+} from '#lib/utils/storage';
 import type { PrivatePresignInput, PublicPresignInput } from './model';
 
 export const Storage = {

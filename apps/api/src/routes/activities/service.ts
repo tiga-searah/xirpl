@@ -9,15 +9,15 @@ import {
 	type SQL,
 	sql,
 } from 'drizzle-orm';
-import { BAZAAR_ACTIVITY_SLUG, BAZAAR_UNIT_PRICE } from '../../lib/constants';
-import { db } from '../../lib/db';
-import { activities, bazaarOrders } from '../../lib/db/schema/activities';
-import { evaluateGamification } from '../../lib/gamification/engine';
+import { BAZAAR_ACTIVITY_SLUG, BAZAAR_UNIT_PRICE } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { activities, bazaarOrders } from '#lib/db/schema/activities';
+import { evaluateGamification } from '#lib/gamification/engine';
 import {
 	computeBazaarOrderPrice,
 	normalizeBazaarFlavors,
-} from '../../lib/utils/activities';
-import { AppError, isUniqueViolation } from '../../lib/utils/errors';
+} from '#lib/utils/activities';
+import { AppError, isUniqueViolation } from '#lib/utils/errors';
 import type {
 	CreateActivityInput,
 	CreateBazaarOrderInput,

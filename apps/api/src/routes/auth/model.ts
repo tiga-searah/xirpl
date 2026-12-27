@@ -1,5 +1,5 @@
 import { t } from 'elysia';
-import { sessionSelectSchema, userSelectSchema } from '../../lib/db/types';
+import { sessionSelectSchema, userSelectSchema } from '#lib/db/types';
 
 export const AuthModel = {
 	loginBody: t.Object({

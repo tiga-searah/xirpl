@@ -2,8 +2,8 @@ import { t, type UnwrapSchema } from 'elysia';
 import {
 	userDecorationSelectSchema,
 	userSelectSchema,
-} from '../../lib/db/types';
-import { GamificationModel } from '../gamification/model';
+} from '#lib/db/types';
+import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
 	role: t.UnionEnum(['student', 'teacher', 'admin']),

@@ -1,4 +1,4 @@
-import { DAY_ORDER, TREASURY_XP_LATE, TREASURY_XP_ON_TIME } from '../constants';
+import { DAY_ORDER, TREASURY_XP_LATE, TREASURY_XP_ON_TIME } from '#lib/constants';
 import { shiftDateString, toWibDateString } from './time';
 
 /**

@@ -3,8 +3,8 @@ import {
 	ASSIGNMENT_XP_BASE,
 	ASSIGNMENT_XP_EARLY_BONUS,
 	CLASSROOM_SYNC_COOLDOWN_SECONDS,
-} from '../constants';
-import type { AssignmentAttachment } from '../db/schema/assignments';
+} from '#lib/constants';
+import type { AssignmentAttachment } from '#lib/db/schema/assignments';
 
 /**
  * Computes XP awarded for completing an assignment, including the 24h early bonus.

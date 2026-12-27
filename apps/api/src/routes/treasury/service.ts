@@ -14,23 +14,23 @@ import {
 	TREASURY_DEFAULT_KAS_DAY,
 	TREASURY_DEFAULT_WEEKLY_FEE,
 	TREASURY_DUES_CATEGORY,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
-import { users } from '../../lib/db/schema/auth';
-import { xpLogs } from '../../lib/db/schema/gamification';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
+import { xpLogs } from '#lib/db/schema/gamification';
 import {
 	treasuryDueAllocations,
 	treasuryDues,
 	treasurySettings,
 	treasuryTransactions,
 	treasuryWeekOverrides,
-} from '../../lib/db/schema/treasury';
+} from '#lib/db/schema/treasury';
 import {
 	adjustUserStats,
 	evaluateGamification,
-} from '../../lib/gamification/engine';
-import { AppError } from '../../lib/utils/errors';
-import { isValidDateString, toWibDateString } from '../../lib/utils/time';
+} from '#lib/gamification/engine';
+import { AppError } from '#lib/utils/errors';
+import { isValidDateString, toWibDateString } from '#lib/utils/time';
 import {
 	compareIsoWeek,
 	computeDuesXp,
@@ -42,7 +42,7 @@ import {
 	isValidIsoWeek,
 	listIsoWeeksInMonth,
 	listIsoWeeksInRange,
-} from '../../lib/utils/treasury';
+} from '#lib/utils/treasury';
 import type {
 	CreateTransactionInput,
 	ExportTreasuryQuery,

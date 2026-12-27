@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { authorizeScopedRead } from '../../lib/utils/user-scope';
-import { authGuard } from '../../plugins/auth';
+import { authorizeScopedRead } from '#lib/utils/user-scope';
+import { authGuard } from '#/plugins/auth';
 import { AssignmentsModel } from './model';
 import { Assignments } from './service';
 

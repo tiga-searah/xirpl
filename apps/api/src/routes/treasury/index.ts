@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { resolveTargetUser } from '../../lib/utils/user-scope';
-import { authGuard } from '../../plugins/auth';
+import { resolveTargetUser } from '#lib/utils/user-scope';
+import { authGuard } from '#/plugins/auth';
 import { TreasuryModel } from './model';
 import { Treasury } from './service';
 

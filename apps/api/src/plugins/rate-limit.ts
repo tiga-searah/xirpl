@@ -4,9 +4,9 @@ import {
 	ACCESS_TOKEN_COOKIE,
 	RATE_LIMIT_WINDOW_MS,
 	REFRESH_TOKEN_COOKIE,
-} from '../lib/constants';
-import { AppError } from '../lib/utils/errors';
-import { extractBearerToken, resolveClientIp } from '../lib/utils/http';
+} from '#lib/constants';
+import { AppError } from '#lib/utils/errors';
+import { extractBearerToken, resolveClientIp } from '#lib/utils/http';
 
 interface RateLimitBucket {
 	count: number;

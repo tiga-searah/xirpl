@@ -7,7 +7,7 @@ import {
 	getWibMonthUtcBounds,
 	resolveMaxMultiplier,
 	sortLeaderboardEntries,
-} from '../../src/lib/utils/gamification';
+} from '#lib/utils/gamification';
 
 describe('gamification helpers', () => {
 	test('resolveMaxMultiplier picks highest active multiplier >= 1', () => {

@@ -1,5 +1,5 @@
-import { ERROR_STATUS } from '../constants';
-import type { ErrorCode } from '../types';
+import { ERROR_STATUS } from '#lib/constants';
+import type { ErrorCode } from '#lib/types';
 
 export class AppError extends Error {
 	readonly code: ErrorCode;

@@ -1,5 +1,5 @@
-import { Notifications } from '../routes/notifications/service';
-import { Storage } from '../routes/storage/service';
+import { Notifications } from '#/routes/notifications/service';
+import { Storage } from '#/routes/storage/service';
 import {
 	ANNOUNCEMENT_REMINDER_WIB,
 	CHECKIN_REMINDER_WEEKDAY_WIB,

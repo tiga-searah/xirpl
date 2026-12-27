@@ -1,11 +1,11 @@
 import { jwt } from '@elysia/jwt';
 import { Elysia, t } from 'elysia';
-import { ACCESS_TOKEN_COOKIE } from '../lib/constants';
-import type { PermissionScope } from '../lib/types';
-import { AppError } from '../lib/utils/errors';
-import { extractBearerToken } from '../lib/utils/http';
-import { evaluatePermission } from '../lib/utils/permissions';
-import { Auth } from '../routes/auth/service';
+import { ACCESS_TOKEN_COOKIE } from '#lib/constants';
+import type { PermissionScope } from '#lib/types';
+import { AppError } from '#lib/utils/errors';
+import { extractBearerToken } from '#lib/utils/http';
+import { evaluatePermission } from '#lib/utils/permissions';
+import { Auth } from '#/routes/auth/service';
 
 export function authGuard() {
 	const jwtSecret = process.env.JWT_SECRET;

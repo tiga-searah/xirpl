@@ -1,8 +1,8 @@
 import { and, gte, inArray, lte, ne } from 'drizzle-orm';
-import { MULTIPLIER_CACHE_TTL_MS } from '../constants';
-import { db } from '../db';
-import { events } from '../db/schema/gamification';
-import { eventsOverlap, resolveMaxMultiplier } from '../utils/gamification';
+import { MULTIPLIER_CACHE_TTL_MS } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { events } from '#lib/db/schema/gamification';
+import { eventsOverlap, resolveMaxMultiplier } from '#lib/utils/gamification';
 
 // ponytail: single-process 30s cache invalidated on Events writes; move to Redis if running multiple API replicas.
 const multiplierCache = new Map<

@@ -1,11 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { db } from '../db';
-import { users } from '../db/schema/auth';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 import type {
 	EffectiveUser,
 	PermissionScope,
 	UserPermissionOverride,
-} from '../types';
+} from '#lib/types';
 import { AppError } from './errors';
 import { evaluatePermission } from './permissions';
 

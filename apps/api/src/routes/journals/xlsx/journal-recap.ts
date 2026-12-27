@@ -4,7 +4,7 @@ import {
 	JOURNAL_XLSX_CHECK_SKIP,
 	JOURNAL_XLSX_EMPTY_COLS_B_TO_T,
 	JOURNAL_XLSX_EMPTY_COLS_D_TO_T,
-} from '../../../lib/constants';
+} from '#lib/constants';
 import {
 	buildDrawingRelsXml,
 	buildDrawingXml,

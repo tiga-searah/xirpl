@@ -1,15 +1,15 @@
 import { and, count, eq, inArray } from 'drizzle-orm';
-import { db } from '../../lib/db';
+import { db } from '#lib/db/index';
 import {
 	announcementRsvps,
 	announcements,
 	announcementTodoChecks,
 	announcementTodos,
-} from '../../lib/db/schema/announcements';
-import { evaluateGamification } from '../../lib/gamification/engine';
-import type { GamificationPayload } from '../../lib/gamification/types';
-import { AppError } from '../../lib/utils/errors';
-import { Notifications } from '../notifications/service';
+} from '#lib/db/schema/announcements';
+import { evaluateGamification } from '#lib/gamification/engine';
+import type { GamificationPayload } from '#lib/gamification/types';
+import { AppError } from '#lib/utils/errors';
+import { Notifications } from '#/routes/notifications/service';
 import type {
 	CreateAnnouncementInput,
 	ListAnnouncementsQuery,

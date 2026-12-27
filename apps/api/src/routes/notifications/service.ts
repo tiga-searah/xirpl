@@ -15,27 +15,27 @@ import {
 	GOOGLE_OAUTH_TOKEN_URL,
 	RESEND_BATCH_EMAIL_URL,
 	RESEND_BATCH_LIMIT,
-} from '../../lib/constants';
-import { db } from '../../lib/db';
-import { announcements } from '../../lib/db/schema/announcements';
-import { userSettings } from '../../lib/db/schema/auth';
-import { holidays } from '../../lib/db/schema/checkins';
-import { notifications, pushTokens } from '../../lib/db/schema/notifications';
+} from '#lib/constants';
+import { db } from '#lib/db/index';
+import { announcements } from '#lib/db/schema/announcements';
+import { userSettings } from '#lib/db/schema/auth';
+import { holidays } from '#lib/db/schema/checkins';
+import { notifications, pushTokens } from '#lib/db/schema/notifications';
 import {
 	getWibDayUtcBounds,
 	isJournalEmptyForReminder,
-} from '../../lib/utils/cron';
-import { AppError } from '../../lib/utils/errors';
+} from '#lib/utils/cron';
+import { AppError } from '#lib/utils/errors';
 import {
 	buildAnnouncementEmailHtml,
 	chunkItems,
 	signGoogleServiceAccountJwt,
-} from '../../lib/utils/notifications';
+} from '#lib/utils/notifications';
 import {
 	isWeekendDate,
 	shiftDateString,
 	toWibDateString,
-} from '../../lib/utils/time';
+} from '#lib/utils/time';
 import type { NotificationsInboxQuery, RegisterPushTokenInput } from './model';
 
 const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';

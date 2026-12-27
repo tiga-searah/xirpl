@@ -1,10 +1,10 @@
 import { Elysia } from 'elysia';
-import { AppError } from '../../lib/utils/errors';
+import { AppError } from '#lib/utils/errors';
 import {
 	authorizeScopedRead,
 	resolveTargetUser,
-} from '../../lib/utils/user-scope';
-import { authGuard } from '../../plugins/auth';
+} from '#lib/utils/user-scope';
+import { authGuard } from '#/plugins/auth';
 import { GamificationModel } from './model';
 import { Gamification } from './service';
 

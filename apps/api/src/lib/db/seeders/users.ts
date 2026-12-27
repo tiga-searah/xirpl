@@ -1,6 +1,6 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { db } from '../index';
-import { users } from '../schema/auth';
+import { db } from '#lib/db/index';
+import { users } from '#lib/db/schema/auth';
 
 const STUDENT_NIS_START = 258_707;
 const STUDENT_EMAIL_DOMAIN = 'student.smkn1kandeman.sch.id';

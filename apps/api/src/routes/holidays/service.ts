@@ -1,10 +1,10 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
-import { holidaysCache } from '../../lib/cache';
-import { HOLIDAYS_API_URL } from '../../lib/constants';
-import { db } from '../../lib/db';
-import { holidays } from '../../lib/db/schema/checkins';
-import { AppError, isUniqueViolation } from '../../lib/utils/errors';
-import { toWibDateString } from '../../lib/utils/time';
+import { holidaysCache } from '#lib/cache';
+import { HOLIDAYS_API_URL } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { holidays } from '#lib/db/schema/checkins';
+import { AppError, isUniqueViolation } from '#lib/utils/errors';
+import { toWibDateString } from '#lib/utils/time';
 import type {
 	CreateHolidayInput,
 	ListHolidaysQuery,

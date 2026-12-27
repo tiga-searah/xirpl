@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { PERMISSION_SCOPES } from '../../src/lib/constants';
+import { PERMISSION_SCOPES } from '#lib/constants';
 import {
 	createPkcePair,
 	decryptSecret,
@@ -8,17 +8,17 @@ import {
 	generateOpaqueToken,
 	hashToken,
 	safeEqual,
-} from '../../src/lib/utils/crypto';
-import { isUniqueViolation } from '../../src/lib/utils/errors';
+} from '#lib/utils/crypto';
+import { isUniqueViolation } from '#lib/utils/errors';
 import {
 	extractBearerToken,
 	sanitizeRedirectPath,
-} from '../../src/lib/utils/http';
+} from '#lib/utils/http';
 import {
 	computeEffectivePermissions,
 	evaluatePermission,
 	isValidPermissionScope,
-} from '../../src/lib/utils/permissions';
+} from '#lib/utils/permissions';
 
 beforeAll(() => {
 	process.env.HASH_SECRET = 'test-hash-secret-value';

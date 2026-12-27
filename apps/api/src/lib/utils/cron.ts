@@ -1,4 +1,4 @@
-import { WIB_OFFSET_MINUTES } from '../constants';
+import { WIB_OFFSET_MINUTES } from '#lib/constants';
 
 /**
  * Converts a fixed WIB (`UTC+7`) clock time into a daily 5-field cron expression

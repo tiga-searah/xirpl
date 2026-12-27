@@ -1,5 +1,5 @@
-import { escapeXml } from '../../../lib/utils/treasury';
-import { buildZip } from '../../journals/xlsx/zip';
+import { escapeXml } from '#lib/utils/treasury';
+import { buildZip } from '#/routes/journals/xlsx/zip';
 
 /**
  * Converts a 0-based column index into an Excel column reference (`A`, `B`, ... `AA`).

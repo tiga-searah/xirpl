@@ -1,6 +1,6 @@
 import { t, type UnwrapSchema } from 'elysia';
-import { checkinSelectSchema } from '../../lib/db/types';
-import { GamificationModel } from '../gamification/model';
+import { checkinSelectSchema } from '#lib/db/types';
+import { GamificationModel } from '#/routes/gamification/model';
 
 export const CheckinsModel = {
 	userTargetParams: t.Object({

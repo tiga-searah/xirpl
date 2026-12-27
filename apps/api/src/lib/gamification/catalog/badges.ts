@@ -1,11 +1,11 @@
 import { BADGES_META, type BadgeSlug } from '@xirpl/shared/gamification';
-import { CHECKIN_WINDOWS } from '../../constants';
+import { CHECKIN_WINDOWS } from '#lib/constants';
 import {
 	getWibDayOfWeek,
 	getWibMinutes,
 	shiftDateString,
-} from '../../utils/time';
-import type { BadgeDef } from '../types';
+} from '#lib/utils/time';
+import type { BadgeDef } from '#lib/gamification/types';
 
 type BadgeRule = Pick<BadgeDef, 'triggers' | 'check'>;
 

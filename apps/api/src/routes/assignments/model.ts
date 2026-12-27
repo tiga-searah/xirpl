@@ -1,5 +1,5 @@
 import { t, type UnwrapSchema } from 'elysia';
-import { GamificationModel } from '../gamification/model';
+import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
 	attachmentType: t.UnionEnum(['link', 'file', 'drive', 'youtube', 'form']),

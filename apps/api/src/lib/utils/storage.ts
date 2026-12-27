@@ -4,7 +4,7 @@ import {
 	STORAGE_MAX_VIDEO_BYTES,
 	STORAGE_PRIVATE_PURPOSES,
 	STORAGE_PUBLIC_PURPOSES,
-} from '../constants';
+} from '#lib/constants';
 import { isUuid } from './crypto';
 
 const MAX_OBJECT_KEY_LENGTH = 500;

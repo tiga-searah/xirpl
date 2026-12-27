@@ -1,7 +1,7 @@
-import { DEFAULT_USER_SETTINGS } from '../../constants';
-import { db } from '../index';
-import { classPositions, userPermissions, userSettings } from '../schema/auth';
-import type { User } from '../types';
+import { DEFAULT_USER_SETTINGS } from '#lib/constants';
+import { db } from '#lib/db/index';
+import { classPositions, userPermissions, userSettings } from '#lib/db/schema/auth';
+import type { User } from '#lib/db/types';
 
 /**
  * Seeds official XI RPL class organization structure, role overrides, and default user settings.

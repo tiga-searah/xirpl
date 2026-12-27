@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { db } from '../index';
+import { db } from '#lib/db/index';
 import { seedAll } from './index';
 
 /**

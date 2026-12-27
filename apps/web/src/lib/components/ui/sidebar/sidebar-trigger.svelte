@@ -37,9 +37,9 @@
 				}}
 			>
 				<IconLayoutSidebar class="cn-rtl-flip" />
-				<span class="sr-only">Buka/tutup sidebar</span>
+				<span class="sr-only">Buka sidebar</span>
 			</Button>
 		{/snippet}
 	</Tooltip.Trigger>
-	<Tooltip.Content>Buka/tutup sidebar</Tooltip.Content>
+	<Tooltip.Content>Buka sidebar</Tooltip.Content>
 </Tooltip.Root>

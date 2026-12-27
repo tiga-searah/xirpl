@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fff563a7-6a7a-48c9-b71f-b8eddbef8f34",
+  "prevIds": [
+    "1e63d3f5-69ec-419c-9614-db5f86dcccfe"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lesson_schedules",
+        "color"
+      ],
+      "writes": [
+        "s|col|public.lesson_schedules.color",
+        "n|col|public.lesson_schedules.color",
+        "e|col|public.lesson_schedules.color"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_schedules",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_schedules",
+        "name": "color",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -43,6 +43,7 @@ export const lessonSchedules = pg.table(
 		startPeriod: integer().notNull(),
 		endPeriod: integer().notNull(),
 		subject: text().notNull(),
+		color: text(),
 		teacherId: uuid().references(() => users.id, { onDelete: 'set null' }),
 		room: text(),
 		updatedBy: uuid().references(() => users.id, { onDelete: 'set null' }),

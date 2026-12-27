@@ -123,6 +123,26 @@ const PRESET_BY_KEY = new Map<string, SubjectColorStyle>(
 	SUBJECT_COLOR_PRESETS.map((preset) => [preset.key, preset]),
 );
 
+/**
+ * Default subject colors matching the official SMKN 1 Kandeman XI RPL timetable.
+ */
+const DEFAULT_SUBJECT_COLORS: Record<string, string> = {
+	'bahasa inggris': 'orange',
+	pabp: 'pink',
+	kik: 'amber',
+	'rpl-ptgm': 'green',
+	'mapel pilihan desain grafis': '#9ebbff',
+	'rpl-pweb': 'violet',
+	'mapel pilihan bahasa jepang': '#fef9c3',
+	'bhs indonesia': 'sky',
+	sejarah: '#6b3a0a',
+	'pendidikan pancasila': 'blue',
+	'bahasa jawa': 'emerald',
+	'pend. jasmani olahraga kesehatan': 'violet',
+	matematika: '#9b2c2c',
+	'bimbingan konseling': 'yellow',
+};
+
 function normalizeSubjectKey(subject: string): string {
 	return subject.trim().toLowerCase();
 }
@@ -226,13 +246,17 @@ export function saveSubjectColorOverride(
 export function getSubjectColor(
 	subject: string,
 	overrides?: Record<string, string>,
+	dbColor?: string | null,
 ): SubjectColorStyle {
 	const normalized = normalizeSubjectKey(subject);
-	const overrideValue = normalized ? overrides?.[normalized] : undefined;
-	if (overrideValue) {
-		const found = PRESET_BY_KEY.get(overrideValue);
+	const raw =
+		(normalized ? overrides?.[normalized] : undefined) ??
+		dbColor?.trim() ??
+		(normalized ? DEFAULT_SUBJECT_COLORS[normalized] : undefined);
+	if (raw) {
+		const found = PRESET_BY_KEY.get(raw);
 		if (found) return found;
-		const hex = normalizeHexColor(overrideValue);
+		const hex = normalizeHexColor(raw);
 		if (hex) return buildCustomColorStyle(hex);
 	}
 	return getAutoPreset(subject);

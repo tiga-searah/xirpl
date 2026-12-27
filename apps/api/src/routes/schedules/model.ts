@@ -47,6 +47,7 @@ export const SchedulesModel = {
 				startPeriod: t.Integer({ minimum: 0 }),
 				endPeriod: t.Integer({ minimum: 0 }),
 				subject: t.String({ minLength: 1, maxLength: 150 }),
+				color: t.Optional(t.Nullable(t.String({ maxLength: 32 }))),
 				teacherId: t.Optional(t.Nullable(t.String({ format: 'uuid' }))),
 				room: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
 			}),
@@ -89,6 +90,7 @@ export const SchedulesModel = {
 				startPeriod: t.Integer(),
 				endPeriod: t.Integer(),
 				subject: t.String(),
+				color: t.Nullable(t.String()),
 				teacherId: t.Nullable(t.String({ format: 'uuid' })),
 				teacher: t.Nullable(
 					t.Object({

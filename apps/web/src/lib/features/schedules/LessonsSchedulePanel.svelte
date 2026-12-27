@@ -348,10 +348,7 @@
 										{day.label}
 									</span>
 									{#if isTodayRow}
-										<Badge
-											variant="default"
-											class="mt-1 px-1.5 py-0 text-xs"
-										>
+										<Badge variant="default" class="mt-1 px-1.5 py-0 text-xs">
 											Hari Ini
 										</Badge>
 									{/if}
@@ -360,7 +357,11 @@
 									{#if cell.lesson}
 										{const lesson = $derived(cell.lesson)}
 										{const color = $derived(
-											getSubjectColor(lesson.subject, colorOverrides),
+											getSubjectColor(
+												lesson.subject,
+												colorOverrides,
+												lesson.color,
+											),
 										)}
 										{const isSlotActive = $derived(
 											isTodayRow &&
@@ -465,7 +466,7 @@
 					{:else}
 						{#each day.items as lesson (lesson.id)}
 							{const color = $derived(
-								getSubjectColor(lesson.subject, colorOverrides),
+								getSubjectColor(lesson.subject, colorOverrides, lesson.color),
 							)}
 							{const isSlotActive = $derived(
 								isTodayCard && isTimeInRange(lesson.startTime, lesson.endTime),

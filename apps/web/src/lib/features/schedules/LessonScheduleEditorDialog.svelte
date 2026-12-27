@@ -40,6 +40,7 @@
 		startPeriod: number;
 		endPeriod: number;
 		subject: string;
+		color: string | null;
 		teacherId: string | null;
 		teacherName: string;
 		room: string;
@@ -111,6 +112,7 @@
 					startPeriod: item.startPeriod,
 					endPeriod: item.endPeriod,
 					subject: item.subject,
+					color: item.color ?? null,
 					teacherId: item.teacherId ?? null,
 					teacherName: item.teacher?.displayName ?? '',
 					room: item.room ?? '',
@@ -135,6 +137,7 @@
 				startPeriod: Number(item.startPeriod),
 				endPeriod: Number(item.endPeriod),
 				subject: item.subject.trim(),
+				color: item.color?.trim() || null,
 				teacherId: item.teacherId ?? null,
 				room: item.room.trim() || null,
 			}));
@@ -436,7 +439,10 @@
 		formRoom = lesson.room;
 		formPeriodStart = lesson.startPeriod;
 		formPeriodEnd = lesson.endPeriod;
-		formColorValue = getSubjectRawOverride(lesson.subject, colorOverrides);
+		formColorValue =
+			getSubjectRawOverride(lesson.subject, colorOverrides) ??
+			lesson.color ??
+			null;
 		formHexInput = getSubjectColor(
 			lesson.subject,
 			colorOverrides,
@@ -563,7 +569,7 @@
 			return;
 		}
 
-		// Persist local subject color preference (never sent to backend payload)
+		// Persist local subject color preference and store color on draft lesson
 		onColorChange(subject, formColorValue);
 
 		const nextItem: DraftLesson = {
@@ -572,6 +578,7 @@
 			startPeriod: start,
 			endPeriod: end,
 			subject,
+			color: formColorValue?.trim() || null,
 			teacherId:
 				editingUid !== null
 					? ((draftByDay[selectedDay] ?? []).find(
@@ -627,7 +634,6 @@
 		try {
 			const daysToSave = [...dirtyDays];
 			for (const day of daysToSave) {
-				// Exact API contract: no custom color properties in payload
 				const items = (draftByDay[day] ?? [])
 					.toSorted((a, b) => a.startPeriod - b.startPeriod)
 					.map((item) => ({
@@ -635,6 +641,7 @@
 						startPeriod: Number(item.startPeriod),
 						endPeriod: Number(item.endPeriod),
 						subject: item.subject.trim(),
+						color: item.color?.trim() || null,
 						teacherId: item.teacherId ?? null,
 						room: item.room.trim() || null,
 					}));
@@ -1116,7 +1123,11 @@
 											formOpen && editingUid === lesson.uid,
 										)}
 										{const color = $derived(
-											getSubjectColor(lesson.subject, colorOverrides),
+											getSubjectColor(
+												lesson.subject,
+												colorOverrides,
+												lesson.color,
+											),
 										)}
 										{const range = $derived(
 											getPeriodTimeRange(

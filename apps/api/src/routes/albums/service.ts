@@ -1,4 +1,5 @@
 import { and, count, eq, inArray } from 'drizzle-orm';
+import { Storage } from '#/routes/storage/service';
 import { db } from '#lib/db/index';
 import { albumMedia, albums } from '#lib/db/schema/albums';
 import { AppError } from '#lib/utils/errors';
@@ -7,7 +8,6 @@ import {
 	isValidAlbumObjectKey,
 	resolvePublicObjectUrl,
 } from '#lib/utils/storage';
-import { Storage } from '#/routes/storage/service';
 import type {
 	AddAlbumMediaInput,
 	AlbumDetailQuery,
@@ -42,6 +42,14 @@ export const Albums = {
 						avatarUrl: true,
 					},
 				},
+				media: {
+					where: { type: 'image' },
+					orderBy: { createdAt: 'desc' },
+					limit: 1,
+					columns: {
+						objectKey: true,
+					},
+				},
 			},
 		});
 
@@ -67,18 +75,24 @@ export const Albums = {
 		}
 
 		return {
-			items: rows.map((row) => ({
-				id: row.id,
-				title: row.title,
-				description: row.description,
-				coverKey: row.coverKey,
-				coverUrl: row.coverKey ? resolvePublicObjectUrl(row.coverKey) : null,
-				mediaCount: countByAlbum.get(row.id) ?? 0,
-				createdBy: row.createdBy,
-				creator: row.creator,
-				createdAt: row.createdAt,
-				updatedAt: row.updatedAt,
-			})),
+			items: rows.map((row) => {
+				const resolvedCoverKey =
+					row.coverKey ?? row.media[0]?.objectKey ?? null;
+				return {
+					id: row.id,
+					title: row.title,
+					description: row.description,
+					coverKey: resolvedCoverKey,
+					coverUrl: resolvedCoverKey
+						? resolvePublicObjectUrl(resolvedCoverKey)
+						: null,
+					mediaCount: countByAlbum.get(row.id) ?? 0,
+					createdBy: row.createdBy,
+					creator: row.creator,
+					createdAt: row.createdAt,
+					updatedAt: row.updatedAt,
+				};
+			}),
 			meta: {
 				page,
 				limit,
@@ -429,6 +443,13 @@ export const Albums = {
 			);
 		}
 
+		if (inferredType === 'image') {
+			await db
+				.update(albums)
+				.set({ coverKey: input.objectKey, updatedAt: new Date() })
+				.where(eq(albums.id, albumId));
+		}
+
 		const row = await db.query.albumMedia.findFirst({
 			where: { id: inserted.id },
 			with: {
@@ -483,11 +504,19 @@ export const Albums = {
 
 			let clearedCover = false;
 			if (album && album.coverKey === deleted.objectKey) {
+				const latestImage = await tx.query.albumMedia.findFirst({
+					where: { albumId, type: 'image' },
+					orderBy: { createdAt: 'desc' },
+					columns: { objectKey: true },
+				});
 				await tx
 					.update(albums)
-					.set({ coverKey: null, updatedAt: new Date() })
+					.set({
+						coverKey: latestImage?.objectKey ?? null,
+						updatedAt: new Date(),
+					})
 					.where(eq(albums.id, albumId));
-				clearedCover = true;
+				clearedCover = !latestImage;
 			}
 
 			return { deleted, clearedCover };

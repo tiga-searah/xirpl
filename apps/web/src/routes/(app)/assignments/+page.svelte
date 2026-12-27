@@ -2,15 +2,12 @@
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
-	import AssignmentFormDialog from '#lib/features/assignments/AssignmentFormDialog.svelte';
 	import AssignmentsBoard from '#lib/features/assignments/AssignmentsBoard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
+	import { goto } from '$app/navigation';
 
 	const auth = getAuthContext();
-
-	let createOpen = $state(false);
-	let refreshKey = $state(0);
 
 	let canCreate = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'assignments.create'),
@@ -36,16 +33,12 @@
 		/>
 	</PageHero>
 
-	<AssignmentsBoard {refreshKey} />
+	<AssignmentsBoard />
 </div>
 
 {#if canCreate}
-	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+	<FloatingActionButton
+		label="Tambah"
+		onclick={() => goto('/assignments/new')}
+	/>
 {/if}
-
-<AssignmentFormDialog
-	bind:open={createOpen}
-	onSaved={() => {
-		refreshKey += 1;
-	}}
-/>

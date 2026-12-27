@@ -1,39 +1,54 @@
+import { DEFAULT_USER_SETTINGS } from '../../constants';
 import { db } from '../index';
 import { classPositions, userPermissions, userSettings } from '../schema/auth';
-import { DEFAULT_USER_SETTINGS } from '../../constants';
 import type { User } from '../types';
 
 /**
- * Seeds class organization positions, role overrides, and default user settings.
- * Idempotent: skips when class_positions already exist, and uses onConflictDoNothing for unique tables.
+ * Seeds official XI RPL class organization structure, role overrides, and default user settings.
+ * Used in both development and production.
  */
 export async function seedClassStructure(allUsers: User[]) {
 	const existingPositions = await db.query.classPositions.findMany({
 		columns: { id: true },
 	});
 
-	const students = allUsers.filter((u) => u.role === 'student');
-	const teachers = allUsers.filter((u) => u.role === 'teacher');
-
 	const byUsername = (username: string) =>
 		allUsers.find((u) => u.username === username)?.id ?? null;
 
-	if (existingPositions.length === 0 && students.length >= 6) {
-		const [waliKelas] = await db
+	if (existingPositions.length === 0) {
+		const [ketuaJurusan] = await db
 			.insert(classPositions)
 			.values({
-				title: 'Wali Kelas',
-				userId: byUsername('alfian') ?? teachers[0]?.id ?? null,
+				title: 'Ketua Jurusan',
+				userId: byUsername('alfian'),
 				parentId: null,
 				order: 0,
 			})
 			.returning({ id: classPositions.id });
 
-		const [ketua] = await db
+		const [, waliKelas] = await db
+			.insert(classPositions)
+			.values([
+				{
+					title: 'Guru BK',
+					userId: byUsername('yenisri'),
+					parentId: ketuaJurusan?.id ?? null,
+					order: 0,
+				},
+				{
+					title: 'Wali Kelas',
+					userId: byUsername('satrianur'),
+					parentId: ketuaJurusan?.id ?? null,
+					order: 1,
+				},
+			])
+			.returning({ id: classPositions.id });
+
+		const [ketuaKelas] = await db
 			.insert(classPositions)
 			.values({
 				title: 'Ketua Kelas',
-				userId: byUsername('dwiputra') ?? students[0]?.id ?? null,
+				userId: byUsername('fayakun'),
 				parentId: waliKelas?.id ?? null,
 				order: 0,
 			})
@@ -42,45 +57,33 @@ export async function seedClassStructure(allUsers: User[]) {
 		await db.insert(classPositions).values([
 			{
 				title: 'Wakil Ketua',
-				userId: byUsername('akmal') ?? students[1]?.id ?? null,
-				parentId: ketua?.id ?? null,
+				userId: byUsername('bunga'),
+				parentId: ketuaKelas?.id ?? null,
 				order: 0,
 			},
 			{
 				title: 'Sekretaris 1',
-				userId: byUsername('agustina') ?? students[2]?.id ?? null,
-				parentId: ketua?.id ?? null,
+				userId: byUsername('salsabila'),
+				parentId: ketuaKelas?.id ?? null,
 				order: 1,
 			},
 			{
 				title: 'Sekretaris 2',
-				userId: byUsername('bunga') ?? students[3]?.id ?? null,
-				parentId: ketua?.id ?? null,
+				userId: byUsername('akbar'),
+				parentId: ketuaKelas?.id ?? null,
 				order: 2,
 			},
 			{
 				title: 'Bendahara 1',
-				userId: byUsername('intan') ?? students[4]?.id ?? null,
-				parentId: ketua?.id ?? null,
+				userId: byUsername('khoirina'),
+				parentId: ketuaKelas?.id ?? null,
 				order: 3,
 			},
 			{
 				title: 'Bendahara 2',
-				userId: byUsername('khansaa') ?? students[5]?.id ?? null,
-				parentId: ketua?.id ?? null,
+				userId: byUsername('anggraeni'),
+				parentId: ketuaKelas?.id ?? null,
 				order: 4,
-			},
-			{
-				title: 'Seksi Kebersihan',
-				userId: byUsername('bambang') ?? null,
-				parentId: ketua?.id ?? null,
-				order: 5,
-			},
-			{
-				title: 'Seksi Keamanan',
-				userId: byUsername('fajri') ?? null,
-				parentId: ketua?.id ?? null,
-				order: 6,
 			},
 		]);
 		console.log('Seeded class_positions (9 nodes).');
@@ -88,10 +91,10 @@ export async function seedClassStructure(allUsers: User[]) {
 		console.log('Skipped class_positions (already seeded).');
 	}
 
-	const treasurerIds = [byUsername('intan'), byUsername('khansaa')].filter(
+	const treasurerIds = [byUsername('khoirina'), byUsername('anggraeni')].filter(
 		(id): id is string => id !== null,
 	);
-	const secretaryIds = [byUsername('agustina'), byUsername('bunga')].filter(
+	const secretaryIds = [byUsername('salsabila'), byUsername('akbar')].filter(
 		(id): id is string => id !== null,
 	);
 

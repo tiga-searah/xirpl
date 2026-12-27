@@ -1,5 +1,9 @@
 import { db } from '../index';
-import { lessonSchedules, scheduleSlots } from '../schema/schedules';
+import {
+	dutySchedules,
+	lessonSchedules,
+	scheduleSlots,
+} from '../schema/schedules';
 import type { User } from '../types';
 
 type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday';
@@ -216,8 +220,57 @@ const LESSON_ROWS: ReadonlyArray<{
 	{ day: 'friday', startPeriod: 6, endPeriod: 7, subject: 'Bimbingan Konseling', teacherUsername: 'yenisri', room: 'R 1' },
 ];
 
+const DUTY_BY_DAY: Record<Weekday, readonly string[]> = {
+	monday: [
+		'siti', // Fatimah
+		'akmal', // Akmal
+		'talita', // Talita
+		'agustina', // Aulia
+		'nafakhatul', // Nafa
+		'rizka', // Rizka
+		'fadhil', // Fadhil
+		'viko', // Viko
+	],
+	tuesday: [
+		'bambang', // Bambang
+		'umi', // Dila
+		'azalia', // Syifa
+		'iqbal', // Iqbal
+		'anggraeni', // Dwi
+		'intan', // Intan
+		'gading', // Gading
+	],
+	wednesday: [
+		'khoirina', // Leny
+		'aryshaputra', // Roichan
+		'bunga', // Bunga
+		'akbar', // Noval
+		'septiani', // Tyas
+		'dwiputra', // Arya
+		'nazarani', // Nadia
+	],
+	thursday: [
+		'fernanda', // Nanda
+		'khansaa', // Khansa
+		'afriani', // Ani
+		'salsabila', // Salwa
+		'fajri', // Fajri
+		'nikmah', // Nikmah
+		'tivano', // Tivano
+	],
+	friday: [
+		'arfa', // Adit
+		'fayakun', // Fayakun
+		'sakha', // Sakha
+		'natasya', // Natasya
+		'yunita', // Yunita
+		'sukasih', // Vina
+		'raya', // Raya
+	],
+};
+
 /**
- * Seeds official SMKN 1 Kandeman XI RPL schedule slots and lesson schedules.
+ * Seeds official SMKN 1 Kandeman XI RPL schedule slots, lesson schedules, and duty schedules.
  * Used in both development and production.
  */
 export async function seedSchedules(allUsers: User[] = []) {
@@ -256,8 +309,8 @@ export async function seedSchedules(allUsers: User[] = []) {
 	const existingLessons = await db.query.lessonSchedules.findMany({
 		columns: { id: true },
 	});
+	const userIdByUsername = new Map(allUsers.map((u) => [u.username, u.id]));
 	if (existingLessons.length === 0) {
-		const userIdByUsername = new Map(allUsers.map((u) => [u.username, u.id]));
 		const rows: Array<typeof lessonSchedules.$inferInsert> = LESSON_ROWS.map(
 			({ teacherUsername, ...row }) => ({
 				...row,
@@ -269,6 +322,37 @@ export async function seedSchedules(allUsers: User[] = []) {
 		console.log(`Seeded ${rows.length} lesson_schedules.`);
 	} else {
 		console.log('Skipped lesson_schedules (already seeded).');
+	}
+
+	const existingDuties = await db.query.dutySchedules.findMany({
+		columns: { id: true },
+	});
+	if (existingDuties.length === 0) {
+		const dutyRows: Array<typeof dutySchedules.$inferInsert> = (
+			Object.entries(DUTY_BY_DAY) as Array<[Weekday, readonly string[]]>
+		).flatMap(([day, usernames]) =>
+			usernames.flatMap((username) => {
+				const userId = userIdByUsername.get(username);
+				if (!userId) return [];
+				return [
+					{
+						day,
+						userId,
+						notes: null,
+						updatedBy,
+					},
+				];
+			}),
+		);
+		if (dutyRows.length > 0) {
+			await db
+				.insert(dutySchedules)
+				.values(dutyRows)
+				.onConflictDoNothing();
+		}
+		console.log(`Seeded ${dutyRows.length} duty_schedules.`);
+	} else {
+		console.log('Skipped duty_schedules (already seeded).');
 	}
 }
 

@@ -1,7 +1,6 @@
 import { db } from '../index';
 import { assignments, assignmentSubmissions } from '../schema/assignments';
 import { holidays } from '../schema/checkins';
-import { dutySchedules } from '../schema/schedules';
 import type { User } from '../types';
 
 const WEEKDAYS = [
@@ -60,24 +59,6 @@ export async function seedAcademics(allUsers: User[]) {
 		.onConflictDoNothing()
 		.returning({ id: holidays.id });
 	console.log(`Seeded ${insertedHolidays.length} holidays.`);
-
-	// Duty schedules (distribute students across Mon-Fri)
-	const dutyRows: Array<typeof dutySchedules.$inferInsert> = students.map(
-		(student, index) => ({
-			day: WEEKDAYS[index % WEEKDAYS.length] ?? 'monday',
-			userId: student.id,
-			notes: index < 5 ? 'Koordinator piket' : null,
-			updatedBy: admin.id,
-		}),
-	);
-	if (dutyRows.length > 0) {
-		const insertedDuties = await db
-			.insert(dutySchedules)
-			.values(dutyRows)
-			.onConflictDoNothing()
-			.returning({ id: dutySchedules.id });
-		console.log(`Seeded ${insertedDuties.length} duty_schedules.`);
-	}
 
 	// Assignments + sample submissions
 	const existingAssignments = await db.query.assignments.findMany({

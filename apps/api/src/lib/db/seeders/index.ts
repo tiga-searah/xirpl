@@ -27,13 +27,13 @@ export async function seedAll() {
 		.orderBy(asc(users.username));
 
 	await seedSchedules(allUsers);
+	await seedClassStructure(allUsers);
 
 	if (process.env.NODE_ENV === 'production') {
 		console.log('Skipping development content seeders in production.');
 		return;
 	}
 
-	await seedClassStructure(allUsers);
 	await seedAcademics(allUsers);
 	await seedActivity(allUsers);
 	await seedFinanceAndGamification(allUsers);

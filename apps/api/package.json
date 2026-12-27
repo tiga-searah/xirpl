@@ -12,7 +12,8 @@
 		"lint": "biome check .",
 		"format": "biome format --write .",
 		"db": "drizzle-kit",
-		"seed": "bun src/lib/db/seeders/index.ts",
+		"db:reset": "bun src/lib/db/seeders/reset.ts",
+		"db:seed": "bun src/lib/db/seeders/index.ts",
 		"test": "bun test",
 		"docker": "docker build -t xirpl-api ."
 	},

@@ -80,42 +80,41 @@
 	{:else}
 		<div class="flex flex-col">
 			{#each items as task, i (task.id)}
-				<a
-					href="/assignments/{task.id}"
-					class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors {i >
-					0
-						? 'border-t border-border/80'
-						: ''}"
-				>
-					<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-						<span class="truncate text-sm font-semibold text-foreground">
-							{task.title}
-						</span>
-						<span class="text-muted-foreground text-xs tabular-nums">
-							{#if task.deadline}
-								Tenggat {formatWibShortDate(task.deadline)},
-								{formatWibTime(task.deadline)}
-							{:else}
-								Tanpa tenggat
-							{/if}
-						</span>
-					</div>
-					{#if task.source === 'classroom'}
-						<span
-							class="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium"
-						>
-							<IconExternalLink class="size-3.5" stroke={2} />
-							Classroom
-						</span>
-					{:else}
-						<span
-							class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400"
-						>
-							<span class="size-1.5 rounded-full bg-amber-500"></span>
-							Belum
-						</span>
-					{/if}
-				</a>
+				<div class={i > 0 ? 'border-t border-border/80' : ''}>
+					<a
+						href="/assignments/{task.id}"
+						class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors"
+					>
+						<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+							<span class="truncate text-sm font-semibold text-foreground">
+								{task.title}
+							</span>
+							<span class="text-muted-foreground text-xs tabular-nums">
+								{#if task.deadline}
+									Tenggat {formatWibShortDate(task.deadline)},
+									{formatWibTime(task.deadline)}
+								{:else}
+									Tanpa tenggat
+								{/if}
+							</span>
+						</div>
+						{#if task.source === 'classroom'}
+							<span
+								class="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium"
+							>
+								<IconExternalLink class="size-3.5" stroke={2} />
+								Classroom
+							</span>
+						{:else}
+							<span
+								class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+							>
+								<span class="size-1.5 rounded-full bg-amber-500"></span>
+								Belum
+							</span>
+						{/if}
+					</a>
+				</div>
 			{/each}
 		</div>
 	{/if}

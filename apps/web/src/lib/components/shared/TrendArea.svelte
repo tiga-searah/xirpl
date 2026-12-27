@@ -179,7 +179,7 @@
 					></span>
 					{name}:
 					<span class="font-semibold text-foreground tabular-nums">
-						{activePoint.value}%
+						{activePoint.value.toFixed(2)}%
 					</span>
 				</p>
 			</div>

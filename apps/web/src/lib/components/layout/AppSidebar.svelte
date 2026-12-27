@@ -335,9 +335,8 @@
 				</Sidebar.Group>
 			{/if}
 		{/each}
+		<div class="mt-auto pt-4 pb-1">
+			<SidebarFooterMeta />
+		</div>
 	</Sidebar.Content>
-
-	<Sidebar.Footer class="border-sidebar-border border-t-2 px-2 py-2.5">
-		<SidebarFooterMeta />
-	</Sidebar.Footer>
 </Sidebar.Root>

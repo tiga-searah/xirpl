@@ -56,6 +56,7 @@
 	let isSelf = $derived(
 		Boolean(auth.user && profile && auth.user.id === profile.id),
 	);
+	let isStudentProfile = $derived(profile?.role === 'student');
 	let unlockedMedalCount = $derived(
 		achievements.filter((item) => item.unlocked).length,
 	);
@@ -85,6 +86,7 @@
 		try {
 			const profileRes = await api.users({ id: username }).get();
 			profile = unwrapApi(profileRes).data;
+			const isStudent = profile.role === 'student';
 
 			const [
 				journalsRes,
@@ -94,9 +96,15 @@
 				badgesRes,
 				xpRes,
 			] = await Promise.allSettled([
-				api.users({ id: username }).journals.summary.get(),
-				api.users({ id: username }).assignments.summary.get(),
-				api.users({ id: username }).treasury.dues.get(),
+				isStudent
+					? api.users({ id: username }).journals.summary.get()
+					: Promise.reject('skip'),
+				isStudent
+					? api.users({ id: username }).assignments.summary.get()
+					: Promise.reject('skip'),
+				isStudent
+					? api.users({ id: username }).treasury.dues.get()
+					: Promise.reject('skip'),
 				api.users({ id: username }).gamification.achievements.get(),
 				api.users({ id: username }).gamification.badges.get(),
 				api.users({ id: username }).gamification['xp-logs'].get({
@@ -337,11 +345,13 @@
 		<div
 			class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 sm:px-6 lg:px-8"
 		>
-			<ProfileStats
-				{profile}
-				assignmentSummary={summaries.assignments ?? null}
-				{unlockedMedalCount}
-			/>
+			{#if isStudentProfile}
+				<ProfileStats
+					{profile}
+					assignmentSummary={summaries.assignments ?? null}
+					{unlockedMedalCount}
+				/>
+			{/if}
 
 			<div
 				class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10"
@@ -376,15 +386,17 @@
 							: undefined}
 					/>
 
-					<ProfileSummary
-						journalSummary={summaries.journals ?? null}
-						assignmentSummary={summaries.assignments ?? null}
-						treasurySummary={summaries.treasury ?? null}
-						{isSelf}
-						journalsVisible={visibility.journals}
-						assignmentsVisible={visibility.assignments}
-						onToggleVisibility={isSelf ? handleToggleVisibility : undefined}
-					/>
+					{#if isStudentProfile}
+						<ProfileSummary
+							journalSummary={summaries.journals ?? null}
+							assignmentSummary={summaries.assignments ?? null}
+							treasurySummary={summaries.treasury ?? null}
+							{isSelf}
+							journalsVisible={visibility.journals}
+							assignmentsVisible={visibility.assignments}
+							onToggleVisibility={isSelf ? handleToggleVisibility : undefined}
+						/>
+					{/if}
 				</div>
 			</div>
 		</div>

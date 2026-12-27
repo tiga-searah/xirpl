@@ -245,7 +245,7 @@
 								class="sticky left-0 z-10 min-w-32 border-r border-border/50 bg-card transition-colors group-hover:bg-muted/40 sm:left-11 sm:min-w-48"
 							>
 								<a
-									href={`/profile/${row.user.username}`}
+									href={`/u/${row.user.username}`}
 									class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
 								>
 									<UserAvatar

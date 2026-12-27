@@ -598,6 +598,11 @@ html.dark[data-day-theme="yellow"] {
 	h3 {
 		@apply font-display tracking-tight;
 	}
+
+	button:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]) {
+		cursor: pointer;
+	}
 }
 
 /* View Transition theme toggle reveal & route morphing */

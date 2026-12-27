@@ -38,7 +38,7 @@
 >
 	{#if node.user}
 		<a
-			href={`/profile/${node.user.username}`}
+			href={`/u/${node.user.username}`}
 			class="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
 			<UserAvatar

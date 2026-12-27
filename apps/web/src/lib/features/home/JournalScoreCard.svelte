@@ -152,9 +152,12 @@
 				size="icon-sm"
 				href="/journals/habit"
 				aria-label="Isi jurnal"
-				class="shrink-0"
+				class="group/arrow shrink-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent"
 			>
-				<IconArrowRight stroke={2.25} />
+				<IconArrowRight
+					stroke={2.25}
+					class="transition-transform duration-200 ease-out group-hover/arrow:translate-x-1"
+				/>
 			</Button>
 		{/if}
 	</Card.Footer>

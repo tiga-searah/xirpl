@@ -280,9 +280,12 @@
 			href="/albums"
 			aria-label="Kembali ke album"
 			title="Kembali"
-			class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+			class="group/back size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"
 		>
-			<IconArrowLeft stroke={2.25} />
+			<IconArrowLeft
+				stroke={2.25}
+				class="transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+			/>
 		</Button>
 
 		{#if album}

@@ -244,7 +244,7 @@
 			<div class="pt-5">
 				<Button
 					variant="outline"
-					href={`/profile/${student.user.username}`}
+					href={`/u/${student.user.username}`}
 					class="w-full"
 				>
 					Buka profil lengkap

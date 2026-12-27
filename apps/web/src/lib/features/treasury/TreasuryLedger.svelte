@@ -271,7 +271,7 @@
 						<Table.Cell class="text-sm">
 							{#if tx.student}
 								<a
-									href={`/profile/${tx.student.username}`}
+									href={`/u/${tx.student.username}`}
 									class="font-semibold hover:text-brand-ink"
 								>
 									{tx.student.displayName}

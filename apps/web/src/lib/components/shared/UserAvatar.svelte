@@ -2,7 +2,38 @@
 	import * as Avatar from '#lib/components/ui/avatar/index.js';
 	import { getFrameRingClass } from '#lib/features/profile/decorations.js';
 	import { cn } from '#lib/utils/cn.js';
-	import { getInitials } from '#lib/utils/format.js';
+
+	const AVATAR_COLORS = [
+		'#2563eb',
+		'#059669',
+		'#d97706',
+		'#dc2626',
+		'#7c3aed',
+		'#0891b2',
+		'#db2777',
+		'#4f46e5',
+		'#0d9488',
+		'#ea580c',
+		'#65a30d',
+		'#9333ea',
+		'#0284c7',
+		'#e11d48',
+	] as const;
+
+	function getAvatarInitial(name: string) {
+		const trimmed = name.trim();
+		return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+	}
+
+	function getAvatarColor(name: string) {
+		const normalized = name.trim().toLowerCase();
+		if (!normalized) return AVATAR_COLORS[0];
+		let hash = 0;
+		for (let i = 0; i < normalized.length; i++) {
+			hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+		}
+		return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+	}
 
 	const SIZE_CLASSES = {
 		sm: 'size-8 text-xs',
@@ -30,7 +61,8 @@
 		class?: string;
 	} = $props();
 
-	let initials = $derived(getInitials(name));
+	let initial = $derived(getAvatarInitial(name));
+	let fallbackColor = $derived(color ?? getAvatarColor(name));
 	let sizeClass = $derived(SIZE_CLASSES[size]);
 	let resolvedFrameClass = $derived(frameClass ?? getFrameRingClass(frameSlug));
 </script>
@@ -47,9 +79,9 @@
 		<Avatar.Image {src} alt={name} class="object-cover" />
 	{/if}
 	<Avatar.Fallback
-		class="font-display bg-brand-soft text-brand-ink font-semibold"
-		style={color ? `background-color: ${color}; color: #ffffff;` : undefined}
+		class="font-display font-semibold text-white"
+		style={`background-color: ${fallbackColor}; color: #ffffff;`}
 	>
-		{initials}
+		{initial}
 	</Avatar.Fallback>
 </Avatar.Root>

@@ -151,9 +151,12 @@
 			href="/assignments"
 			aria-label="Kembali ke daftar tugas"
 			title="Kembali"
-			class="size-10 shrink-0 rounded-xl [&_svg:not([class*=size-])]:size-6"
+			class="group/back size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-6"
 		>
-			<IconArrowLeft stroke={2.25} />
+			<IconArrowLeft
+				stroke={2.25}
+				class="transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+			/>
 		</Button>
 
 		{#if assignment && (canUpdate || canDelete)}
@@ -316,7 +319,7 @@
 					{#each roster.students as row (row.user.id)}
 						<li class="flex items-center justify-between gap-3 px-4 py-3">
 							<a
-								href={`/profile/${row.user.username}`}
+								href={`/u/${row.user.username}`}
 								class="flex min-w-0 flex-1 items-center gap-2.5 text-foreground hover:text-brand-ink"
 							>
 								<UserAvatar
@@ -360,7 +363,7 @@
 								<Table.Row>
 									<Table.Cell>
 										<a
-											href={`/profile/${row.user.username}`}
+											href={`/u/${row.user.username}`}
 											class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
 										>
 											<UserAvatar

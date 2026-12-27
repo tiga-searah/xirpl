@@ -8,7 +8,7 @@
 	$effect(() => {
 		const username = auth.user?.username;
 		if (username) {
-			void goto(`/profile/${username}`, { replaceState: true });
+			void goto(`/u/${username}`, { replaceState: true });
 		}
 	});
 </script>

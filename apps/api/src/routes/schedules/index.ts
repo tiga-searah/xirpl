@@ -24,10 +24,14 @@ export const schedules = new Elysia({
 					'Publicly returns daily bell/time slot templates ordered by day of week and `sortOrder`. Pass `?day=` to filter a single day.',
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Schedules.listSlots(context.query),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'public, max-age=60, stale-while-revalidate=300';
+			return {
+				success: true as const,
+				data: await Schedules.listSlots(context.query),
+			};
+		},
 	)
 
 	// PUT /api/schedules/slots - Replace daily bell/time slot templates
@@ -72,6 +76,8 @@ export const schedules = new Elysia({
 			},
 		},
 		async (context) => {
+			context.set.headers['cache-control'] =
+				'public, max-age=60, stale-while-revalidate=300';
 			const result = await Schedules.listLessonsWithMeta(context.query);
 			return {
 				success: true as const,
@@ -122,10 +128,14 @@ export const schedules = new Elysia({
 					'Publicly returns daily class cleaning/duty assignments (_Jadwal Piket_) with user summaries.',
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Schedules.listDuty(context.query),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'public, max-age=60, stale-while-revalidate=300';
+			return {
+				success: true as const,
+				data: await Schedules.listDuty(context.query),
+			};
+		},
 	)
 
 	// PUT /api/schedules/duty - Replace weekly or single-day duty roster

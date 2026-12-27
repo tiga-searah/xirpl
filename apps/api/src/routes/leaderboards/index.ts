@@ -28,10 +28,14 @@ export const leaderboards = new Elysia({
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Leaderboards.getCurrent(context.query),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'private, max-age=30, stale-while-revalidate=60';
+			return {
+				success: true as const,
+				data: await Leaderboards.getCurrent(context.query),
+			};
+		},
 	)
 
 	// GET /api/leaderboards/months - List archived leaderboard months
@@ -51,10 +55,14 @@ export const leaderboards = new Elysia({
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async () => ({
-			success: true as const,
-			data: await Leaderboards.listArchivedMonths(),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'private, max-age=300, stale-while-revalidate=600';
+			return {
+				success: true as const,
+				data: await Leaderboards.listArchivedMonths(),
+			};
+		},
 	)
 
 	// GET /api/leaderboards/:month - View archived monthly leaderboard snapshot
@@ -78,8 +86,15 @@ export const leaderboards = new Elysia({
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Leaderboards.getArchived(context.params.month, context.query),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'private, max-age=300, stale-while-revalidate=600';
+			return {
+				success: true as const,
+				data: await Leaderboards.getArchived(
+					context.params.month,
+					context.query,
+				),
+			};
+		},
 	);

@@ -13,8 +13,15 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 	});
 }
 
-app.listen({ port, hostname }, (server) =>
-	console.log(
-		`API running at http://${server.hostname}:${server.port} (${cronJobs.count} cron jobs scheduled)`,
-	),
+app.listen(
+	{
+		port,
+		hostname,
+		maxRequestBodySize: 2 * 1024 * 1024,
+		idleTimeout: 30,
+	},
+	(server) =>
+		console.log(
+			`API running at http://${server.hostname}:${server.port} (${cronJobs.count} cron jobs scheduled)`,
+		),
 );

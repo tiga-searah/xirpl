@@ -25,10 +25,14 @@ export const holidays = new Elysia({ prefix: '/holidays', tags: ['Holidays'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async (context) => ({
-			success: true as const,
-			data: await Holidays.list(context.query),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'private, max-age=60, stale-while-revalidate=300';
+			return {
+				success: true as const,
+				data: await Holidays.list(context.query),
+			};
+		},
 	)
 
 	// POST /api/holidays - Manually add a holiday

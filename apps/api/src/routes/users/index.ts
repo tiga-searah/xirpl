@@ -124,10 +124,14 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
-		async () => ({
-			success: true as const,
-			data: await Users.getStructure(),
-		}),
+		async (context) => {
+			context.set.headers['cache-control'] =
+				'private, max-age=60, stale-while-revalidate=300';
+			return {
+				success: true as const,
+				data: await Users.getStructure(),
+			};
+		},
 	)
 
 	// POST /api/users/structure - Create a class structure node

@@ -3,6 +3,7 @@ import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
+import { hardening, resolveCorsOrigin } from './plugins/hardening';
 import { rateLimit } from './plugins/rate-limit';
 import { activities } from './routes/activities';
 import { albums } from './routes/albums';
@@ -25,7 +26,13 @@ const version = (await Bun.file('package.json').json()).version;
 const startTime = Date.now();
 
 export const app = new Elysia({ prefix: '/api' })
-	.use(cors({ credentials: true }))
+	.use(hardening())
+	.use(
+		cors({
+			credentials: true,
+			origin: resolveCorsOrigin(),
+		}),
+	)
 	.use(
 		openapi({
 			path: '/docs',

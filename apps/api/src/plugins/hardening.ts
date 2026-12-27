@@ -43,14 +43,14 @@ export function hardening() {
 		.onRequest(({ request }) => {
 			requestStarts.set(request, performance.now());
 		})
-		.onAfterHandle({ as: 'global' }, ({ set }) => {
+		.onAfterHandle('global', ({ set }) => {
 			for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
 				if (!set.headers[key]) {
 					set.headers[key] = value;
 				}
 			}
 		})
-		.onAfterResponse({ as: 'global' }, ({ request, set }) => {
+		.onAfterResponse('global', ({ request, set }) => {
 			const startedAt = requestStarts.get(request);
 			if (startedAt === undefined) {
 				return;

@@ -239,7 +239,7 @@ export function rateLimit() {
 				}),
 			}),
 		)
-		.onBeforeHandle({ as: 'global' }, async (context) => {
+		.onBeforeHandle('global', async (context) => {
 			if (process.env.RATE_LIMIT_DISABLED === 'true') {
 				return;
 			}

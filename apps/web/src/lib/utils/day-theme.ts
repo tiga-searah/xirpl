@@ -5,11 +5,11 @@ export const DAY_THEME_STORAGE_KEY = 'day-theme-mode';
  * Legacy `'normal'` maps to `'blue'`; unknown values default to `'dynamic'`.
  */
 export function getDayThemeMode(): DayThemeMode {
-	if (typeof localStorage === 'undefined') {
+	if (typeof window === 'undefined') {
 		return 'dynamic';
 	}
 	try {
-		const raw = localStorage.getItem(DAY_THEME_STORAGE_KEY);
+		const raw = window.localStorage.getItem(DAY_THEME_STORAGE_KEY);
 		if (raw === 'normal' || raw === 'blue') return 'blue';
 		if (raw === 'green') return 'green';
 		if (raw === 'yellow') return 'yellow';
@@ -24,9 +24,9 @@ export function getDayThemeMode(): DayThemeMode {
  * and broadcasts a `day-theme-change` event for listeners in the same tab.
  */
 export function setDayThemeMode(mode: DayThemeMode): void {
-	if (typeof localStorage !== 'undefined') {
+	if (typeof window !== 'undefined') {
 		try {
-			localStorage.setItem(DAY_THEME_STORAGE_KEY, mode);
+			window.localStorage.setItem(DAY_THEME_STORAGE_KEY, mode);
 		} catch {}
 	}
 	applyDayTheme(resolveDayTheme(new Date(), mode));

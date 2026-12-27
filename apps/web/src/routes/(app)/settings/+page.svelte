@@ -218,7 +218,9 @@
 		<section class="lg:col-span-5">
 			<header class="pt-1 pb-4">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h2 class="font-display text-xl font-semibold text-foreground">
+					<h2
+						class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+					>
 						Tema Harian
 					</h2>
 					<Badge variant={themeBadgeVariant(activeDayTheme)}>
@@ -279,7 +281,9 @@
 		{:else if settings}
 			<section class="lg:col-span-7">
 				<header class="pt-1 pb-4">
-					<h2 class="font-display text-xl font-semibold text-foreground">
+					<h2
+						class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+					>
 						Notifikasi
 					</h2>
 					<p class="mt-1 text-sm text-muted-foreground">

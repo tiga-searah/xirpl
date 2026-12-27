@@ -184,7 +184,9 @@
 		<section class="border-t border-border/70 py-8 dark:border-border">
 			<h2 class="mb-5 flex items-center gap-2.5">
 				<IconClock class="size-6 shrink-0 text-sky-500" stroke={2} />
-				<span class="text-xl font-semibold text-foreground">
+				<span
+					class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+				>
 					{checkinTitle}
 				</span>
 				<InfoHint

@@ -1,12 +1,14 @@
 <script lang="ts">
+	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
-	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
 	import CatalogBadge from '#lib/components/shared/CatalogBadge.svelte';
 	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import {
 		deriveAchievementFamily,
@@ -182,14 +184,26 @@
 			</div>
 
 			{#if onViewAll && !badgesHiddenForPublic}
-				<button
-					type="button"
-					onclick={onViewAll}
-					class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
-				>
-					<span>{isSelf ? 'Atur' : 'Lihat semua'}</span>
-					<IconChevronRight class="size-3.5" />
-				</button>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="ghost"
+								size="icon"
+								onclick={onViewAll}
+								aria-label={isSelf ? 'Atur' : 'Lihat semua'}
+								class="group/arrow size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-5"
+							>
+								<IconArrowRight
+									stroke={2.25}
+									class="transition-transform duration-200 ease-out group-hover/arrow:translate-x-1"
+								/>
+							</Button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{isSelf ? 'Atur' : 'Lihat semua'}</Tooltip.Content>
+				</Tooltip.Root>
 			{/if}
 		</div>
 
@@ -309,14 +323,26 @@
 			</div>
 
 			{#if onViewAll && !hiddenForPublic}
-				<button
-					type="button"
-					onclick={onViewAll}
-					class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
-				>
-					<span>{isSelf ? 'Atur' : 'Lihat semua'}</span>
-					<IconChevronRight class="size-3.5" />
-				</button>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="ghost"
+								size="icon"
+								onclick={onViewAll}
+								aria-label={isSelf ? 'Atur' : 'Lihat semua'}
+								class="group/arrow size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-5"
+							>
+								<IconArrowRight
+									stroke={2.25}
+									class="transition-transform duration-200 ease-out group-hover/arrow:translate-x-1"
+								/>
+							</Button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{isSelf ? 'Atur' : 'Lihat semua'}</Tooltip.Content>
+				</Tooltip.Root>
 			{/if}
 		</div>
 

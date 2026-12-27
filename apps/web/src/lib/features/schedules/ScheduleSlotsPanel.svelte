@@ -381,7 +381,9 @@
 		<div class="relative space-y-4">
 			<!-- Title -->
 			<div class="day-title-enter mb-8 flex items-center gap-3">
-				<h2 class="font-display text-2xl font-semibold text-foreground">
+				<h2
+					class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+				>
 					{todayDayLabel}
 				</h2>
 				<Badge variant="secondary" class="px-2 py-0.5 text-xs">

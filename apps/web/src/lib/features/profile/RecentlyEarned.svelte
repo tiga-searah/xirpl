@@ -1,10 +1,12 @@
 <script lang="ts">
-	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
 	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
 	import IconHistory from '@tabler/icons-svelte-runes/icons/history';
 	import LencanaBadge from '#lib/components/shared/LencanaBadge.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { buildRecentlyEarned } from './rewards.js';
 	import type { AchievementItem, XpLogItem } from './types.js';
@@ -93,14 +95,26 @@
 		</div>
 
 		{#if isSelf && xpLogsAvailable && onViewXpHistory}
-			<button
-				type="button"
-				onclick={onViewXpHistory}
-				class="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
-			>
-				<span>Selengkapnya</span>
-				<IconChevronRight class="size-3.5" />
-			</button>
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="ghost"
+							size="icon"
+							onclick={onViewXpHistory}
+							aria-label="Selengkapnya"
+							class="group/arrow size-10 shrink-0 rounded-xl hover:bg-transparent active:bg-transparent dark:hover:bg-transparent [&_svg:not([class*=size-])]:size-5"
+						>
+							<IconArrowRight
+								stroke={2.25}
+								class="transition-transform duration-200 ease-out group-hover/arrow:translate-x-1"
+							/>
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content>Selengkapnya</Tooltip.Content>
+			</Tooltip.Root>
 		{/if}
 	</div>
 
@@ -140,9 +154,7 @@
 							<p class="truncate text-sm font-medium text-foreground">
 								{item.event.title}
 							</p>
-							<span
-								class="shrink-0 text-xs font-medium text-muted-foreground"
-							>
+							<span class="shrink-0 text-xs font-medium text-muted-foreground">
 								{item.event.type === 'medal' ? 'Pencapaian' : 'XP'}
 							</span>
 						</div>

@@ -802,7 +802,10 @@
 	<section class="space-y-4" aria-labelledby="bazzar-list-title">
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
-				<h2 id="bazzar-list-title" class="font-display text-2xl font-semibold">
+				<h2
+					id="bazzar-list-title"
+					class="font-display text-xl font-semibold tracking-tight md:text-2xl"
+				>
 					Daftar pesanan
 				</h2>
 				<p

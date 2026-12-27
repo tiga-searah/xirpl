@@ -252,7 +252,9 @@
 						class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4"
 					>
 						<div>
-							<h2 class="font-display text-xl font-semibold text-foreground">
+							<h2
+								class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+							>
 								{selected.displayName}
 							</h2>
 							<p class="mt-0.5 text-sm text-muted-foreground">

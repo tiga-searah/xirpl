@@ -138,7 +138,9 @@
 <section class="border-b border-border/70 py-8">
 	<h2 class="mb-4 flex items-center gap-2.5">
 		<IconBarbell class="size-6 shrink-0 text-emerald-500" stroke={2} />
-		<span class="font-display text-xl font-semibold text-foreground">
+		<span
+			class="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl"
+		>
 			Olahraga
 		</span>
 		<InfoHint

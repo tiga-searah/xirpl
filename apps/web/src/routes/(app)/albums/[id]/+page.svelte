@@ -47,6 +47,8 @@
 	let deletingAlbum = $state(false);
 	let pendingDeleteMedia = $state<AlbumMedia | null>(null);
 	let deletingMedia = $state(false);
+	let uploadIndex = $state(0);
+	let uploadTotal = $state(0);
 
 	// Lightbox & zoom/pan states
 	let lightboxIndex = $state<number | null>(null);
@@ -186,41 +188,67 @@
 
 	async function handleFileChange(event: Event) {
 		const target = event.currentTarget as HTMLInputElement;
-		const file = target.files?.[0];
+		const files = Array.from(target.files ?? []);
 		target.value = '';
-		if (!file || !album) return;
+		if (files.length === 0 || !album) return;
+
 		uploading = true;
-		uploadStage = 'compressing';
-		uploadProgress = 0;
+		uploadTotal = files.length;
+		let succeeded = 0;
+		let failed = 0;
+
 		try {
-			const uploaded = await uploadPublicFile(file, 'album', {
-				onStageChange: (nextStage) => {
-					uploadStage = nextStage;
-				},
-				onCompressProgress: (pct) => {
-					uploadProgress = pct;
-				},
-				onProgress: (pct) => {
-					uploadProgress = pct;
-				},
-			});
-			const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
-			unwrapApi(
-				await api.albums({ id: album.id }).media.post({
-					objectKey: uploaded.objectKey,
-					type: mediaType,
-				}),
-			);
-			toast.success('Media diunggah ke album.');
-			await load(album.id);
-		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Gagal mengunggah media.',
-			);
+			for (let i = 0; i < files.length; i++) {
+				const file = files[i];
+				if (!file) continue;
+				uploadIndex = i + 1;
+				uploadStage = 'compressing';
+				uploadProgress = 0;
+				try {
+					const uploaded = await uploadPublicFile(file, 'album', {
+						onStageChange: (nextStage) => {
+							uploadStage = nextStage;
+						},
+						onCompressProgress: (pct) => {
+							uploadProgress = pct;
+						},
+						onProgress: (pct) => {
+							uploadProgress = pct;
+						},
+					});
+					const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+					unwrapApi(
+						await api.albums({ id: album.id }).media.post({
+							objectKey: uploaded.objectKey,
+							type: mediaType,
+						}),
+					);
+					succeeded += 1;
+				} catch {
+					failed += 1;
+				}
+			}
+
+			if (succeeded > 0) {
+				await load(album.id);
+			}
+			if (failed === 0) {
+				toast.success(
+					succeeded === 1
+						? 'Media diunggah ke album.'
+						: `${succeeded} media berhasil diunggah ke album.`,
+				);
+			} else if (succeeded > 0) {
+				toast.warning(`${succeeded} media berhasil, ${failed} gagal diunggah.`);
+			} else {
+				toast.error('Gagal mengunggah media.');
+			}
 		} finally {
 			uploading = false;
 			uploadStage = 'idle';
 			uploadProgress = 0;
+			uploadIndex = 0;
+			uploadTotal = 0;
 		}
 	}
 
@@ -302,6 +330,7 @@
 						bind:this={fileInput}
 						type="file"
 						accept="image/*,video/*"
+						multiple
 						class="sr-only"
 						onchange={handleFileChange}
 					>
@@ -312,7 +341,9 @@
 					>
 						{#if uploading}
 							<Spinner data-icon="inline-start" />
-							{uploadStage === 'compressing'
+							{uploadTotal > 1
+								? `${uploadIndex}/${uploadTotal} · `
+								: ''}{uploadStage === 'compressing'
 								? `Mengompres ${uploadProgress}%`
 								: `Mengunggah ${uploadProgress}%`}
 						{:else}
@@ -338,7 +369,9 @@
 	{#if uploading}
 		<div class="flex items-center gap-3">
 			<span class="text-xs font-medium text-muted-foreground">
-				{uploadStage === 'compressing'
+				{uploadTotal > 1
+					? `(${uploadIndex}/${uploadTotal}) `
+					: ''}{uploadStage === 'compressing'
 					? 'Mengompres gambar...'
 					: 'Mengunggah media...'}
 			</span>

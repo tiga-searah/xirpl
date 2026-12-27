@@ -19,7 +19,7 @@ export async function seedClassStructure(allUsers: User[]) {
 		const [ketuaJurusan] = await db
 			.insert(classPositions)
 			.values({
-				title: 'Ketua Jurusan',
+				title: 'Kepala Jurusan',
 				userId: byUsername('alfian'),
 				parentId: null,
 				order: 0,

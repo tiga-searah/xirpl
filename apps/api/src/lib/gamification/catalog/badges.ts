@@ -1,3 +1,4 @@
+import { BADGES_META, type BadgeSlug } from '@xirpl/shared/gamification';
 import { CHECKIN_WINDOWS } from '../../constants';
 import {
 	getWibDayOfWeek,
@@ -6,12 +7,10 @@ import {
 } from '../../utils/time';
 import type { BadgeDef } from '../types';
 
-export const BADGES_CATALOG: readonly BadgeDef[] = [
-	{
-		slug: 'detik-detik-terakhir',
-		name: 'Detik-detik Terakhir',
-		description: 'Kumpulkan tugas kurang dari 1 jam sebelum tenggat.',
-		category: 'deadlines',
+type BadgeRule = Pick<BadgeDef, 'triggers' | 'check'>;
+
+const BADGE_RULES: Record<BadgeSlug, BadgeRule> = {
+	'detik-detik-terakhir': {
 		triggers: ['assignment.completed'],
 		check(event) {
 			if (event.type !== 'assignment.completed' || !event.deadline) {
@@ -21,11 +20,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return msLeft >= 0 && msLeft <= 60 * 60 * 1000;
 		},
 	},
-	{
-		slug: 'clutch-player',
-		name: 'Clutch Player',
-		description: 'Kumpulkan tugas kurang dari 5 menit sebelum tenggat.',
-		category: 'deadlines',
+	'clutch-player': {
 		triggers: ['assignment.completed'],
 		check(event) {
 			if (event.type !== 'assignment.completed' || !event.deadline) {
@@ -35,11 +30,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return msLeft >= 0 && msLeft <= 5 * 60 * 1000;
 		},
 	},
-	{
-		slug: 'jalur-langit',
-		name: 'Jalur Langit',
-		description: 'Check-in di menit terakhir sebelum batas terlambat.',
-		category: 'deadlines',
+	'jalur-langit': {
 		triggers: ['checkin.submitted'],
 		check(event) {
 			if (event.type !== 'checkin.submitted' || event.isLate) {
@@ -52,11 +43,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return getWibMinutes(event.checkedInAt) === cutoff;
 		},
 	},
-	{
-		slug: 'burung-hantu',
-		name: 'Burung Hantu',
-		description: 'Isi jurnal harian antara pukul 01.00 sampai 02.59 WIB.',
-		category: 'habits',
+	'burung-hantu': {
 		triggers: ['journal.updated'],
 		check(event) {
 			if (event.type !== 'journal.updated') {
@@ -66,11 +53,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return minutes >= 60 && minutes < 180;
 		},
 	},
-	{
-		slug: 'kalong-rpl',
-		name: 'Kalong RPL',
-		description: 'Isi jurnal lewat tengah malam selama 5 hari beruntun.',
-		category: 'habits',
+	'kalong-rpl': {
 		triggers: ['journal.updated'],
 		check(event, ctx) {
 			if (event.type !== 'journal.updated') {
@@ -90,11 +73,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return countTrailingStreak(midnightDates, ctx.today) >= 5;
 		},
 	},
-	{
-		slug: 'early-bird',
-		name: 'Early Bird',
-		description: 'Check-in pukul 06.00–06.10 WIB selama 5 hari kerja beruntun.',
-		category: 'habits',
+	'early-bird': {
 		triggers: ['checkin.submitted'],
 		check(event, ctx) {
 			if (event.type !== 'checkin.submitted') {
@@ -121,11 +100,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return countTrailingWeekdays(dates, ctx.today) >= 5;
 		},
 	},
-	{
-		slug: 'no-skip-day',
-		name: 'No Skip Day',
-		description: 'Isi jurnal tanpa alasan skip selama 7 hari beruntun.',
-		category: 'habits',
+	'no-skip-day': {
 		triggers: ['journal.updated'],
 		check(_event, ctx) {
 			const cleanDates = new Set<string>();
@@ -144,21 +119,13 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return countTrailingStreak(cleanDates, ctx.today) >= 7;
 		},
 	},
-	{
-		slug: 'pemalas',
-		name: 'Pemalas',
-		description: 'Nol poin jurnal selama satu bulan penuh.',
-		category: 'habits',
+	pemalas: {
 		triggers: [],
 		check() {
 			return false;
 		},
 	},
-	{
-		slug: 'atlet-rebahan',
-		name: 'Atlet Rebahan',
-		description: 'Catat tidak olahraga selama 7 hari beruntun.',
-		category: 'habits',
+	'atlet-rebahan': {
 		triggers: ['journal.updated'],
 		check(_event, ctx) {
 			const dates = new Set<string>();
@@ -170,11 +137,7 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return countTrailingStreak(dates, ctx.today) >= 7;
 		},
 	},
-	{
-		slug: 'pelari-kalcer',
-		name: 'Pelari Kalcer',
-		description: 'Catat olahraga selama 90 menit atau lebih dalam satu hari.',
-		category: 'habits',
+	'pelari-kalcer': {
 		triggers: ['journal.updated'],
 		check(event) {
 			if (event.type !== 'journal.updated') {
@@ -183,67 +146,48 @@ export const BADGES_CATALOG: readonly BadgeDef[] = [
 			return event.exercisePerformed && event.exerciseDurationMinutes >= 90;
 		},
 	},
-	{
-		slug: 'wong-jago',
-		name: 'Wong Jago',
-		description: 'Peringkat 1 di papan XP bulanan.',
-		category: 'social',
+	'wong-jago': {
 		triggers: [],
 		check() {
 			return false;
 		},
 	},
-	{
-		slug: 'sultan-kelas',
-		name: 'Sultan Kelas',
-		description: 'Bayar kas di muka untuk 24 minggu atau lebih.',
-		category: 'social',
+	'sultan-kelas': {
 		triggers: ['treasury.due_paid'],
 		check(_event, _ctx, nextStats) {
 			return nextStats.paidDuesCount >= 24;
 		},
 	},
-	{
-		slug: 'bendahara-paling-sabar',
-		name: 'Bendahara Paling Sabar',
-		description: 'Catat 20 transaksi kas kelas atau lebih.',
-		category: 'social',
+	'bendahara-paling-sabar': {
 		triggers: ['treasury.transaction_recorded'],
 		check(_event, _ctx, nextStats) {
 			return nextStats.recordedTxCount >= 20;
 		},
 	},
-	{
-		slug: 'anti-ketinggalan',
-		name: 'Anti Ketinggalan',
-		description: 'Selesaikan 5 daftar tugas pengumuman sebelum hari H.',
-		category: 'social',
+	'anti-ketinggalan': {
 		triggers: ['announcement.todo_checked'],
 		check(_event, _ctx, nextStats) {
 			return nextStats.completedChecklistsBeforeH0 >= 5;
 		},
 	},
-	{
-		slug: 'pejuang-bazar',
-		name: 'Pejuang Bazar',
-		description: 'Catat satu pesanan bazaar kelas.',
-		category: 'misc',
+	'pejuang-bazar': {
 		triggers: ['bazaar.order_recorded'],
 		check() {
 			return true;
 		},
 	},
-	{
-		slug: 'collector',
-		name: 'Collector',
-		description: 'Kumpulkan 10 lencana.',
-		category: 'misc',
+	collector: {
 		triggers: [],
 		check(_event, ctx) {
 			return ctx.totalBadgeCount >= 10;
 		},
 	},
-];
+};
+
+export const BADGES_CATALOG: readonly BadgeDef[] = BADGES_META.map((meta) => ({
+	...meta,
+	...BADGE_RULES[meta.slug],
+}));
 
 /**
  * Counts consecutive calendar dates backwards from `today` present in `dateSet`.

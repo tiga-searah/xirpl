@@ -48,6 +48,7 @@
 		"@fontsource-variable/fredoka": "^5.3.1",
 		"@tabler/icons-svelte-runes": "^3.61.0",
 		"@xirpl/api": "workspace:*",
+		"@xirpl/shared": "workspace:*",
 		"bits-ui": "^2.24.3",
 		"clsx": "^2.1.1",
 		"layerchart": "^2.17.0",

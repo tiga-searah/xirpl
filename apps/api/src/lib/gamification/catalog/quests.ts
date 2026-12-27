@@ -1,15 +1,11 @@
-import { QUEST_XP_DAILY, QUEST_XP_WEEKLY } from '../../constants';
+import { QUESTS_META, type QuestSlug } from '@xirpl/shared/gamification';
 import { shiftDateString } from '../../utils/time';
 import type { EvalContext, QuestDef } from '../types';
 
-export const QUESTS_CATALOG: readonly QuestDef[] = [
-	{
-		slug: 'kejar-deadline',
-		name: 'Kejar Deadline',
-		description: 'Selesaikan tugas yang tenggatnya kurang dari 24 jam.',
-		kind: 'daily',
-		target: 1,
-		xpReward: QUEST_XP_DAILY,
+type QuestRule = Pick<QuestDef, 'triggers' | 'shouldAssign' | 'progress'>;
+
+const QUEST_RULES: Record<QuestSlug, QuestRule> = {
+	'kejar-deadline': {
 		triggers: ['assignment.completed', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return ctx.hasDueWithin24h;
@@ -22,13 +18,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			return msLeft <= 24 * 60 * 60 * 1000 ? 1 : 0;
 		},
 	},
-	{
-		slug: 'cicil-lebih-awal',
-		name: 'Cicil Lebih Awal',
-		description: 'Selesaikan tugas maksimal 48 jam sejak dibuat.',
-		kind: 'weekly',
-		target: 1,
-		xpReward: QUEST_XP_WEEKLY,
+	'cicil-lebih-awal': {
 		triggers: ['assignment.completed', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return ctx.hasRecentAssignment;
@@ -41,13 +31,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			return elapsed <= 48 * 60 * 60 * 1000 ? 1 : 0;
 		},
 	},
-	{
-		slug: 'anti-ketinggalan',
-		name: 'Anti Ketinggalan',
-		description: 'Centang satu daftar tugas pengumuman sebelum hari H.',
-		kind: 'weekly',
-		target: 1,
-		xpReward: QUEST_XP_WEEKLY,
+	'anti-ketinggalan': {
 		triggers: ['announcement.todo_checked', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return ctx.hasActiveAnnouncementTodos;
@@ -58,14 +42,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 				: 0;
 		},
 	},
-	{
-		slug: 'bangkit-lagi',
-		name: 'Bangkit Lagi',
-		description:
-			'Jurnal kemarin kosong. Isi ibadah, olahraga, dan belajar hari ini.',
-		kind: 'daily',
-		target: 3,
-		xpReward: QUEST_XP_DAILY,
+	'bangkit-lagi': {
 		triggers: ['journal.updated', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			const yj = ctx.recentJournals.find((j) => j.date === ctx.yesterday);
@@ -91,13 +68,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			);
 		},
 	},
-	{
-		slug: 'balas-dendam-pagi',
-		name: 'Balas Dendam Pagi',
-		description: 'Kemarin terlambat check-in. Check-in tepat waktu hari ini.',
-		kind: 'daily',
-		target: 1,
-		xpReward: QUEST_XP_DAILY,
+	'balas-dendam-pagi': {
 		triggers: ['checkin.submitted', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return ctx.yesterdayCheckinIsLate;
@@ -106,14 +77,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			return event.type === 'checkin.submitted' && !event.isLate ? 1 : 0;
 		},
 	},
-	{
-		slug: 'jangan-rebahan-terus',
-		name: 'Jangan Rebahan Terus',
-		description:
-			'Belum olahraga 3 hari terakhir. Catat minimal 15 menit hari ini.',
-		kind: 'daily',
-		target: 1,
-		xpReward: QUEST_XP_DAILY,
+	'jangan-rebahan-terus': {
 		triggers: ['journal.updated', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return !hasExerciseLast3Days(ctx);
@@ -131,14 +95,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 				: 0;
 		},
 	},
-	{
-		slug: 'pemanasan-poin',
-		name: 'Pemanasan Poin',
-		description:
-			'Rata-rata jurnal mingguanmu di bawah kelas. Kumpulkan 100 poin hari ini.',
-		kind: 'daily',
-		target: 100,
-		xpReward: QUEST_XP_DAILY,
+	'pemanasan-poin': {
 		triggers: ['journal.updated', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return (
@@ -156,13 +113,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			);
 		},
 	},
-	{
-		slug: 'eksplorasi-sunnah',
-		name: 'Eksplorasi Sunnah',
-		description: 'Catat minimal 1 ibadah sunnah tambahan hari ini.',
-		kind: 'daily',
-		target: 1,
-		xpReward: QUEST_XP_DAILY,
+	'eksplorasi-sunnah': {
 		triggers: ['journal.updated', 'quests.viewed'],
 		shouldAssign() {
 			return true;
@@ -175,13 +126,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			return tj?.worshipEntries.some((w) => !w.isCore && w.completed) ? 1 : 0;
 		},
 	},
-	{
-		slug: 'lunasi-kas',
-		name: 'Lunasi Kas',
-		description: 'Bayar kas mingguan pekan ini sebelum hari Minggu berakhir.',
-		kind: 'weekly',
-		target: 1,
-		xpReward: QUEST_XP_WEEKLY,
+	'lunasi-kas': {
 		triggers: ['treasury.due_paid', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return (
@@ -194,14 +139,7 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			return event.type === 'treasury.due_paid' || ctx.currentDuePaid ? 1 : 0;
 		},
 	},
-	{
-		slug: 'kejar-bonus-event',
-		name: 'Kejar Bonus Event',
-		description:
-			'Pengali event sedang aktif. Kumpulkan 100 poin jurnal hari ini.',
-		kind: 'daily',
-		target: 100,
-		xpReward: QUEST_XP_DAILY,
+	'kejar-bonus-event': {
 		triggers: ['journal.updated', 'quests.viewed'],
 		shouldAssign(_event, ctx) {
 			return ctx.journalEventMultiplier > 1;
@@ -215,7 +153,12 @@ export const QUESTS_CATALOG: readonly QuestDef[] = [
 			);
 		},
 	},
-];
+};
+
+export const QUESTS_CATALOG: readonly QuestDef[] = QUESTS_META.map((meta) => ({
+	...meta,
+	...QUEST_RULES[meta.slug],
+}));
 
 /**
  * Checks whether the student logged performed exercise in the 3 days before today.

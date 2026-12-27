@@ -1,0 +1,17 @@
+{
+	"name": "@xirpl/shared",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./constants": "./src/constants.ts",
+		"./gamification": "./src/gamification/index.ts",
+		"./permissions": "./src/permissions.ts"
+	},
+	"scripts": {
+		"typecheck": "bun check",
+		"lint": "biome check .",
+		"format": "biome format --write ."
+	}
+}

@@ -1,3 +1,33 @@
+export {
+	CHECKIN_MAX_POINTS,
+	CHECKIN_WINDOWS,
+	CHECKIN_XP_LATE,
+	CHECKIN_XP_ON_TIME,
+	DEFAULT_PROFILE_VISIBILITY,
+	DEFAULT_USER_SETTINGS,
+	JOURNAL_CORE_WORSHIP,
+	JOURNAL_EXERCISE_INTENSITY_POINTS,
+	JOURNAL_EXERCISE_PROOF_POINTS,
+	JOURNAL_EXTRA_WORSHIP_POINTS,
+	JOURNAL_GRACE_HOUR_WIB,
+	JOURNAL_INTENSITY_LABELS,
+	JOURNAL_PERFORMED_POINTS,
+	JOURNAL_STUDY_MEDIA_POINTS,
+	JOURNAL_STUDY_PROOF_POINTS,
+	JOURNAL_STUDY_TOPIC_POINTS,
+	JOURNAL_TARGET_POINTS,
+	WIB_OFFSET_MINUTES,
+} from '@xirpl/shared/constants';
+export {
+	ACHIEVEMENT_XP_BY_TIER,
+	QUEST_XP_DAILY,
+	QUEST_XP_WEEKLY,
+} from '@xirpl/shared/gamification';
+export {
+	DEFAULT_ROLE_PERMISSIONS,
+	PERMISSION_SCOPES,
+} from '@xirpl/shared/permissions';
+
 // -- Auth & Tokens -------------------
 export const ACCESS_TOKEN_TTL_SECONDS = 3_600;
 export const REFRESH_TOKEN_TTL_SECONDS = 2_592_000;
@@ -8,55 +38,9 @@ export const REFRESH_TOKEN_COOKIE = 'refresh_token';
 export const OAUTH_STATE_COOKIE = 'oauth_state';
 
 // -- Check-ins & Holidays ------------
-export const WIB_OFFSET_MINUTES = 420;
 export const HOLIDAYS_API_URL = 'https://api-hari-libur.vercel.app/api';
-export const CHECKIN_MAX_POINTS = 30;
-export const CHECKIN_XP_ON_TIME = 15;
-export const CHECKIN_XP_LATE = 5;
-export const CHECKIN_WINDOWS = {
-	attendance: {
-		mode: 'attendance',
-		label: 'Kehadiran',
-		openMinute: 360,
-		cutoffMinute: 420,
-	},
-	early_wake: {
-		mode: 'early_wake',
-		label: 'Bangun Pagi',
-		openMinute: 0,
-		cutoffMinute: 360,
-	},
-} as const;
 
 // -- Daily Journals ------------------
-export const JOURNAL_GRACE_HOUR_WIB = 3;
-export const JOURNAL_TARGET_POINTS = 100;
-export const JOURNAL_CORE_WORSHIP = [
-	{ name: 'Salat Tahajud', points: 7 },
-	{ name: 'Salat Dhuha', points: 5 },
-	{ name: 'Salat Qobliyah Subuh', points: 4 },
-	{ name: "Salat Ba'diah Isya", points: 4 },
-] as const;
-export const JOURNAL_EXTRA_WORSHIP_POINTS = 2;
-export const JOURNAL_PERFORMED_POINTS = {
-	yes: 3,
-	no: 1,
-	skipReason: 2,
-} as const;
-export const JOURNAL_EXERCISE_INTENSITY_POINTS = {
-	light: 5,
-	medium: 7,
-	heavy: 9,
-} as const;
-export const JOURNAL_EXERCISE_PROOF_POINTS = 12;
-export const JOURNAL_STUDY_TOPIC_POINTS = 4;
-export const JOURNAL_STUDY_MEDIA_POINTS = 2;
-export const JOURNAL_STUDY_PROOF_POINTS = 7;
-export const JOURNAL_INTENSITY_LABELS = {
-	light: 'Ringan',
-	medium: 'Sedang',
-	heavy: 'Berat',
-} as const;
 export const JOURNAL_XLSX_CHECK_DONE = '🗹';
 export const JOURNAL_XLSX_CHECK_SKIP = '☒';
 export const JOURNAL_XLSX_CHECK_EMPTY = '☐';
@@ -112,13 +96,6 @@ export const TREASURY_XP_LATE = 5;
 export const MULTIPLIER_CACHE_TTL_MS = 30_000;
 export const MONTHLY_ARCHIVE_WIB = { hour: 0, minute: 0 } as const;
 export const STREAK_FREEZE_MONTHLY_REFILL = 2;
-export const QUEST_XP_DAILY = 30;
-export const QUEST_XP_WEEKLY = 100;
-export const ACHIEVEMENT_XP_BY_TIER = {
-	bronze: 50,
-	silver: 100,
-	gold: 250,
-} as const;
 export const EVENT_TARGET_MODULES = [
 	'journal',
 	'checkin',
@@ -192,163 +169,5 @@ export const ERROR_STATUS = {
 	INTERNAL_SERVER_ERROR: 500,
 } as const;
 
-// -- Permissions ---------------------
-export const PERMISSION_SCOPES = [
-	'users.view',
-	'users.list',
-	'users.create',
-	'users.update',
-	'users.delete',
-	'users.permissions.update',
-	'users.structure.manage',
-	'checkins.view',
-	'checkins.create',
-	'checkins.summary',
-	'checkins.others.view',
-	'checkins.class.summary',
-	'holidays.view',
-	'holidays.create',
-	'holidays.update',
-	'holidays.delete',
-	'holidays.manage',
-	'journals.view',
-	'journals.submit',
-	'journals.summary',
-	'journals.others.summary',
-	'journals.others.view',
-	'journals.class.summary',
-	'journals.class.export',
-	'assignments.view',
-	'assignments.create',
-	'assignments.update',
-	'assignments.delete',
-	'assignments.manage',
-	'assignments.submit',
-	'assignments.summary',
-	'assignments.others.view',
-	'assignments.class.view',
-	'announcements.view',
-	'announcements.create',
-	'announcements.update',
-	'announcements.delete',
-	'announcements.manage',
-	'announcements.rsvp',
-	'treasury.view',
-	'treasury.create',
-	'treasury.update',
-	'treasury.delete',
-	'treasury.manage',
-	'gamification.view',
-	'gamification.others.badges.view',
-	'gamification.others.achievements.view',
-	'gamification.others.summary',
-	'leaderboards.view',
-	'events.view',
-	'events.create',
-	'events.update',
-	'events.delete',
-	'events.manage',
-	'albums.create',
-	'albums.update',
-	'albums.delete',
-	'albums.manage',
-	'albums.upload',
-	'schedules.lessons.update',
-	'schedules.lessons.manage',
-	'schedules.duty.update',
-	'schedules.duty.manage',
-	'activities.view',
-	'activities.create',
-	'notifications.register',
-	'storage.public.upload',
-	'storage.private.upload',
-	'storage.private.read',
-	'storage.delete',
-] as const;
-
-export const DEFAULT_ROLE_PERMISSIONS = {
-	student: [
-		'users.view',
-		'checkins.view',
-		'checkins.create',
-		'checkins.summary',
-		'journals.view',
-		'journals.submit',
-		'journals.summary',
-		'journals.others.summary',
-		'assignments.view',
-		'assignments.submit',
-		'assignments.summary',
-		'announcements.view',
-		'announcements.rsvp',
-		'treasury.view',
-		'gamification.view',
-		'gamification.others.badges.view',
-		'gamification.others.achievements.view',
-		'gamification.others.summary',
-		'leaderboards.view',
-		'events.view',
-		'activities.view',
-		'notifications.register',
-		'storage.private.upload',
-		'storage.private.read',
-	],
-	teacher: [
-		'users.view',
-		'users.list',
-		'checkins.view',
-		'checkins.create',
-		'checkins.summary',
-		'checkins.others.view',
-		'checkins.class.summary',
-		'holidays.view',
-		'journals.view',
-		'journals.submit',
-		'journals.summary',
-		'journals.others.summary',
-		'journals.others.view',
-		'journals.class.summary',
-		'journals.class.export',
-		'assignments.view',
-		'assignments.create',
-		'assignments.update',
-		'assignments.delete',
-		'assignments.submit',
-		'assignments.summary',
-		'assignments.others.view',
-		'assignments.class.view',
-		'announcements.view',
-		'announcements.create',
-		'announcements.update',
-		'announcements.delete',
-		'announcements.rsvp',
-		'treasury.view',
-		'gamification.view',
-		'gamification.others.badges.view',
-		'gamification.others.achievements.view',
-		'gamification.others.summary',
-		'leaderboards.view',
-		'events.view',
-		'activities.view',
-		'notifications.register',
-		'storage.public.upload',
-		'storage.private.upload',
-		'storage.private.read',
-	],
-	admin: [],
-} as const;
-
-export const DEFAULT_USER_SETTINGS = {
-	pushCheckinReminder: true,
-	pushJournalReminder: true,
-	pushAnnouncements: true,
-	emailAnnouncements: true,
-	pushAwards: true,
-} as const;
-
-export const DEFAULT_PROFILE_VISIBILITY = {
-	featuredMedals: true,
-	recentlyEarned: true,
-	journals: true,
-	assignments: true,
-} as const;
+// -- Permissions & Defaults ----------
+// Re-exported from @xirpl/shared above.

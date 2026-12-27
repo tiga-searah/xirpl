@@ -20,6 +20,7 @@
 		"@elysia/cors": "^2.0.0-rc.1",
 		"@elysia/jwt": "2.0.0-rc.0",
 		"@elysia/openapi": "^2.0.0-rc.2",
+		"@xirpl/shared": "workspace:*",
 		"drizzle-orm": "^1.0.0-rc.6",
 		"elysia": "^2.0.0-rc.10"
 	},

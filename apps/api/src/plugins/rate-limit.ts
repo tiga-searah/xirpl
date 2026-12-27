@@ -5,6 +5,7 @@ import {
 	RATE_LIMIT_WINDOW_MS,
 	REFRESH_TOKEN_COOKIE,
 } from '../lib/constants';
+import { AppError } from '../lib/utils/errors';
 import { extractBearerToken, resolveClientIp } from '../lib/utils/http';
 
 interface RateLimitBucket {
@@ -327,13 +328,10 @@ export function rateLimit() {
 					context.set.headers['x-ratelimit-reset'] = String(
 						Math.ceil(result.resetAtMs / 1000),
 					);
-					return {
-						success: false as const,
-						error: {
-							code: 'TOO_MANY_REQUESTS',
-							message: 'Too many requests. Please try again later.',
-						},
-					};
+					throw new AppError(
+						'TOO_MANY_REQUESTS',
+						'Too many requests. Please try again later.',
+					);
 				}
 			}
 

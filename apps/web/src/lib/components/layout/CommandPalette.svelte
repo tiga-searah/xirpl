@@ -211,7 +211,7 @@
 						id: a.id,
 						title: a.name,
 						subtitle: a.status === 'active' ? 'Aktif' : 'Arsip',
-						href: a.slug.toLowerCase().includes('bazar')
+						href: /baza?ar/i.test(a.slug)
 							? '/activities/bazaar'
 							: '/activities',
 						haystack: `${a.name} ${a.slug}`.toLowerCase(),

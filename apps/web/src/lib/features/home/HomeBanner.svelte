@@ -211,7 +211,7 @@
 				</p>
 
 				<h1
-					class="banner-item font-display my-2 text-5xl leading-none font-black tracking-tight drop-shadow-md sm:text-6xl md:my-3 lg:text-7xl"
+					class="banner-item font-display my-2 text-6xl leading-none font-black tracking-tight drop-shadow-md sm:text-7xl md:my-3 md:text-8xl lg:text-9xl"
 					style="--delay: 240ms;"
 				>
 					XI RPL

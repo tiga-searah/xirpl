@@ -262,7 +262,7 @@ export async function seedActivity(allUsers: User[]) {
 	const [bazaar] = await db
 		.insert(activities)
 		.values({
-			slug: 'bazar-rpl-2026',
+			slug: 'bazaar',
 			name: 'Bazar XI RPL',
 			status: 'active',
 			createdBy: admin.id,
@@ -273,7 +273,7 @@ export async function seedActivity(allUsers: User[]) {
 	const bazaarActivity =
 		bazaar ??
 		(await db.query.activities.findFirst({
-			where: { slug: 'bazar-rpl-2026' },
+			where: { slug: 'bazaar' },
 			columns: { id: true },
 		}));
 

@@ -835,7 +835,7 @@
 						type="search"
 						bind:value={search}
 						placeholder="Cari pembeli atau penjual"
-						class="h-10 w-full rounded-xl pl-9 pr-9 sm:w-52"
+						class="h-8 w-full rounded-full pl-9 pr-8 text-xs sm:w-48"
 						onchange={() => void load()}
 					/>
 					{#if search}
@@ -847,7 +847,7 @@
 								search = '';
 								void load();
 							}}
-							class="absolute top-1/2 right-1 size-7 -translate-y-1/2 rounded-lg text-muted-foreground hover:text-foreground"
+							class="absolute top-1/2 right-1 size-6 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
 							aria-label="Hapus pencarian"
 						>
 							<IconX class="size-3.5" />
@@ -856,7 +856,7 @@
 				</div>
 
 				<!-- [Sort] -->
-				<div class="border-border bg-card flex rounded-xl border p-1">
+				<div class="border-border bg-card flex rounded-full border p-0.5">
 					<DropdownMenu.Root>
 						<Tooltip.Root>
 							<Tooltip.Trigger>
@@ -868,9 +868,9 @@
 												{...menuProps}
 												type="button"
 												aria-label="Urutkan pesanan"
-												class="flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+												class="flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 											>
-												<IconArrowsSort class="size-5" />
+												<IconArrowsSort class="size-4" stroke={1.75} />
 											</button>
 										{/snippet}
 									</DropdownMenu.Trigger>
@@ -932,7 +932,7 @@
 				<!-- [None|Students|Item] -->
 				<div
 					bind:this={groupByRef}
-					class="border-border bg-card relative flex rounded-xl border p-1"
+					class="border-border bg-card relative flex rounded-full border p-0.5"
 				>
 					<ActiveIndicator
 						container={groupByRef}
@@ -940,7 +940,7 @@
 						activeSelector='[aria-pressed="true"]'
 						itemSelector="button"
 						orientation="horizontal"
-						class="rounded-lg border-0 bg-primary shadow-none"
+						class="rounded-full border-0 bg-primary shadow-none"
 					/>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
@@ -952,13 +952,13 @@
 									aria-label="Tanpa grup"
 									onclick={() => (groupBy = 'none')}
 									class={cn(
-										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex size-7 items-center justify-center rounded-full transition-colors',
 										groupBy === 'none'
 											? 'text-primary-foreground'
 											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
-									<IconBan class="size-5" />
+									<IconBan class="size-4" stroke={1.75} />
 								</button>
 							{/snippet}
 						</Tooltip.Trigger>
@@ -982,13 +982,13 @@
 									aria-label="Grup berdasarkan murid"
 									onclick={() => (groupBy = 'sellers')}
 									class={cn(
-										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex size-7 items-center justify-center rounded-full transition-colors',
 										groupBy === 'sellers'
 											? 'text-primary-foreground'
 											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
-									<IconUsers class="size-5" />
+									<IconUsers class="size-4" stroke={1.75} />
 								</button>
 							{/snippet}
 						</Tooltip.Trigger>
@@ -1012,13 +1012,13 @@
 									aria-label="Grup berdasarkan item"
 									onclick={() => (groupBy = 'item')}
 									class={cn(
-										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex size-7 items-center justify-center rounded-full transition-colors',
 										groupBy === 'item'
 											? 'text-primary-foreground'
 											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
-									<IconBoxMultiple class="size-5" />
+									<IconBoxMultiple class="size-4" stroke={1.75} />
 								</button>
 							{/snippet}
 						</Tooltip.Trigger>
@@ -1047,7 +1047,7 @@
 				<!-- [Grid|Table] -->
 				<div
 					bind:this={viewModeRef}
-					class="border-border bg-card relative flex rounded-xl border p-1"
+					class="border-border bg-card relative flex rounded-full border p-0.5"
 				>
 					<ActiveIndicator
 						container={viewModeRef}
@@ -1055,7 +1055,7 @@
 						activeSelector='[aria-pressed="true"]'
 						itemSelector="button"
 						orientation="horizontal"
-						class="rounded-lg border-0 bg-primary shadow-none"
+						class="rounded-full border-0 bg-primary shadow-none"
 					/>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
@@ -1067,13 +1067,13 @@
 									aria-label="Tampilan grid"
 									onclick={() => (viewMode = 'list')}
 									class={cn(
-										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex size-7 items-center justify-center rounded-full transition-colors',
 										viewMode === 'list'
 											? 'text-primary-foreground'
 											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
-									<IconLayoutList class="size-5" />
+									<IconLayoutList class="size-4" stroke={1.75} />
 								</button>
 							{/snippet}
 						</Tooltip.Trigger>
@@ -1097,13 +1097,13 @@
 									aria-label="Tampilan tabel"
 									onclick={() => (viewMode = 'table')}
 									class={cn(
-										'relative z-10 flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors',
+										'relative z-10 flex size-7 items-center justify-center rounded-full transition-colors',
 										viewMode === 'table'
 											? 'text-primary-foreground'
 											: 'text-muted-foreground hover:text-foreground',
 									)}
 								>
-									<IconTable class="size-5" />
+									<IconTable class="size-4" stroke={1.75} />
 								</button>
 							{/snippet}
 						</Tooltip.Trigger>

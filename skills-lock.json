@@ -258,8 +258,8 @@
       "sourceType": "github"
     },
     "unslop": {
-      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
-      "computedHash": "b18de44e5c6f82ec0d31d47a0845ef84b900cff8a23517bdab1dec629a937a5e",
+      "commit": "86c7e48a902b3ebab404a79489efdf16ae068773",
+      "computedHash": "3f6b03fb1de57e2e2fca0adb30f6c5329e3150cbb90c41d3efe3cc6b422e8d0f",
       "skillPath": "skills/unslop/SKILL.md",
       "source": "heydamir/unslop",
       "sourceType": "github"

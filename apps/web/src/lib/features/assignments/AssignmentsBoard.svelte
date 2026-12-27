@@ -55,6 +55,9 @@
 	let canCreate = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'assignments.create'),
 	);
+	let canSubmit = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'assignments.submit'),
+	);
 
 	async function load() {
 		loading = true;
@@ -298,7 +301,7 @@
 						</div>
 
 						<div class="relative z-10 flex shrink-0 items-center gap-2">
-							{#if item.source === 'internal'}
+							{#if item.source === 'internal' && canSubmit}
 								<Button
 									variant={item.mySubmission?.status === 'done'
 										? 'outline'

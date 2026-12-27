@@ -23,11 +23,21 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { formatWibShortDate } from '#lib/utils/format.js';
+	import { can } from '#lib/utils/permissions.js';
 
 	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
 
+	const auth = getAuthContext();
 	const currentYear = String(new Date().getFullYear());
+
+	let canCreate = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'holidays.create'),
+	);
+	let canDelete = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'holidays.delete'),
+	);
 
 	let year = $state(currentYear);
 	let holidays = $state<HolidayItem[]>([]);
@@ -162,27 +172,29 @@
 					<IconChevronRight class="size-4" />
 				</Button>
 			</fieldset>
-			<Button
-				variant="outline"
-				size="sm"
-				disabled={syncing}
-				onclick={syncNational}
-			>
-				{#if syncing}
-					<Spinner data-icon="inline-start" />
-				{:else}
-					<IconRefresh data-icon="inline-start" />
-				{/if}
-				Sinkron
-			</Button>
-			<Button
-				size="sm"
-				class="hidden md:inline-flex"
-				onclick={() => (createOpen = true)}
-			>
-				<IconPlus data-icon="inline-start" stroke={1.75} />
-				Tambah
-			</Button>
+			{#if canCreate}
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={syncing}
+					onclick={syncNational}
+				>
+					{#if syncing}
+						<Spinner data-icon="inline-start" />
+					{:else}
+						<IconRefresh data-icon="inline-start" />
+					{/if}
+					Sinkron
+				</Button>
+				<Button
+					size="sm"
+					class="hidden md:inline-flex"
+					onclick={() => (createOpen = true)}
+				>
+					<IconPlus data-icon="inline-start" stroke={1.75} />
+					Tambah
+				</Button>
+			{/if}
 		</div>
 	</PageHero>
 
@@ -215,7 +227,9 @@
 					<Table.Head>Tanggal</Table.Head>
 					<Table.Head>Nama Libur</Table.Head>
 					<Table.Head>Sumber</Table.Head>
-					<Table.Head class="w-12"></Table.Head>
+					{#if canDelete}
+						<Table.Head class="w-12"></Table.Head>
+					{/if}
 				</Table.Row>
 			</Table.Header>
 			<Table.Body class="divide-y divide-border/60">
@@ -234,16 +248,18 @@
 								{holiday.source === 'manual' ? 'Manual' : 'Nasional'}
 							</span>
 						</Table.Cell>
-						<Table.Cell>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label="Hapus hari libur"
-								onclick={() => (deleteTarget = holiday)}
-							>
-								<IconTrash />
-							</Button>
-						</Table.Cell>
+						{#if canDelete}
+							<Table.Cell>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Hapus hari libur"
+									onclick={() => (deleteTarget = holiday)}
+								>
+									<IconTrash />
+								</Button>
+							</Table.Cell>
+						{/if}
 					</Table.Row>
 				{/each}
 			</Table.Body>
@@ -292,7 +308,9 @@
 	</Dialog.Content>
 </Dialog.Root>
 
-<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{#if canCreate}
+	<FloatingActionButton label="Tambah" onclick={() => (createOpen = true)} />
+{/if}
 
 <AlertDialog.Root
 	open={deleteTarget !== null}

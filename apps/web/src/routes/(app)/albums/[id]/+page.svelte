@@ -56,6 +56,12 @@
 	let position = $state({ x: 0, y: 0 });
 	let isDragging = $state(false);
 	let dragStart = $state({ x: 0, y: 0 });
+	let pinchStartDistance = $state<number | null>(null);
+	let pinchStartZoom = $state(1);
+	let pinchStartMid = { x: 0, y: 0 };
+	let pinchStartPos = { x: 0, y: 0 };
+	let lastTapTime = 0;
+	let lastTouchTime = 0;
 
 	let albumId = $derived(page.params.id ?? '');
 	let canUpload = $derived(
@@ -72,7 +78,7 @@
 		zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
 	);
 	let imageTransform = $derived(
-		`transform: scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px); transition: ${isDragging ? 'none' : 'transform 0.2s ease-out'};`,
+		`transform: translate3d(${position.x}px, ${position.y}px, 0) scale(${zoom}); transition: ${isDragging ? 'none' : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)'};`,
 	);
 
 	function resetTransform() {
@@ -137,13 +143,165 @@
 		isDragging = false;
 	}
 
-	function handleDoubleClick() {
+	function zoomToPoint(
+		clientX: number,
+		clientY: number,
+		container: HTMLElement,
+		targetZoom: number,
+	) {
+		const rect = container.getBoundingClientRect();
+		const offsetX = clientX - (rect.left + rect.width / 2);
+		const offsetY = clientY - (rect.top + rect.height / 2);
+		isDragging = false;
+		zoom = targetZoom;
+		position = {
+			x: -offsetX * (targetZoom - 1),
+			y: -offsetY * (targetZoom - 1),
+		};
+	}
+
+	function handleDoubleClick(event: MouseEvent) {
 		if (lightbox?.type !== 'image') return;
+		if (Date.now() - lastTouchTime < 500) return;
 		if (zoom > 1) {
 			resetTransform();
 		} else {
-			zoom = 2;
+			zoomToPoint(
+				event.clientX,
+				event.clientY,
+				event.currentTarget as HTMLElement,
+				2,
+			);
 		}
+	}
+
+	function getTouchDistance(touches: TouchList) {
+		const a = touches[0];
+		const b = touches[1];
+		if (!a || !b) return 0;
+		return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+	}
+
+	function getTouchMidpoint(touches: TouchList) {
+		const a = touches[0];
+		const b = touches[1];
+		if (!a || !b) return { x: 0, y: 0 };
+		return {
+			x: (a.clientX + b.clientX) / 2,
+			y: (a.clientY + b.clientY) / 2,
+		};
+	}
+
+	function attachTouch(node: HTMLElement) {
+		let tapMoved = false;
+
+		const onTouchStart = (event: TouchEvent) => {
+			if (lightbox?.type !== 'image') return;
+			lastTouchTime = Date.now();
+			if (event.touches.length === 2) {
+				pinchStartDistance = getTouchDistance(event.touches);
+				pinchStartZoom = zoom;
+				pinchStartMid = getTouchMidpoint(event.touches);
+				pinchStartPos = { ...position };
+				tapMoved = true;
+				isDragging = true;
+			} else if (event.touches.length === 1) {
+				const touch = event.touches[0];
+				if (!touch) return;
+				tapMoved = false;
+				if (zoom > 1) {
+					isDragging = true;
+					dragStart = {
+						x: touch.clientX - position.x,
+						y: touch.clientY - position.y,
+					};
+				}
+			}
+		};
+
+		const onTouchMove = (event: TouchEvent) => {
+			if (lightbox?.type !== 'image') return;
+			tapMoved = true;
+			if (event.touches.length === 2 && pinchStartDistance) {
+				event.preventDefault();
+				const distance = getTouchDistance(event.touches);
+				const mid = getTouchMidpoint(event.touches);
+				const nextZoom = Math.min(
+					MAX_ZOOM,
+					Math.max(MIN_ZOOM, pinchStartZoom * (distance / pinchStartDistance)),
+				);
+				zoom = nextZoom;
+				position =
+					nextZoom <= 1
+						? { x: 0, y: 0 }
+						: {
+								x: pinchStartPos.x + (mid.x - pinchStartMid.x),
+								y: pinchStartPos.y + (mid.y - pinchStartMid.y),
+							};
+			} else if (event.touches.length === 1 && isDragging && zoom > 1) {
+				event.preventDefault();
+				const touch = event.touches[0];
+				if (!touch) return;
+				position = {
+					x: touch.clientX - dragStart.x,
+					y: touch.clientY - dragStart.y,
+				};
+			}
+		};
+
+		const onTouchEnd = (event: TouchEvent) => {
+			lastTouchTime = Date.now();
+			if (event.touches.length < 2) {
+				pinchStartDistance = null;
+			}
+			if (event.touches.length === 1 && zoom > 1) {
+				const touch = event.touches[0];
+				if (touch) {
+					isDragging = true;
+					dragStart = {
+						x: touch.clientX - position.x,
+						y: touch.clientY - position.y,
+					};
+				}
+				return;
+			}
+			if (event.touches.length === 0) {
+				isDragging = false;
+				const changed = event.changedTouches[0];
+				if (!tapMoved && changed) {
+					const now = Date.now();
+					if (now - lastTapTime < 280) {
+						lastTapTime = 0;
+						if (zoom > 1) {
+							resetTransform();
+						} else {
+							zoomToPoint(changed.clientX, changed.clientY, node, 2);
+						}
+					} else {
+						lastTapTime = now;
+					}
+				}
+			}
+		};
+
+		node.addEventListener('touchstart', onTouchStart, { passive: true });
+		node.addEventListener('touchmove', onTouchMove, { passive: false });
+		node.addEventListener('touchend', onTouchEnd);
+		node.addEventListener('touchcancel', onTouchEnd);
+
+		return () => {
+			node.removeEventListener('touchstart', onTouchStart);
+			node.removeEventListener('touchmove', onTouchMove);
+			node.removeEventListener('touchend', onTouchEnd);
+			node.removeEventListener('touchcancel', onTouchEnd);
+		};
+	}
+
+	function attachPortal(node: HTMLElement) {
+		document.body.appendChild(node);
+		return () => {
+			node.remove();
+		};
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -486,6 +644,7 @@
 <!-- Lightbox with wheel zoom (1x-4x), drag-pan, double-click zoom, keyboard nav & thumbnail strip -->
 {#if lightbox && album && lightboxIndex !== null}
 	<div
+		{@attach attachPortal}
 		transition:fade={{ duration: 180 }}
 		class="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-xs"
 		role="dialog"
@@ -562,18 +721,19 @@
 						role="application"
 						aria-label={`Area zoom dan geser foto ${album.title}`}
 						{@attach attachWheel}
+						{@attach attachTouch}
 						onmousedown={handleMouseDown}
 						onmousemove={handleMouseMove}
 						onmouseup={handleMouseUp}
 						onmouseleave={handleMouseUp}
 						ondblclick={handleDoubleClick}
-						class="modal-media relative h-full w-full"
+						class="modal-media relative h-full w-full touch-none"
 						style={`cursor: ${cursorStyle}`}
 					>
 						<img
 							src={lightbox.url}
 							alt={lightbox.caption ?? `${album.title} - ${lightboxIndex + 1}`}
-							class="absolute inset-0 size-full object-contain select-none"
+							class="absolute inset-0 size-full object-contain select-none will-change-transform"
 							style={imageTransform}
 							decoding="async"
 							draggable="false"

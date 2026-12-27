@@ -317,7 +317,7 @@
 				>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<p
-							class="text-sm font-medium text-foreground/65 dark:text-white/70"
+							class="text-sm font-medium text-foreground/65 dark:text-white/75"
 						>
 							Saldo Kelas
 						</p>
@@ -333,13 +333,13 @@
 						class="flex shrink-0 flex-col items-end gap-1.5 pt-0.5 lg:hidden"
 					>
 						<div
-							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-success-ink tabular-nums"
+							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-success-ink tabular-nums dark:text-emerald-300"
 						>
 							<IconArrowDownLeft class="size-3.5 shrink-0" stroke={2.25} />
 							<span>{formatRupiah(summary.totalIncome)}</span>
 						</div>
 						<div
-							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-danger-ink tabular-nums"
+							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-danger-ink tabular-nums dark:text-rose-300"
 						>
 							<IconArrowUpRight class="size-3.5 shrink-0" stroke={2.25} />
 							<span>{formatRupiah(summary.totalExpense)}</span>
@@ -364,7 +364,7 @@
 								'rounded-lg px-2 py-0.5 text-[11px] font-semibold transition-colors',
 								selectedRange === option.id
 									? 'bg-background/80 text-foreground shadow-xs dark:bg-white/20 dark:text-white'
-									: 'text-foreground/50 hover:text-foreground dark:text-white/50 dark:hover:text-white',
+									: 'text-foreground/50 hover:text-foreground dark:text-white/55 dark:hover:text-white',
 							)}
 						>
 							{option.label}

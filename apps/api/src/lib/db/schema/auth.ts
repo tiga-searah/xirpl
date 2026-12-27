@@ -30,6 +30,7 @@ export const users = pg.table('users', {
 	profileVisibility: jsonb()
 		.$type<{
 			featuredMedals: boolean;
+			featuredBadges: boolean;
 			recentlyEarned: boolean;
 			journals: boolean;
 			assignments: boolean;
@@ -37,6 +38,7 @@ export const users = pg.table('users', {
 		.notNull()
 		.default({
 			featuredMedals: true,
+			featuredBadges: true,
 			recentlyEarned: true,
 			journals: true,
 			assignments: true,

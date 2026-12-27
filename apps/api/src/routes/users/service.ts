@@ -12,6 +12,7 @@ import {
 	notExists,
 	or,
 } from 'drizzle-orm';
+import { Storage } from '#/routes/storage/service';
 import { invalidateUserSessionsCache, structureCache } from '#lib/cache';
 import {
 	DEFAULT_PROFILE_VISIBILITY,
@@ -34,7 +35,6 @@ import {
 } from '#lib/utils/permissions';
 import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
 import { resolveTargetUser } from '#lib/utils/user-scope';
-import { Storage } from '#/routes/storage/service';
 import type {
 	CreatePositionInput,
 	CreateUserInput,
@@ -155,6 +155,7 @@ export const Users = {
 			featuredBadges?: (string | null)[] | null;
 			profileVisibility?: {
 				featuredMedals: boolean;
+				featuredBadges: boolean;
 				recentlyEarned: boolean;
 				journals: boolean;
 				assignments: boolean;
@@ -278,6 +279,8 @@ export const Users = {
 			updates.profileVisibility = {
 				featuredMedals:
 					input.profileVisibility.featuredMedals ?? current.featuredMedals,
+				featuredBadges:
+					input.profileVisibility.featuredBadges ?? current.featuredBadges,
 				recentlyEarned:
 					input.profileVisibility.recentlyEarned ?? current.recentlyEarned,
 				journals: input.profileVisibility.journals ?? current.journals,
@@ -504,7 +507,7 @@ export const Users = {
 					? []
 					: user.featuredAchievements,
 			featuredBadges:
-				!isSelf && !profileVisibility.featuredMedals ? [] : user.featuredBadges,
+				!isSelf && !profileVisibility.featuredBadges ? [] : user.featuredBadges,
 			profileVisibility,
 			xp: user.xp,
 			streakCount: user.streakCount,

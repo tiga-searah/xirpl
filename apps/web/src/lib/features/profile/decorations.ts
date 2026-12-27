@@ -23,6 +23,7 @@ import type {
 // -- Visibility ----------------------
 export const DEFAULT_PROFILE_VISIBILITY = {
 	featuredMedals: true,
+	featuredBadges: true,
 	recentlyEarned: true,
 	journals: true,
 	assignments: true,

@@ -31,7 +31,11 @@
 	} from './types.js';
 
 	type VisibilityKey =
-		'featuredMedals' | 'recentlyEarned' | 'journals' | 'assignments';
+		| 'featuredMedals'
+		| 'featuredBadges'
+		| 'recentlyEarned'
+		| 'journals'
+		| 'assignments';
 
 	type ProfileVisibilityState = Record<VisibilityKey, boolean>;
 
@@ -63,8 +67,13 @@
 	}> = [
 		{
 			key: 'featuredMedals',
-			label: 'Lencana & Pencapaian',
-			hint: 'Koleksi lencana 3×3 di halaman profil.',
+			label: 'Pencapaian',
+			hint: 'Koleksi pencapaian 3×3 di halaman profil.',
+		},
+		{
+			key: 'featuredBadges',
+			label: 'Lencana',
+			hint: 'Koleksi lencana di halaman profil.',
 		},
 		{
 			key: 'recentlyEarned',
@@ -88,6 +97,7 @@
 	): ProfileVisibilityState {
 		return {
 			featuredMedals: value?.featuredMedals ?? true,
+			featuredBadges: value?.featuredBadges ?? true,
 			recentlyEarned: value?.recentlyEarned ?? true,
 			journals: value?.journals ?? true,
 			assignments: value?.assignments ?? true,
@@ -429,6 +439,7 @@
 
 		const visibilityChanged =
 			visibility.featuredMedals !== initialVisibility.featuredMedals ||
+			visibility.featuredBadges !== initialVisibility.featuredBadges ||
 			visibility.recentlyEarned !== initialVisibility.recentlyEarned ||
 			visibility.journals !== initialVisibility.journals ||
 			visibility.assignments !== initialVisibility.assignments;

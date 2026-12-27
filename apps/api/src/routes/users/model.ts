@@ -1,9 +1,6 @@
 import { t, type UnwrapSchema } from 'elysia';
-import {
-	userDecorationSelectSchema,
-	userSelectSchema,
-} from '#lib/db/types';
 import { GamificationModel } from '#/routes/gamification/model';
+import { userDecorationSelectSchema, userSelectSchema } from '#lib/db/types';
 
 const enums = {
 	role: t.UnionEnum(['student', 'teacher', 'admin']),
@@ -52,6 +49,7 @@ export const UsersModel = {
 		profileVisibility: t.Optional(
 			t.Object({
 				featuredMedals: t.Optional(t.Boolean()),
+				featuredBadges: t.Optional(t.Boolean()),
 				recentlyEarned: t.Optional(t.Boolean()),
 				journals: t.Optional(t.Boolean()),
 				assignments: t.Optional(t.Boolean()),
@@ -164,6 +162,7 @@ export const UsersModel = {
 				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
+					featuredBadges: t.Boolean(),
 					recentlyEarned: t.Boolean(),
 					journals: t.Boolean(),
 					assignments: t.Boolean(),
@@ -209,6 +208,7 @@ export const UsersModel = {
 				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
+					featuredBadges: t.Boolean(),
 					recentlyEarned: t.Boolean(),
 					journals: t.Boolean(),
 					assignments: t.Boolean(),
@@ -247,6 +247,7 @@ export const UsersModel = {
 				featuredBadges: t.Nullable(t.Array(t.Nullable(t.String()))),
 				profileVisibility: t.Object({
 					featuredMedals: t.Boolean(),
+					featuredBadges: t.Boolean(),
 					recentlyEarned: t.Boolean(),
 					journals: t.Boolean(),
 					assignments: t.Boolean(),

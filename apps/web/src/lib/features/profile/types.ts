@@ -3,6 +3,7 @@ import type { api } from '#lib/api/client.js';
 
 export interface ProfileVisibility {
 	featuredMedals: boolean;
+	featuredBadges: boolean;
 	recentlyEarned: boolean;
 	journals: boolean;
 	assignments: boolean;

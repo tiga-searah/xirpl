@@ -23,7 +23,11 @@
 	import { page } from '$app/state';
 
 	type VisibilityKey =
-		'featuredMedals' | 'recentlyEarned' | 'journals' | 'assignments';
+		| 'featuredMedals'
+		| 'featuredBadges'
+		| 'recentlyEarned'
+		| 'journals'
+		| 'assignments';
 
 	type VisibilityMap = Record<VisibilityKey, boolean>;
 
@@ -31,6 +35,7 @@
 
 	const DEFAULT_VISIBILITY: VisibilityMap = {
 		featuredMedals: true,
+		featuredBadges: true,
 		recentlyEarned: true,
 		journals: true,
 		assignments: true,
@@ -364,8 +369,12 @@
 						featuredBadgeSlugs={profile.featuredBadges ?? null}
 						{isSelf}
 						isVisible={visibility.featuredMedals}
+						isBadgesVisible={visibility.featuredBadges}
 						onToggleVisibility={isSelf
 							? () => handleToggleVisibility('featuredMedals')
+							: undefined}
+						onToggleBadgesVisibility={isSelf
+							? () => handleToggleVisibility('featuredBadges')
 							: undefined}
 						onViewAll={() => (medalsDrawerOpen = true)}
 					/>

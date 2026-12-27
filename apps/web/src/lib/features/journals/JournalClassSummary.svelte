@@ -245,7 +245,9 @@
 			</Empty.Description>
 		</Empty.Header>
 		<Empty.Content>
-			<Button variant="outline" href="/journals">Kembali ke jurnal saya</Button>
+			<Button variant="outline" href="/journals/habit"
+				>Kembali ke jurnal saya</Button
+			>
 		</Empty.Content>
 	</Empty.Root>
 {:else if error}

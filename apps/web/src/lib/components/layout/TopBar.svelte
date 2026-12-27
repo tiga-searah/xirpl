@@ -214,7 +214,7 @@
 						{#snippet child({ props })}
 							<a
 								{...props}
-								href="/journals"
+								href="/journals/habit"
 								aria-label={`Streak ${auth.user?.streakCount} hari`}
 								class={cn(
 									'group/streak elevation-2 relative flex h-10 items-center gap-1.5 overflow-hidden rounded-full px-3 text-sm font-semibold tabular-nums [--duo-depth:3px] sm:px-3.5',

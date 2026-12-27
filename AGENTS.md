@@ -102,6 +102,7 @@ When working on Svelte 5 or SvelteKit code in `apps/web`, use the Svelte MCP ser
 ## General Guidelines
 
 - Prefer **Bun** over `npm`/`yarn`/`pnpm` for all installs and scripts.
+- **Mandatory frontend debounce:** Every frontend search, filter, autocomplete, or auto-save input that calls an API MUST use the shared `debounce` helper (`apps/web/src/lib/utils/debounce.ts`) and call `.cancel()` during cleanup.
 - Keep API contracts end-to-end typed using **Eden Treaty** between `apps/api` and `apps/web`.
 - Run `bun typecheck` and `bun lint` after making significant changes.
 - Keep Flutter/Dart code inside `apps/mobile` separate from Biome/TypeScript tooling.

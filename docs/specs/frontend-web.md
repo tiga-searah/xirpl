@@ -200,6 +200,7 @@ Never proxy binary uploads through SvelteKit server routes:
 ### URL-Driven Filters & Reconciliation
 
 - Filters, active tabs, pagination, search strings, sort order, and selected month MUST live in URL search params (e.g., `/treasury?tab=grid&month=2026-12&status=unpaid`) so refresh, back/forward, and shared teacher links stay deterministic.
+- **Mandatory debounce for API-bound inputs:** Every search, filter, autocomplete, or auto-save handler that triggers an API request MUST use the shared `src/lib/utils/debounce.ts` helper (default `300ms`) and cancel pending timers during cleanup (`onMount` teardown or explicit reset).
 - Every filtered table or summary view displays backend-returned totals (`meta.total`, `meta.totalRevenue`, `summary.*`) so displayed numbers always match the active query.
 
 ### Error & Empty States

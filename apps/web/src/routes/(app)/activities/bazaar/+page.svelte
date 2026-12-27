@@ -43,6 +43,7 @@
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
+	import { debounce } from '#lib/utils/debounce.js';
 	import {
 		formatRupiah,
 		formatWibShortDate,
@@ -468,8 +469,13 @@
 		}
 	}
 
+	const debouncedLoad = debounce(() => {
+		void load();
+	}, 300);
+
 	onMount(() => {
 		void load();
+		return () => debouncedLoad.cancel();
 	});
 </script>
 
@@ -839,7 +845,7 @@
 						bind:value={search}
 						placeholder="Cari pembeli atau penjual"
 						class="h-8 w-full rounded-full pl-9 pr-8 text-xs sm:w-48"
-						onchange={() => void load()}
+						oninput={() => debouncedLoad()}
 					/>
 					{#if search}
 						<Button
@@ -847,6 +853,7 @@
 							variant="ghost"
 							size="icon-sm"
 							onclick={() => {
+								debouncedLoad.cancel();
 								search = '';
 								void load();
 							}}

@@ -34,12 +34,19 @@
 	let skipReason = $state('');
 	let exerciseType = $state('');
 	let intensity = $state<'light' | 'medium' | 'heavy'>('medium');
-	let durationMinutes = $state('');
+	let durationMinutes = $state<string | number | null>('');
 	let proofUrl = $state<string | null>(null);
 	let saving = $state(false);
 	let lastSavedSignature = '';
 	let saveTimer: ReturnType<typeof setTimeout> | null = null;
 	let saveSeq = 0;
+
+	function parseDuration(value: string | number | null | undefined) {
+		const raw = String(value ?? '').trim();
+		if (!raw) return null;
+		const parsed = Number.parseInt(raw, 10);
+		return Number.isNaN(parsed) ? null : parsed;
+	}
 
 	function currentSignature() {
 		return JSON.stringify({
@@ -48,11 +55,7 @@
 			exerciseType: performed === 'yes' ? exerciseType.trim() || null : null,
 			intensity: performed === 'yes' ? intensity : null,
 			durationMinutes:
-				performed === 'yes' &&
-				durationMinutes.trim() &&
-				!Number.isNaN(Number.parseInt(durationMinutes, 10))
-					? Number.parseInt(durationMinutes, 10)
-					: null,
+				performed === 'yes' ? parseDuration(durationMinutes) : null,
 			proofUrl: performed === 'yes' ? proofUrl : null,
 		});
 	}
@@ -111,11 +114,7 @@
 								performed === 'yes' ? exerciseType.trim() || null : null,
 							intensity: performed === 'yes' ? intensity : null,
 							durationMinutes:
-								performed === 'yes' &&
-								durationMinutes.trim() &&
-								!Number.isNaN(Number.parseInt(durationMinutes, 10))
-									? Number.parseInt(durationMinutes, 10)
-									: null,
+								performed === 'yes' ? parseDuration(durationMinutes) : null,
 							proofUrl: performed === 'yes' ? proofUrl : null,
 						});
 			const updated = unwrapApi(response, (payload) =>

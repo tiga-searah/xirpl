@@ -11,6 +11,7 @@
 	import IconCoffee from '@tabler/icons-svelte-runes/icons/coffee';
 	import IconLayoutList from '@tabler/icons-svelte-runes/icons/layout-list';
 	import IconLock from '@tabler/icons-svelte-runes/icons/lock';
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
 	import IconSearch from '@tabler/icons-svelte-runes/icons/search';
 	import IconTable from '@tabler/icons-svelte-runes/icons/table';
@@ -659,9 +660,7 @@
 					<Table.Cell class="px-3 py-2 font-semibold whitespace-nowrap">
 						<span class="flex items-center gap-1.5">
 							{#if order.done}
-								<IconCheck
-									class="size-4 shrink-0 text-success-ink"
-								/>
+								<IconCheck class="size-4 shrink-0 text-success-ink" />
 							{/if}
 							{order.buyerName}
 						</span>
@@ -1033,6 +1032,17 @@
 						</Tooltip.Content>
 					</Tooltip.Root>
 				</div>
+
+				{#if canCreate}
+					<Button
+						size="sm"
+						class="hidden md:inline-flex"
+						onclick={() => (createOpen = true)}
+					>
+						<IconPlus data-icon="inline-start" stroke={1.75} />
+						Tambah
+					</Button>
+				{/if}
 
 				<!-- [Grid|Table] -->
 				<div

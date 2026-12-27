@@ -270,6 +270,19 @@
 						placeholder="Cari nama, username, atau NIS..."
 						class="w-full sm:w-60"
 					/>
+					{#if canCreateUser}
+						<Button
+							size="sm"
+							class="hidden md:inline-flex"
+							onclick={() => {
+								editingMember = null;
+								memberDialogOpen = true;
+							}}
+						>
+							<IconPlus data-icon="inline-start" stroke={1.75} />
+							Tambah
+						</Button>
+					{/if}
 				</div>
 			</div>
 

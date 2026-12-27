@@ -3,6 +3,7 @@
 	import IconCalendarOff from '@tabler/icons-svelte-runes/icons/calendar-off';
 	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
@@ -173,6 +174,14 @@
 					<IconRefresh data-icon="inline-start" />
 				{/if}
 				Sinkron
+			</Button>
+			<Button
+				size="sm"
+				class="hidden md:inline-flex"
+				onclick={() => (createOpen = true)}
+			>
+				<IconPlus data-icon="inline-start" stroke={1.75} />
+				Tambah
 			</Button>
 		</div>
 	</PageHero>

@@ -1,7 +1,9 @@
 <script lang="ts">
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import AnnouncementFormDialog from '#lib/features/announcements/AnnouncementFormDialog.svelte';
 	import AnnouncementsFeed from '#lib/features/announcements/AnnouncementsFeed.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -39,6 +41,15 @@
 			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
 		/>
 	</PageHero>
+
+	{#if canCreate}
+		<div class="hidden justify-end md:flex">
+			<Button size="sm" onclick={() => (createOpen = true)}>
+				<IconPlus data-icon="inline-start" stroke={1.75} />
+				Tambah
+			</Button>
+		</div>
+	{/if}
 
 	<AnnouncementsFeed {refreshKey} />
 </div>

@@ -204,21 +204,29 @@
 			</Select.Root>
 		</div>
 
-		<Button
-			variant="outline"
-			size="icon-sm"
-			class="shrink-0"
-			disabled={syncing}
-			aria-label="Sinkron Classroom"
-			title="Sinkron Classroom"
-			onclick={syncClassroom}
-		>
-			{#if syncing}
-				<Spinner />
-			{:else}
-				<IconRefresh />
+		<div class="flex shrink-0 items-center gap-2">
+			<Button
+				variant="outline"
+				size="icon-sm"
+				class="shrink-0"
+				disabled={syncing}
+				aria-label="Sinkron Classroom"
+				title="Sinkron Classroom"
+				onclick={syncClassroom}
+			>
+				{#if syncing}
+					<Spinner />
+				{:else}
+					<IconRefresh />
+				{/if}
+			</Button>
+			{#if canCreate}
+				<Button size="sm" href="/assignments/new" class="hidden md:inline-flex">
+					<IconPlus data-icon="inline-start" stroke={1.75} />
+					Tambah
+				</Button>
 			{/if}
-		</Button>
+		</div>
 	</div>
 
 	{#if error}

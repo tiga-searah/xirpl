@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -150,6 +151,15 @@
 			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
 		/>
 	</PageHero>
+
+	{#if canCreate}
+		<div class="hidden justify-end md:flex">
+			<Button size="sm" onclick={() => (createOpen = true)}>
+				<IconPlus data-icon="inline-start" stroke={1.75} />
+				Tambah
+			</Button>
+		</div>
+	{/if}
 
 	{#if error}
 		<Alert.Root variant="destructive">

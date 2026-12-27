@@ -22,8 +22,8 @@
 	let tiers = $derived(buildOrgTiers(nodes));
 </script>
 
-<!-- Desktop (lg+): Centered top-down peer rows with bus-bar & stem connectors -->
-<div class="hidden overflow-x-auto pb-4 lg:block">
+<!-- Centered top-down hierarchy chart; horizontally scrollable on narrow screens -->
+<div class="-mx-4 overflow-x-auto touch-pan-x px-4 pb-4 sm:mx-0 sm:px-0">
 	<div class="mx-auto flex min-w-fit flex-col items-center px-2 pt-1 pb-2">
 		{#each tiers as tier, tierIndex (tier.id)}
 			{const isFirst = $derived(tierIndex === 0)}
@@ -144,92 +144,4 @@
 			{/if}
 		{/each}
 	</div>
-</div>
-
-<!-- Tablet (md–lg): Balanced wrapped rows with centered tier connectors -->
-<div class="hidden flex-col items-center pb-3 md:flex lg:hidden">
-	{#each tiers as tier, tierIndex (tier.id)}
-		{const isLast = $derived(tierIndex === tiers.length - 1)}
-		<div class="flex w-full flex-col items-center">
-			{#if tier.id === 'administrasi'}
-				{const columns = $derived(groupAdministrasiColumns(tier.nodes))}
-				<div class="flex w-full flex-wrap items-start justify-center gap-6">
-					{#each columns as column (column.id)}
-						<div class="flex w-60 shrink-0 flex-col items-center">
-							{#each column.nodes as node, nodeIndex (node.id)}
-								<div class="flex w-full">
-									<OrgChartNode
-										{node}
-										depth={tier.depth}
-										{canManage}
-										{onEdit}
-										{onDelete}
-									/>
-								</div>
-								{#if nodeIndex < column.nodes.length - 1}
-									<div
-										class="bg-border h-5 w-0.5 shrink-0"
-										aria-hidden="true"
-									></div>
-								{/if}
-							{/each}
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<div
-					class={cn(
-						'flex w-full flex-wrap items-stretch justify-center gap-3',
-						tier.nodes.length === 1 && 'max-w-70',
-					)}
-				>
-					{#each tier.nodes as node (node.id)}
-						<div class="flex w-60 shrink-0">
-							<OrgChartNode
-								{node}
-								depth={tier.depth}
-								{canManage}
-								{onEdit}
-								{onDelete}
-							/>
-						</div>
-					{/each}
-				</div>
-			{/if}
-		</div>
-
-		{#if !isLast}
-			<div class="bg-border my-1 h-7 w-0.5 shrink-0" aria-hidden="true"></div>
-		{/if}
-	{/each}
-</div>
-
-<!-- Mobile (<md): Vertical stacked hierarchy per level with connecting rail -->
-<div class="flex flex-col pb-2 md:hidden">
-	{#each tiers as tier, tierIndex (tier.id)}
-		{const isLast = $derived(tierIndex === tiers.length - 1)}
-		<div class="flex flex-col gap-2.5">
-			<div class="border-border ml-3 flex flex-col gap-2.5 border-l-2 pl-3.5">
-				{#each tier.nodes as node (node.id)}
-					<div class="relative">
-						<span
-							aria-hidden="true"
-							class="bg-border absolute top-7 -left-3.5 h-0.5 w-3.5"
-						></span>
-						<OrgChartNode
-							{node}
-							depth={tier.depth}
-							{canManage}
-							{onEdit}
-							{onDelete}
-						/>
-					</div>
-				{/each}
-			</div>
-		</div>
-
-		{#if !isLast}
-			<div class="bg-border ml-3 h-5 w-0.5" aria-hidden="true"></div>
-		{/if}
-	{/each}
 </div>

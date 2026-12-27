@@ -31,13 +31,20 @@
 	let skipReason = $state('');
 	let topic = $state('');
 	let media = $state('');
-	let durationMinutes = $state('');
+	let durationMinutes = $state<string | number | null>('');
 	let startProofUrl = $state<string | null>(null);
 	let finishProofUrl = $state<string | null>(null);
 	let saving = $state(false);
 	let lastSavedSignature = '';
 	let saveTimer: ReturnType<typeof setTimeout> | null = null;
 	let saveSeq = 0;
+
+	function parseDuration(value: string | number | null | undefined) {
+		const raw = String(value ?? '').trim();
+		if (!raw) return null;
+		const parsed = Number.parseInt(raw, 10);
+		return Number.isNaN(parsed) ? null : parsed;
+	}
 
 	function currentSignature() {
 		return JSON.stringify({
@@ -46,11 +53,7 @@
 			topic: performed === 'yes' ? topic.trim() || null : null,
 			media: performed === 'yes' ? media.trim() || null : null,
 			durationMinutes:
-				performed === 'yes' &&
-				durationMinutes.trim() &&
-				!Number.isNaN(Number.parseInt(durationMinutes, 10))
-					? Number.parseInt(durationMinutes, 10)
-					: null,
+				performed === 'yes' ? parseDuration(durationMinutes) : null,
 			startProofUrl: performed === 'yes' ? startProofUrl : null,
 			finishProofUrl: performed === 'yes' ? finishProofUrl : null,
 		});
@@ -111,11 +114,7 @@
 							topic: performed === 'yes' ? topic.trim() || null : null,
 							media: performed === 'yes' ? media.trim() || null : null,
 							durationMinutes:
-								performed === 'yes' &&
-								durationMinutes.trim() &&
-								!Number.isNaN(Number.parseInt(durationMinutes, 10))
-									? Number.parseInt(durationMinutes, 10)
-									: null,
+								performed === 'yes' ? parseDuration(durationMinutes) : null,
 							startProofUrl: performed === 'yes' ? startProofUrl : null,
 							finishProofUrl: performed === 'yes' ? finishProofUrl : null,
 						});

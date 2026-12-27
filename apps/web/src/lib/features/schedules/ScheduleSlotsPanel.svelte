@@ -84,8 +84,7 @@
 		const wib = new Date(now.getTime() + WIB_OFFSET_MS);
 		const hh = String(wib.getUTCHours()).padStart(2, '0');
 		const mm = String(wib.getUTCMinutes()).padStart(2, '0');
-		const ss = String(wib.getUTCSeconds()).padStart(2, '0');
-		return `${hh}:${mm}:${ss}`;
+		return `${hh}:${mm}`;
 	});
 	let liveSecondsOfDay = $derived.by(() => {
 		const wib = new Date(now.getTime() + WIB_OFFSET_MS);
@@ -645,15 +644,12 @@
 </div>
 
 <Dialog.Root bind:open={editOpen}>
-	<Dialog.Content class="max-h-[85svh] overflow-y-auto sm:max-w-3xl">
+	<Dialog.Content class="max-h-[85svh] overflow-y-auto sm:max-w-4xl">
 		<Dialog.Header>
 			<div class="flex flex-wrap items-center justify-between gap-3 pr-6">
 				<div>
 					<Dialog.Title>Atur Jam Bel {editorDayLabel}</Dialog.Title>
-					<Dialog.Description>
-						Mengganti seluruh slot waktu hari {editorDayLabel} (format 24 jam
-						HH:mm WIB).
-					</Dialog.Description>
+					<Dialog.Description>Format 24 jam HH:mm WIB</Dialog.Description>
 				</div>
 				<Select.Root
 					type="single"
@@ -679,24 +675,42 @@
 		<form class="flex flex-col gap-4" onsubmit={saveSlots}>
 			{#if draftSlots.length === 0}
 				<p
-					class="rounded-xl border border-dashed border-border py-6 text-center text-sm text-muted-foreground"
+					class="rounded-xl border border-border bg-muted/30 py-10 text-center text-sm text-muted-foreground"
 				>
-					Belum ada slot. Klik "Tambah" untuk mulai menyusun.
+					Belum ada slot jam bel
 				</p>
 			{:else}
-				<div class="divide-y divide-border">
-					{#each draftSlots as row, index (row.key)}
-						{const draftMatchedLesson = $derived(
-							row.slotType === 'lesson' && row.periodNumber.trim() !== ''
-								? findLessonForSlot(editorDay, Number(row.periodNumber))
-								: null,
-						)}
-						<div class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-							<div class="grid gap-2 sm:grid-cols-[130px_80px_1fr_1fr_1fr]">
-								<Field.Field>
-									<Field.FieldLabel for={`slot-type-${row.key}`}>
-										Tipe
-									</Field.FieldLabel>
+				<div class="overflow-hidden rounded-xl border border-border">
+					<div
+						class="hidden grid-cols-[28px_116px_56px_1fr_92px_92px_1fr_88px] items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground lg:grid"
+					>
+						<span class="text-center">#</span>
+						<span>Tipe</span>
+						<span class="text-center">Ke</span>
+						<span>Label</span>
+						<span>Mulai</span>
+						<span>Selesai</span>
+						<span>Catatan</span>
+						<span class="sr-only">Aksi</span>
+					</div>
+
+					<div class="divide-y divide-border/70">
+						{#each draftSlots as row, index (row.key)}
+							{const draftMatchedLesson = $derived(
+								row.slotType === 'lesson' && row.periodNumber.trim() !== ''
+									? findLessonForSlot(editorDay, Number(row.periodNumber))
+									: null,
+							)}
+							<div class="flex flex-col gap-1.5 px-3 py-2.5">
+								<div
+									class="grid grid-cols-2 items-center gap-2 lg:grid-cols-[28px_116px_56px_1fr_92px_92px_1fr_88px]"
+								>
+									<span
+										class="hidden text-center font-mono text-xs text-muted-foreground tabular-nums lg:block"
+									>
+										{index + 1}
+									</span>
+
 									<Select.Root
 										type="single"
 										value={row.slotType}
@@ -710,7 +724,12 @@
 											}
 										}}
 									>
-										<Select.Trigger id={`slot-type-${row.key}`}>
+										<Select.Trigger
+											id={`slot-type-${row.key}`}
+											size="sm"
+											aria-label={`Tipe slot ${index + 1}`}
+											class="w-full"
+										>
 											{SLOT_TYPE_META[row.slotType].label}
 										</Select.Trigger>
 										<Select.Content>
@@ -727,161 +746,118 @@
 											</Select.Group>
 										</Select.Content>
 									</Select.Root>
-								</Field.Field>
 
-								<Field.Field>
-									<Field.FieldLabel for={`slot-period-${row.key}`}>
-										Jam Ke
-									</Field.FieldLabel>
 									<Input
 										id={`slot-period-${row.key}`}
 										type="number"
 										min="0"
 										disabled={row.slotType !== 'lesson'}
 										bind:value={row.periodNumber}
-										placeholder="—"
+										placeholder="-"
+										aria-label={`Jam ke slot ${index + 1}`}
+										class="h-8 px-2 text-center tabular-nums"
 									/>
-								</Field.Field>
 
-								<Field.Field>
-									<Field.FieldLabel for={`slot-label-${row.key}`}>
-										Label
-									</Field.FieldLabel>
 									<Input
 										id={`slot-label-${row.key}`}
 										required
 										bind:value={row.label}
 										placeholder="Jam 1"
+										aria-label={`Label slot ${index + 1}`}
+										class="col-span-2 h-8 lg:col-span-1"
 									/>
-								</Field.Field>
 
-								<Field.Field>
-									<Field.FieldLabel for={`slot-start-${row.key}`}>
-										Mulai
-									</Field.FieldLabel>
 									<TimePicker
 										id={`slot-start-${row.key}`}
 										bind:value={row.startTime}
 									/>
-								</Field.Field>
 
-								<Field.Field>
-									<Field.FieldLabel for={`slot-end-${row.key}`}>
-										Selesai
-									</Field.FieldLabel>
 									<TimePicker
 										id={`slot-end-${row.key}`}
 										bind:value={row.endTime}
 									/>
-								</Field.Field>
-							</div>
 
-							{#if draftMatchedLesson}
-								<p
-									class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground"
-								>
-									<Badge variant="secondary" class="px-1.5 py-0 text-xs">
-										Sesuai Pelajaran
-									</Badge>
-									<span class="font-semibold text-foreground">
-										{draftMatchedLesson.subject}
-									</span>
-									{#if draftMatchedLesson.teacher}
-										<span>· {draftMatchedLesson.teacher.displayName}</span>
-									{/if}
-									{#if draftMatchedLesson.room}
-										<span>· {draftMatchedLesson.room}</span>
-									{/if}
-								</p>
-							{/if}
-
-							<div class="flex flex-wrap items-end gap-2">
-								<Field.Field class="min-w-44 flex-1">
-									<Field.FieldLabel for={`slot-note-${row.key}`}>
-										Catatan (opsional)
-									</Field.FieldLabel>
 									<Input
 										id={`slot-note-${row.key}`}
 										bind:value={row.note}
-										placeholder="Upacara / istirahat siang"
+										placeholder="Catatan"
+										aria-label={`Catatan slot ${index + 1}`}
+										class="col-span-2 h-8 lg:col-span-1"
 									/>
-								</Field.Field>
 
-								<div class="flex items-center gap-1">
-									<Tooltip.Root>
-										<Tooltip.Trigger>
-											{#snippet child({ props })}
-												<Button
-													{...props}
-													type="button"
-													variant="outline"
-													size="icon-sm"
-													aria-label="Naikkan slot"
-													disabled={index === 0}
-													onclick={() => moveRow(index, -1)}
-												>
-													<IconArrowUp />
-												</Button>
-											{/snippet}
-										</Tooltip.Trigger>
-										<Tooltip.Content>Naikkan</Tooltip.Content>
-									</Tooltip.Root>
-
-									<Tooltip.Root>
-										<Tooltip.Trigger>
-											{#snippet child({ props })}
-												<Button
-													{...props}
-													type="button"
-													variant="outline"
-													size="icon-sm"
-													aria-label="Turunkan slot"
-													disabled={index === draftSlots.length - 1}
-													onclick={() => moveRow(index, 1)}
-												>
-													<IconArrowDown />
-												</Button>
-											{/snippet}
-										</Tooltip.Trigger>
-										<Tooltip.Content>Turunkan</Tooltip.Content>
-									</Tooltip.Root>
-
-									<Tooltip.Root>
-										<Tooltip.Trigger>
-											{#snippet child({ props })}
-												<Button
-													{...props}
-													type="button"
-													variant="ghost"
-													size="icon-sm"
-													aria-label="Hapus slot"
-													onclick={() => removeRow(index)}
-												>
-													<IconTrash />
-												</Button>
-											{/snippet}
-										</Tooltip.Trigger>
-										<Tooltip.Content>Hapus</Tooltip.Content>
-									</Tooltip.Root>
+									<div
+										class="col-span-2 flex items-center justify-end gap-0.5 lg:col-span-1"
+									>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-xs"
+											aria-label="Naikkan slot"
+											title="Naikkan"
+											disabled={index === 0}
+											onclick={() => moveRow(index, -1)}
+										>
+											<IconArrowUp stroke={1.75} />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-xs"
+											aria-label="Turunkan slot"
+											title="Turunkan"
+											disabled={index === draftSlots.length - 1}
+											onclick={() => moveRow(index, 1)}
+										>
+											<IconArrowDown stroke={1.75} />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-xs"
+											aria-label="Hapus slot"
+											title="Hapus"
+											class="text-muted-foreground hover:text-destructive"
+											onclick={() => removeRow(index)}
+										>
+											<IconTrash stroke={1.75} />
+										</Button>
+									</div>
 								</div>
+
+								{#if draftMatchedLesson}
+									<p
+										class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground lg:pl-9"
+									>
+										<span class="font-medium text-foreground">
+											{draftMatchedLesson.subject}
+										</span>
+										{#if draftMatchedLesson.teacher}
+											<span>· {draftMatchedLesson.teacher.displayName}</span>
+										{/if}
+										{#if draftMatchedLesson.room}
+											<span>· {draftMatchedLesson.room}</span>
+										{/if}
+									</p>
+								{/if}
 							</div>
-						</div>
-					{/each}
+						{/each}
+					</div>
 				</div>
 			{/if}
 
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				class="w-fit"
-				onclick={addRow}
+			<Dialog.Footer
+				class="flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:items-center"
 			>
-				<IconPlus data-icon="inline-start" />
-				Tambah
-			</Button>
-
-			<Dialog.Footer>
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					class="sm:mr-auto"
+					onclick={addRow}
+				>
+					<IconPlus data-icon="inline-start" stroke={1.75} />
+					Tambah slot
+				</Button>
 				<Button
 					type="button"
 					variant="outline"
@@ -894,7 +870,7 @@
 					{#if saving}
 						<Spinner data-icon="inline-start" />
 					{:else}
-						<IconDeviceFloppy data-icon="inline-start" />
+						<IconDeviceFloppy data-icon="inline-start" stroke={1.75} />
 					{/if}
 					Simpan
 				</Button>

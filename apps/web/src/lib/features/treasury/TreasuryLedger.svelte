@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -204,6 +205,15 @@
 </script>
 
 <div class="flex flex-col gap-4">
+	{#if canCreate}
+		<div class="hidden justify-end md:flex">
+			<Button size="sm" onclick={openCreate}>
+				<IconPlus data-icon="inline-start" stroke={1.75} />
+				Tambah
+			</Button>
+		</div>
+	{/if}
+
 	{#if error}
 		<Alert.Root variant="destructive">
 			<Alert.Description

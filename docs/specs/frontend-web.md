@@ -289,7 +289,7 @@ apps/web/
   - Mobile viewport (`390×844`) verifies 5-slot bottom bar + `More` sheet without horizontal overflow.
   - Visual/contrast spot check across Light, Dark, `green`, and `yellow` day themes.
 - **Static & MCP checks:**
-  - `bun run --cwd apps/web typecheck` (`svelte-check`)
+  - `bun run --cwd apps/web typecheck` (`svelte-check-native`)
   - `bun run --cwd apps/web lint` (Biome)
   - Svelte MCP `svelte-autofixer` on all authored `.svelte` files.
 - **Out of scope for initial rewrite:** Web Push service worker/VAPID registration (API currently registers `android`/`ios` FCM tokens only), offline journal queue, and `theme`/`language`/`quietHours` fields in `user_settings`.

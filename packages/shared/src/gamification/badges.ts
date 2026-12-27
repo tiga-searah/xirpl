@@ -73,6 +73,13 @@ export const BADGES_META = [
 		audience: 'student',
 	},
 	{
+		slug: 'jos-gandos',
+		name: 'Jos Gandos',
+		description: 'Raih 5 hari jurnal harian sempurna tanpa celah.',
+		category: 'social',
+		audience: 'student',
+	},
+	{
 		slug: 'wong-jago',
 		name: 'Wong Jago',
 		description: 'Peringkat 1 di papan XP bulanan.',

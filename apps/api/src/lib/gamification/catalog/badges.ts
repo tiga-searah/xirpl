@@ -1,11 +1,11 @@
 import { BADGES_META, type BadgeSlug } from '@xirpl/shared/gamification';
 import { CHECKIN_WINDOWS } from '#lib/constants';
+import type { BadgeDef } from '#lib/gamification/types';
 import {
 	getWibDayOfWeek,
 	getWibMinutes,
 	shiftDateString,
 } from '#lib/utils/time';
-import type { BadgeDef } from '#lib/gamification/types';
 
 type BadgeRule = Pick<BadgeDef, 'triggers' | 'check'>;
 
@@ -151,6 +151,12 @@ const BADGE_RULES: Record<BadgeSlug, BadgeRule> = {
 				event.exerciseDurationMinutes >= 60 &&
 				isRunning
 			);
+		},
+	},
+	'jos-gandos': {
+		triggers: ['journal.updated'],
+		check(_event, _ctx, nextStats) {
+			return nextStats.perfectJournalDays >= 5;
 		},
 	},
 	'wong-jago': {

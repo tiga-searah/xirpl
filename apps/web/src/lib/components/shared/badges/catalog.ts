@@ -23,6 +23,7 @@ export const CATALOG_BADGE_CATEGORIES: Record<string, CatalogBadgeCategory> = {
 	pemalas: 'habits',
 	'atlet-rebahan': 'habits',
 	'pelari-kalcer': 'habits',
+	'jos-gandos': 'social',
 	'wong-jago': 'social',
 	'sultan-kelas': 'social',
 	'bendahara-paling-sabar': 'social',

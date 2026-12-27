@@ -6,6 +6,30 @@ import type { BadgeEmblemPalette } from './types.js';
  * and collector `BADGES_CATALOG` slugs.
  */
 export const CATALOG_SOCIAL_ARTWORK = {
+	'jos-gandos': {
+		render(_palette: BadgeEmblemPalette) {
+			return [
+				`<path d="M51 11 L52.2 14 L55.2 15.2 L52.2 16.4 L51 19.4 L49.8 16.4 L46.8 15.2 L49.8 14 Z" fill="#FDE047" />`,
+				`<path d="M12.5 14 L13.5 16.5 L16 17.5 L13.5 18.5 L12.5 21 L11.5 18.5 L9 17.5 L11.5 16.5 Z" fill="#34D399" />`,
+				`<path d="M12.5 56 C12.5 43.5 18.5 39 32 39 C45.5 39 51.5 43.5 51.5 56 Z" fill="#111827" />`,
+				`<path d="M16 56 C16 45 21 41.2 32 41.2 C43 41.2 48 45 48 56 Z" fill="#1F2937" />`,
+				`<path d="M26.5 40.5 Q32 45 37.5 40.5 L36.5 44 Q32 48.2 27.5 44 Z" fill="#0F172A" />`,
+				`<circle cx="32" cy="27.5" r="13.2" fill="#6D4C3D" />`,
+				`<circle cx="19" cy="28.5" r="3.2" fill="#5C3D2E" />`,
+				`<circle cx="45" cy="28.5" r="3.2" fill="#5C3D2E" />`,
+				`<path d="M20.5 22 C21.5 15 26 12.5 32 12.5 C38 12.5 42.5 15 43.5 22 C40 19 36.2 18 32 18 C27.8 18 24 19 20.5 22 Z" fill="#1C1917" />`,
+				`<path d="M19.8 31.5 C20.5 39 25.5 42.5 32 42.5 C38.5 42.5 43.5 39 44.2 31.5 C41.8 34.5 39 36.5 32 36.5 C25 36.5 22.2 34.5 19.8 31.5 Z" fill="#1C1917" />`,
+				`<path d="M19.2 23.2 C23.5 22 40.5 22 44.8 23.2 L44.2 28.8 C43.4 30.8 40 31.4 35.5 31 C33.5 30.8 32.8 29 32 29 C31.2 29 30.5 30.8 28.5 31 C24 31.4 20.6 30.8 19.8 28.8 Z" fill="#0F172A" />`,
+				`<path d="M21.2 23.8 L27.5 23.8 L23.5 29.8 L20.8 28.6 Z" fill="#94A3B8" fill-opacity="0.55" />`,
+				`<path d="M35.2 23.8 L39.5 23.8 L36.4 29.6 L33.8 28.4 Z" fill="#FFFFFF" fill-opacity="0.4" />`,
+				`<path d="M26 32.8 Q32 35.5 38 32.8 Q37 38.8 32 39.2 Q27 38.8 26 32.8 Z" fill="#450A0A" />`,
+				`<path d="M26.8 33.2 Q32 34.8 37.2 33.2 L36.8 35.2 Q32 36.5 27.2 35.2 Z" fill="#FFFFFF" />`,
+				`<path d="M29.2 36.4 C29 41.2 30.8 45.8 34.2 46.2 C37.2 46.5 38.5 43.2 36.6 39.8 C35.4 37.6 32.8 36 29.2 36.4 Z" fill="#FB7185" />`,
+				`<path d="M32.4 38.2 Q34.2 41 34.6 44.2" fill="none" stroke="#E11D48" stroke-width="1.3" stroke-linecap="round" />`,
+				`<path d="M46 39 L49 36 M48.5 42.5 L52 41.5 M46.5 46 L50 47.2" fill="none" stroke="#FBBF24" stroke-width="2.1" stroke-linecap="round" />`,
+			].join('');
+		},
+	},
 	'sultan-kelas': {
 		render(_palette: BadgeEmblemPalette) {
 			return [

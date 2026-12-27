@@ -197,6 +197,23 @@ export const AlbumsModel = {
 			failedObjects: t.Integer(),
 		}),
 	}),
+	bulkDeleteMediaBody: t.Object({
+		mediaIds: t.Array(t.String({ format: 'uuid' }), {
+			minItems: 1,
+			maxItems: 100,
+		}),
+	}),
+	bulkDeleteMediaResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			albumId: t.String({ format: 'uuid' }),
+			deletedIds: t.Array(t.String({ format: 'uuid' })),
+			deletedCount: t.Integer(),
+			clearedCover: t.Boolean(),
+			deletedObjects: t.Integer(),
+			failedObjects: t.Integer(),
+		}),
+	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
 		error: t.Object({

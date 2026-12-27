@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
+	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
@@ -49,6 +50,10 @@
 	let deletingMedia = $state(false);
 	let uploadIndex = $state(0);
 	let uploadTotal = $state(0);
+	let selectMode = $state(false);
+	let selectedMediaIds = $state<string[]>([]);
+	let bulkDeleteOpen = $state(false);
+	let bulkDeleting = $state(false);
 
 	// Lightbox & zoom/pan states
 	let lightboxIndex = $state<number | null>(null);
@@ -71,6 +76,54 @@
 		can(auth.user?.role, auth.user?.effectivePermissions, 'albums.delete'),
 	);
 	let mediaList = $derived(album?.media ?? []);
+	let selectedIdSet = $derived(new Set(selectedMediaIds));
+	let allSelected = $derived(
+		mediaList.length > 0 && selectedMediaIds.length === mediaList.length,
+	);
+
+	function toggleSelectMode() {
+		selectMode = !selectMode;
+		selectedMediaIds = [];
+	}
+
+	function toggleSelectMedia(id: string) {
+		if (selectedIdSet.has(id)) {
+			selectedMediaIds = selectedMediaIds.filter((item) => item !== id);
+		} else {
+			selectedMediaIds = [...selectedMediaIds, id];
+		}
+	}
+
+	function toggleSelectAll() {
+		if (allSelected) {
+			selectedMediaIds = [];
+		} else {
+			selectedMediaIds = mediaList.map((item) => item.id);
+		}
+	}
+
+	async function confirmBulkDelete() {
+		if (!album || selectedMediaIds.length === 0) return;
+		bulkDeleting = true;
+		try {
+			const res = unwrapApi(
+				await api.albums({ id: album.id }).media.delete({
+					mediaIds: selectedMediaIds,
+				}),
+			);
+			toast.success(`${res.data.deletedCount} media dihapus dari album.`);
+			bulkDeleteOpen = false;
+			selectMode = false;
+			selectedMediaIds = [];
+			await load(album.id);
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Gagal menghapus media.',
+			);
+		} finally {
+			bulkDeleting = false;
+		}
+	}
 	let lightbox = $derived(
 		lightboxIndex !== null ? (mediaList[lightboxIndex] ?? null) : null,
 	);
@@ -563,6 +616,34 @@
 			</span>
 		</div>
 
+		{#if canDelete && album.media.length > 0}
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				{#if selectMode}
+					<div class="flex flex-wrap items-center gap-2">
+						<Button variant="outline" size="sm" onclick={toggleSelectAll}>
+							{allSelected ? 'Batal pilih semua' : 'Pilih semua'}
+						</Button>
+						<Button
+							variant="destructive"
+							size="sm"
+							disabled={selectedMediaIds.length === 0}
+							onclick={() => (bulkDeleteOpen = true)}
+						>
+							<IconTrash data-icon="inline-start" />
+							Hapus ({selectedMediaIds.length})
+						</Button>
+					</div>
+					<Button variant="ghost" size="sm" onclick={toggleSelectMode}>
+						Selesai
+					</Button>
+				{:else}
+					<Button variant="outline" size="sm" onclick={toggleSelectMode}>
+						Pilih
+					</Button>
+				{/if}
+			</div>
+		{/if}
+
 		{#if album.media.length === 0}
 			<Empty.Root class="rounded-xl border border-dashed border-border py-12">
 				<Empty.Header>
@@ -576,13 +657,21 @@
 		{:else}
 			<div class="columns-2 gap-2.5 sm:columns-3 sm:gap-3 lg:columns-4">
 				{#each album.media as item, index (item.id)}
+					{const isSelected = $derived(selectedIdSet.has(item.id))}
 					<div
-						class="group relative mb-2.5 break-inside-avoid overflow-hidden rounded-lg sm:mb-3"
+						class={cn(
+							'group relative mb-2.5 break-inside-avoid overflow-hidden rounded-lg sm:mb-3',
+							selectMode && isSelected && 'ring-brand ring-2',
+						)}
 					>
 						<button
 							type="button"
-							onclick={() => openLightbox(index)}
-							aria-label={`Buka album ${album.title}, media ${index + 1} dari ${album.media.length}`}
+							onclick={() =>
+								selectMode ? toggleSelectMedia(item.id) : openLightbox(index)}
+							aria-pressed={selectMode ? isSelected : undefined}
+							aria-label={selectMode
+								? `${isSelected ? 'Batal pilih' : 'Pilih'} media ${index + 1}`
+								: `Buka album ${album.title}, media ${index + 1} dari ${album.media.length}`}
 							class="photo-tile bg-muted/50 focus-visible:ring-ring block w-full overflow-hidden rounded-lg focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none"
 						>
 							{#if item.url && item.type === 'image'}
@@ -623,7 +712,19 @@
 								</div>
 							{/if}
 						</button>
-						{#if canDelete}
+						{#if selectMode}
+							<span
+								class={cn(
+									'pointer-events-none absolute top-2 left-2 flex size-6 items-center justify-center rounded-md border-2 transition-colors',
+									isSelected
+										? 'border-brand bg-brand text-brand-fg'
+										: 'border-white/90 bg-black/40 text-transparent',
+								)}
+								aria-hidden="true"
+							>
+								<IconCheck class="size-4" stroke={2.5} />
+							</span>
+						{:else if canDelete}
 							<Button
 								variant="destructive"
 								size="icon-sm"
@@ -873,6 +974,39 @@
 					<Spinner data-icon="inline-start" />
 				{/if}
 				Hapus Media
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<!-- Confirm Bulk Delete Media -->
+<AlertDialog.Root
+	open={bulkDeleteOpen}
+	onOpenChange={(isOpen) => {
+		if (!isOpen && !bulkDeleting) bulkDeleteOpen = false;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>
+				Hapus {selectedMediaIds.length} media terpilih?
+			</AlertDialog.Title>
+			<AlertDialog.Description>
+				Media yang dipilih akan dihapus permanen dari album
+				{album?.title ?? ''}.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={bulkDeleting}>Batal</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				disabled={bulkDeleting}
+				onclick={confirmBulkDelete}
+			>
+				{#if bulkDeleting}
+					<Spinner data-icon="inline-start" />
+				{/if}
+				Hapus ({selectedMediaIds.length})
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

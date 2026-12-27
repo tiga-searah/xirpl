@@ -176,6 +176,36 @@ export const albums = new Elysia({ prefix: '/albums', tags: ['Albums'] })
 		},
 	)
 
+	// DELETE /api/albums/:id/media - Bulk remove media from an album
+	.delete(
+		'/:id/media',
+		{
+			permission: 'albums.delete',
+			params: AlbumsModel.idParam,
+			body: AlbumsModel.bulkDeleteMediaBody,
+			response: {
+				200: AlbumsModel.bulkDeleteMediaResponse,
+				401: AlbumsModel.errorResponse,
+				403: AlbumsModel.errorResponse,
+				404: AlbumsModel.errorResponse,
+				422: AlbumsModel.errorResponse,
+			},
+			detail: {
+				summary: 'Bulk remove media from album',
+				description:
+					'Deletes multiple media items from an album, updates `coverKey` to the next most recent image if matched, and performs best-effort deletion from RustFS.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Albums.removeMediaBulk(
+				context.params.id,
+				context.body.mediaIds,
+			),
+		}),
+	)
+
 	// DELETE /api/albums/:id/media/:mediaId - Remove media from an album
 	.delete(
 		'/:id/media/:mediaId',

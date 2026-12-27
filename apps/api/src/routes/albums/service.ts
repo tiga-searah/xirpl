@@ -535,4 +535,67 @@ export const Albums = {
 			failedObjects: cleanup.failedObjects,
 		};
 	},
+
+	/**
+	 * Removes multiple media items from an album in one transaction, updates `coverKey`
+	 * to the next most recent image if removed, and best-effort deletes RustFS objects.
+	 * @param albumId Parent album UUID.
+	 * @param mediaIds Media item UUIDs to remove.
+	 */
+	async removeMediaBulk(albumId: string, mediaIds: string[]) {
+		const uniqueIds = [...new Set(mediaIds)];
+		const txResult = await db.transaction(async (tx) => {
+			const deletedRows = await tx
+				.delete(albumMedia)
+				.where(
+					and(
+						eq(albumMedia.albumId, albumId),
+						inArray(albumMedia.id, uniqueIds),
+					),
+				)
+				.returning({ id: albumMedia.id, objectKey: albumMedia.objectKey });
+
+			if (deletedRows.length === 0) {
+				throw new AppError('NOT_FOUND', 'Album media not found.');
+			}
+
+			const [album] = await tx
+				.select({ id: albums.id, coverKey: albums.coverKey })
+				.from(albums)
+				.where(eq(albums.id, albumId));
+
+			const deletedKeys = deletedRows.map((row) => row.objectKey);
+			let clearedCover = false;
+			if (album && album.coverKey && deletedKeys.includes(album.coverKey)) {
+				const latestImage = await tx.query.albumMedia.findFirst({
+					where: { albumId, type: 'image' },
+					orderBy: { createdAt: 'desc' },
+					columns: { objectKey: true },
+				});
+				await tx
+					.update(albums)
+					.set({
+						coverKey: latestImage?.objectKey ?? null,
+						updatedAt: new Date(),
+					})
+					.where(eq(albums.id, albumId));
+				clearedCover = !latestImage;
+			}
+
+			return { deletedRows, deletedKeys, clearedCover };
+		});
+
+		const cleanup = await Storage.deletePublicObjectsBestEffort(
+			txResult.deletedKeys,
+		);
+
+		return {
+			albumId,
+			deletedIds: txResult.deletedRows.map((row) => row.id),
+			deletedCount: txResult.deletedRows.length,
+			clearedCover: txResult.clearedCover,
+			deletedObjects: cleanup.deletedObjects,
+			failedObjects: cleanup.failedObjects,
+		};
+	},
 };

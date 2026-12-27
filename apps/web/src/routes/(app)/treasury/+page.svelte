@@ -4,6 +4,7 @@
 	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconArrowUpRight from '@tabler/icons-svelte-runes/icons/arrow-up-right';
 	import IconBook2 from '@tabler/icons-svelte-runes/icons/book-2';
+	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconCoins from '@tabler/icons-svelte-runes/icons/coins';
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import IconGridDots from '@tabler/icons-svelte-runes/icons/grid-dots';
@@ -479,12 +480,19 @@
 					aria-hidden="true"
 				/>
 				<div class="relative z-10 flex flex-col gap-3">
-					<span
-						class="flex size-10 items-center justify-center rounded-full bg-brand text-brand-fg shadow-sm"
-						aria-hidden="true"
-					>
-						<IconBook2 class="size-5" stroke={2} />
-					</span>
+					<div class="flex items-center justify-between gap-2">
+						<span
+							class="flex size-10 items-center justify-center rounded-full bg-brand text-brand-fg shadow-sm"
+							aria-hidden="true"
+						>
+							<IconBook2 class="size-5" stroke={2} />
+						</span>
+						<IconChevronRight
+							class="size-5 shrink-0 text-brand-ink/70 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-brand-ink"
+							stroke={2.25}
+							aria-hidden="true"
+						/>
+					</div>
 					<div>
 						<h2 class="font-display text-lg font-semibold text-foreground">
 							Buku Kas
@@ -506,12 +514,19 @@
 					aria-hidden="true"
 				/>
 				<div class="relative z-10 flex flex-col gap-3">
-					<span
-						class="flex size-10 items-center justify-center rounded-full bg-warning text-warning-fg shadow-sm"
-						aria-hidden="true"
-					>
-						<IconGridDots class="size-5" stroke={2} />
-					</span>
+					<div class="flex items-center justify-between gap-2">
+						<span
+							class="flex size-10 items-center justify-center rounded-full bg-warning text-warning-fg shadow-sm"
+							aria-hidden="true"
+						>
+							<IconGridDots class="size-5" stroke={2} />
+						</span>
+						<IconChevronRight
+							class="size-5 shrink-0 text-warning-ink/70 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-warning-ink"
+							stroke={2.25}
+							aria-hidden="true"
+						/>
+					</div>
 					<div>
 						<h2 class="font-display text-lg font-semibold text-foreground">
 							Matriks Kas

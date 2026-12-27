@@ -45,7 +45,8 @@
 		| 'heart'
 		| 'coffee'
 		| 'wrench'
-		| 'shield';
+		| 'shield'
+		| 'wallet';
 </script>
 
 <script lang="ts">
@@ -915,6 +916,94 @@
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			/>
+		</g>
+	{:else if t === 'wallet'}
+		<g transform="translate(-24,-106) rotate(-10) scale(1.06)">
+			<!-- Peeking Rupiah banknotes -->
+			<rect
+				x="-54"
+				y="-84"
+				width="86"
+				height="52"
+				rx="8"
+				fill="#22C55E"
+				{stroke}
+				stroke-width="11"
+				transform="rotate(-8 -11 -58)"
+			/>
+			<rect
+				x="-22"
+				y="-78"
+				width="84"
+				height="52"
+				rx="8"
+				fill="#4CD671"
+				{stroke}
+				stroke-width="11"
+				transform="rotate(5 20 -52)"
+			/>
+			<circle
+				cx="22"
+				cy="-58"
+				r="11"
+				fill="#BBF7D0"
+				opacity="0.85"
+				transform="rotate(5 20 -52)"
+			/>
+			<!-- Wallet body -->
+			<rect
+				x="-78"
+				y="-44"
+				width="156"
+				height="108"
+				rx="22"
+				fill="#9C6234"
+				{stroke}
+				stroke-width="13"
+			/>
+			<path
+				d="M-78 -22 a22 22 0 0 1 22 -22 h112 a22 22 0 0 1 22 22 v4 H-78 Z"
+				fill="#C2814B"
+			/>
+			<!-- Subtle stitching -->
+			<rect
+				x="-64"
+				y="-30"
+				width="128"
+				height="80"
+				rx="14"
+				fill="none"
+				stroke="#F5D5B2"
+				stroke-width="4"
+				stroke-dasharray="10 8"
+				opacity="0.55"
+			/>
+			<!-- Rp label -->
+			<text
+				x="-26"
+				y="14"
+				text-anchor="middle"
+				dominant-baseline="central"
+				font-family="Arial, Helvetica, sans-serif"
+				font-weight="800"
+				font-size="34"
+				fill="#FFE59A"
+				opacity="0.92"
+			>
+				Rp
+			</text>
+			<!-- Clasp strap -->
+			<rect
+				x="22"
+				y="-12"
+				width="64"
+				height="44"
+				rx="14"
+				fill="#7C4B24"
+				{stroke}
+				stroke-width="11"
+			/>
+			<circle cx="42" cy="10" r="10" fill={yellow} {stroke} stroke-width="6" />
 		</g>
 	{/if}
 {/snippet}

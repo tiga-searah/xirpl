@@ -8,6 +8,7 @@
 	import { unwrapApi } from '#lib/api/envelope.js';
 	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -80,15 +81,13 @@
 		title="Matriks Kas"
 		desc="Status iuran mingguan seluruh siswa"
 	>
-		<Button
-			variant="outline"
-			href="/api/treasury/export"
-			target="_blank"
-			rel="noreferrer"
-		>
-			<IconDownload data-icon="inline-start" />
-			Unduh XLSX
-		</Button>
+		<XiRplMascot
+			pose="rich"
+			tool="wallet"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
 	</PageHero>
 
 	{#if statsLoading && !summary}
@@ -172,6 +171,17 @@
 				</Button>
 			{/if}
 		</div>
+		<Button
+			variant="outline"
+			size="sm"
+			href="/api/treasury/export"
+			target="_blank"
+			rel="noreferrer"
+			class="w-full sm:ml-auto sm:w-auto"
+		>
+			<IconDownload data-icon="inline-start" />
+			Unduh XLSX
+		</Button>
 	</div>
 
 	<TreasuryDuesMatrix

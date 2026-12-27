@@ -16,6 +16,7 @@
 	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -26,6 +27,9 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import BalanceTrendChart, {
+		type BalancePoint,
+	} from '#lib/features/treasury/BalanceTrendChart.svelte';
 	import TransactionDetailDialog from '#lib/features/treasury/TransactionDetailDialog.svelte';
 	import type {
 		DayOfWeek,
@@ -54,12 +58,93 @@
 
 	const auth = getAuthContext();
 
+	const RANGE_OPTIONS = [
+		{ id: '7d', label: '7H', days: 7 },
+		{ id: '30d', label: '30H', days: 30 },
+		{ id: '90d', label: '90H', days: 90 },
+		{ id: 'all', label: 'Semua', days: null },
+	] as const;
+
+	type RangeId = (typeof RANGE_OPTIONS)[number]['id'];
+
+	function toDateKey(value: string | Date): string {
+		if (value instanceof Date) return value.toISOString().slice(0, 10);
+		return String(value).slice(0, 10);
+	}
+
+	function buildBalanceSeries(
+		currentBalance: number,
+		transactions: TreasuryTransaction[],
+	): BalancePoint[] {
+		if (transactions.length === 0) return [];
+		const netByDate = new Map<string, number>();
+		for (const tx of transactions) {
+			const dateKey = toDateKey(tx.transactionDate as string | Date);
+			const delta = tx.type === 'income' ? tx.amount : -tx.amount;
+			netByDate.set(dateKey, (netByDate.get(dateKey) ?? 0) + delta);
+		}
+		const datesDesc = [...netByDate.keys()].sort((a, b) => b.localeCompare(a));
+		const pointsDesc: BalancePoint[] = [];
+		let running = currentBalance;
+		for (const date of datesDesc) {
+			pointsDesc.push({ date, value: running });
+			running -= netByDate.get(date) ?? 0;
+		}
+		return pointsDesc.reverse();
+	}
+
+	function sliceSeriesByRange(
+		series: BalancePoint[],
+		range: RangeId,
+	): BalancePoint[] {
+		if (series.length === 0) return [];
+		const option = RANGE_OPTIONS.find((item) => item.id === range);
+		if (!option || option.days === null) {
+			return series.length === 1
+				? [{ date: series[0].date, value: 0 }, series[0]]
+				: series;
+		}
+		const cutoffMs = Date.now() + 7 * 60 * 60 * 1000 - option.days * 86_400_000;
+		const cutoffDate = new Date(cutoffMs).toISOString().slice(0, 10);
+		const inside = series.filter((pt) => pt.date >= cutoffDate);
+		if (inside.length >= 2) return inside;
+		const lastPoint = series[series.length - 1];
+		const prior = [...series].reverse().find((pt) => pt.date < cutoffDate);
+		if (prior && lastPoint)
+			return [prior, ...inside.filter((pt) => pt.date !== prior.date)];
+		return series.slice(-2);
+	}
+
 	let summary = $state<TreasurySummary | null>(null);
 	let recentTx = $state<TreasuryTransaction[]>([]);
+	let allRecentTx = $state<TreasuryTransaction[]>([]);
 	let debtors = $state<DebtorRow[]>([]);
+	let selectedRange = $state<RangeId>('30d');
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let selectedTx = $state<TreasuryTransaction | null>(null);
+
+	function buildTypeSeries(
+		transactions: TreasuryTransaction[],
+		txType: 'income' | 'expense',
+	): BalancePoint[] {
+		const byDate = new Map<string, number>();
+		for (const tx of transactions) {
+			if (tx.type !== txType) continue;
+			const dateKey = toDateKey(tx.transactionDate as string | Date);
+			byDate.set(dateKey, (byDate.get(dateKey) ?? 0) + tx.amount);
+		}
+		return [...byDate.entries()]
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([date, value]) => ({ date, value }));
+	}
+
+	let balanceSeries = $derived(
+		summary ? buildBalanceSeries(summary.balance, allRecentTx) : [],
+	);
+	let incomePoints = $derived(buildTypeSeries(allRecentTx, 'income'));
+	let expensePoints = $derived(buildTypeSeries(allRecentTx, 'expense'));
+	let chartPoints = $derived(sliceSeriesByRange(balanceSeries, selectedRange));
 
 	let settingsOpen = $state(false);
 	let weeklyFee = $state('0');
@@ -77,11 +162,12 @@
 		try {
 			const [sumRes, txRes, duesRes] = await Promise.all([
 				api.treasury.summary.get(),
-				api.treasury.transactions.get({ query: { page: 1, limit: 5 } }),
+				api.treasury.transactions.get({ query: { page: 1, limit: 100 } }),
 				api.treasury.dues.get({ query: { month: currentMonth } }),
 			]);
 			summary = unwrapApi(sumRes).data as TreasurySummary;
-			recentTx = unwrapApi(txRes).data as TreasuryTransaction[];
+			allRecentTx = unwrapApi(txRes).data as TreasuryTransaction[];
+			recentTx = allRecentTx.slice(0, 5);
 			const matrix = unwrapApi(duesRes).data as TreasuryDuesMatrix;
 			debtors = matrix.students
 				.filter((student) => student.totalOwed > 0)
@@ -162,25 +248,33 @@
 		title="Kas Kelas"
 		desc="Saldo kelas, riwayat transaksi, dan pantauan tunggakan"
 	>
-		<div class="flex items-center gap-2">
-			{#if canUpdateSettings && summary}
-				<Button variant="outline" size="sm" onclick={openSettings}>
-					<IconSettings data-icon="inline-start" />
-					Atur Kas
-				</Button>
-			{/if}
-			<Button
-				variant="outline"
-				size="sm"
-				href="/api/treasury/export"
-				target="_blank"
-				rel="noreferrer"
-			>
-				<IconDownload data-icon="inline-start" />
-				Unduh XLSX
-			</Button>
-		</div>
+		<XiRplMascot
+			pose="rich"
+			tool="wallet"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
 	</PageHero>
+
+	<div class="flex flex-wrap items-center justify-end gap-2">
+		{#if canUpdateSettings && summary}
+			<Button variant="outline" size="sm" onclick={openSettings}>
+				<IconSettings data-icon="inline-start" />
+				Atur Kas
+			</Button>
+		{/if}
+		<Button
+			variant="outline"
+			size="sm"
+			href="/api/treasury/export"
+			target="_blank"
+			rel="noreferrer"
+		>
+			<IconDownload data-icon="inline-start" />
+			Unduh XLSX
+		</Button>
+	</div>
 
 	{#if error}
 		<Alert.Root variant="destructive">
@@ -202,131 +296,173 @@
 			<Skeleton class="h-32 w-full rounded-2xl" />
 		</div>
 	{:else if summary}
-		<!-- Hero balance + income/spending row -->
+		<!-- Hero balance with trend chart + refined pastel income/spending cards -->
 		<section class="grid gap-4 lg:grid-cols-12">
 			<div
-				class="relative overflow-hidden rounded-3xl border border-brand/25 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--brand-soft)_85%,var(--card))_0%,var(--brand-soft)_100%)] p-6 text-foreground shadow-sm lg:col-span-6 dark:border-transparent dark:bg-[linear-gradient(135deg,var(--brand-ledge)_0%,color-mix(in_srgb,var(--brand-ledge)_65%,#0f172a)_100%)] dark:text-white dark:shadow-md"
+				class="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/20 bg-[linear-gradient(145deg,color-mix(in_srgb,var(--brand-soft)_92%,var(--card))_0%,var(--brand-soft)_100%)] pt-5 pb-4 text-foreground shadow-sm sm:pt-6 sm:pb-5 lg:col-span-6 dark:border-white/10 dark:bg-[linear-gradient(145deg,var(--brand-ledge)_0%,color-mix(in_srgb,var(--brand-ledge)_65%,#0f172a)_100%)] dark:text-white dark:shadow-md"
 			>
-				<!-- Subtle horizontal sheen bands inspired by modern wallet cards -->
+				<!-- Minimal decorative accent -->
 				<div
-					class="pointer-events-none absolute inset-x-0 top-1/4 h-12 bg-white/35 dark:bg-white/5"
-					aria-hidden="true"
-				></div>
-				<div
-					class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-white/25 dark:bg-white/4"
-					aria-hidden="true"
-				></div>
-				<div
-					class="pointer-events-none absolute -right-10 -bottom-12 size-48 rounded-full bg-brand/10 dark:bg-white/8"
+					class="pointer-events-none absolute -top-16 -right-12 size-44 rounded-full bg-white/35 dark:bg-white/6"
 					aria-hidden="true"
 				></div>
 				<IconWallet
-					class="pointer-events-none absolute right-5 bottom-5 size-24 text-brand-ink/18 sm:size-28 dark:text-white/18"
-					stroke={1.4}
+					class="pointer-events-none absolute top-5 right-5 hidden size-14 text-brand-ink/14 sm:size-16 lg:block dark:text-white/14"
+					stroke={1.35}
 					aria-hidden="true"
 				/>
 
-				<div class="relative z-10 flex h-full flex-col justify-between gap-5">
-					<div>
+				<div
+					class="relative z-10 flex items-start justify-between gap-3 px-5 sm:px-6"
+				>
+					<div class="flex min-w-0 flex-col gap-0.5">
 						<p
-							class="text-sm font-medium text-foreground/75 dark:text-white/80"
+							class="text-sm font-medium text-foreground/65 dark:text-white/70"
 						>
 							Saldo Kelas
 						</p>
 						<p
-							class="font-display mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl xl:text-5xl"
+							class="font-display truncate text-2xl font-bold tracking-tight tabular-nums sm:text-4xl"
 						>
 							{formatRupiah(summary.balance)}
 						</p>
-						<p
-							class="mt-2 text-xs font-medium text-foreground/70 tabular-nums dark:text-white/75"
-						>
-							Minggu {summary.currentWeek.week} ({formatWibShortDate(
-								summary.currentWeek.kasDate,
-							)}) · {summary.currentWeek.paidCount} lunas ·
-							{summary.currentWeek.unpaidCount} belum
-						</p>
 					</div>
 
-					<!-- Mobile inline income/spending -->
+					<!-- Mobile compact Pemasukan & Pengeluaran -->
 					<div
-						class="grid grid-cols-2 gap-3 rounded-2xl border border-foreground/8 bg-white/55 p-3 backdrop-blur-xs lg:hidden dark:border-transparent dark:bg-black/20"
+						class="flex shrink-0 flex-col items-end gap-1.5 pt-0.5 lg:hidden"
 					>
-						<div class="min-w-0">
-							<p
-								class="flex items-center gap-1 text-xs text-foreground/70 dark:text-white/75"
-							>
-								<IconArrowDownLeft class="size-3.5" stroke={2.5} />
-								Pemasukan
-							</p>
-							<p class="mt-0.5 truncate text-sm font-semibold tabular-nums">
-								{formatRupiah(summary.totalIncome)}
-							</p>
+						<div
+							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-success-ink tabular-nums"
+						>
+							<IconArrowDownLeft class="size-3.5 shrink-0" stroke={2.25} />
+							<span>{formatRupiah(summary.totalIncome)}</span>
 						</div>
 						<div
-							class="min-w-0 border-l border-foreground/12 pl-3 dark:border-white/15"
+							class="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-danger-ink tabular-nums"
 						>
-							<p
-								class="flex items-center gap-1 text-xs text-foreground/70 dark:text-white/75"
-							>
-								<IconArrowUpRight class="size-3.5" stroke={2.5} />
-								Pengeluaran
-							</p>
-							<p class="mt-0.5 truncate text-sm font-semibold tabular-nums">
-								{formatRupiah(summary.totalExpense)}
-							</p>
+							<IconArrowUpRight class="size-3.5 shrink-0" stroke={2.25} />
+							<span>{formatRupiah(summary.totalExpense)}</span>
 						</div>
 					</div>
 				</div>
+
+				<div class="relative z-10 mt-3 w-full">
+					{#if chartPoints.length >= 2}
+						<BalanceTrendChart points={chartPoints} height={48} />
+					{:else}
+						<div class="h-8" aria-hidden="true"></div>
+					{/if}
+				</div>
+
+				<div class="relative z-10 mt-2 flex items-center gap-1 px-5 sm:px-6">
+					{#each RANGE_OPTIONS as option (option.id)}
+						<button
+							type="button"
+							onclick={() => (selectedRange = option.id)}
+							class={cn(
+								'rounded-lg px-2 py-0.5 text-[11px] font-semibold transition-colors',
+								selectedRange === option.id
+									? 'bg-background/80 text-foreground shadow-xs dark:bg-white/20 dark:text-white'
+									: 'text-foreground/50 hover:text-foreground dark:text-white/50 dark:hover:text-white',
+							)}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
 			</div>
 
-			<!-- Desktop separate Pemasukan card -->
-			<div
-				class="hidden flex-col justify-between rounded-3xl border border-success/20 bg-success-soft/75 p-5 shadow-sm lg:col-span-3 lg:flex dark:bg-success-soft/35 dark:shadow-none"
-			>
-				<div>
-					<p class="text-sm font-medium text-success-ink/80">Pemasukan</p>
-					<p
-						class="font-display mt-2 truncate text-2xl font-bold text-success-ink tabular-nums xl:text-3xl"
-					>
-						{formatRupiah(summary.totalIncome)}
-					</p>
-				</div>
-				<div class="mt-4 flex items-center justify-between">
-					<span
-						class="flex size-10 items-center justify-center rounded-xl bg-background/85 text-success-ink shadow-xs"
+			<!-- Desktop Pemasukan & Pengeluaran pastel cards -->
+			<div class="hidden grid-cols-2 gap-3 sm:gap-4 lg:col-span-6 lg:grid">
+				<div
+					class="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-success/20 bg-[linear-gradient(145deg,color-mix(in_srgb,var(--success-soft)_92%,var(--card))_0%,var(--success-soft)_100%)] pt-4 pb-4 shadow-xs sm:pt-5 sm:pb-5 dark:border-success/20 dark:bg-[linear-gradient(145deg,color-mix(in_srgb,var(--success-soft)_42%,var(--card))_0%,color-mix(in_srgb,var(--success-soft)_28%,var(--card))_100%)] dark:shadow-none"
+				>
+					<div
+						class="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-white/45 dark:bg-white/6"
 						aria-hidden="true"
+					></div>
+					<div class="relative z-10 px-4 sm:px-5">
+						<p
+							class="font-display truncate text-xl font-bold tracking-tight text-success-ink tabular-nums sm:text-2xl xl:text-[1.7rem]"
+						>
+							{formatRupiah(summary.totalIncome)}
+						</p>
+						<p
+							class="mt-0.5 text-xs font-medium text-success-ink/75 sm:text-sm"
+						>
+							Pemasukan
+						</p>
+					</div>
+					<div class="relative z-10 mt-3 w-full">
+						{#if incomePoints.length >= 2}
+							<BalanceTrendChart
+								points={incomePoints}
+								height={30}
+								variant="success"
+								interactive={false}
+							/>
+						{:else}
+							<div class="h-7" aria-hidden="true"></div>
+						{/if}
+					</div>
+					<div
+						class="relative z-10 mt-3 flex items-center justify-between gap-2 px-4 sm:px-5"
 					>
-						<IconArrowDownLeft class="size-5" stroke={2} />
-					</span>
-					<span class="text-xs font-medium text-success-ink/75">
-						Total masuk
-					</span>
+						<span
+							class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background/90 text-success-ink shadow-xs sm:size-9"
+							aria-hidden="true"
+						>
+							<IconArrowDownLeft class="size-4 sm:size-4.5" stroke={2} />
+						</span>
+						<span class="text-xs font-medium text-success-ink/75">
+							Total masuk
+						</span>
+					</div>
 				</div>
-			</div>
 
-			<!-- Desktop separate Pengeluaran card -->
-			<div
-				class="hidden flex-col justify-between rounded-3xl border border-danger/20 bg-danger-soft/75 p-5 shadow-sm lg:col-span-3 lg:flex dark:bg-danger-soft/35 dark:shadow-none"
-			>
-				<div>
-					<p class="text-sm font-medium text-danger-ink/80">Pengeluaran</p>
-					<p
-						class="font-display mt-2 truncate text-2xl font-bold text-danger-ink tabular-nums xl:text-3xl"
-					>
-						{formatRupiah(summary.totalExpense)}
-					</p>
-				</div>
-				<div class="mt-4 flex items-center justify-between">
-					<span
-						class="flex size-10 items-center justify-center rounded-xl bg-background/85 text-danger-ink shadow-xs"
+				<div
+					class="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-danger/20 bg-[linear-gradient(145deg,color-mix(in_srgb,var(--danger-soft)_92%,var(--card))_0%,var(--danger-soft)_100%)] pt-4 pb-4 shadow-xs sm:pt-5 sm:pb-5 dark:border-danger/20 dark:bg-[linear-gradient(145deg,color-mix(in_srgb,var(--danger-soft)_42%,var(--card))_0%,color-mix(in_srgb,var(--danger-soft)_28%,var(--card))_100%)] dark:shadow-none"
+				>
+					<div
+						class="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-white/45 dark:bg-white/6"
 						aria-hidden="true"
+					></div>
+					<div class="relative z-10 px-4 sm:px-5">
+						<p
+							class="font-display truncate text-xl font-bold tracking-tight text-danger-ink tabular-nums sm:text-2xl xl:text-[1.7rem]"
+						>
+							{formatRupiah(summary.totalExpense)}
+						</p>
+						<p class="mt-0.5 text-xs font-medium text-danger-ink/75 sm:text-sm">
+							Pengeluaran
+						</p>
+					</div>
+					<div class="relative z-10 mt-3 w-full">
+						{#if expensePoints.length >= 2}
+							<BalanceTrendChart
+								points={expensePoints}
+								height={30}
+								variant="danger"
+								interactive={false}
+							/>
+						{:else}
+							<div class="h-7" aria-hidden="true"></div>
+						{/if}
+					</div>
+					<div
+						class="relative z-10 mt-3 flex items-center justify-between gap-2 px-4 sm:px-5"
 					>
-						<IconArrowUpRight class="size-5" stroke={2} />
-					</span>
-					<span class="text-xs font-medium text-danger-ink/75">
-						Total keluar
-					</span>
+						<span
+							class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background/90 text-danger-ink shadow-xs sm:size-9"
+							aria-hidden="true"
+						>
+							<IconArrowUpRight class="size-4 sm:size-4.5" stroke={2} />
+						</span>
+						<span class="text-xs font-medium text-danger-ink/75">
+							Total keluar
+						</span>
+					</div>
 				</div>
 			</div>
 		</section>

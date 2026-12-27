@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import TreasuryLedger from '#lib/features/treasury/TreasuryLedger.svelte';
@@ -23,18 +24,16 @@
 		title="Buku Kas"
 		desc="Riwayat pemasukan dan pengeluaran kas kelas per bulan"
 	>
-		<Button
-			variant="outline"
-			href="/api/treasury/export"
-			target="_blank"
-			rel="noreferrer"
-		>
-			<IconDownload data-icon="inline-start" />
-			Unduh XLSX
-		</Button>
+		<XiRplMascot
+			pose="rich"
+			tool="wallet"
+			showBubble={false}
+			size={136}
+			class="hidden h-auto w-24 shrink-0 sm:block sm:w-32"
+		/>
 	</PageHero>
 
-	<div class="flex items-center justify-between gap-3">
+	<div class="flex flex-wrap items-center justify-between gap-3">
 		<ToggleGroup.Root
 			type="single"
 			value={ledgerTypeFilter}
@@ -50,6 +49,18 @@
 			<ToggleGroup.Item value="income">Pemasukan</ToggleGroup.Item>
 			<ToggleGroup.Item value="expense">Pengeluaran</ToggleGroup.Item>
 		</ToggleGroup.Root>
+
+		<Button
+			variant="outline"
+			size="sm"
+			href="/api/treasury/export"
+			target="_blank"
+			rel="noreferrer"
+			class="w-full sm:w-auto"
+		>
+			<IconDownload data-icon="inline-start" />
+			Unduh XLSX
+		</Button>
 	</div>
 
 	<TreasuryLedger {refreshKey} typeFilter={ledgerTypeFilter} onUpdated={bump} />

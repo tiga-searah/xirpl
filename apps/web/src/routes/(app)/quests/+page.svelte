@@ -20,7 +20,25 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { groupAchievementsByFamily } from '#lib/features/profile/achievement-groups.js';
+	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
+
+	const auth = getAuthContext();
+	let isStudent = $derived(auth.user?.role === 'student');
+	let activeTab = $state<'quests' | 'achievements' | 'badges' | 'xp-logs'>(
+		'quests',
+	);
+
+	$effect(() => {
+		if (
+			!auth.loading &&
+			auth.user &&
+			auth.user.role !== 'student' &&
+			activeTab === 'quests'
+		) {
+			activeTab = 'badges';
+		}
+	});
 
 	let quests = $state<QuestItem[]>([]);
 	let badges = $state<BadgeItem[]>([]);
@@ -142,13 +160,15 @@
 		</Alert.Root>
 	{/if}
 
-	<Tabs.Root value="quests" class="anim-enter gap-6">
+	<Tabs.Root bind:value={activeTab} class="anim-enter gap-6">
 		<div class="no-scrollbar w-full overflow-x-auto">
 			<Tabs.List>
-				<Tabs.Trigger value="quests" aria-label="Misi" title="Misi">
-					<IconTarget data-icon="inline-start" stroke={2} />
-					<span class="hidden sm:inline">Misi</span>
-				</Tabs.Trigger>
+				{#if isStudent}
+					<Tabs.Trigger value="quests" aria-label="Misi" title="Misi">
+						<IconTarget data-icon="inline-start" stroke={2} />
+						<span class="hidden sm:inline">Misi</span>
+					</Tabs.Trigger>
+				{/if}
 				<Tabs.Trigger
 					value="achievements"
 					aria-label="Pencapaian"

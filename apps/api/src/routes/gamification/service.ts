@@ -258,15 +258,24 @@ export const Gamification = {
 	},
 
 	/**
-	 * Lists all badges merged with the authenticated user's awards.
-	 * @param userId Authenticated user UUID.
+	 * Lists all badges applicable to the user's role merged with their awards.
+	 * @param userId Target user UUID.
 	 */
 	async listBadges(userId: string) {
-		const rows = await db
-			.select()
-			.from(userBadges)
-			.where(eq(userBadges.userId, userId))
-			.orderBy(desc(userBadges.awardedAt));
+		const [userRow, rows] = await Promise.all([
+			db
+				.select({ role: users.role })
+				.from(users)
+				.where(eq(users.id, userId))
+				.limit(1)
+				.then((res) => res[0]),
+			db
+				.select()
+				.from(userBadges)
+				.where(eq(userBadges.userId, userId))
+				.orderBy(desc(userBadges.awardedAt)),
+		]);
+		const role = userRow?.role ?? 'student';
 
 		const awardsBySlug = new Map<
 			string,
@@ -282,7 +291,11 @@ export const Gamification = {
 			awardsBySlug.set(row.badgeSlug, list);
 		}
 
-		return BADGES_CATALOG.map((item) => {
+		return BADGES_CATALOG.filter((item) => {
+			if (role === 'admin') return true;
+			const audience = item.audience ?? 'student';
+			return audience === 'all' || audience === role;
+		}).map((item) => {
 			const awards = awardsBySlug.get(item.slug) ?? [];
 			return {
 				slug: item.slug,
@@ -297,18 +310,31 @@ export const Gamification = {
 	},
 
 	/**
-	 * Lists achievement tiers merged with the user's progress.
+	 * Lists achievement tiers applicable to the user's role merged with their progress.
 	 * @param userId Target user UUID.
 	 * @param unlockedOnly When true, returns only unlocked achievements (used for peer views).
 	 */
 	async listAchievements(userId: string, unlockedOnly = false) {
-		const rows = await db
-			.select()
-			.from(userAchievements)
-			.where(eq(userAchievements.userId, userId));
+		const [userRow, rows] = await Promise.all([
+			db
+				.select({ role: users.role })
+				.from(users)
+				.where(eq(users.id, userId))
+				.limit(1)
+				.then((res) => res[0]),
+			db
+				.select()
+				.from(userAchievements)
+				.where(eq(userAchievements.userId, userId)),
+		]);
+		const role = userRow?.role ?? 'student';
 		const rowMap = new Map(rows.map((r) => [r.achievementSlug, r]));
 
-		const items = ACHIEVEMENTS_CATALOG.map((item) => {
+		const items = ACHIEVEMENTS_CATALOG.filter((item) => {
+			if (role === 'admin') return true;
+			const audience = item.audience ?? 'student';
+			return audience === 'all' || audience === role;
+		}).map((item) => {
 			const row = rowMap.get(item.slug);
 			return {
 				slug: item.slug,
@@ -442,6 +468,15 @@ export const Gamification = {
 	 * @param userId Authenticated user UUID.
 	 */
 	async listQuests(userId: string) {
+		const [userRow] = await db
+			.select({ role: users.role })
+			.from(users)
+			.where(eq(users.id, userId))
+			.limit(1);
+		if (userRow?.role !== 'student') {
+			return [];
+		}
+
 		await evaluateGamification({
 			type: 'quests.viewed',
 			userId,

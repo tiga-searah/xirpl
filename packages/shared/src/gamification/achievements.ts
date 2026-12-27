@@ -10,6 +10,7 @@ export interface AchievementMeta {
 	readonly target: number;
 	readonly xpReward: number;
 	readonly decorationSlug: DecorationSlug | null;
+	readonly audience?: 'student' | 'teacher' | 'all';
 }
 
 export const ACHIEVEMENTS_META = [
@@ -362,6 +363,7 @@ export const ACHIEVEMENTS_META = [
 		target: 4,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
 		decorationSlug: 'title-identity',
+		audience: 'all',
 	},
 ] as const satisfies readonly AchievementMeta[];
 

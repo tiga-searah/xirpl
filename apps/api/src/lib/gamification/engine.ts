@@ -74,6 +74,12 @@ const ZERO_STATS: StatsSnapshot = {
 	completedQuestsCount: 0,
 };
 
+const BADGE_DECORATION_REWARDS: Record<string, string> = {
+	'perancang-tugas': 'title-mentor',
+	'pembawa-kabar': 'title-informer',
+	'pengawal-disiplin': 'title-guardian',
+};
+
 /**
  * Derives cumulative `user_stats` counter deltas directly from a triggering event payload.
  * @param event Domain event that fired the gamification engine.
@@ -839,6 +845,36 @@ export async function evaluateGamification(
 						description: def.description,
 						periodMonth: null,
 					});
+
+					const rewardDecorationSlug = BADGE_DECORATION_REWARDS[def.slug];
+					if (
+						rewardDecorationSlug &&
+						!ctx.ownedDecorations.has(rewardDecorationSlug)
+					) {
+						const decMeta = decorationBySlug.get(rewardDecorationSlug);
+						if (decMeta) {
+							const [decInserted] = await tx
+								.insert(userDecorations)
+								.values({
+									userId: event.userId,
+									decorationSlug: decMeta.slug,
+									decorationType: decMeta.type,
+									isEquipped: false,
+									unlockedAt: event.now,
+									seenAt: event.now,
+								})
+								.onConflictDoNothing()
+								.returning({ id: userDecorations.id });
+							if (decInserted) {
+								ctx.ownedDecorations.add(decMeta.slug);
+								result.decorations.push({
+									slug: decMeta.slug,
+									name: decMeta.name,
+									type: decMeta.type,
+								});
+							}
+						}
+					}
 				}
 			}
 

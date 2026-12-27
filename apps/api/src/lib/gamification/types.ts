@@ -192,6 +192,7 @@ export interface BadgeDef {
 	name: string;
 	description: string;
 	category: 'deadlines' | 'habits' | 'social' | 'misc';
+	audience?: 'student' | 'teacher' | 'all';
 	triggers: readonly GamificationEventType[];
 	check(
 		event: GamificationEvent,
@@ -209,6 +210,7 @@ export interface AchievementDef {
 	target: number;
 	xpReward: number;
 	decorationSlug: string | null;
+	audience?: 'student' | 'teacher' | 'all';
 	triggers: readonly GamificationEventType[];
 	progress(ctx: EvalContext, nextStats: StatsSnapshot): number;
 }

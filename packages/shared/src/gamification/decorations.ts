@@ -157,6 +157,27 @@ export const DECORATIONS_META = [
 		unlockHint: 'Reach Rasa Punya Identitas (Bronze)',
 	},
 	{
+		slug: 'title-mentor',
+		name: 'Mentor Kelas',
+		type: 'title',
+		description: 'Gelar guru untuk pembuat tugas kelas.',
+		unlockHint: 'Earn badge Perancang Tugas',
+	},
+	{
+		slug: 'title-informer',
+		name: 'Pembawa Kabar',
+		type: 'title',
+		description: 'Gelar guru untuk penerbit pengumuman kelas.',
+		unlockHint: 'Earn badge Pembawa Kabar',
+	},
+	{
+		slug: 'title-guardian',
+		name: 'Pengawal Disiplin',
+		type: 'title',
+		description: 'Gelar guru untuk pengekspor rekap jurnal kelas.',
+		unlockHint: 'Earn badge Pengawal Disiplin',
+	},
+	{
 		slug: 'color-emerald',
 		name: 'Emerald Accent',
 		type: 'color',

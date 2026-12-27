@@ -1,5 +1,7 @@
 <script lang="ts">
 	import IconAlertTriangle from '@tabler/icons-svelte-runes/icons/alert-triangle';
+	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
+	import type { PermissionScope } from '@xirpl/shared/permissions';
 	import { onMount } from 'svelte';
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import CommandPalette from '#lib/components/layout/CommandPalette.svelte';
@@ -8,15 +10,25 @@
 	import TopBar from '#lib/components/layout/TopBar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { getNotificationsContext } from '#lib/stores/notifications.svelte.js';
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { resolveDayTheme } from '#lib/utils/day-theme.js';
+	import { canAny } from '#lib/utils/permissions.js';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
+
+	const ROUTE_PERMISSIONS: { prefix: string; scopes: PermissionScope[] }[] = [
+		{ prefix: '/settings/permissions', scopes: ['users.permissions.update'] },
+		{ prefix: '/settings/holidays', scopes: ['holidays.view'] },
+		{ prefix: '/journals/habit/summary', scopes: ['journals.class.summary'] },
+		{ prefix: '/assignments/new', scopes: ['assignments.create'] },
+	];
 
 	let { children }: LayoutProps = $props();
 
@@ -26,6 +38,25 @@
 	const ui = getUiContext();
 	let isHome = $derived(page.url.pathname === '/');
 	let isProfile = $derived(page.url.pathname.startsWith('/u/'));
+	let routeRule = $derived(
+		ROUTE_PERMISSIONS.find(
+			(rule) =>
+				page.url.pathname === rule.prefix ||
+				page.url.pathname.startsWith(`${rule.prefix}/`),
+		) ?? null,
+	);
+	let routeBlocked = $derived(
+		Boolean(
+			routeRule &&
+				!auth.loading &&
+				auth.user &&
+				!canAny(
+					auth.user.role,
+					auth.user.effectivePermissions,
+					routeRule.scopes,
+				),
+		),
+	);
 
 	async function bootstrap() {
 		ui.setDayTheme(resolveDayTheme());
@@ -73,7 +104,29 @@
 				!isHome && !isProfile && 'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
 			)}
 		>
-			{@render children()}
+			{#if routeRule && auth.loading}
+				<div class="space-y-4">
+					<Skeleton class="h-10 w-64" />
+					<Skeleton class="h-40 w-full rounded-xl" />
+				</div>
+			{:else if routeBlocked}
+				<Empty.Root class="my-12">
+					<Empty.Header>
+						<Empty.Media variant="icon">
+							<IconShieldLock stroke={2} />
+						</Empty.Media>
+						<Empty.Title>Akses ditolak</Empty.Title>
+						<Empty.Description>
+							Kamu tidak punya izin untuk membuka halaman ini.
+						</Empty.Description>
+					</Empty.Header>
+					<Empty.Content>
+						<Button href="/">Kembali ke Beranda</Button>
+					</Empty.Content>
+				</Empty.Root>
+			{:else}
+				{@render children()}
+			{/if}
 		</div>
 	</Sidebar.Inset>
 </Sidebar.Provider>

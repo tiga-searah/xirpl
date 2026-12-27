@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
+	import type { PermissionScope } from '@xirpl/shared/permissions';
 	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -17,13 +18,14 @@
 
 	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
-	const SCOPE_GROUPS = [
+	const SCOPE_GROUPS: { label: string; scopes: PermissionScope[] }[] = [
 		{
 			label: 'Jurnal',
 			scopes: [
 				'journals.view',
 				'journals.others.view',
 				'journals.class.summary',
+				'journals.class.export',
 			],
 		},
 		{
@@ -32,7 +34,8 @@
 				'assignments.create',
 				'assignments.update',
 				'assignments.delete',
-				'assignments.submissions.view',
+				'assignments.others.view',
+				'assignments.class.view',
 			],
 		},
 		{
@@ -40,6 +43,7 @@
 			scopes: [
 				'schedules.lessons.update',
 				'schedules.duty.update',
+				'holidays.view',
 				'holidays.manage',
 			],
 		},
@@ -50,7 +54,9 @@
 				'announcements.update',
 				'announcements.delete',
 				'albums.create',
+				'albums.update',
 				'albums.delete',
+				'albums.upload',
 			],
 		},
 		{
@@ -59,15 +65,22 @@
 				'treasury.create',
 				'treasury.update',
 				'treasury.delete',
-				'treasury.settings.update',
 				'activities.create',
-				'activities.update',
-				'activities.delete',
 			],
 		},
 		{
-			label: 'Event & Izin',
-			scopes: ['events.create', 'events.delete', 'users.permissions.update'],
+			label: 'Pengguna, Event & Izin',
+			scopes: [
+				'users.list',
+				'users.create',
+				'users.update',
+				'users.delete',
+				'users.structure.manage',
+				'users.permissions.update',
+				'events.create',
+				'events.update',
+				'events.delete',
+			],
 		},
 	];
 

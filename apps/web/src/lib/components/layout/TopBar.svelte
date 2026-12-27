@@ -295,11 +295,12 @@
 					<DropdownMenu.Content
 						align="end"
 						portalProps={{ disabled: true }}
+						onOpenAutoFocus={(event) => event.preventDefault()}
 						class="w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0"
 					>
 						<button
 							type="button"
-							class="bg-muted/30 hover:bg-muted/60 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors"
+							class="bg-muted/30 hover:bg-muted/60 focus-visible:bg-muted/60 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none transition-colors"
 							aria-expanded={accountsExpanded}
 							onclick={() => (accountsExpanded = !accountsExpanded)}
 						>

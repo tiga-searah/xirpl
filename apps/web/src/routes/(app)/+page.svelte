@@ -6,6 +6,7 @@
 	import HomeBanner from '#lib/features/home/HomeBanner.svelte';
 	import JournalScoreCard from '#lib/features/home/JournalScoreCard.svelte';
 	import LatestAnnouncementCard from '#lib/features/home/LatestAnnouncementCard.svelte';
+	import TodayDutyCard from '#lib/features/home/TodayDutyCard.svelte';
 	import TodayScheduleCard from '#lib/features/home/TodayScheduleCard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
@@ -43,6 +44,8 @@
 	{/if}
 
 	<TodayScheduleCard />
+
+	<TodayDutyCard />
 
 	<AlbumPreviewCard />
 

@@ -4,8 +4,12 @@
 	import DutySchedulePanel from '#lib/features/schedules/DutySchedulePanel.svelte';
 	import LessonsSchedulePanel from '#lib/features/schedules/LessonsSchedulePanel.svelte';
 	import ScheduleSlotsPanel from '#lib/features/schedules/ScheduleSlotsPanel.svelte';
+	import { page } from '$app/state';
 
-	let activeTab = $state('lessons');
+	const initialTab = page.url.searchParams.get('tab');
+	let activeTab = $state(
+		initialTab === 'slots' || initialTab === 'duty' ? initialTab : 'lessons',
+	);
 </script>
 
 <svelte:head>

@@ -323,7 +323,7 @@
 		<!-- Hero balance with trend chart + refined pastel income/spending cards -->
 		<section class="grid gap-4 lg:grid-cols-12">
 			<div
-				class="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/20 bg-[linear-gradient(145deg,color-mix(in_srgb,var(--brand-soft)_92%,var(--card))_0%,var(--brand-soft)_100%)] pt-5 pb-4 text-foreground shadow-sm sm:pt-6 sm:pb-5 lg:col-span-6 dark:border-white/10 dark:bg-[linear-gradient(145deg,var(--brand-ledge)_0%,color-mix(in_srgb,var(--brand-ledge)_65%,#0f172a)_100%)] dark:text-white dark:shadow-md"
+				class="relative flex min-h-52 flex-col justify-between overflow-hidden rounded-3xl border border-brand/20 bg-[linear-gradient(145deg,color-mix(in_srgb,var(--brand-soft)_92%,var(--card))_0%,var(--brand-soft)_100%)] pt-6 pb-5 text-foreground shadow-sm lg:col-span-6 lg:min-h-0 dark:border-white/10 dark:bg-[linear-gradient(145deg,var(--brand-ledge)_0%,color-mix(in_srgb,var(--brand-ledge)_65%,#0f172a)_100%)] dark:text-white dark:shadow-md"
 			>
 				<!-- Minimal decorative accent -->
 				<div
@@ -371,7 +371,7 @@
 					</div>
 				</div>
 
-				<div class="relative z-10 mt-3 w-full">
+				<div class="relative z-10 mt-4 w-full lg:mt-3">
 					{#if chartPoints.length >= 2}
 						<BalanceTrendChart points={chartPoints} height={48} />
 					{:else}
@@ -497,11 +497,201 @@
 				href="/treasury/ledger"
 				class="group elevation-2 relative flex flex-col justify-between overflow-hidden rounded-2xl border-brand/45 bg-[linear-gradient(135deg,var(--brand-soft)_0%,var(--card)_100%)] p-5 [--ledge-color:color-mix(in_srgb,var(--brand)_45%,var(--ledge))] hover:border-brand/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
-				<IconBook2
-					class="pointer-events-none absolute -right-4 -bottom-4 size-28 text-brand/12 transition-transform duration-300 group-hover:scale-110"
-					stroke={1.3}
+				<svg
+					viewBox="0 0 220 140"
+					fill="none"
 					aria-hidden="true"
-				/>
+					class="pointer-events-none absolute -right-2 -bottom-3 h-[84%] w-auto text-brand opacity-70 transition-transform duration-300 ease-out [mask-image:linear-gradient(245deg,black_22%,transparent_84%)] group-hover:-translate-y-0.5 group-hover:scale-105 dark:opacity-55"
+				>
+					<defs>
+						<linearGradient id="kas-ledger-card" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0%" stop-color="currentColor" stop-opacity="0.28" />
+							<stop
+								offset="100%"
+								stop-color="currentColor"
+								stop-opacity="0.06"
+							/>
+						</linearGradient>
+					</defs>
+					<!-- Back receipt sheet -->
+					<g transform="rotate(8 145 72)">
+						<rect
+							x="96"
+							y="12"
+							width="88"
+							height="112"
+							rx="12"
+							fill="currentColor"
+							fill-opacity="0.1"
+							stroke="currentColor"
+							stroke-opacity="0.22"
+							stroke-width="1.5"
+						/>
+						<rect
+							x="112"
+							y="28"
+							width="40"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.24"
+						/>
+						<rect
+							x="112"
+							y="42"
+							width="56"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.16"
+						/>
+						<rect
+							x="112"
+							y="52"
+							width="48"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.14"
+						/>
+					</g>
+					<!-- Front tilted ledger sheet -->
+					<g transform="rotate(-6 155 78)">
+						<rect
+							x="104"
+							y="22"
+							width="102"
+							height="110"
+							rx="14"
+							fill="url(#kas-ledger-card)"
+							stroke="currentColor"
+							stroke-opacity="0.32"
+							stroke-width="1.5"
+						/>
+						<!-- Ledger header bar -->
+						<circle
+							cx="122"
+							cy="42"
+							r="7"
+							fill="currentColor"
+							fill-opacity="0.35"
+						/>
+						<rect
+							x="135"
+							y="37"
+							width="46"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.4"
+						/>
+						<rect
+							x="135"
+							y="46"
+							width="28"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.22"
+						/>
+						<!-- Transaction rows -->
+						<rect
+							x="116"
+							y="64"
+							width="76"
+							height="16"
+							rx="6"
+							fill="currentColor"
+							fill-opacity="0.14"
+						/>
+						<circle
+							cx="126"
+							cy="72"
+							r="3.5"
+							fill="currentColor"
+							fill-opacity="0.45"
+						/>
+						<rect
+							x="134"
+							y="70"
+							width="30"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.32"
+						/>
+						<rect
+							x="172"
+							y="70"
+							width="14"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.45"
+						/>
+
+						<rect
+							x="116"
+							y="86"
+							width="76"
+							height="16"
+							rx="6"
+							fill="currentColor"
+							fill-opacity="0.12"
+						/>
+						<circle
+							cx="126"
+							cy="94"
+							r="3.5"
+							fill="currentColor"
+							fill-opacity="0.3"
+						/>
+						<rect
+							x="134"
+							y="92"
+							width="24"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.26"
+						/>
+						<rect
+							x="170"
+							y="92"
+							width="16"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.32"
+						/>
+
+						<rect
+							x="116"
+							y="108"
+							width="76"
+							height="16"
+							rx="6"
+							fill="currentColor"
+							fill-opacity="0.1"
+						/>
+						<circle
+							cx="126"
+							cy="116"
+							r="3.5"
+							fill="currentColor"
+							fill-opacity="0.35"
+						/>
+						<rect
+							x="134"
+							y="114"
+							width="34"
+							height="4"
+							rx="2"
+							fill="currentColor"
+							fill-opacity="0.26"
+						/>
+					</g>
+				</svg>
 				<div class="relative z-10 flex flex-col gap-3">
 					<div class="flex items-center justify-between gap-2">
 						<span
@@ -531,11 +721,246 @@
 				href="/treasury/matrix"
 				class="group elevation-2 relative flex flex-col justify-between overflow-hidden rounded-2xl border-warning/50 bg-[linear-gradient(135deg,var(--warning-soft)_0%,var(--card)_100%)] p-5 [--ledge-color:color-mix(in_srgb,var(--warning)_55%,var(--ledge))] hover:border-warning/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
-				<IconGridDots
-					class="pointer-events-none absolute -right-4 -bottom-4 size-28 text-warning-ink/12 transition-transform duration-300 group-hover:scale-110"
-					stroke={1.3}
+				<svg
+					viewBox="0 0 220 140"
+					fill="none"
 					aria-hidden="true"
-				/>
+					class="pointer-events-none absolute -right-2 -bottom-3 h-[84%] w-auto text-warning-ink opacity-65 transition-transform duration-300 ease-out [mask-image:linear-gradient(245deg,black_22%,transparent_84%)] group-hover:-translate-y-0.5 group-hover:scale-105 dark:text-warning dark:opacity-55"
+				>
+					<defs>
+						<linearGradient id="kas-matrix-card" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0%" stop-color="currentColor" stop-opacity="0.26" />
+							<stop
+								offset="100%"
+								stop-color="currentColor"
+								stop-opacity="0.06"
+							/>
+						</linearGradient>
+					</defs>
+					<!-- Tilted background grid sheet -->
+					<g transform="rotate(7 148 72)">
+						<rect
+							x="98"
+							y="12"
+							width="102"
+							height="108"
+							rx="12"
+							fill="currentColor"
+							fill-opacity="0.09"
+							stroke="currentColor"
+							stroke-opacity="0.2"
+							stroke-width="1.5"
+						/>
+					</g>
+					<!-- Main payment matrix card -->
+					<g transform="rotate(-5 154 78)">
+						<rect
+							x="96"
+							y="20"
+							width="112"
+							height="112"
+							rx="14"
+							fill="url(#kas-matrix-card)"
+							stroke="currentColor"
+							stroke-opacity="0.3"
+							stroke-width="1.5"
+						/>
+						<!-- Matrix columns header -->
+						<rect
+							x="112"
+							y="34"
+							width="22"
+							height="5"
+							rx="2.5"
+							fill="currentColor"
+							fill-opacity="0.32"
+						/>
+						<rect
+							x="142"
+							y="34"
+							width="12"
+							height="5"
+							rx="2.5"
+							fill="currentColor"
+							fill-opacity="0.22"
+						/>
+						<rect
+							x="160"
+							y="34"
+							width="12"
+							height="5"
+							rx="2.5"
+							fill="currentColor"
+							fill-opacity="0.22"
+						/>
+						<rect
+							x="178"
+							y="34"
+							width="12"
+							height="5"
+							rx="2.5"
+							fill="currentColor"
+							fill-opacity="0.22"
+						/>
+						<!-- Row 1 -->
+						<rect
+							x="112"
+							y="50"
+							width="22"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.28"
+						/>
+						<rect
+							x="142"
+							y="46"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.48"
+						/>
+						<rect
+							x="160"
+							y="46"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.42"
+						/>
+						<rect
+							x="178"
+							y="46"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.18"
+							stroke="currentColor"
+							stroke-opacity="0.35"
+							stroke-width="1"
+						/>
+						<!-- Row 2 -->
+						<rect
+							x="112"
+							y="70"
+							width="18"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.24"
+						/>
+						<rect
+							x="142"
+							y="66"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.42"
+						/>
+						<rect
+							x="160"
+							y="66"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.18"
+							stroke="currentColor"
+							stroke-opacity="0.35"
+							stroke-width="1"
+						/>
+						<rect
+							x="178"
+							y="66"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.48"
+						/>
+						<!-- Row 3 -->
+						<rect
+							x="112"
+							y="90"
+							width="24"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.24"
+						/>
+						<rect
+							x="142"
+							y="86"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.48"
+						/>
+						<rect
+							x="160"
+							y="86"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.48"
+						/>
+						<rect
+							x="178"
+							y="86"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.42"
+						/>
+						<!-- Row 4 -->
+						<rect
+							x="112"
+							y="110"
+							width="16"
+							height="6"
+							rx="3"
+							fill="currentColor"
+							fill-opacity="0.2"
+						/>
+						<rect
+							x="142"
+							y="106"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.18"
+							stroke="currentColor"
+							stroke-opacity="0.35"
+							stroke-width="1"
+						/>
+						<rect
+							x="160"
+							y="106"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.42"
+						/>
+						<rect
+							x="178"
+							y="106"
+							width="12"
+							height="12"
+							rx="4"
+							fill="currentColor"
+							fill-opacity="0.42"
+						/>
+					</g>
+				</svg>
 				<div class="relative z-10 flex flex-col gap-3">
 					<div class="flex items-center justify-between gap-2">
 						<span

@@ -95,7 +95,7 @@
 
 	function handleMinutesInput(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
-		const next = sanitizeDigits(input.value, 59);
+		const next = sanitizeDigits(input.value, 99);
 		minutesText = next;
 		input.value = next;
 		emitValue();
@@ -104,20 +104,47 @@
 
 	function handleSecondsInput(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
-		const next = sanitizeDigits(input.value, 59);
+		const next = sanitizeDigits(input.value, 99);
 		secondsText = next;
 		input.value = next;
 		emitValue();
 	}
 
-	function handlePadBlur(part: 'h' | 'm' | 's') {
-		if (part === 'h' && hoursText.length === 1) {
-			hoursText = hoursText.padStart(2, '0');
-		} else if (part === 'm' && minutesText.length === 1) {
-			minutesText = minutesText.padStart(2, '0');
-		} else if (part === 's' && secondsText.length === 1) {
-			secondsText = secondsText.padStart(2, '0');
+	function handleContainerFocusOut(event: FocusEvent) {
+		const container = event.currentTarget as HTMLElement;
+		const nextTarget = event.relatedTarget as Node | null;
+		if (nextTarget && container.contains(nextTarget)) return;
+		handlePadBlur();
+	}
+	function handlePadBlur() {
+		let h = hoursText ? Number.parseInt(hoursText, 10) : 0;
+		let m = minutesText ? Number.parseInt(minutesText, 10) : 0;
+		let s = showSeconds && secondsText ? Number.parseInt(secondsText, 10) : 0;
+
+		if (!hoursText && !minutesText && (!showSeconds || !secondsText)) return;
+
+		if (showSeconds && s >= 60) {
+			m += Math.floor(s / 60);
+			s %= 60;
 		}
+		if (m >= 60) {
+			h += Math.floor(m / 60);
+			m %= 60;
+		}
+
+		const totalMinutes = h * 60 + m + (s >= 30 ? 1 : 0);
+		if (totalMinutes > maxMinutes) {
+			h = Math.floor(maxMinutes / 60);
+			m = maxMinutes % 60;
+			s = 0;
+		}
+
+		hoursText = h > 0 ? String(h).padStart(2, '0') : '';
+		minutesText = h > 0 || m > 0 ? String(m).padStart(2, '0') : '';
+		if (showSeconds) {
+			secondsText = h > 0 || m > 0 || s > 0 ? String(s).padStart(2, '0') : '';
+		}
+		emitValue();
 	}
 
 	function handleBackspace(
@@ -133,6 +160,8 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: container delegates click focus to first numeric input -->
+<!-- biome-ignore lint/a11y/useKeyWithClickEvents: inner inputs handle keyboard navigation directly -->
 <div
 	onclick={(e) => {
 		if (
@@ -141,9 +170,12 @@
 			e.target !== secondsEl &&
 			e.target !== hoursEl
 		) {
-			hoursEl?.focus();
+			if (showSeconds && secondsText) secondsEl?.focus();
+			else if (minutesText) minutesEl?.focus();
+			else hoursEl?.focus();
 		}
 	}}
+	onfocusout={handleContainerFocusOut}
 	class={cn(
 		'border-input bg-card focus-within:border-ring focus-within:ring-ring/50 flex h-10 w-fit cursor-text items-center gap-1 rounded-xl border-2 px-3 text-sm transition-colors focus-within:ring-3',
 		disabled && 'cursor-not-allowed opacity-50',
@@ -162,7 +194,6 @@
 			value={hoursText}
 			aria-label="Jam"
 			oninput={handleHoursInput}
-			onblur={() => handlePadBlur('h')}
 			class="w-7 bg-transparent text-center font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/60"
 		>
 		<span class="text-muted-foreground font-medium select-none">j</span>
@@ -181,7 +212,6 @@
 			value={minutesText}
 			aria-label="Menit"
 			oninput={handleMinutesInput}
-			onblur={() => handlePadBlur('m')}
 			onkeydown={(e) => handleBackspace(e, minutesText, hoursEl)}
 			class="w-7 bg-transparent text-center font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/60"
 		>
@@ -202,7 +232,6 @@
 				value={secondsText}
 				aria-label="Detik"
 				oninput={handleSecondsInput}
-				onblur={() => handlePadBlur('s')}
 				onkeydown={(e) => handleBackspace(e, secondsText, minutesEl)}
 				class="w-7 bg-transparent text-center font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/60"
 			>

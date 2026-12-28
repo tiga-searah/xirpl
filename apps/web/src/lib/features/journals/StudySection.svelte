@@ -248,20 +248,20 @@
 						/>
 					</Field.Field>
 				{:else}
-					<div class="grid gap-4 sm:grid-cols-2">
-						<Field.Field>
-							<Field.FieldLabel for="study-topic">
-								Kamu belajar tentang apa?
-							</Field.FieldLabel>
-							<Input
-								id="study-topic"
-								placeholder="Contoh: struktur data - linked list"
-								disabled={!journal.isEditable}
-								bind:value={topic}
-								oninput={() => scheduleSave(500)}
-							/>
-						</Field.Field>
+					<Field.Field>
+						<Field.FieldLabel for="study-topic">
+							Kamu belajar tentang apa?
+						</Field.FieldLabel>
+						<Input
+							id="study-topic"
+							placeholder="Contoh: struktur data - linked list"
+							disabled={!journal.isEditable}
+							bind:value={topic}
+							oninput={() => scheduleSave(500)}
+						/>
+					</Field.Field>
 
+					<div class="grid gap-4 sm:grid-cols-2">
 						<Field.Field>
 							<Field.FieldLabel for="study-media">
 								Kamu belajar pakai media apa?
@@ -271,6 +271,16 @@
 								placeholder="Contoh: buku paket, video YouTube"
 								disabled={!journal.isEditable}
 								bind:value={media}
+								oninput={() => scheduleSave(500)}
+							/>
+						</Field.Field>
+
+						<Field.Field>
+							<Field.FieldLabel for="study-duration">Durasi</Field.FieldLabel>
+							<DurationInput
+								id="study-duration"
+								disabled={!journal.isEditable}
+								bind:value={durationMinutes}
 								oninput={() => scheduleSave(500)}
 							/>
 						</Field.Field>
@@ -298,16 +308,6 @@
 							}}
 						/>
 					</div>
-
-					<Field.Field class="sm:max-w-52">
-						<Field.FieldLabel for="study-duration">Durasi</Field.FieldLabel>
-						<DurationInput
-							id="study-duration"
-							disabled={!journal.isEditable}
-							bind:value={durationMinutes}
-							oninput={() => scheduleSave(500)}
-						/>
-					</Field.Field>
 				{/if}
 			</Field.FieldGroup>
 		{/if}

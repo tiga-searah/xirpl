@@ -38,6 +38,7 @@
 	let finishProofUrl = $state<string | null>(null);
 	let saving = $state(false);
 	let lastSavedSignature = '';
+	let lastHydratedDate = '';
 	let saveSeq = 0;
 
 	function parseDuration(value: string | number | null | undefined) {
@@ -68,7 +69,7 @@
 	const debouncedTextSave = debounce(() => {
 		debouncedQuickSave.cancel();
 		void handleSave();
-	}, 800);
+	}, 1500);
 
 	function scheduleSave(delayMs = 500) {
 		if (!journal.isEditable) return;
@@ -87,7 +88,14 @@
 	});
 
 	$effect(() => {
+		const currentDate = date;
 		const entry = journal.studyEntry;
+		const isDateChange = currentDate !== lastHydratedDate;
+		if (!isDateChange) {
+			const localSig = untrack(() => currentSignature());
+			if (saving || localSig !== lastSavedSignature) return;
+		}
+		lastHydratedDate = currentDate;
 		if (!entry) {
 			performed = null;
 			skipReason = '';

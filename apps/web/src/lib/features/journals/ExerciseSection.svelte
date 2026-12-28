@@ -7,16 +7,13 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import DurationInput from '#lib/components/shared/DurationInput.svelte';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { debounce } from '#lib/utils/debounce.js';
-	import { SPORT_SUGGESTIONS } from './journal-dates.js';
+	import ExerciseTypeCombobox from './ExerciseTypeCombobox.svelte';
 	import ProofUploadField from './ProofUploadField.svelte';
 	import type { JournalDetail } from './types.js';
 
@@ -40,6 +37,7 @@
 	let proofUrl = $state<string | null>(null);
 	let saving = $state(false);
 	let lastSavedSignature = '';
+	let lastHydratedDate = '';
 	let saveSeq = 0;
 
 	function parseDuration(value: string | number | null | undefined) {
@@ -69,7 +67,7 @@
 	const debouncedTextSave = debounce(() => {
 		debouncedQuickSave.cancel();
 		void handleSave();
-	}, 800);
+	}, 1500);
 
 	function scheduleSave(delayMs = 500) {
 		if (!journal.isEditable) return;
@@ -88,7 +86,14 @@
 	});
 
 	$effect(() => {
+		const currentDate = date;
 		const entry = journal.exerciseEntry;
+		const isDateChange = currentDate !== lastHydratedDate;
+		if (!isDateChange) {
+			const localSig = untrack(() => currentSignature());
+			if (saving || localSig !== lastSavedSignature) return;
+		}
+		lastHydratedDate = currentDate;
 		if (!entry) {
 			performed = null;
 			skipReason = '';
@@ -244,30 +249,13 @@
 							<Field.FieldLabel for="exercise-type">
 								Olahraga apa yang kamu lakukan?
 							</Field.FieldLabel>
-							<Input
+							<ExerciseTypeCombobox
 								id="exercise-type"
-								placeholder="Contoh: Lari / Jogging"
+								bind:sport={exerciseType}
+								bind:intensity
 								disabled={!journal.isEditable}
-								bind:value={exerciseType}
-								oninput={() => scheduleSave(500)}
+								onChange={() => scheduleSave(500)}
 							/>
-							{#if journal.isEditable}
-								<div class="flex flex-wrap gap-1.5 pt-1">
-									{#each SPORT_SUGGESTIONS as sport (sport)}
-										<Button
-											type="button"
-											variant="outline"
-											size="xs"
-											onclick={() => {
-												exerciseType = sport;
-												scheduleSave(0);
-											}}
-										>
-											{sport}
-										</Button>
-									{/each}
-								</div>
-							{/if}
 						</Field.Field>
 
 						<Field.Field>
@@ -282,48 +270,6 @@
 							/>
 						</Field.Field>
 					</div>
-
-					<Field.Field>
-						<Field.FieldLabel>Intensitas</Field.FieldLabel>
-						<Tabs.Root
-							value={intensity}
-							onValueChange={(value) => {
-								if (
-									value === 'light' ||
-									value === 'medium' ||
-									value === 'heavy'
-								) {
-									intensity = value;
-									scheduleSave(0);
-								}
-							}}
-							class="w-full"
-						>
-							<Tabs.List class="w-full">
-								<Tabs.Trigger
-									value="light"
-									disabled={!journal.isEditable}
-									class="flex-1"
-								>
-									Ringan
-								</Tabs.Trigger>
-								<Tabs.Trigger
-									value="medium"
-									disabled={!journal.isEditable}
-									class="flex-1"
-								>
-									Sedang
-								</Tabs.Trigger>
-								<Tabs.Trigger
-									value="heavy"
-									disabled={!journal.isEditable}
-									class="flex-1"
-								>
-									Berat
-								</Tabs.Trigger>
-							</Tabs.List>
-						</Tabs.Root>
-					</Field.Field>
 
 					<ProofUploadField
 						id="exercise-proof"

@@ -40,6 +40,7 @@
 	let newExtraName = $state('');
 	let saving = $state(false);
 	let lastSavedSignature = '';
+	let lastHydratedDate = '';
 	let saveSeq = 0;
 
 	function currentPayload() {
@@ -80,7 +81,14 @@
 	}
 
 	$effect(() => {
+		const currentDate = date;
 		const entries = journal.worshipEntries;
+		const isDateChange = currentDate !== lastHydratedDate;
+		if (!isDateChange) {
+			const localSig = untrack(() => signatureOf(currentPayload()));
+			if (saving || localSig !== lastSavedSignature) return;
+		}
+		lastHydratedDate = currentDate;
 		tahajud = findCoreCompleted(entries, ['Salat Tahajud', 'tahajud']);
 		dhuha = findCoreCompleted(entries, ['Salat Dhuha', 'dhuha']);
 		qobliyahSubuh = findCoreCompleted(entries, [

@@ -32,6 +32,9 @@
 	let containerEl = $state<HTMLDivElement | null>(null);
 	let inputEl = $state<HTMLInputElement | null>(null);
 	let listEl = $state<HTMLDivElement | null>(null);
+	let sliderEl = $state<HTMLFieldSetElement | null>(null);
+	let isSlidingIntensity = $state(false);
+	let dragPercent = $state<number | null>(null);
 
 	let listboxId = $derived(id ? `${id}-listbox` : 'exercise-type-listbox');
 
@@ -57,11 +60,13 @@
 	);
 
 	let intensityFillWidth = $derived(
-		activeIntensityIndex === 0
-			? '33.333%'
-			: activeIntensityIndex === 1
-				? '66.666%'
-				: '100%',
+		dragPercent !== null
+			? `${dragPercent}%`
+			: activeIntensityIndex === 0
+				? '33.333%'
+				: activeIntensityIndex === 1
+					? '66.666%'
+					: '100%',
 	);
 
 	let intensityBarStyle = $derived(
@@ -108,6 +113,55 @@
 				pickIntensity(candidate);
 				return;
 			}
+		}
+	}
+
+	function updateIntensityFromPointer(clientX: number) {
+		if (!sliderEl || allowedIntensities.length === 0) return;
+		const rect = sliderEl.getBoundingClientRect();
+		if (rect.width <= 0) return;
+
+		const allowedIndices = allowedIntensities.map((level) =>
+			INTENSITY_ORDER.indexOf(level),
+		);
+		const minAllowedIdx = Math.min(...allowedIndices);
+		const maxAllowedIdx = Math.max(...allowedIndices);
+		const minPct = (minAllowedIdx + 1) * (100 / 3);
+		const maxPct = (maxAllowedIdx + 1) * (100 / 3);
+
+		const rawPct = ((clientX - rect.left) / rect.width) * 100;
+		dragPercent = Math.max(minPct, Math.min(maxPct, rawPct));
+
+		const rawIdx = Math.floor(
+			Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width)) * 3,
+		);
+		const candidate = INTENSITY_ORDER[rawIdx];
+		if (!candidate) return;
+		const clamped = clampIntensityForSport(sport, candidate);
+		if (clamped !== intensity) {
+			pickIntensity(clamped);
+		}
+	}
+
+	function handleSliderPointerDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse' && event.button !== 0) return;
+		event.preventDefault();
+		isSlidingIntensity = true;
+		sliderEl?.setPointerCapture(event.pointerId);
+		updateIntensityFromPointer(event.clientX);
+	}
+
+	function handleSliderPointerMove(event: PointerEvent) {
+		if (!isSlidingIntensity) return;
+		updateIntensityFromPointer(event.clientX);
+	}
+
+	function handleSliderPointerEnd(event: PointerEvent) {
+		if (!isSlidingIntensity) return;
+		isSlidingIntensity = false;
+		dragPercent = null;
+		if (sliderEl?.hasPointerCapture(event.pointerId)) {
+			sliderEl.releasePointerCapture(event.pointerId);
 		}
 	}
 
@@ -321,11 +375,24 @@
 					aria-hidden="true"
 				/>
 				<fieldset
-					class="bg-muted relative grid flex-1 grid-cols-3 overflow-hidden rounded-full p-0.5"
+					bind:this={sliderEl}
+					onpointerdown={handleSliderPointerDown}
+					onpointermove={handleSliderPointerMove}
+					onpointerup={handleSliderPointerEnd}
+					onpointercancel={handleSliderPointerEnd}
+					class={cn(
+						'bg-muted relative grid flex-1 touch-none grid-cols-3 overflow-hidden rounded-full p-0.5 select-none',
+						isSlidingIntensity ? 'cursor-grabbing' : 'cursor-grab',
+					)}
 					aria-label="Intensitas olahraga"
 				>
 					<div
-						class="pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full opacity-90 transition-all duration-200 ease-out"
+						class={cn(
+							'pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full opacity-90 ease-out',
+							isSlidingIntensity
+								? 'transition-none'
+								: 'transition-all duration-200',
+						)}
 						style={`width: calc(${intensityFillWidth} - 4px); ${intensityBarStyle}`}
 						aria-hidden="true"
 					></div>
@@ -339,12 +406,15 @@
 							onmousedown={(e) => e.preventDefault()}
 							onclick={() => pickIntensity(level)}
 							class={cn(
-								'relative z-10 cursor-pointer rounded-full py-1 text-center text-xs font-semibold transition-colors',
+								'relative z-10 rounded-full py-1 text-center text-xs font-semibold transition-colors',
 								active
 									? 'text-white drop-shadow-xs'
 									: allowed
 										? 'text-foreground/75 hover:text-foreground'
 										: 'text-muted-foreground/45 cursor-not-allowed line-through',
+								isSlidingIntensity
+									? 'cursor-grabbing'
+									: allowed && 'cursor-pointer',
 							)}
 						>
 							{INTENSITY_LABELS[level]}

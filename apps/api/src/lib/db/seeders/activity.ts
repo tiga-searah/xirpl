@@ -29,7 +29,16 @@ function isoDateDaysAgo(daysAgo: number): string {
 export async function seedActivity(allUsers: User[]) {
 	const students = allUsers.filter((u) => u.role === 'student');
 	const admin = allUsers.find((u) => u.role === 'admin') ?? allUsers[0];
-	const sampleStudents = students.slice(0, 10);
+	const scenarioUsernames = new Set([
+		'akmal',
+		'dwiputra',
+		'agustina',
+		'bambang',
+	]);
+	const sampleStudents = [
+		...students.filter((u) => scenarioUsernames.has(u.username)),
+		...students.filter((u) => !scenarioUsernames.has(u.username)),
+	].slice(0, 10);
 
 	if (!admin || sampleStudents.length === 0) {
 		console.log('Skipped activity seeder (not enough users).');
@@ -40,16 +49,24 @@ export async function seedActivity(allUsers: User[]) {
 	const dayMs = 86_400_000;
 
 	// Check-ins for the last 7 days
-	// Students at index 1 and 2 miss yesterday and use a streak freeze today so dev can preview the frozen streak UI.
-	const frozenStudentIndices = new Set([1, 2]);
+	// Dedicated dev test scenarios (matched by username so order never matters):
+	// - akmal:    Example 1 (missed yesterday + unchecked today, streak 2, 2 freezes -> uses 2, stays 2, warns habis)
+	// - dwiputra: Example 2A (missed yesterday + unchecked today, streak 2, 1 freeze -> LOST today, late check-in -> 1)
+	// - agustina: Already lost yesterday (streak 0, updated yesterday -> late check-in stays 0, no +1)
+	// - bambang:  Checked in yesterday, unchecked today (streak 5, 2 freezes -> uses 1 for today late, 1 left)
+	const skipDaysByUsername = new Map<string, Set<number>>([
+		['akmal', new Set([0, 1])],
+		['dwiputra', new Set([0, 1])],
+		['agustina', new Set([0, 1, 2])],
+		['bambang', new Set([0])],
+	]);
 	const checkinRows: Array<typeof checkins.$inferInsert> = [];
 	for (let d = 6; d >= 0; d -= 1) {
 		const date = isoDateDaysAgo(d);
 		for (const [idx, student] of sampleStudents.entries()) {
-			const isFrozenStudent = frozenStudentIndices.has(idx);
-			if (isFrozenStudent && d === 1) continue;
-			const freezeUsed = isFrozenStudent && d === 0;
-			const isLate = !freezeUsed && d % 3 === 0 && idx % 4 === 0;
+			const skipped = skipDaysByUsername.get(student.username);
+			if (skipped?.has(d)) continue;
+			const isLate = !skipped && d % 3 === 0 && idx % 4 === 0;
 			const checkedInAt = new Date(now - d * dayMs);
 			checkedInAt.setUTCHours(isLate ? 0 : 23, isLate ? 15 : 40, 0, 0);
 			checkinRows.push({
@@ -61,7 +78,7 @@ export async function seedActivity(allUsers: User[]) {
 				isLate,
 				points: isLate ? 15 : 30,
 				xpEarned: isLate ? 10 : 20,
-				freezeUsed,
+				freezeUsed: false,
 			});
 		}
 	}

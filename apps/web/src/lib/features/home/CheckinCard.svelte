@@ -202,15 +202,19 @@
 					<Alert.Title>Streak Freeze terpakai</Alert.Title>
 					<Alert.Description>
 						{data.streakAlert.freezesUsed} freeze menyelamatkan streak
-						{data.streakAlert.previousStreak} harimu (sisa
-						{data.streakAlert.freezesRemaining})
+						{data.streakAlert.previousStreak} harimu ({data.streakAlert
+							.freezesRemaining === 0
+							? 'freeze habis'
+							: `sisa ${data.streakAlert.freezesRemaining}`})
 					</Alert.Description>
 				</Alert.Root>
 			{:else if data.streakAlert.kind === 'lost'}
 				<Alert.Root variant="destructive">
 					<IconAlertTriangle stroke={2} />
 					<Alert.Title>
-						Streak {data.streakAlert.previousStreak} hari terputus
+						{data.streakAlert.previousStreak > 0
+							? `Streak ${data.streakAlert.previousStreak} hari terputus`
+							: 'Streak terputus'}
 					</Alert.Title>
 					<Alert.Description>
 						Catat kehadiran hari ini untuk mulai membangun streak baru
@@ -233,8 +237,16 @@
 					<span
 						class="inline-flex items-center gap-1.5 font-medium text-muted-foreground"
 					>
-						<StreakIcon state="active" class="size-4" />
-						Streak aman hari ini
+						{#if (auth.user?.streakCount ?? 0) <= 0}
+							<StreakIcon state="dead" class="size-4" />
+							Belum ada streak
+						{:else if data.streakAlert.kind === 'frozen'}
+							<StreakIcon state="frozen" class="size-4" />
+							Streak terlindungi freeze
+						{:else}
+							<StreakIcon state="active" class="size-4" />
+							Streak aman hari ini
+						{/if}
 					</span>
 				</div>
 			{:else if data.isOpen}

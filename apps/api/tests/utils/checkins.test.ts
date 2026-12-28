@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
 	computeStreakUpdate,
 	evaluateCheckin,
+	evaluateDailyStreakSettlement,
 	resolveCheckinWindow,
 } from '#lib/utils/checkins';
 import {
@@ -94,12 +95,142 @@ describe('evaluateCheckin', () => {
 	});
 });
 
-describe('computeStreakUpdate', () => {
-	test('handles first check-in, consecutive days, and late reset', () => {
+describe('evaluateDailyStreakSettlement & computeStreakUpdate', () => {
+	const cutoff = resolveCheckinWindow(false).cutoffMinute; // 07:00 WIB (420)
+
+	test('example 1: misses day 3, opens late day 4 (consumes 2 freezes), checks in late', () => {
+		const day2Checkin = new Date('2026-04-07T23:40:00Z'); // 2026-04-08 06:40 WIB
+		const openedLate = evaluateDailyStreakSettlement({
+			today: '2026-04-10',
+			cutoffMinute: cutoff,
+			nowIsPastCutoff: true,
+			currentStreak: 2,
+			streakFreezes: 2,
+			streakUpdatedAt: day2Checkin,
+			hasTodayCheckin: false,
+			lastCheckin: { date: '2026-04-08', isLate: false },
+		});
+
+		expect(openedLate).toEqual({
+			changed: true,
+			newStreak: 2,
+			newFreezes: 0,
+			freezesConsumed: 2,
+			freezeUsedToday: true,
+			lostToday: false,
+			kind: 'frozen',
+			previousStreak: 2,
+		});
+
+		// Subsequent late check-in on day 4 stays at 2 without double-consuming freezes
+		expect(
+			computeStreakUpdate({
+				today: '2026-04-10',
+				isLate: true,
+				cutoffMinute: cutoff,
+				currentStreak: openedLate.newStreak,
+				streakFreezes: openedLate.newFreezes,
+				streakUpdatedAt: new Date('2026-04-10T01:00:00Z'), // 08:00 WIB
+				lastCheckin: { date: '2026-04-08', isLate: false },
+			}),
+		).toEqual({ newStreak: 2, freezesConsumed: 0, freezeUsed: true });
+	});
+
+	test('example 2A: loses streak today due to insufficient freezes, late check-in restarts at 1', () => {
+		const day3Checkin = new Date('2026-04-07T23:41:00Z'); // 2026-04-08 06:41 WIB
+		const settledLost = evaluateDailyStreakSettlement({
+			today: '2026-04-10',
+			cutoffMinute: cutoff,
+			nowIsPastCutoff: true,
+			currentStreak: 2,
+			streakFreezes: 1,
+			streakUpdatedAt: day3Checkin,
+			hasTodayCheckin: false,
+			lastCheckin: { date: '2026-04-08', isLate: false },
+		});
+
+		expect(settledLost).toEqual({
+			changed: true,
+			newStreak: 0,
+			newFreezes: 1,
+			freezesConsumed: 0,
+			freezeUsedToday: false,
+			lostToday: true,
+			kind: 'lost',
+			previousStreak: 2,
+		});
+
+		// Checking in late right after losing today restarts streak to 1
+		expect(
+			computeStreakUpdate({
+				today: '2026-04-10',
+				isLate: true,
+				cutoffMinute: cutoff,
+				currentStreak: 0,
+				streakFreezes: 1,
+				streakUpdatedAt: new Date('2026-04-10T00:20:00Z'), // 07:20 WIB today
+				lastCheckin: { date: '2026-04-08', isLate: false },
+			}),
+		).toEqual({ newStreak: 1, freezesConsumed: 0, freezeUsed: false });
+	});
+
+	test('already lost yesterday: late check-in stays at 0 (no +1)', () => {
+		expect(
+			computeStreakUpdate({
+				today: '2026-04-11',
+				isLate: true,
+				cutoffMinute: cutoff,
+				currentStreak: 0,
+				streakFreezes: 1,
+				streakUpdatedAt: new Date('2026-04-10T00:20:00Z'), // lost yesterday
+				lastCheckin: { date: '2026-04-08', isLate: false },
+			}),
+		).toEqual({ newStreak: 0, freezesConsumed: 0, freezeUsed: false });
+	});
+
+	test('example 2B: opens on time with 1 freeze left (uses 1 for yesterday), on-time check-in hits 3', () => {
+		const day3Checkin = new Date('2026-04-07T23:41:00Z'); // 2026-04-08 06:41 WIB
+		const openedOnTime = evaluateDailyStreakSettlement({
+			today: '2026-04-10',
+			cutoffMinute: cutoff,
+			nowIsPastCutoff: false,
+			currentStreak: 2,
+			streakFreezes: 1,
+			streakUpdatedAt: day3Checkin,
+			hasTodayCheckin: false,
+			lastCheckin: { date: '2026-04-08', isLate: false },
+		});
+
+		expect(openedOnTime).toEqual({
+			changed: true,
+			newStreak: 2,
+			newFreezes: 0,
+			freezesConsumed: 1,
+			freezeUsedToday: false,
+			lostToday: false,
+			kind: 'frozen',
+			previousStreak: 2,
+		});
+
 		expect(
 			computeStreakUpdate({
 				today: '2026-04-10',
 				isLate: false,
+				cutoffMinute: cutoff,
+				currentStreak: openedOnTime.newStreak,
+				streakFreezes: openedOnTime.newFreezes,
+				streakUpdatedAt: new Date('2026-04-09T23:50:00Z'), // 06:50 WIB today
+				lastCheckin: { date: '2026-04-08', isLate: false },
+			}),
+		).toEqual({ newStreak: 3, freezesConsumed: 0, freezeUsed: false });
+	});
+
+	test('handles first check-in, consecutive days, and opened on time then checked in late', () => {
+		expect(
+			computeStreakUpdate({
+				today: '2026-04-10',
+				isLate: false,
+				cutoffMinute: cutoff,
 				currentStreak: 0,
 				streakFreezes: 2,
 				lastCheckin: null,
@@ -110,61 +241,37 @@ describe('computeStreakUpdate', () => {
 			computeStreakUpdate({
 				today: '2026-04-11',
 				isLate: false,
+				cutoffMinute: cutoff,
 				currentStreak: 4,
 				streakFreezes: 2,
+				streakUpdatedAt: new Date('2026-04-09T23:30:00Z'),
 				lastCheckin: { date: '2026-04-10', isLate: false },
 			}),
 		).toEqual({ newStreak: 5, freezesConsumed: 0, freezeUsed: false });
 
+		// Opened on time (06:30), then checked in late with 1 freeze -> consumes 1, keeps streak
 		expect(
 			computeStreakUpdate({
 				today: '2026-04-11',
 				isLate: true,
+				cutoffMinute: cutoff,
 				currentStreak: 5,
-				streakFreezes: 2,
+				streakFreezes: 1,
+				streakUpdatedAt: new Date('2026-04-10T23:30:00Z'), // 06:30 WIB today
 				lastCheckin: { date: '2026-04-10', isLate: false },
 			}),
-		).toEqual({ newStreak: 0, freezesConsumed: 0, freezeUsed: false });
+		).toEqual({ newStreak: 5, freezesConsumed: 1, freezeUsed: true });
 
+		// Opened on time (06:30), then checked in late with 0 freezes -> lost today, restarts at 1
 		expect(
 			computeStreakUpdate({
 				today: '2026-04-11',
-				isLate: false,
-				currentStreak: 0,
-				streakFreezes: 2,
-				lastCheckin: { date: '2026-04-10', isLate: true },
-			}),
-		).toEqual({ newStreak: 1, freezesConsumed: 0, freezeUsed: false });
-	});
-
-	test('consumes freezes for missed days or resets when insufficient', () => {
-		expect(
-			computeStreakUpdate({
-				today: '2026-04-12',
-				isLate: false,
-				currentStreak: 6,
-				streakFreezes: 2,
+				isLate: true,
+				cutoffMinute: cutoff,
+				currentStreak: 5,
+				streakFreezes: 0,
+				streakUpdatedAt: new Date('2026-04-10T23:30:00Z'),
 				lastCheckin: { date: '2026-04-10', isLate: false },
-			}),
-		).toEqual({ newStreak: 7, freezesConsumed: 1, freezeUsed: true });
-
-		expect(
-			computeStreakUpdate({
-				today: '2026-04-13',
-				isLate: false,
-				currentStreak: 6,
-				streakFreezes: 1,
-				lastCheckin: { date: '2026-04-10', isLate: false },
-			}),
-		).toEqual({ newStreak: 1, freezesConsumed: 0, freezeUsed: false });
-
-		expect(
-			computeStreakUpdate({
-				today: '2026-04-13',
-				isLate: false,
-				currentStreak: 6,
-				streakFreezes: 2,
-				lastCheckin: { date: '2026-04-10', isLate: true },
 			}),
 		).toEqual({ newStreak: 1, freezesConsumed: 0, freezeUsed: false });
 	});

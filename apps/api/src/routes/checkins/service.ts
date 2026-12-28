@@ -8,15 +8,14 @@ import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
 import {
 	computeStreakUpdate,
 	evaluateCheckin,
+	evaluateDailyStreakSettlement,
 	resolveCheckinWindow,
 } from '#lib/utils/checkins';
 import { safeEqual } from '#lib/utils/crypto';
 import { AppError, isUniqueViolation } from '#lib/utils/errors';
+import { applyEventMultiplier } from '#lib/utils/gamification';
 import {
-	applyEventMultiplier,
-	computeStreakAlert,
-} from '#lib/utils/gamification';
-import {
+	diffDays,
 	formatWibMinute,
 	getWibMinutes,
 	isWeekendDate,
@@ -57,6 +56,7 @@ export const Checkins = {
 					.select({
 						streakCount: users.streakCount,
 						streakFreezes: users.streakFreezes,
+						streakUpdatedAt: users.streakUpdatedAt,
 					})
 					.from(users)
 					.where(eq(users.id, userId))
@@ -66,7 +66,96 @@ export const Checkins = {
 
 		const isHoliday = Boolean(holiday);
 		const window = resolveCheckinWindow(isHoliday || isWeekendDate(today));
-		const userState = userRows[0] ?? { streakCount: 0, streakFreezes: 0 };
+		const userState = userRows[0] ?? {
+			streakCount: 0,
+			streakFreezes: 0,
+			streakUpdatedAt: null,
+		};
+
+		const settlement = evaluateDailyStreakSettlement({
+			today,
+			cutoffMinute: window.cutoffMinute,
+			nowIsPastCutoff: wibMinutes > window.cutoffMinute,
+			currentStreak: userState.streakCount,
+			streakFreezes: userState.streakFreezes,
+			streakUpdatedAt: userState.streakUpdatedAt,
+			hasTodayCheckin: Boolean(checkin),
+			lastCheckin: previousCheckinRows[0] ?? null,
+		});
+
+		if (settlement.changed) {
+			await db
+				.update(users)
+				.set({
+					streakCount: settlement.newStreak,
+					streakFreezes: settlement.newFreezes,
+					streakUpdatedAt: now,
+					updatedAt: now,
+				})
+				.where(eq(users.id, userId));
+		}
+
+		const previousCheckin = previousCheckinRows[0] ?? null;
+		const missedPastDays = previousCheckin
+			? Math.max(0, diffDays(previousCheckin.date, today) - 1)
+			: 0;
+		const inferredFreezesUsed = (includeToday: boolean) =>
+			Math.max(1, missedPastDays + (includeToday ? 1 : 0));
+
+		let resolvedLostPreviousStreak = settlement.previousStreak;
+		if (
+			!checkin &&
+			settlement.kind === 'lost' &&
+			resolvedLostPreviousStreak === 0 &&
+			previousCheckin
+		) {
+			const recent = await db
+				.select({ date: checkins.date, isLate: checkins.isLate })
+				.from(checkins)
+				.where(and(eq(checkins.userId, userId), lt(checkins.date, today)))
+				.orderBy(desc(checkins.date))
+				.limit(60);
+			let run = 0;
+			let prevDate: string | null = null;
+			for (const row of recent) {
+				if (row.isLate) break;
+				if (prevDate && diffDays(row.date, prevDate) > 1) break;
+				run += 1;
+				prevDate = row.date;
+			}
+			resolvedLostPreviousStreak = run;
+		}
+
+		const streakAlert = checkin
+			? checkin.freezeUsed
+				? {
+						kind: 'frozen' as const,
+						previousStreak: checkin.isLate
+							? settlement.newStreak
+							: Math.max(0, settlement.newStreak - 1),
+						freezesUsed: inferredFreezesUsed(checkin.isLate),
+						freezesRemaining: settlement.newFreezes,
+					}
+				: {
+						kind: 'none' as const,
+						previousStreak: settlement.newStreak,
+						freezesUsed: 0,
+						freezesRemaining: settlement.newFreezes,
+					}
+			: {
+					kind: settlement.kind,
+					previousStreak:
+						settlement.kind === 'lost'
+							? resolvedLostPreviousStreak
+							: settlement.previousStreak,
+					freezesUsed:
+						settlement.kind === 'frozen'
+							? settlement.freezesConsumed > 0
+								? settlement.freezesConsumed
+								: inferredFreezesUsed(settlement.freezeUsedToday)
+							: 0,
+					freezesRemaining: settlement.newFreezes,
+				};
 
 		return {
 			date: today,
@@ -78,13 +167,7 @@ export const Checkins = {
 			opensAt: formatWibMinute(window.openMinute),
 			lateAfter: formatWibMinute(window.cutoffMinute),
 			checkin: checkin ?? null,
-			streakAlert: computeStreakAlert({
-				today,
-				streakCount: userState.streakCount,
-				streakFreezes: userState.streakFreezes,
-				todayCheckin: checkin ?? null,
-				previousCheckin: previousCheckinRows[0] ?? null,
-			}),
+			streakAlert,
 		};
 	},
 
@@ -132,6 +215,7 @@ export const Checkins = {
 						xp: users.xp,
 						streakCount: users.streakCount,
 						streakFreezes: users.streakFreezes,
+						streakUpdatedAt: users.streakUpdatedAt,
 						deletedAt: users.deletedAt,
 					})
 					.from(users)
@@ -155,8 +239,10 @@ export const Checkins = {
 				const streak = computeStreakUpdate({
 					today,
 					isLate: evaluated.isLate,
+					cutoffMinute: window.cutoffMinute,
 					currentStreak: user.streakCount,
 					streakFreezes: user.streakFreezes,
+					streakUpdatedAt: user.streakUpdatedAt,
 					lastCheckin: lastCheckin ?? null,
 				});
 

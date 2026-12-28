@@ -36,7 +36,16 @@ function isoDateDaysAgo(daysAgo: number): string {
 export async function seedFinanceAndGamification(allUsers: User[]) {
 	const students = allUsers.filter((u) => u.role === 'student');
 	const admin = allUsers.find((u) => u.role === 'admin') ?? allUsers[0];
-	const sampleStudents = students.slice(0, 10);
+	const scenarioUsernames = new Set([
+		'akmal',
+		'dwiputra',
+		'agustina',
+		'bambang',
+	]);
+	const sampleStudents = [
+		...students.filter((u) => scenarioUsernames.has(u.username)),
+		...students.filter((u) => !scenarioUsernames.has(u.username)),
+	].slice(0, 10);
 
 	if (!admin || sampleStudents.length === 0) {
 		console.log('Skipped finance/gamification seeder (not enough users).');
@@ -412,18 +421,57 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 	const today = isoDateDaysAgo(0);
 	const tomorrow = new Date(now.getTime() + 86_400_000);
 
+	const dayMs = 86_400_000;
+	const streakScenarios: Record<
+		string,
+		{
+			streakCount: number;
+			streakFreezes: number;
+			streakUpdatedAt: Date;
+			freezeUsedCount: number;
+		}
+	> = {
+		akmal: {
+			streakCount: 2,
+			streakFreezes: 2,
+			streakUpdatedAt: new Date(now - 2 * dayMs),
+			freezeUsedCount: 0,
+		},
+		dwiputra: {
+			streakCount: 2,
+			streakFreezes: 1,
+			streakUpdatedAt: new Date(now - 2 * dayMs),
+			freezeUsedCount: 0,
+		},
+		agustina: {
+			streakCount: 0,
+			streakFreezes: 1,
+			streakUpdatedAt: new Date(now - 1 * dayMs),
+			freezeUsedCount: 1,
+		},
+		bambang: {
+			streakCount: 5,
+			streakFreezes: 2,
+			streakUpdatedAt: new Date(now - 1 * dayMs),
+			freezeUsedCount: 0,
+		},
+	};
+
 	for (const [idx, student] of sampleStudents.entries()) {
 		const xpValue = 420 - idx * 30;
-		const streakValue = Math.max(0, 12 - idx);
-		const isFrozenStudent = idx === 1 || idx === 2;
+		const scenario = streakScenarios[student.username];
+		const streakValue = scenario?.streakCount ?? Math.max(0, 12 - idx);
+		const streakFreezes = scenario?.streakFreezes ?? 2;
+		const streakUpdatedAt = scenario?.streakUpdatedAt ?? new Date(now);
+		const freezeUsedCount = scenario?.freezeUsedCount ?? idx % 2;
 
 		await db
 			.update(users)
 			.set({
 				xp: xpValue,
 				streakCount: streakValue,
-				streakFreezes: isFrozenStudent ? 1 : 2,
-				streakUpdatedAt: now,
+				streakFreezes,
+				streakUpdatedAt,
 			})
 			.where(eq(users.id, student.id));
 
@@ -432,7 +480,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 			.values({
 				userId: student.id,
 				onTimeCheckins: 10 - (idx % 4),
-				freezeUsedCount: isFrozenStudent ? 1 : idx % 2,
+				freezeUsedCount,
 				totalJournalPoints: 520 - idx * 25,
 				perfectJournalDays: Math.max(0, 5 - idx),
 				fullCoreWorshipDays: 6 - (idx % 3),

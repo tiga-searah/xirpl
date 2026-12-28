@@ -60,7 +60,7 @@
 
 <Sidebar.Root
 	collapsible="offcanvas"
-	class="border-sidebar-border border-r-2"
+	class="border-sidebar-border border-r-2 print:hidden"
 	style="view-transition-name: sidebar"
 >
 	<Sidebar.Header

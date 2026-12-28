@@ -176,7 +176,7 @@
 </script>
 
 <header
-	class="bg-background border-border fixed inset-x-0 top-0 z-30 h-16 border-b-2 md:sticky md:top-0"
+	class="bg-background border-border fixed inset-x-0 top-0 z-30 h-16 border-b-2 md:sticky md:top-0 print:hidden"
 	style="view-transition-name: navbar;"
 >
 	<div

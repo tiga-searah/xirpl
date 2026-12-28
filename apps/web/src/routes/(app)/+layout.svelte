@@ -136,7 +136,7 @@
 <Sidebar.Provider>
 	<AppSidebar />
 	<Sidebar.Inset
-		class="@container bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0"
+		class="@container bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0 print:m-0 print:min-h-0 print:bg-white print:pt-0"
 	>
 		<TopBar />
 		{#if auth.error}
@@ -161,7 +161,7 @@
 		<div
 			style="view-transition-name: main-content;"
 			class={cn(
-				'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16',
+				'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16 print:m-0 print:max-w-none print:p-0',
 				!isHome && !isProfile && 'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
 			)}
 		>

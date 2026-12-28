@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DurationInput from '#lib/components/shared/DurationInput.svelte';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -291,15 +292,9 @@
 					</div>
 
 					<Field.Field class="sm:max-w-52">
-						<Field.FieldLabel for="study-duration">
-							Durasi (menit)
-						</Field.FieldLabel>
-						<Input
+						<Field.FieldLabel for="study-duration">Durasi</Field.FieldLabel>
+						<DurationInput
 							id="study-duration"
-							type="number"
-							min="1"
-							max="1440"
-							placeholder="45"
 							disabled={!journal.isEditable}
 							bind:value={durationMinutes}
 							oninput={() => scheduleSave(500)}

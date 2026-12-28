@@ -157,10 +157,13 @@
 			</button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content align="start" class="w-auto overflow-hidden rounded-2xl p-0">
+	<Popover.Content
+		align="start"
+		class="w-[min(calc(100vw-2rem),308px)] overflow-hidden rounded-2xl p-0 sm:w-auto"
+	>
 		<div class="flex flex-col sm:flex-row">
 			<div
-				class="flex flex-wrap gap-1 border-b border-border p-2 sm:w-44 sm:flex-col sm:border-r sm:border-b-0"
+				class="flex flex-nowrap gap-1 overflow-x-auto border-b border-border p-2 sm:w-44 sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0"
 			>
 				{#each PRESETS as item (item.id)}
 					{const selected = $derived(preset === item.id)}

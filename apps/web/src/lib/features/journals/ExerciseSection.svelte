@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import DurationInput from '#lib/components/shared/DurationInput.svelte';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -271,14 +272,10 @@
 
 						<Field.Field>
 							<Field.FieldLabel for="exercise-duration">
-								Berapa menit kamu berolahraga?
+								Berapa lama kamu berolahraga?
 							</Field.FieldLabel>
-							<Input
+							<DurationInput
 								id="exercise-duration"
-								type="number"
-								min="1"
-								max="1440"
-								placeholder="30"
 								disabled={!journal.isEditable}
 								bind:value={durationMinutes}
 								oninput={() => scheduleSave(500)}

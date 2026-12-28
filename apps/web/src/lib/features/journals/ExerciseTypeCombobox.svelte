@@ -34,7 +34,6 @@
 	let listEl = $state<HTMLDivElement | null>(null);
 	let sliderEl = $state<HTMLFieldSetElement | null>(null);
 	let isSlidingIntensity = $state(false);
-	let dragPercent = $state<number | null>(null);
 
 	let listboxId = $derived(id ? `${id}-listbox` : 'exercise-type-listbox');
 
@@ -60,13 +59,11 @@
 	);
 
 	let intensityFillWidth = $derived(
-		dragPercent !== null
-			? `${dragPercent}%`
-			: activeIntensityIndex === 0
-				? '33.333%'
-				: activeIntensityIndex === 1
-					? '66.666%'
-					: '100%',
+		activeIntensityIndex === 0
+			? '33.333%'
+			: activeIntensityIndex === 1
+				? '66.666%'
+				: '100%',
 	);
 
 	let intensityBarStyle = $derived(
@@ -121,17 +118,6 @@
 		const rect = sliderEl.getBoundingClientRect();
 		if (rect.width <= 0) return;
 
-		const allowedIndices = allowedIntensities.map((level) =>
-			INTENSITY_ORDER.indexOf(level),
-		);
-		const minAllowedIdx = Math.min(...allowedIndices);
-		const maxAllowedIdx = Math.max(...allowedIndices);
-		const minPct = (minAllowedIdx + 1) * (100 / 3);
-		const maxPct = (maxAllowedIdx + 1) * (100 / 3);
-
-		const rawPct = ((clientX - rect.left) / rect.width) * 100;
-		dragPercent = Math.max(minPct, Math.min(maxPct, rawPct));
-
 		const rawIdx = Math.floor(
 			Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width)) * 3,
 		);
@@ -159,7 +145,6 @@
 	function handleSliderPointerEnd(event: PointerEvent) {
 		if (!isSlidingIntensity) return;
 		isSlidingIntensity = false;
-		dragPercent = null;
 		if (sliderEl?.hasPointerCapture(event.pointerId)) {
 			sliderEl.releasePointerCapture(event.pointerId);
 		}
@@ -380,19 +365,11 @@
 					onpointermove={handleSliderPointerMove}
 					onpointerup={handleSliderPointerEnd}
 					onpointercancel={handleSliderPointerEnd}
-					class={cn(
-						'bg-muted relative grid flex-1 touch-none grid-cols-3 overflow-hidden rounded-full p-0.5 select-none',
-						isSlidingIntensity ? 'cursor-grabbing' : 'cursor-grab',
-					)}
+					class="bg-muted relative grid flex-1 cursor-ew-resize touch-none grid-cols-3 overflow-hidden rounded-full p-0.5 select-none"
 					aria-label="Intensitas olahraga"
 				>
 					<div
-						class={cn(
-							'pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full opacity-90 ease-out',
-							isSlidingIntensity
-								? 'transition-none'
-								: 'transition-all duration-200',
-						)}
+						class="pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full opacity-90 transition-all duration-200 ease-out"
 						style={`width: calc(${intensityFillWidth} - 4px); ${intensityBarStyle}`}
 						aria-hidden="true"
 					></div>
@@ -410,11 +387,8 @@
 								active
 									? 'text-white drop-shadow-xs'
 									: allowed
-										? 'text-foreground/75 hover:text-foreground'
+										? 'text-foreground/75 hover:text-foreground cursor-ew-resize'
 										: 'text-muted-foreground/45 cursor-not-allowed line-through',
-								isSlidingIntensity
-									? 'cursor-grabbing'
-									: allowed && 'cursor-pointer',
 							)}
 						>
 							{INTENSITY_LABELS[level]}

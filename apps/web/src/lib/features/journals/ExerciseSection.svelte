@@ -10,8 +10,8 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { debounce } from '#lib/utils/debounce.js';
@@ -288,13 +288,8 @@
 
 					<Field.Field>
 						<Field.FieldLabel>Intensitas</Field.FieldLabel>
-						<ToggleGroup.Root
-							type="single"
+						<Tabs.Root
 							value={intensity}
-							variant="outline"
-							spacing={2}
-							class="w-full"
-							disabled={!journal.isEditable}
 							onValueChange={(value) => {
 								if (
 									value === 'light' ||
@@ -305,17 +300,32 @@
 									scheduleSave(0);
 								}
 							}}
+							class="w-full"
 						>
-							<ToggleGroup.Item value="light" class="flex-1">
-								Ringan
-							</ToggleGroup.Item>
-							<ToggleGroup.Item value="medium" class="flex-1">
-								Sedang
-							</ToggleGroup.Item>
-							<ToggleGroup.Item value="heavy" class="flex-1">
-								Berat
-							</ToggleGroup.Item>
-						</ToggleGroup.Root>
+							<Tabs.List class="w-full">
+								<Tabs.Trigger
+									value="light"
+									disabled={!journal.isEditable}
+									class="flex-1"
+								>
+									Ringan
+								</Tabs.Trigger>
+								<Tabs.Trigger
+									value="medium"
+									disabled={!journal.isEditable}
+									class="flex-1"
+								>
+									Sedang
+								</Tabs.Trigger>
+								<Tabs.Trigger
+									value="heavy"
+									disabled={!journal.isEditable}
+									class="flex-1"
+								>
+									Berat
+								</Tabs.Trigger>
+							</Tabs.List>
+						</Tabs.Root>
 					</Field.Field>
 
 					<ProofUploadField

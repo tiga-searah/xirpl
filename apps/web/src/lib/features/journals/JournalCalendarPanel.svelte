@@ -318,8 +318,7 @@
 			>
 				<Select.Trigger
 					aria-label="Filter bulan"
-					size="sm"
-					class="min-w-28 font-medium"
+					class="min-w-28 text-sm font-medium"
 				>
 					{monthName}
 				</Select.Trigger>

@@ -20,8 +20,8 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
@@ -33,10 +33,16 @@
 	let {
 		refreshKey = 0,
 		typeFilter = 'all',
+		incomeSourceFilter = 'all',
+		fromDate,
+		toDate,
 		onUpdated,
 	}: {
 		refreshKey?: number;
 		typeFilter?: string;
+		incomeSourceFilter?: string;
+		fromDate?: string;
+		toDate?: string;
 		onUpdated?: () => void;
 	} = $props();
 
@@ -179,6 +185,11 @@
 					...(typeFilter !== 'all'
 						? { type: typeFilter as 'income' | 'expense' }
 						: {}),
+					...(typeFilter !== 'expense' && incomeSourceFilter !== 'all'
+						? { incomeSource: incomeSourceFilter as 'dues' | 'external' }
+						: {}),
+					...(fromDate ? { from: fromDate } : {}),
+					...(toDate ? { to: toDate } : {}),
 				},
 			});
 			transactions = unwrapApi(response).data as TreasuryTransaction[];
@@ -316,6 +327,9 @@
 
 	$effect(() => {
 		void typeFilter;
+		void incomeSourceFilter;
+		void fromDate;
+		void toDate;
 		void refreshKey;
 		void load();
 	});
@@ -324,7 +338,7 @@
 <div class="flex flex-col gap-4">
 	{#if canCreate}
 		<div class="hidden justify-end md:flex">
-			<Button size="sm" onclick={openCreate}>
+			<Button onclick={openCreate}>
 				<IconPlus data-icon="inline-start" stroke={1.75} />
 				Tambah
 			</Button>
@@ -479,46 +493,40 @@
 		</Dialog.Header>
 
 		<form class="flex flex-col gap-4" onsubmit={submitTransaction}>
-			<ToggleGroup.Root
-				type="single"
+			<Tabs.Root
 				value={txType}
 				onValueChange={(value) => {
 					if (value === 'income' || value === 'expense') {
 						txType = value;
 					}
 				}}
-				variant="outline"
 				class="w-full"
-				spacing={1}
 			>
-				<ToggleGroup.Item value="income" class="flex-1"
-					>Pemasukan</ToggleGroup.Item
-				>
-				<ToggleGroup.Item value="expense" class="flex-1"
-					>Pengeluaran</ToggleGroup.Item
-				>
-			</ToggleGroup.Root>
+				<Tabs.List class="w-full">
+					<Tabs.Trigger value="income" class="flex-1">Pemasukan</Tabs.Trigger>
+					<Tabs.Trigger value="expense" class="flex-1">
+						Pengeluaran
+					</Tabs.Trigger>
+				</Tabs.List>
+			</Tabs.Root>
 
 			{#if txType === 'income'}
-				<ToggleGroup.Root
-					type="single"
+				<Tabs.Root
 					value={incomeSource}
 					onValueChange={(value) => {
 						if (value === 'dues' || value === 'external') {
 							incomeSource = value;
 						}
 					}}
-					variant="outline"
 					class="w-full"
-					spacing={1}
 				>
-					<ToggleGroup.Item value="dues" class="flex-1"
-						>Dari Kas</ToggleGroup.Item
-					>
-					<ToggleGroup.Item value="external" class="flex-1"
-						>Dari Luar</ToggleGroup.Item
-					>
-				</ToggleGroup.Root>
+					<Tabs.List class="w-full">
+						<Tabs.Trigger value="dues" class="flex-1">Dari Kas</Tabs.Trigger>
+						<Tabs.Trigger value="external" class="flex-1">
+							Dari Luar
+						</Tabs.Trigger>
+					</Tabs.List>
+				</Tabs.Root>
 			{/if}
 
 			<Field.FieldGroup>

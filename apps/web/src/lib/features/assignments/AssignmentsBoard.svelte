@@ -8,12 +8,15 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import FilterClearButton from '#lib/components/shared/FilterClearButton.svelte';
+	import FilterPill, {
+		type FilterPillOption,
+	} from '#lib/components/shared/FilterPill.svelte';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
@@ -32,17 +35,6 @@
 
 	const auth = getAuthContext();
 	const gamification = getGamificationContext();
-
-	const STATUS_LABELS: Record<string, string> = {
-		all: 'Semua',
-		pending: 'Belum',
-		done: 'Selesai',
-	};
-	const SOURCE_LABELS: Record<string, string> = {
-		all: 'Semua',
-		internal: 'Internal',
-		classroom: 'Classroom',
-	};
 
 	let statusFilter = $state('all');
 	let sourceFilter = $state('all');
@@ -155,6 +147,28 @@
 		}
 	}
 
+	const STATUS_OPTIONS: readonly FilterPillOption[] = [
+		{ value: 'all', label: 'Semua status' },
+		{ value: 'pending', label: 'Belum' },
+		{ value: 'done', label: 'Selesai' },
+	];
+
+	const SOURCE_OPTIONS: readonly FilterPillOption[] = [
+		{ value: 'all', label: 'Semua sumber' },
+		{ value: 'internal', label: 'Internal' },
+		{ value: 'classroom', label: 'Classroom' },
+	];
+
+	let hasActiveFilters = $derived(
+		statusFilter !== 'all' || sourceFilter !== 'all',
+	);
+
+	function resetFilters() {
+		statusFilter = 'all';
+		sourceFilter = 'all';
+		void load();
+	}
+
 	onMount(() => {
 		void load();
 	});
@@ -167,45 +181,21 @@
 <div class="flex flex-col gap-8">
 	<div class="flex items-center justify-between gap-2">
 		<div class="flex min-w-0 flex-wrap items-center gap-2">
-			<Select.Root
-				type="single"
-				value={statusFilter}
-				onValueChange={(value) => {
-					if (!value) return;
-					statusFilter = value;
-					void load();
-				}}
-			>
-				<Select.Trigger size="sm" aria-label="Filter status">
-					Status: {STATUS_LABELS[statusFilter] ?? 'Semua'}
-				</Select.Trigger>
-				<Select.Content align="start" class="w-40">
-					<Select.Item value="all" label="Semua">Semua</Select.Item>
-					<Select.Item value="pending" label="Belum">Belum</Select.Item>
-					<Select.Item value="done" label="Selesai">Selesai</Select.Item>
-				</Select.Content>
-			</Select.Root>
-
-			<Select.Root
-				type="single"
-				value={sourceFilter}
-				onValueChange={(value) => {
-					if (!value) return;
-					sourceFilter = value;
-					void load();
-				}}
-			>
-				<Select.Trigger size="sm" aria-label="Filter sumber">
-					Sumber: {SOURCE_LABELS[sourceFilter] ?? 'Semua'}
-				</Select.Trigger>
-				<Select.Content align="start" class="w-44">
-					<Select.Item value="all" label="Semua">Semua</Select.Item>
-					<Select.Item value="internal" label="Internal">Internal</Select.Item>
-					<Select.Item value="classroom" label="Classroom">
-						Classroom
-					</Select.Item>
-				</Select.Content>
-			</Select.Root>
+			{#if hasActiveFilters}
+				<FilterClearButton onclick={resetFilters} />
+			{/if}
+			<FilterPill
+				label="Status"
+				options={STATUS_OPTIONS}
+				bind:value={statusFilter}
+				onChange={() => void load()}
+			/>
+			<FilterPill
+				label="Sumber"
+				options={SOURCE_OPTIONS}
+				bind:value={sourceFilter}
+				onChange={() => void load()}
+			/>
 		</div>
 
 		<div class="flex shrink-0 items-center gap-2">
@@ -215,7 +205,7 @@
 						<Button
 							{...props}
 							variant="outline"
-							size="icon-sm"
+							size="icon"
 							class="shrink-0"
 							disabled={syncing}
 							aria-label="Sinkron Classroom"
@@ -232,7 +222,7 @@
 				<Tooltip.Content>Sinkron Classroom</Tooltip.Content>
 			</Tooltip.Root>
 			{#if canCreate}
-				<Button size="sm" href="/assignments/new" class="hidden md:inline-flex">
+				<Button href="/assignments/new" class="hidden md:inline-flex">
 					<IconPlus data-icon="inline-start" stroke={1.75} />
 					Tambah
 				</Button>

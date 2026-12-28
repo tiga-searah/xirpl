@@ -19,7 +19,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { getNotificationsContext } from '#lib/stores/notifications.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
@@ -175,10 +175,28 @@
 		title="Kotak Masuk"
 		desc="Pengumuman, pengingat absen & jurnal, serta lencana yang kamu raih."
 	>
+		{#snippet actions()}
+			{#if unreadCount > 0}
+				<Button
+					variant="outline"
+					size="icon"
+					disabled={markingAll}
+					aria-label="Tandai semua dibaca"
+					title="Tandai semua dibaca"
+					onclick={() => void handleMarkAllRead()}
+				>
+					{#if markingAll}
+						<Spinner />
+					{:else}
+						<IconChecks stroke={2} />
+					{/if}
+				</Button>
+			{/if}
+		{/snippet}
 		{#if unreadCount > 0}
 			<Button
 				variant="outline"
-				size="sm"
+				class="hidden sm:inline-flex"
 				disabled={markingAll}
 				onclick={() => void handleMarkAllRead()}
 			>
@@ -193,26 +211,26 @@
 	</PageHero>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<ToggleGroup.Root
-			type="single"
+		<Tabs.Root
 			value={filter}
-			variant="outline"
-			size="sm"
-			spacing={1}
-			onValueChange={setFilter}
+			onValueChange={(value) => {
+				if (value === 'all' || value === 'unread') setFilter(value);
+			}}
 		>
-			<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
-			<ToggleGroup.Item value="unread">
-				Belum dibaca
-				{#if unreadCount > 0}
-					<span
-						class="bg-danger text-danger-fg font-display ml-1 inline-flex min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums"
-					>
-						{unreadCount > 99 ? '99+' : unreadCount}
-					</span>
-				{/if}
-			</ToggleGroup.Item>
-		</ToggleGroup.Root>
+			<Tabs.List>
+				<Tabs.Trigger value="all">Semua</Tabs.Trigger>
+				<Tabs.Trigger value="unread">
+					Belum dibaca
+					{#if unreadCount > 0}
+						<span
+							class="bg-danger text-danger-fg font-display ml-1 inline-flex min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums"
+						>
+							{unreadCount > 99 ? '99+' : unreadCount}
+						</span>
+					{/if}
+				</Tabs.Trigger>
+			</Tabs.List>
+		</Tabs.Root>
 
 		<p class="text-muted-foreground text-xs font-medium tabular-nums">
 			{#if unreadCount > 0}

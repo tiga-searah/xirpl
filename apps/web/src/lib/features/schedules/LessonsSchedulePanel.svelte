@@ -275,7 +275,7 @@
 
 	{#if canManage}
 		<div class="flex justify-end">
-			<Button variant="outline" size="sm" onclick={openEditor}>
+			<Button variant="outline" onclick={openEditor}>
 				<IconPencil data-icon="inline-start" />
 				Atur Jadwal
 			</Button>

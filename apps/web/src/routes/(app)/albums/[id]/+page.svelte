@@ -553,11 +553,7 @@
 						class="sr-only"
 						onchange={handleFileChange}
 					>
-					<Button
-						size="sm"
-						disabled={uploading}
-						onclick={() => fileInput?.click()}
-					>
+					<Button disabled={uploading} onclick={() => fileInput?.click()}>
 						{#if uploading}
 							<Spinner data-icon="inline-start" />
 							{uploadTotal > 1
@@ -574,7 +570,6 @@
 				{#if canDelete}
 					<Button
 						variant="destructive"
-						size="sm"
 						onclick={() => (deleteAlbumOpen = true)}
 					>
 						<IconTrash data-icon="inline-start" />

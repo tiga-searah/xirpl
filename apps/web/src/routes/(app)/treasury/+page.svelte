@@ -249,6 +249,30 @@
 		title="Kas Kelas"
 		desc="Saldo kelas, riwayat transaksi, dan pantauan tunggakan"
 	>
+		{#snippet actions()}
+			{#if canUpdateSettings && summary}
+				<Button
+					variant="outline"
+					size="icon"
+					onclick={openSettings}
+					aria-label="Atur Kas"
+					title="Atur Kas"
+				>
+					<IconSettings />
+				</Button>
+			{/if}
+			<Button
+				variant="outline"
+				size="icon"
+				href="/api/treasury/export"
+				target="_blank"
+				rel="noreferrer"
+				aria-label="Unduh XLSX"
+				title="Unduh XLSX"
+			>
+				<IconDownload />
+			</Button>
+		{/snippet}
 		<XiRplMascot
 			pose="rich"
 			tool="wallet"
@@ -258,16 +282,15 @@
 		/>
 	</PageHero>
 
-	<div class="flex flex-wrap items-center justify-end gap-2">
+	<div class="hidden flex-wrap items-center justify-end gap-2 sm:flex">
 		{#if canUpdateSettings && summary}
-			<Button variant="outline" size="sm" onclick={openSettings}>
+			<Button variant="outline" onclick={openSettings}>
 				<IconSettings data-icon="inline-start" />
 				Atur Kas
 			</Button>
 		{/if}
 		<Button
 			variant="outline"
-			size="sm"
 			href="/api/treasury/export"
 			target="_blank"
 			rel="noreferrer"

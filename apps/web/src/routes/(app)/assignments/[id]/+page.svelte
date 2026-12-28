@@ -171,17 +171,13 @@
 		{#if assignment && (canUpdate || canDelete)}
 			<div class="flex items-center gap-2">
 				{#if canUpdate}
-					<Button variant="outline" size="sm" onclick={() => (editOpen = true)}>
+					<Button variant="outline" onclick={() => (editOpen = true)}>
 						<IconPencil data-icon="inline-start" />
 						Edit
 					</Button>
 				{/if}
 				{#if canDelete}
-					<Button
-						variant="destructive"
-						size="sm"
-						onclick={() => (deleteOpen = true)}
-					>
+					<Button variant="destructive" onclick={() => (deleteOpen = true)}>
 						<IconTrash data-icon="inline-start" />
 						Hapus
 					</Button>

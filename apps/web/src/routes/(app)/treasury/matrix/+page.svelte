@@ -81,6 +81,19 @@
 		title="Matriks Kas"
 		desc="Status iuran mingguan seluruh siswa"
 	>
+		{#snippet actions()}
+			<Button
+				variant="outline"
+				size="icon"
+				href="/api/treasury/export"
+				target="_blank"
+				rel="noreferrer"
+				aria-label="Unduh XLSX"
+				title="Unduh XLSX"
+			>
+				<IconDownload />
+			</Button>
+		{/snippet}
 		<XiRplMascot
 			pose="rich"
 			tool="wallet"
@@ -145,9 +158,9 @@
 		<MonthPicker
 			bind:value={duesMonth}
 			ariaLabel="Pilih bulan kas"
-			class="w-full sm:w-44"
+			class="w-44 shrink-0"
 		/>
-		<div class="relative w-full sm:w-64">
+		<div class="relative min-w-40 flex-1 sm:w-64 sm:flex-none">
 			<IconSearch
 				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
 				aria-hidden="true"
@@ -173,11 +186,10 @@
 		</div>
 		<Button
 			variant="outline"
-			size="sm"
 			href="/api/treasury/export"
 			target="_blank"
 			rel="noreferrer"
-			class="w-full sm:ml-auto sm:w-auto"
+			class="hidden sm:ml-auto sm:inline-flex"
 		>
 			<IconDownload data-icon="inline-start" />
 			Unduh XLSX

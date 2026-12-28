@@ -141,6 +141,24 @@
 		title="Kalender Hari Libur"
 		desc="Daftar hari libur nasional dan sekolah untuk penyesuaian mode absen"
 	>
+		{#snippet actions()}
+			{#if canCreate}
+				<Button
+					variant="outline"
+					size="icon"
+					disabled={syncing}
+					aria-label="Sinkron hari libur"
+					title="Sinkron"
+					onclick={syncNational}
+				>
+					{#if syncing}
+						<Spinner />
+					{:else}
+						<IconRefresh />
+					{/if}
+				</Button>
+			{/if}
+		{/snippet}
 		<div class="flex flex-wrap items-center gap-2">
 			<fieldset
 				class="elevation-2 flex h-8.5 items-center overflow-hidden rounded-lg border-2 border-border bg-card [--ledge-color:var(--ledge)]"
@@ -175,7 +193,7 @@
 			{#if canCreate}
 				<Button
 					variant="outline"
-					size="sm"
+					class="hidden sm:inline-flex"
 					disabled={syncing}
 					onclick={syncNational}
 				>
@@ -187,7 +205,6 @@
 					Sinkron
 				</Button>
 				<Button
-					size="sm"
 					class="hidden md:inline-flex"
 					onclick={() => (createOpen = true)}
 				>

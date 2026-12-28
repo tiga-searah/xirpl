@@ -340,7 +340,7 @@
 		</div>
 
 		{#if canManage}
-			<Button variant="outline" size="sm" onclick={openEditor}>
+			<Button variant="outline" onclick={openEditor}>
 				<IconPencil data-icon="inline-start" />
 				Atur Jam Bel
 			</Button>

@@ -1,13 +1,48 @@
 <script lang="ts">
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
+	import DateRangeFilterPill from '#lib/components/shared/DateRangeFilterPill.svelte';
+	import FilterClearButton from '#lib/components/shared/FilterClearButton.svelte';
+	import FilterPill, {
+		type FilterPillOption,
+	} from '#lib/components/shared/FilterPill.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import TreasuryLedger from '#lib/features/treasury/TreasuryLedger.svelte';
 
-	let ledgerTypeFilter = $state('all');
+	const TYPE_OPTIONS: readonly FilterPillOption[] = [
+		{ value: 'all', label: 'Semua jenis' },
+		{ value: 'income', label: 'Pemasukan' },
+		{ value: 'expense', label: 'Pengeluaran' },
+	];
+
+	const SOURCE_OPTIONS: readonly FilterPillOption[] = [
+		{ value: 'all', label: 'Semua sumber' },
+		{ value: 'dues', label: 'Dari Kas' },
+		{ value: 'external', label: 'Dari Luar' },
+	];
+
+	let datePreset = $state('all');
+	let fromDate = $state('');
+	let toDate = $state('');
+	let typeFilter = $state('all');
+	let sourceFilter = $state('all');
 	let refreshKey = $state(0);
+
+	let hasActiveFilters = $derived(
+		datePreset !== 'all' ||
+			Boolean(fromDate || toDate) ||
+			typeFilter !== 'all' ||
+			sourceFilter !== 'all',
+	);
+
+	function resetFilters() {
+		datePreset = 'all';
+		fromDate = '';
+		toDate = '';
+		typeFilter = 'all';
+		sourceFilter = 'all';
+	}
 
 	function bump() {
 		refreshKey += 1;
@@ -24,6 +59,19 @@
 		title="Buku Kas"
 		desc="Riwayat pemasukan dan pengeluaran kas kelas per bulan"
 	>
+		{#snippet actions()}
+			<Button
+				variant="outline"
+				size="icon"
+				href="/api/treasury/export"
+				target="_blank"
+				rel="noreferrer"
+				aria-label="Unduh XLSX"
+				title="Unduh XLSX"
+			>
+				<IconDownload />
+			</Button>
+		{/snippet}
 		<XiRplMascot
 			pose="rich"
 			tool="wallet"
@@ -34,34 +82,50 @@
 	</PageHero>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<ToggleGroup.Root
-			type="single"
-			value={ledgerTypeFilter}
-			onValueChange={(value) => {
-				if (value) ledgerTypeFilter = value;
-			}}
-			variant="outline"
-			size="sm"
-			spacing={1}
-			class="w-full justify-center sm:w-auto"
-		>
-			<ToggleGroup.Item value="all">Semua</ToggleGroup.Item>
-			<ToggleGroup.Item value="income">Pemasukan</ToggleGroup.Item>
-			<ToggleGroup.Item value="expense">Pengeluaran</ToggleGroup.Item>
-		</ToggleGroup.Root>
+		<div class="flex flex-wrap items-center gap-2">
+			{#if hasActiveFilters}
+				<FilterClearButton onclick={resetFilters} />
+			{/if}
+			<DateRangeFilterPill
+				label="Tanggal"
+				bind:preset={datePreset}
+				bind:from={fromDate}
+				bind:to={toDate}
+			/>
+			<FilterPill
+				label="Jenis"
+				options={TYPE_OPTIONS}
+				bind:value={typeFilter}
+				onChange={(next) => {
+					if (next === 'expense') sourceFilter = 'all';
+				}}
+			/>
+			<FilterPill
+				label="Sumber"
+				options={SOURCE_OPTIONS}
+				bind:value={sourceFilter}
+				disabled={typeFilter === 'expense'}
+			/>
+		</div>
 
 		<Button
 			variant="outline"
-			size="sm"
 			href="/api/treasury/export"
 			target="_blank"
 			rel="noreferrer"
-			class="w-full sm:w-auto"
+			class="hidden sm:inline-flex"
 		>
 			<IconDownload data-icon="inline-start" />
 			Unduh XLSX
 		</Button>
 	</div>
 
-	<TreasuryLedger {refreshKey} typeFilter={ledgerTypeFilter} onUpdated={bump} />
+	<TreasuryLedger
+		{refreshKey}
+		{typeFilter}
+		incomeSourceFilter={sourceFilter}
+		fromDate={fromDate || undefined}
+		toDate={toDate || undefined}
+		onUpdated={bump}
+	/>
 </div>

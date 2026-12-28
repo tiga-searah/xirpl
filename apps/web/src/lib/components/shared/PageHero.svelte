@@ -17,11 +17,13 @@
 
 	let {
 		title,
+		actions,
 		children,
 	}: {
 		pill?: string;
 		title: string;
 		desc?: string;
+		actions?: Snippet;
 		children?: Snippet;
 	} = $props();
 
@@ -94,6 +96,11 @@
 			>
 				{title}
 			</h1>
+			{#if actions}
+				<div class="ml-auto flex shrink-0 items-center gap-2 sm:hidden">
+					{@render actions()}
+				</div>
+			{/if}
 		</div>
 
 		{#if isYellow && !children}

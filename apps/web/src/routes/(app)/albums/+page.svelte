@@ -102,7 +102,7 @@
 
 	{#if canCreate}
 		<div class="hidden justify-end md:flex">
-			<Button size="sm" onclick={() => (createOpen = true)}>
+			<Button onclick={() => (createOpen = true)}>
 				<IconPlus data-icon="inline-start" stroke={1.75} />
 				Tambah
 			</Button>

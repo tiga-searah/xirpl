@@ -69,14 +69,18 @@
 	</div>
 
 	<div
-		class="anim-stagger grid grid-cols-1 items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_360px]"
+		class="anim-stagger flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-12 lg:gap-y-10"
 	>
-		<JournalEditor
-			date={selectedDate}
-			onSaved={() => (refreshKey += 1)}
-			onResetToday={() => void selectDate(todayWib)}
-		/>
-		<aside class="lg:sticky lg:top-20 lg:self-start">
+		<div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1">
+			<JournalEditor
+				date={selectedDate}
+				onSaved={() => (refreshKey += 1)}
+				onResetToday={() => void selectDate(todayWib)}
+			/>
+		</div>
+		<aside
+			class="contents lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-6 lg:self-start"
+		>
 			<JournalCalendarPanel
 				{selectedDate}
 				{refreshKey}

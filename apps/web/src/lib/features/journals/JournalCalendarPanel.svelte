@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { api } from '#lib/api/client.js';
@@ -21,6 +22,7 @@
 		getMonthCalendarCells,
 		getMonthRange,
 		parseYearMonth,
+		shiftDateString,
 		shiftMonth,
 		toWibDateString,
 		WEEKDAY_INITIALS,
@@ -73,10 +75,15 @@
 
 	let activeYear = $state(parseYearMonth(toWibDateString()).year);
 	let activeMonth = $state(parseYearMonth(toWibDateString()).month);
+	let mobileExpanded = $state(false);
+	let weekStripEl = $state<HTMLDivElement | null>(null);
 	let summary = $state.raw<UserJournalSummary | null>(null);
+	let scoreCache = $state<Record<string, number>>({});
 	let checkinToday = $state.raw<CheckinTodayData | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let scrollRafId: number | null = null;
+	let isProgrammaticScroll = false;
 
 	$effect(() => {
 		let alive = true;
@@ -101,13 +108,118 @@
 	let calendar = $derived(getMonthCalendarCells(activeYear, activeMonth));
 	let monthName = $derived(MONTHS_ID[activeMonth - 1] ?? '');
 
-	let renderedDays = $derived.by(() => {
-		const map = new Map<string, number>();
+	function toDateKey(value: Date | string): string {
+		if (typeof value === 'string') return value.slice(0, 10);
+		return new Date(value.getTime() + 7 * 60 * 60 * 1000)
+			.toISOString()
+			.slice(0, 10);
+	}
+
+	let scoreByDate = $derived.by(() => {
+		const map = new Map<string, number>(Object.entries(scoreCache));
 		for (const day of summary?.days ?? []) {
-			map.set(day.date, day.totalPoints);
+			map.set(toDateKey(day.date), day.totalPoints);
 		}
+		return map;
+	});
+
+	const stripStartDate = (() => {
+		const [y, m, d] = todayWib.split('-').map(Number);
+		const utc = new Date(Date.UTC(y, m - 1, d));
+		const offsetToMonday = (utc.getUTCDay() + 6) % 7;
+		return shiftDateString(todayWib, -(offsetToMonday + 52 * 7));
+	})();
+	const TOTAL_STRIP_WEEKS = 57;
+
+	let stripDays = $derived.by(() => {
+		const totalStrip = TOTAL_STRIP_WEEKS * 7;
+		return Array.from({ length: totalStrip }, (_, idx) => {
+			const dateStr = shiftDateString(stripStartDate, idx);
+			const parsed = parseYearMonth(dateStr);
+			const [, , d] = dateStr.split('-').map(Number);
+			const score = scoreByDate.get(dateStr) ?? 0;
+			const dow = idx % 7;
+			return {
+				date: dateStr,
+				day: d,
+				isOutsideMonth:
+					parsed.year !== activeYear || parsed.month !== activeMonth,
+				weekdayInitial: WEEKDAY_INITIALS[dow] ?? '',
+				weekdayName: WEEKDAY_NAMES[dow] ?? '',
+				score,
+				isFuture: dateStr > todayWib,
+				isToday: dateStr === todayWib,
+				level: getHeatmapLevel(score),
+				isSelected: dateStr === selectedDate,
+			};
+		});
+	});
+
+	let weekChunks = $derived.by(() => {
+		const chunks: (typeof stripDays)[] = [];
+		for (let i = 0; i < stripDays.length; i += 7) {
+			chunks.push(stripDays.slice(i, i + 7));
+		}
+		return chunks;
+	});
+
+	function scrollSelectedIntoView(behavior: ScrollBehavior = 'instant') {
+		if (!weekStripEl) return;
+		const target = weekStripEl
+			.querySelector<HTMLElement>(`[data-strip-date="${selectedDate}"]`)
+			?.closest<HTMLElement>('[data-strip-week]');
+		if (!target) return;
+		const left =
+			target.offsetLeft - (weekStripEl.clientWidth - target.offsetWidth) / 2;
+		isProgrammaticScroll = true;
+		weekStripEl.scrollTo({ left: Math.max(0, left), behavior });
+		requestAnimationFrame(() => {
+			isProgrammaticScroll = false;
+		});
+	}
+
+	function handleStripScroll() {
+		if (isProgrammaticScroll || !weekStripEl || scrollRafId !== null) return;
+		scrollRafId = requestAnimationFrame(() => {
+			scrollRafId = null;
+			if (!weekStripEl) return;
+			const center = weekStripEl.scrollLeft + weekStripEl.clientWidth / 2;
+			const weeks =
+				weekStripEl.querySelectorAll<HTMLElement>('[data-strip-week]');
+			let closestEl: HTMLElement | null = null;
+			let closestDist = Number.POSITIVE_INFINITY;
+			for (const el of weeks) {
+				const elCenter = el.offsetLeft + el.offsetWidth / 2;
+				const dist = Math.abs(elCenter - center);
+				if (dist < closestDist) {
+					closestDist = dist;
+					closestEl = el;
+				}
+			}
+			const midDate = closestEl?.dataset.weekMid;
+			if (!midDate) return;
+			const parsed = parseYearMonth(midDate);
+			if (parsed.year !== activeYear || parsed.month !== activeMonth) {
+				activeYear = parsed.year;
+				activeMonth = parsed.month;
+			}
+		});
+	}
+
+	let lastScrolledDate = '';
+
+	$effect(() => {
+		const targetDate = selectedDate;
+		if (!weekStripEl || targetDate === lastScrolledDate) return;
+		lastScrolledDate = targetDate;
+		requestAnimationFrame(() => {
+			scrollSelectedIntoView('instant');
+		});
+	});
+
+	let renderedDays = $derived.by(() => {
 		return calendar.days.map((cell) => {
-			const score = map.get(cell.date) ?? 0;
+			const score = scoreByDate.get(cell.date) ?? 0;
 			return {
 				...cell,
 				score,
@@ -154,7 +266,13 @@
 			const response = await api.users({ id: 'me' }).journals.summary.get({
 				query: getMonthRange(year, month),
 			});
-			summary = unwrapApi(response).data as UserJournalSummary;
+			const next = unwrapApi(response).data as UserJournalSummary;
+			summary = next;
+			const updates: Record<string, number> = {};
+			for (const day of next.days) {
+				updates[toDateKey(day.date)] = day.totalPoints;
+			}
+			scoreCache = { ...scoreCache, ...updates };
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) return;
 			error =
@@ -164,10 +282,54 @@
 		}
 	}
 
+	function scrollMonthIntoView(
+		year: number,
+		month: number,
+		behavior: ScrollBehavior = 'instant',
+	) {
+		if (!weekStripEl) return;
+		const prefix = `${year}-${String(month).padStart(2, '0')}`;
+		const weeks =
+			weekStripEl.querySelectorAll<HTMLElement>('[data-strip-week]');
+		let target: HTMLElement | null = null;
+		for (const el of weeks) {
+			if (el.dataset.weekMid?.startsWith(prefix)) {
+				target = el;
+				break;
+			}
+		}
+		if (!target) return;
+		const left =
+			target.offsetLeft - (weekStripEl.clientWidth - target.offsetWidth) / 2;
+		isProgrammaticScroll = true;
+		weekStripEl.scrollTo({ left: Math.max(0, left), behavior });
+		requestAnimationFrame(() => {
+			isProgrammaticScroll = false;
+		});
+	}
+
 	function stepMonth(delta: number) {
 		const next = shiftMonth(activeYear, activeMonth, delta);
 		activeYear = next.year;
 		activeMonth = next.month;
+		requestAnimationFrame(() => {
+			scrollMonthIntoView(next.year, next.month, 'instant');
+		});
+	}
+
+	function stepWeek(delta: number) {
+		if (!weekStripEl) {
+			stepMonth(delta);
+			return;
+		}
+		const weekEl = weekStripEl.querySelector<HTMLElement>('[data-strip-week]');
+		const stepWidth = weekEl
+			? weekEl.offsetWidth + 6
+			: weekStripEl.clientWidth * 0.875;
+		weekStripEl.scrollBy({
+			left: delta * stepWidth,
+			behavior: 'smooth',
+		});
 	}
 
 	$effect(() => {
@@ -176,9 +338,50 @@
 	});
 </script>
 
-<div class="flex flex-col gap-6">
-	<Card.Root class="p-5">
-		<header class="mb-4 flex items-center justify-between gap-2">
+<div class="contents lg:flex lg:flex-col lg:gap-6">
+	<Card.Root class="order-1 overflow-hidden py-3 lg:order-none lg:p-5">
+		<!-- Mobile compact continuous strip header -->
+		<header class="mb-2 flex items-center justify-between gap-2 px-3 lg:hidden">
+			<button
+				type="button"
+				aria-label={mobileExpanded ? 'Bulan sebelumnya' : 'Minggu sebelumnya'}
+				onclick={() => (mobileExpanded ? stepMonth(-1) : stepWeek(-1))}
+				class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+			>
+				<IconChevronLeft class="size-4" stroke={2} />
+			</button>
+
+			<button
+				type="button"
+				aria-expanded={mobileExpanded}
+				onclick={() => (mobileExpanded = !mobileExpanded)}
+				class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 font-display text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+			>
+				<span>
+					{monthName}
+					<span class="font-normal text-muted-foreground">{activeYear}</span>
+				</span>
+				<IconChevronDown
+					class={cn(
+						'size-3.5 text-muted-foreground transition-transform duration-200',
+						mobileExpanded && 'rotate-180',
+					)}
+					stroke={2}
+				/>
+			</button>
+
+			<button
+				type="button"
+				aria-label={mobileExpanded ? 'Bulan berikutnya' : 'Minggu berikutnya'}
+				onclick={() => (mobileExpanded ? stepMonth(1) : stepWeek(1))}
+				class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+			>
+				<IconChevronRight class="size-4" stroke={2} />
+			</button>
+		</header>
+
+		<!-- Desktop header (always shown on lg+) -->
+		<header class="mb-4 hidden items-center justify-between gap-2 lg:flex">
 			<div class="flex items-center gap-1.5">
 				<h2 class="font-display text-lg font-semibold text-foreground">
 					{monthName}
@@ -209,101 +412,180 @@
 			</div>
 		</header>
 
-		<div class="flex flex-col gap-3">
-			<div class="grid grid-cols-7 gap-2.5">
-				{#each WEEKDAY_INITIALS as letter, idx (idx)}
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<span
-									{...props}
-									class="cursor-default text-center text-xs font-medium text-muted-foreground"
+		<!-- Mobile collapsed strip & full monthly calendar share the same top line -->
+		<div class="relative">
+			<!-- Mobile collapsed continuous week-snap strip with peeking adjacent weeks -->
+			<div
+				class={cn(
+					'inset-x-0 top-0 transition-opacity duration-200 ease-out lg:hidden',
+					mobileExpanded
+						? 'pointer-events-none absolute opacity-0'
+						: 'relative opacity-100',
+				)}
+			>
+				<div
+					bind:this={weekStripEl}
+					onscroll={handleStripScroll}
+					class="flex snap-x snap-mandatory gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				>
+					{#each weekChunks as week, weekIdx (week[0]?.date ?? weekIdx)}
+						<div
+							data-strip-week={weekIdx}
+							data-week-mid={week[3]?.date}
+							class="grid w-[87.5%] shrink-0 snap-center grid-cols-7 gap-1.5"
+						>
+							{#each week as cell (cell.date)}
+								<button
+									type="button"
+									data-strip-date={cell.date}
+									disabled={cell.isFuture}
+									aria-label={`${cell.weekdayName}, ${cell.date}: ${cell.score} poin`}
+									aria-current={cell.isToday ? 'date' : undefined}
+									onclick={() => onSelectDate(cell.date)}
+									class="flex flex-col items-center gap-1 outline-none"
 								>
-									{letter}
-								</span>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content>{WEEKDAY_NAMES[idx]}</Tooltip.Content>
-					</Tooltip.Root>
-				{/each}
-			</div>
-
-			{#if loading}
-				<div class="grid grid-cols-7 gap-2.5">
-					{#each Array.from({ length: 35 }, (_, i) => i) as i (i)}
-						<Skeleton class="aspect-square rounded-lg" />
-					{/each}
-				</div>
-			{:else if error}
-				<div class="flex flex-col items-center gap-2 py-6 text-center">
-					<p class="text-xs text-muted-foreground">{error}</p>
-					<Button
-						variant="outline"
-						size="xs"
-						onclick={() => void load(activeYear, activeMonth)}
-					>
-						Coba lagi
-					</Button>
-				</div>
-			{:else}
-				<div class="grid grid-cols-7 gap-2.5">
-					{#each Array.from(
-						{ length: calendar.leadingBlanks },
-						(_, i) => i,
-					) as i (`blank-${i}`)}
-						<span aria-hidden="true"></span>
-					{/each}
-
-					{#each renderedDays as cell (cell.date)}
-						<Tooltip.Root>
-							<Tooltip.Trigger>
-								{#snippet child({ props })}
-									<button
-										{...props}
-										type="button"
-										disabled={cell.isFuture}
-										aria-label={`${cell.date}: ${cell.score} poin`}
-										aria-current={cell.isToday ? 'date' : undefined}
-										onclick={() => onSelectDate(cell.date)}
+									<span
 										class={cn(
-											'flex aspect-square items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+											'text-[11px] leading-none font-medium',
+											cell.isSelected || cell.isToday
+												? 'font-semibold text-foreground'
+												: cell.isOutsideMonth
+													? 'text-muted-foreground/60'
+													: 'text-muted-foreground',
+										)}
+									>
+										{cell.weekdayInitial}
+									</span>
+									<span
+										class={cn(
+											'flex aspect-square w-full items-center justify-center rounded-lg text-sm font-semibold tabular-nums transition-colors',
 											cell.isFuture
-												? 'cursor-not-allowed text-muted-foreground/70'
+												? 'cursor-not-allowed bg-muted/40 text-muted-foreground/60'
 												: cn('cursor-pointer', HEAT_BG[cell.level]),
 											cell.isToday &&
-												'ring-2 ring-streak ring-offset-2 ring-offset-card',
+												'ring-2 ring-streak ring-offset-1 ring-offset-card',
 											cell.isSelected &&
 												!cell.isToday &&
-												'ring-2 ring-brand ring-offset-2 ring-offset-card',
+												'ring-2 ring-brand ring-offset-1 ring-offset-card',
 										)}
 									>
 										{cell.day}
-									</button>
-								{/snippet}
-							</Tooltip.Trigger>
-							<Tooltip.Content>
-								{cell.isFuture
-									? 'Belum tiba'
-									: `${cell.date} · ${cell.score} poin`}
-							</Tooltip.Content>
-						</Tooltip.Root>
+									</span>
+								</button>
+							{/each}
+						</div>
 					{/each}
 				</div>
+			</div>
 
-				<div
-					class="mt-1 flex items-center justify-end gap-1.5 text-xs text-muted-foreground"
-				>
-					<span>Sedikit</span>
-					{#each HEAT_BG as swatch, idx (idx)}
-						<span class={cn('size-3 rounded-sm', swatch)}></span>
-					{/each}
-					<span>Banyak</span>
+			<!-- Full monthly calendar grid (always visible on lg+, grows downward on mobile) -->
+			<div
+				class={cn(
+					'grid transition-[grid-template-rows,opacity] duration-250 ease-out lg:grid-rows-[1fr] lg:opacity-100',
+					mobileExpanded
+						? 'grid-rows-[1fr] opacity-100'
+						: 'pointer-events-none grid-rows-[0fr] opacity-0 lg:pointer-events-auto',
+				)}
+			>
+				<div class="overflow-hidden lg:overflow-visible">
+					<div class="flex flex-col gap-3 px-3 lg:px-0">
+						<div class="grid grid-cols-7 gap-2.5">
+							{#each WEEKDAY_INITIALS as letter, idx (idx)}
+								<Tooltip.Root>
+									<Tooltip.Trigger>
+										{#snippet child({ props })}
+											<span
+												{...props}
+												class="cursor-default text-center text-xs font-medium text-muted-foreground"
+											>
+												{letter}
+											</span>
+										{/snippet}
+									</Tooltip.Trigger>
+									<Tooltip.Content>{WEEKDAY_NAMES[idx]}</Tooltip.Content>
+								</Tooltip.Root>
+							{/each}
+						</div>
+
+						{#if loading}
+							<div class="grid grid-cols-7 gap-2.5">
+								{#each Array.from({ length: 35 }, (_, i) => i) as i (i)}
+									<Skeleton class="aspect-square rounded-lg" />
+								{/each}
+							</div>
+						{:else if error}
+							<div class="flex flex-col items-center gap-2 py-6 text-center">
+								<p class="text-xs text-muted-foreground">{error}</p>
+								<Button
+									variant="outline"
+									size="xs"
+									onclick={() => void load(activeYear, activeMonth)}
+								>
+									Coba lagi
+								</Button>
+							</div>
+						{:else}
+							<div class="grid grid-cols-7 gap-2.5">
+								{#each Array.from(
+									{ length: calendar.leadingBlanks },
+									(_, i) => i,
+								) as i (`blank-${i}`)}
+									<span aria-hidden="true"></span>
+								{/each}
+
+								{#each renderedDays as cell (cell.date)}
+									<Tooltip.Root>
+										<Tooltip.Trigger>
+											{#snippet child({ props })}
+												<button
+													{...props}
+													type="button"
+													disabled={cell.isFuture}
+													aria-label={`${cell.date}: ${cell.score} poin`}
+													aria-current={cell.isToday ? 'date' : undefined}
+													onclick={() => onSelectDate(cell.date)}
+													class={cn(
+														'flex aspect-square items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+														cell.isFuture
+															? 'cursor-not-allowed text-muted-foreground/70'
+															: cn('cursor-pointer', HEAT_BG[cell.level]),
+														cell.isToday &&
+															'ring-2 ring-streak ring-offset-2 ring-offset-card',
+														cell.isSelected &&
+															!cell.isToday &&
+															'ring-2 ring-brand ring-offset-2 ring-offset-card',
+													)}
+												>
+													{cell.day}
+												</button>
+											{/snippet}
+										</Tooltip.Trigger>
+										<Tooltip.Content>
+											{cell.isFuture
+												? 'Belum tiba'
+												: `${cell.date} · ${cell.score} poin`}
+										</Tooltip.Content>
+									</Tooltip.Root>
+								{/each}
+							</div>
+
+							<div
+								class="mt-1 flex items-center justify-end gap-1.5 text-xs text-muted-foreground"
+							>
+								<span>Sedikit</span>
+								{#each HEAT_BG as swatch, idx (idx)}
+									<span class={cn('size-3 rounded-sm', swatch)}></span>
+								{/each}
+								<span>Banyak</span>
+							</div>
+						{/if}
+					</div>
 				</div>
-			{/if}
+			</div>
 		</div>
 	</Card.Root>
 
-	<Card.Root class="p-5">
+	<Card.Root class="order-3 p-5 lg:order-none">
 		<header class="mb-5 flex items-center justify-between gap-3">
 			<h2 class="font-display text-lg font-semibold text-foreground">
 				Statistik
@@ -313,7 +595,12 @@
 				value={String(activeMonth)}
 				onValueChange={(value) => {
 					const next = Number(value);
-					if (next >= 1 && next <= 12) activeMonth = next;
+					if (next >= 1 && next <= 12) {
+						activeMonth = next;
+						requestAnimationFrame(() => {
+							scrollMonthIntoView(activeYear, next, 'instant');
+						});
+					}
 				}}
 			>
 				<Select.Trigger

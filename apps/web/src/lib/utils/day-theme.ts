@@ -64,26 +64,13 @@ export function resolveDayTheme(
 	return 'blue';
 }
 
-let themeTransitionTimer: ReturnType<typeof setTimeout> | null = null;
-
 /**
  * Applies a day theme attribute directly on `document.documentElement`.
- * Briefly enables smooth color transitions when switching themes.
  * @param theme Theme identifier to activate.
  */
 export function applyDayTheme(theme: DayTheme): void {
 	if (typeof document === 'undefined') return;
-	const root = document.documentElement;
-	const prev = root.dataset.dayTheme;
-	if (prev && prev !== theme) {
-		root.classList.add('day-theme-transitioning');
-		if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
-		themeTransitionTimer = setTimeout(() => {
-			root.classList.remove('day-theme-transitioning');
-			themeTransitionTimer = null;
-		}, 650);
-	}
-	root.dataset.dayTheme = theme;
+	document.documentElement.dataset.dayTheme = theme;
 }
 
 /**

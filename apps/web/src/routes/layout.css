@@ -605,20 +605,6 @@ html.dark[data-day-theme="yellow"] {
 	}
 }
 
-/* Smooth color transition when switching day theme */
-@media (prefers-reduced-motion: no-preference) {
-	html.day-theme-transitioning,
-	html.day-theme-transitioning *,
-	html.day-theme-transitioning *::before,
-	html.day-theme-transitioning *::after {
-		transition-property:
-			background-color, color, border-color, outline-color, fill, stroke,
-			box-shadow !important;
-		transition-duration: 600ms !important;
-		transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
-	}
-}
-
 /* View Transition theme toggle reveal & route morphing */
 ::view-transition-old(root),
 ::view-transition-new(root) {

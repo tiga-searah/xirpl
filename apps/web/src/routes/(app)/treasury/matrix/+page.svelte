@@ -4,7 +4,7 @@
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import IconSearch from '@tabler/icons-svelte-runes/icons/search';
 	import IconX from '@tabler/icons-svelte-runes/icons/x';
-	import { api } from '#lib/api/client.js';
+	import { API_BASE_URL, api } from '#lib/api/client.js';
 	import { unwrapApi } from '#lib/api/envelope.js';
 	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
@@ -85,7 +85,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				href="/api/treasury/export"
+				href={`${API_BASE_URL}/api/treasury/export`}
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Unduh XLSX"
@@ -186,7 +186,7 @@
 		</div>
 		<Button
 			variant="outline"
-			href="/api/treasury/export"
+			href={`${API_BASE_URL}/api/treasury/export`}
 			target="_blank"
 			rel="noreferrer"
 			class="hidden sm:ml-auto sm:inline-flex"

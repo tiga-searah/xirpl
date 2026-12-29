@@ -1,3 +1,5 @@
+import { API_BASE_URL } from '#lib/api/client.js';
+
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -163,7 +165,7 @@ export function getHeatmapLevel(score: number) {
  * @param objectKey Stored private storage object key.
  */
 export function getPrivateProofSrc(objectKey: string) {
-	return `/api/storage/private/${objectKey}`;
+	return `${API_BASE_URL}/api/storage/private/${objectKey}`;
 }
 
 /**
@@ -172,7 +174,7 @@ export function getPrivateProofSrc(objectKey: string) {
  * @param to Range end date (`YYYY-MM-DD`).
  */
 export function getSummaryExportUrl(from: string, to: string) {
-	return `/api/journals/summary/export?${new URLSearchParams({ from, to, format: 'xlsx' }).toString()}`;
+	return `${API_BASE_URL}/api/journals/summary/export?${new URLSearchParams({ from, to, format: 'xlsx' }).toString()}`;
 }
 
 /**

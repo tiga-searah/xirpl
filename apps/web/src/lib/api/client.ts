@@ -1,10 +1,12 @@
 import { treaty } from '@elysia/eden';
 import type { App } from '@xirpl/api/app';
-import { PUBLIC_API_URL } from '$app/env/public';
+import { API_URL } from '$app/env/public';
 
 const fetcher: typeof fetch = Object.assign(fetchWithRefresh, {
 	preconnect: fetch.preconnect,
 });
+
+export const API_BASE_URL = API_URL ? API_URL.replace(/\/$/, '') : '';
 
 export const api = treaty<App>(resolveBrowserOrigin(), {
 	fetcher,
@@ -13,8 +15,8 @@ export const api = treaty<App>(resolveBrowserOrigin(), {
 let refreshPromise: Promise<boolean> | null = null;
 
 function resolveBrowserOrigin() {
-	if (PUBLIC_API_URL) {
-		return PUBLIC_API_URL.replace(/\/$/, '');
+	if (API_BASE_URL) {
+		return API_BASE_URL;
 	}
 	if (typeof window !== 'undefined') {
 		return window.location.origin;

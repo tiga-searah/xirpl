@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
+	import { API_BASE_URL } from '#lib/api/client.js';
 	import DateRangeFilterPill from '#lib/components/shared/DateRangeFilterPill.svelte';
 	import FilterClearButton from '#lib/components/shared/FilterClearButton.svelte';
 	import FilterPill, {
@@ -63,7 +64,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				href="/api/treasury/export"
+				href={`${API_BASE_URL}/api/treasury/export`}
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Unduh XLSX"
@@ -110,7 +111,7 @@
 
 		<Button
 			variant="outline"
-			href="/api/treasury/export"
+			href={`${API_BASE_URL}/api/treasury/export`}
 			target="_blank"
 			rel="noreferrer"
 			class="hidden sm:inline-flex"

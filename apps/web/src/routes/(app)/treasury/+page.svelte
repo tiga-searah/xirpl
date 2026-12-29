@@ -2,7 +2,7 @@
 	import IconDownload from '@tabler/icons-svelte-runes/icons/download';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import { onMount } from 'svelte';
-	import { api } from '#lib/api/client.js';
+	import { API_BASE_URL, api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -151,7 +151,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				href="/api/treasury/export"
+				href={`${API_BASE_URL}/api/treasury/export`}
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Unduh XLSX"
@@ -178,7 +178,7 @@
 		{/if}
 		<Button
 			variant="outline"
-			href="/api/treasury/export"
+			href={`${API_BASE_URL}/api/treasury/export`}
 			target="_blank"
 			rel="noreferrer"
 		>

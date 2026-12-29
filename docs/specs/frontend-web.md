@@ -169,7 +169,7 @@ All routes use English, API-aligned paths (no `/admin/*` URLs — management tab
 ### Eden Treaty Clients
 
 - **`src/lib/api/client.ts`** — Browser singleton configured with `credentials: 'include'` and automatic single-flight `POST /api/auth/refresh` on `401` (retries original request once, otherwise redirects to `/login?next=<sanitizedPath>`).
-- **Environment & dev proxy:** `src/env.ts` declares `PUBLIC_API_URL` (empty in local dev to hit Vite's `/api` proxy). `vite.config.ts` loads `.env` via `loadEnv` and proxies `/api` to `API_INTERNAL_URL` with `changeOrigin: true` and an IPv4 `keepAlive` HTTP(S) agent to avoid `.local` loopbacks and IPv6 DNS timeouts.
+- **Environment:** `src/env.ts` declares public `API_URL` for browser-facing API requests, Eden Treaty, OAuth redirects, storage proof links, and export downloads (no Vite dev proxy).
 - **Client-first loading + skeletons:** Prefer immediate shell rendering with matching `<Skeleton />` placeholders and client-side `api.*` fetches over blocking SSR `+layout.server.ts` / `+page.server.ts` `load` calls so initial paint and client navigation feel instant. Only add server `load` when SEO or non-JS responses are required.
 - **Single envelope helper (`unwrapApi`):** Validates `{ success, data, meta?, gamification? }`, returns typed data/meta, pushes non-empty `gamification` payload into the global reward queue, and normalizes API errors into `{ status, code, message, fieldErrors? }`.
 - **No duplicated API entity types:** Derive response/entity types directly from Eden via `Treaty.Data<typeof api...>` (and `ReturnType<typeof api.resource>['get']` for dynamic `:id` routes) in `src/lib/api/types.ts`, `src/lib/features/*/types.ts`, and routes. Keep local interfaces only for endpoints returning `t.Any()` (currently `GET /api/users/structure`).
@@ -234,7 +234,7 @@ apps/web/
 │   └── favicon.ico                 # App icon & favicon from refactor/frontend-sveltekit
 └── src/
     ├── app.html
-    ├── env.ts                      # SvelteKit 3 explicit env vars (PUBLIC_API_URL)
+    ├── env.ts                      # SvelteKit 3 explicit env vars (API_URL)
     ├── routes/
     │   ├── layout.css              # Tailwind v4 + tactile Duolingo tokens + day themes + @custom-variant bits-ui aliases
     │   ├── +layout.svelte          # Fonts, mode-watcher, Toaster, GamificationQueue, Tooltip.Provider (500ms)

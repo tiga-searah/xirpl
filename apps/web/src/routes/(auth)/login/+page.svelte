@@ -1,7 +1,7 @@
 <script lang="ts">
 	import IconAlertCircle from '@tabler/icons-svelte-runes/icons/alert-circle';
 	import IconBrandGoogle from '@tabler/icons-svelte-runes/icons/brand-google';
-	import { api } from '#lib/api/client.js';
+	import { API_BASE_URL, api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PasswordInput from '#lib/components/shared/PasswordInput.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -17,7 +17,7 @@
 
 	let nextPath = $derived(sanitizeNextPath(page.url.searchParams.get('next')));
 	let googleHref = $derived(
-		`/api/auth/google?redirect_to=${encodeURIComponent(nextPath)}`,
+		`${API_BASE_URL}/api/auth/google?redirect_to=${encodeURIComponent(nextPath)}`,
 	);
 
 	let identifier = $state('');

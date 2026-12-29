@@ -138,7 +138,11 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 				state: context.query.state,
 				error: context.query.error,
 				oauthStateCookie:
-					typeof rawStateCookie === 'string' ? rawStateCookie : undefined,
+					typeof rawStateCookie === 'string'
+						? rawStateCookie
+						: rawStateCookie && typeof rawStateCookie === 'object'
+							? JSON.stringify(rawStateCookie)
+							: undefined,
 				ip: resolveClientIp(
 					context.headers,
 					context.server?.requestIP(context.request)?.address,

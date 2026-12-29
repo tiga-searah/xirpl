@@ -20,7 +20,9 @@
 	let canSubmitJournal = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'journals.submit'),
 	);
-	let isStudent = $derived(auth.user?.role === 'student');
+	let canViewQuests = $derived(
+		auth.user?.role === 'student' || auth.user?.role === 'admin',
+	);
 </script>
 
 <svelte:head>
@@ -51,7 +53,7 @@
 
 	<div class="grid min-w-0 gap-10 md:grid-cols-2">
 		<DueAssignmentsCard />
-		{#if isStudent}
+		{#if canViewQuests}
 			<ActiveQuestsCard {refreshKey} />
 		{/if}
 	</div>

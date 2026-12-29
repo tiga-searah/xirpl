@@ -14,7 +14,9 @@
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 
 	const auth = getAuthContext();
-	let isStudent = $derived(auth.user?.role === 'student');
+	let canViewQuests = $derived(
+		auth.user?.role === 'student' || auth.user?.role === 'admin',
+	);
 	let activeTab = $state<'quests' | 'achievements' | 'badges' | 'xp-logs'>(
 		'quests',
 	);
@@ -23,7 +25,7 @@
 		if (
 			!auth.loading &&
 			auth.user &&
-			auth.user.role !== 'student' &&
+			!canViewQuests &&
 			activeTab === 'quests'
 		) {
 			activeTab = 'badges';
@@ -52,7 +54,7 @@
 	<Tabs.Root bind:value={activeTab} class="anim-enter gap-6">
 		<div class="no-scrollbar w-full overflow-x-auto">
 			<Tabs.List>
-				{#if isStudent}
+				{#if canViewQuests}
 					<Tooltip.Root>
 						<Tooltip.Trigger>
 							{#snippet child({ props })}

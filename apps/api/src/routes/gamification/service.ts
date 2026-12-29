@@ -473,7 +473,7 @@ export const Gamification = {
 			.from(users)
 			.where(eq(users.id, userId))
 			.limit(1);
-		if (userRow?.role !== 'student') {
+		if (userRow?.role !== 'student' && userRow?.role !== 'admin') {
 			return [];
 		}
 

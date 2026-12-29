@@ -138,8 +138,8 @@ export function evaluateDailyStreakSettlement(options: DailySettlementOptions) {
 	return {
 		changed: true,
 		newStreak: 0,
-		newFreezes: options.streakFreezes,
-		freezesConsumed: 0,
+		newFreezes: 0,
+		freezesConsumed: options.streakFreezes,
 		freezeUsedToday: false,
 		lostToday: true,
 		kind: 'lost' as const,

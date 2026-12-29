@@ -152,22 +152,22 @@ describe('evaluateDailyStreakSettlement & computeStreakUpdate', () => {
 		expect(settledLost).toEqual({
 			changed: true,
 			newStreak: 0,
-			newFreezes: 1,
-			freezesConsumed: 0,
+			newFreezes: 0,
+			freezesConsumed: 1,
 			freezeUsedToday: false,
 			lostToday: true,
 			kind: 'lost',
 			previousStreak: 2,
 		});
 
-		// Checking in late right after losing today restarts streak to 1
+		// Checking in late right after losing today restarts streak to 1 with 0 freezes left
 		expect(
 			computeStreakUpdate({
 				today: '2026-04-10',
 				isLate: true,
 				cutoffMinute: cutoff,
 				currentStreak: 0,
-				streakFreezes: 1,
+				streakFreezes: 0,
 				streakUpdatedAt: new Date('2026-04-10T00:20:00Z'), // 07:20 WIB today
 				lastCheckin: { date: '2026-04-08', isLate: false },
 			}),

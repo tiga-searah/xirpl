@@ -7,7 +7,6 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import DatePicker from '#lib/components/shared/DatePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import SwipeToConfirm from '#lib/components/shared/SwipeToConfirm.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';

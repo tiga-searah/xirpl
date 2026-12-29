@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
-	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
-	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
@@ -30,31 +29,6 @@
 		{ value: 'streaks', label: 'Streak', unit: 'hari' },
 	] as const;
 
-	const MONTH_NAMES = [
-		'Januari',
-		'Februari',
-		'Maret',
-		'April',
-		'Mei',
-		'Juni',
-		'Juli',
-		'Agustus',
-		'September',
-		'Oktober',
-		'November',
-		'Desember',
-	] as const;
-
-	function formatMonthLabel(value: string): string {
-		if (value === CURRENT_MONTH) return 'Bulan ini';
-		const match = /^(\d{4})-(\d{2})$/.exec(value);
-		if (!match) return value;
-		const year = match[1];
-		const monthIndex = Number(match[2]) - 1;
-		const name = MONTH_NAMES[monthIndex];
-		return name ? `${name} ${year}` : value;
-	}
-
 	const auth = getAuthContext();
 
 	let category = $state<Category>('xp');
@@ -67,10 +41,18 @@
 	let activeUnit = $derived(
 		CATEGORIES.find((item) => item.value === category)?.unit ?? '',
 	);
-	let monthLabel = $derived(
-		selectedMonth === CURRENT_MONTH && board
-			? formatMonthLabel(board.periodMonth)
-			: formatMonthLabel(selectedMonth),
+	let currentPeriodMonth = $derived.by(() => {
+		if (board?.periodMonth) return board.periodMonth;
+		const now = new Date();
+		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+	});
+	let monthPickerValue = $derived(
+		selectedMonth === CURRENT_MONTH ? currentPeriodMonth : selectedMonth,
+	);
+	let monthOptions = $derived([CURRENT_MONTH, ...archivedMonths]);
+	let currentMonthIndex = $derived(monthOptions.indexOf(selectedMonth));
+	let availableMonthSet = $derived(
+		new Set([currentPeriodMonth, ...archivedMonths]),
 	);
 	let topEntries = $derived(board?.entries.slice(0, 3) ?? []);
 	let remainingEntries = $derived(
@@ -142,48 +124,25 @@
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="flex w-full items-center justify-center gap-1.5 sm:w-auto">
-			<Button
-				size="icon"
-				variant="outline"
-				aria-label="Bulan sebelumnya"
-				class="size-9 rounded-xl"
-				disabled={[CURRENT_MONTH, ...archivedMonths].indexOf(selectedMonth) >=
-					archivedMonths.length}
-				onclick={() => {
-					const opts = [CURRENT_MONTH, ...archivedMonths];
-					const idx = opts.indexOf(selectedMonth);
-					const next = opts[idx + 1];
-					if (next) selectedMonth = next;
-				}}
-			>
-				<IconChevronLeft class="size-4" />
-			</Button>
-			{#key selectedMonth}
-				<span
-					aria-live="polite"
-					class="month-pill-enter min-w-34 px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground tabular-nums"
-				>
-					{monthLabel}
-				</span>
-			{/key}
-			<Button
-				size="icon"
-				variant="outline"
-				aria-label="Bulan berikutnya"
-				class="size-9 rounded-xl"
-				disabled={[CURRENT_MONTH, ...archivedMonths].indexOf(selectedMonth) <=
-					0}
-				onclick={() => {
-					const opts = [CURRENT_MONTH, ...archivedMonths];
-					const idx = opts.indexOf(selectedMonth);
-					const prev = opts[idx - 1];
-					if (prev) selectedMonth = prev;
-				}}
-			>
-				<IconChevronRight class="size-4" />
-			</Button>
-		</div>
+		<MonthPicker
+			value={monthPickerValue}
+			showStepper
+			ariaLabel="Pilih bulan peringkat"
+			prevDisabled={currentMonthIndex >= archivedMonths.length}
+			nextDisabled={currentMonthIndex <= 0}
+			isMonthDisabled={(ym) => !availableMonthSet.has(ym)}
+			onPrev={() => {
+				const next = monthOptions[currentMonthIndex + 1];
+				if (next) selectedMonth = next;
+			}}
+			onNext={() => {
+				const prev = monthOptions[currentMonthIndex - 1];
+				if (prev) selectedMonth = prev;
+			}}
+			onValueChange={(ym) => {
+				selectedMonth = ym === currentPeriodMonth ? CURRENT_MONTH : ym;
+			}}
+		/>
 	</div>
 
 	{#if error}
@@ -290,17 +249,6 @@
 </div>
 
 <style>
-	@keyframes month-pill-in {
-		from {
-			opacity: 0;
-			transform: translateY(6px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
 	@keyframes self-banner-in {
 		from {
 			opacity: 0;
@@ -310,10 +258,6 @@
 			opacity: 1;
 			transform: translateY(0);
 		}
-	}
-
-	.month-pill-enter {
-		animation: month-pill-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
 	.self-banner-enter {

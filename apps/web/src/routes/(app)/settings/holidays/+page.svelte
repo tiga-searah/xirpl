@@ -20,6 +20,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -96,6 +97,13 @@
 	);
 
 	let year = $state(currentYear);
+	let yearOptions = $derived.by(() => {
+		const center = Number(currentYear);
+		const selected = Number(year);
+		const min = Math.min(center - 5, selected - 1);
+		const max = Math.max(center + 5, selected + 1);
+		return Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
+	});
 	let holidays = $state<HolidayItem[]>([]);
 	let groupedHolidays = $derived(groupHolidays(holidays));
 	let loading = $state(true);
@@ -259,11 +267,31 @@
 				>
 					<IconChevronLeft class="size-4" />
 				</Button>
-				<span
-					class="font-display min-w-14 text-center text-[13px] font-bold text-foreground tabular-nums"
+				<Select.Root
+					type="single"
+					value={year}
+					disabled={loading}
+					onValueChange={(next) => {
+						if (next && next !== year) {
+							year = next;
+							void load();
+						}
+					}}
 				>
-					{year}
-				</span>
+					<Select.Trigger
+						aria-label="Pilih tahun"
+						class="font-display h-full min-w-20 justify-center rounded-none border-0 bg-transparent px-2 text-[13px] font-bold text-foreground tabular-nums shadow-none!"
+					>
+						{year}
+					</Select.Trigger>
+					<Select.Content class="max-h-60">
+						<Select.Group>
+							{#each yearOptions as opt (opt)}
+								<Select.Item value={opt} label={opt}>{opt}</Select.Item>
+							{/each}
+						</Select.Group>
+					</Select.Content>
+				</Select.Root>
 				<Button
 					variant="ghost"
 					size="icon-sm"

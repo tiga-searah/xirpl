@@ -6,12 +6,11 @@
 		parseDate,
 	} from '@internationalized/date';
 	import IconCalendar from '@tabler/icons-svelte-runes/icons/calendar';
-	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
-	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import IconX from '@tabler/icons-svelte-runes/icons/x';
-	import { type DateRange, RangeCalendar } from 'bits-ui';
+	import type { DateRange } from 'bits-ui';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
+	import { RangeCalendar } from '#lib/components/ui/range-calendar/index.js';
 	import { cn } from '#lib/utils/cn.js';
 
 	const df = new DateFormatter('id-ID', {
@@ -108,75 +107,12 @@
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content class="w-auto overflow-hidden rounded-2xl p-0" align="start">
-		<RangeCalendar.Root
-			locale="id-ID"
-			weekdayFormat="short"
-			fixedWeeks
+	<Popover.Content class="w-auto p-0" align="start">
+		<RangeCalendar
 			value={calendarRange}
+			captionLayout="dropdown"
 			onValueChange={handleRangeChange}
-			class="p-3 select-none"
-		>
-			{#snippet children({ months, weekdays })}
-				<RangeCalendar.Header
-					class="mb-2 flex items-center justify-between gap-2"
-				>
-					<RangeCalendar.PrevButton
-						class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					>
-						<IconChevronLeft class="size-4" stroke={2} />
-					</RangeCalendar.PrevButton>
-					<RangeCalendar.Heading
-						class="text-sm font-semibold text-foreground"
-					/>
-					<RangeCalendar.NextButton
-						class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					>
-						<IconChevronRight class="size-4" stroke={2} />
-					</RangeCalendar.NextButton>
-				</RangeCalendar.Header>
-
-				{#each months as month (month.value.toString())}
-					<RangeCalendar.Grid class="w-full border-collapse">
-						<RangeCalendar.GridHead>
-							<RangeCalendar.GridRow class="grid grid-cols-7">
-								{#each weekdays as day (day)}
-									<RangeCalendar.HeadCell
-										class="text-muted-foreground pb-1.5 text-center text-[11px] font-medium"
-									>
-										{day.slice(0, 2)}
-									</RangeCalendar.HeadCell>
-								{/each}
-							</RangeCalendar.GridRow>
-						</RangeCalendar.GridHead>
-						<RangeCalendar.GridBody class="grid gap-y-0.5">
-							{#each month.weeks as weekDates (weekDates[0].toString())}
-								<RangeCalendar.GridRow class="grid grid-cols-7">
-									{#each weekDates as date (date.toString())}
-										<RangeCalendar.Cell
-											{date}
-											month={month.value}
-											class="relative p-0 text-center"
-										>
-											<RangeCalendar.Day
-												class={cn(
-													'inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-xs font-medium text-foreground transition-colors hover:bg-muted/80',
-													'data-[outside-month]:text-muted-foreground/40 data-[outside-month]:pointer-events-none',
-													'data-[today]:font-bold data-[today]:underline data-[today]:underline-offset-4',
-													'data-[selected]:bg-brand-soft/65 data-[selected]:text-brand-ink data-[selected]:rounded-none',
-													'data-[selection-start]:bg-brand data-[selection-start]:text-brand-fg data-[selection-start]:rounded-l-lg data-[selection-start]:hover:bg-brand',
-													'data-[selection-end]:bg-brand data-[selection-end]:text-brand-fg data-[selection-end]:rounded-r-lg data-[selection-end]:hover:bg-brand',
-												)}
-											/>
-										</RangeCalendar.Cell>
-									{/each}
-								</RangeCalendar.GridRow>
-							{/each}
-						</RangeCalendar.GridBody>
-					</RangeCalendar.Grid>
-				{/each}
-			{/snippet}
-		</RangeCalendar.Root>
+		/>
 		{#if clearable && (startDate || endDate)}
 			<div class="border-border flex justify-end border-t p-2">
 				<Button

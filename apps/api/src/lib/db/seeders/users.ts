@@ -183,6 +183,7 @@ export async function seedUsers() {
 				gender,
 				avatarUrl: AVATAR_URL_BY_USERNAME[username] ?? null,
 				passwordHash,
+				createdAt: new Date('2025-07-14T00:00:00+07:00'),
 			};
 		}),
 		...TEACHER_ROWS.map(([username, displayName, gender]) => ({

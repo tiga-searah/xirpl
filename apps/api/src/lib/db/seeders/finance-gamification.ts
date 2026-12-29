@@ -62,7 +62,7 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		.values({
 			id: 1,
 			weeklyFee: 5_000,
-			startDate: isoDateDaysAgo(110),
+			startDate: '2026-12-01',
 			kasDay: 'friday',
 			updatedBy: admin.id,
 		})
@@ -83,8 +83,10 @@ export async function seedFinanceAndGamification(allUsers: User[]) {
 		columns: { id: true },
 	});
 	if (existingTxs.length === 0) {
+		const noDuesUsernames = new Set(['akmal', 'dwiputra']);
 		const dueRows: Array<typeof treasuryDues.$inferInsert> = [];
 		for (const [idx, student] of sampleStudents.entries()) {
+			if (noDuesUsernames.has(student.username)) continue;
 			for (const week of [1, 2, 3, 4]) {
 				const paid = week <= 2 || idx < 6;
 				dueRows.push({

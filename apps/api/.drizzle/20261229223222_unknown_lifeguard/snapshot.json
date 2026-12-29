@@ -1,0 +1,148 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "01c96481-553c-4897-be6d-1df9f5670397",
+  "prevIds": [
+    "4fe479cc-aa38-4a2a-83ac-40ebd5c1ec9e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "assignments",
+        "assignments_classroom_item_unique_idx"
+      ],
+      "writes": [
+        "s|idx|public.assignments_classroom_item_unique_idx",
+        "n|idx|public.assignments_classroom_item_unique_idx",
+        "e|idx|public.assignments_classroom_item_unique_idx",
+        "n|rel|public.assignments_classroom_item_unique_idx"
+      ],
+      "reads": [
+        "e|tbl|public.assignments",
+        "n|sch|public",
+        "e|col|public.assignments.classroom_course_id",
+        "e|col|public.assignments.classroom_item_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "source"
+      ],
+      "writes": [
+        "s|col|public.assignments.source",
+        "n|col|public.assignments.source",
+        "e|col|public.assignments.source"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "classroom_course_id"
+      ],
+      "writes": [
+        "s|col|public.assignments.classroom_course_id",
+        "n|col|public.assignments.classroom_course_id",
+        "e|col|public.assignments.classroom_course_id"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "classroom_item_id"
+      ],
+      "writes": [
+        "s|col|public.assignments.classroom_item_id",
+        "n|col|public.assignments.classroom_item_id",
+        "e|col|public.assignments.classroom_item_id"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "classroom_url"
+      ],
+      "writes": [
+        "s|col|public.assignments.classroom_url",
+        "n|col|public.assignments.classroom_url",
+        "e|col|public.assignments.classroom_url"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "assignment_source"
+      ],
+      "writes": [
+        "s|enum|public.assignment_source",
+        "n|enum|public.assignment_source",
+        "e|enum|public.assignment_source",
+        "n|type|public.assignment_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"assignment_source\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"assignments\",\"source\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"assignments\",\"classroom_course_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"assignments\",\"classroom_item_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"assignments\",\"classroom_url\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"assignments_classroom_item_unique_idx\"]"
+    }
+  ]
+}

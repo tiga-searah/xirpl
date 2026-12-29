@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
 	ASSIGNMENT_EARLY_THRESHOLD_MS,
 	ASSIGNMENT_XP_BASE,
@@ -141,6 +142,25 @@ export function computeClassroomCooldownRemainingSeconds(
 	const cooldownMs = CLASSROOM_SYNC_COOLDOWN_SECONDS * 1000;
 	const remainingMs = lastSyncedAt.getTime() + cooldownMs - now.getTime();
 	return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
+}
+
+/**
+ * Derives a deterministic UUID for a Google Classroom coursework item so
+ * `xp_logs.source_id` can track awards and reversals without storing coursework rows.
+ * @param courseId Google Classroom course ID.
+ * @param itemId Google Classroom coursework item ID.
+ */
+export function classroomWorkUuid(courseId: string, itemId: string) {
+	const hex = createHash('sha256')
+		.update(`classroom:${courseId}:${itemId}`)
+		.digest('hex')
+		.slice(0, 32)
+		.split('');
+	hex[12] = '5';
+	const variant = Number.parseInt(hex[16] ?? '8', 16);
+	hex[16] = ((variant & 0x3) | 0x8).toString(16);
+	const raw = hex.join('');
+	return `${raw.slice(0, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}-${raw.slice(16, 20)}-${raw.slice(20, 32)}`;
 }
 
 /**

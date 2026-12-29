@@ -3,15 +3,9 @@ import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
 	attachmentType: t.UnionEnum(['link', 'file', 'drive', 'youtube', 'form']),
-	source: t.UnionEnum(['internal', 'classroom']),
 	submissionStatus: t.UnionEnum(['pending', 'done']),
-	syncStatus: t.UnionEnum([
-		'synced',
-		'skipped',
-		'skipped_cooldown',
-		'skipped_no_oauth',
-		'failed',
-	]),
+	classroomFeedStatus: t.UnionEnum(['ok', 'no_oauth', 'forbidden', 'failed']),
+	classroomViewMode: t.UnionEnum(['student', 'teacher']),
 };
 
 export const AssignmentsModel = {
@@ -28,7 +22,6 @@ export const AssignmentsModel = {
 	listQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
-		source: t.Optional(enums.source),
 		status: t.Optional(enums.submissionStatus),
 	}),
 	createBody: t.Object({
@@ -43,12 +36,6 @@ export const AssignmentsModel = {
 					description: 'Optional ISO-8601 deadline timestamp.',
 				}),
 			),
-		),
-		source: t.Optional(enums.source),
-		classroomCourseId: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
-		classroomItemId: t.Optional(t.Nullable(t.String({ minLength: 1 }))),
-		classroomUrl: t.Optional(
-			t.Nullable(t.String({ format: 'uri', maxLength: 2000 })),
 		),
 		attachments: t.Optional(
 			t.Array(
@@ -73,9 +60,6 @@ export const AssignmentsModel = {
 				}),
 			),
 		),
-		classroomUrl: t.Optional(
-			t.Nullable(t.String({ format: 'uri', maxLength: 2000 })),
-		),
 		attachments: t.Optional(
 			t.Array(
 				t.Object({
@@ -85,6 +69,9 @@ export const AssignmentsModel = {
 				}),
 			),
 		),
+	}),
+	classroomQuery: t.Object({
+		refresh: t.Optional(t.BooleanString()),
 	}),
 	listResponse: t.Object({
 		success: t.Literal(true),
@@ -98,10 +85,6 @@ export const AssignmentsModel = {
 					maxPoints: t.Nullable(t.Integer()),
 					recipientUserIds: t.Array(t.String({ format: 'uuid' })),
 					deadline: t.Nullable(t.Date()),
-					source: enums.source,
-					classroomCourseId: t.Nullable(t.String()),
-					classroomItemId: t.Nullable(t.String()),
-					classroomUrl: t.Nullable(t.String()),
 					attachments: t.Array(
 						t.Object({
 							title: t.String({ minLength: 1, maxLength: 300 }),
@@ -121,7 +104,17 @@ export const AssignmentsModel = {
 					),
 				}),
 			),
-			externalClassroom: t.Array(
+		}),
+		meta: t.Object({
+			page: t.Number(),
+			limit: t.Number(),
+			total: t.Number(),
+		}),
+	}),
+	classroomResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			items: t.Array(
 				t.Object({
 					classroomCourseId: t.String(),
 					courseName: t.String(),
@@ -137,23 +130,21 @@ export const AssignmentsModel = {
 							type: t.Optional(enums.attachmentType),
 						}),
 					),
-					myStatus: enums.submissionStatus,
+					viewMode: enums.classroomViewMode,
+					myStatus: t.Nullable(enums.submissionStatus),
 					completedAt: t.Nullable(t.Date()),
+					xpEarned: t.Number(),
+					completion: t.Nullable(
+						t.Object({
+							doneCount: t.Integer(),
+							totalCount: t.Integer(),
+						}),
+					),
 				}),
 			),
-			sync: t.Object({
-				status: enums.syncStatus,
-				syncedAt: t.Nullable(t.Date()),
-				retryAfterSeconds: t.Number(),
-				updatedStatuses: t.Number(),
-				externalCount: t.Number(),
-				message: t.Nullable(t.String()),
-			}),
-		}),
-		meta: t.Object({
-			page: t.Number(),
-			limit: t.Number(),
-			total: t.Number(),
+			status: enums.classroomFeedStatus,
+			syncedAt: t.Nullable(t.Date()),
+			message: t.Nullable(t.String()),
 		}),
 	}),
 	itemResponse: t.Object({
@@ -166,10 +157,6 @@ export const AssignmentsModel = {
 			maxPoints: t.Nullable(t.Integer()),
 			recipientUserIds: t.Array(t.String({ format: 'uuid' })),
 			deadline: t.Nullable(t.Date()),
-			source: enums.source,
-			classroomCourseId: t.Nullable(t.String()),
-			classroomItemId: t.Nullable(t.String()),
-			classroomUrl: t.Nullable(t.String()),
 			attachments: t.Array(
 				t.Object({
 					title: t.String({ minLength: 1, maxLength: 300 }),
@@ -227,7 +214,6 @@ export const AssignmentsModel = {
 				t.Object({
 					id: t.String({ format: 'uuid' }),
 					title: t.String(),
-					source: enums.source,
 					deadline: t.Nullable(t.Date()),
 					doneCount: t.Integer(),
 					pendingCount: t.Integer(),
@@ -260,17 +246,6 @@ export const AssignmentsModel = {
 			),
 		}),
 	}),
-	syncResponse: t.Object({
-		success: t.Literal(true),
-		data: t.Object({
-			status: enums.syncStatus,
-			syncedAt: t.Nullable(t.Date()),
-			retryAfterSeconds: t.Number(),
-			updatedStatuses: t.Number(),
-			externalCount: t.Number(),
-			message: t.Nullable(t.String()),
-		}),
-	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
 		error: t.Object({
@@ -290,9 +265,7 @@ export type CreateAssignmentInput = UnwrapSchema<
 export type UpdateAssignmentInput = UnwrapSchema<
 	typeof AssignmentsModel.updateBody
 >;
-export type ExternalClassroomItem = UnwrapSchema<
-	typeof AssignmentsModel.listResponse
->['data']['externalClassroom'][number];
-export type ClassroomSyncSummary = UnwrapSchema<
-	typeof AssignmentsModel.syncResponse
+export type ClassroomFeedData = UnwrapSchema<
+	typeof AssignmentsModel.classroomResponse
 >['data'];
+export type ClassroomWorkItem = ClassroomFeedData['items'][number];

@@ -39,7 +39,6 @@
 	let topic = $state('');
 	let maxPointsInput = $state('');
 	let deadlineLocal = $state('');
-	let classroomUrl = $state('');
 	let attachments = $state<AssignmentAttachment[]>([]);
 	let assignAll = $state(true);
 	let selectedRecipientIds = $state<string[]>([]);
@@ -97,7 +96,6 @@
 				? String(assignment.maxPoints)
 				: '';
 		deadlineLocal = toLocalDateTimeInput(assignment?.deadline ?? null);
-		classroomUrl = assignment?.classroomUrl ?? '';
 		attachments = (assignment?.attachments ?? []).map((item) => ({ ...item }));
 		const existingRecipients = assignment?.recipientUserIds ?? [];
 		assignAll = existingRecipients.length === 0;
@@ -214,7 +212,6 @@
 			maxPoints,
 			recipientUserIds: assignAll ? [] : selectedRecipientIds,
 			deadline: fromLocalDateTimeInput(deadlineLocal),
-			classroomUrl: classroomUrl.trim() || null,
 			attachments: cleanedAttachments,
 		};
 
@@ -312,18 +309,6 @@
 						Tenggat
 					</Field.FieldLabel>
 					<DateTimePicker id="assignment-deadline" bind:value={deadlineLocal} />
-				</Field.Field>
-
-				<Field.Field>
-					<Field.FieldLabel for="assignment-url">
-						Tautan Eksternal / Classroom
-					</Field.FieldLabel>
-					<Input
-						id="assignment-url"
-						type="url"
-						bind:value={classroomUrl}
-						placeholder="https://classroom.google.com/..."
-					/>
 				</Field.Field>
 			</Field.FieldGroup>
 

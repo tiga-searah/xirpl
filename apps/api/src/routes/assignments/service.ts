@@ -1,9 +1,9 @@
 import type { UserRole } from '@xirpl/shared/permissions';
-import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { Storage } from '#/routes/storage/service';
 import {
 	CLASSROOM_API_BASE_URL,
 	CLASSROOM_MAX_PAGES,
-	CLASSROOM_SYNC_COOLDOWN_SECONDS,
 	CLASSROOM_TOKEN_REFRESH_BUFFER_MS,
 	GOOGLE_OAUTH_TOKEN_URL,
 } from '#lib/constants';
@@ -21,56 +21,44 @@ import {
 } from '#lib/gamification/engine';
 import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
 import {
+	classroomWorkUuid,
 	computeAssignmentXp,
-	computeClassroomCooldownRemainingSeconds,
 	isClassroomSubmissionDone,
 	mapClassroomMaterials,
 	parseClassroomDueDate,
 } from '#lib/utils/assignments';
 import { decryptSecret, encryptSecret } from '#lib/utils/crypto';
-import { AppError, isUniqueViolation } from '#lib/utils/errors';
+import { AppError } from '#lib/utils/errors';
 import { applyEventMultiplier } from '#lib/utils/gamification';
 import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
-import { Storage } from '#/routes/storage/service';
 import type {
-	ClassroomSyncSummary,
+	ClassroomFeedData,
+	ClassroomWorkItem,
 	CreateAssignmentInput,
-	ExternalClassroomItem,
 	ListAssignmentsQuery,
 	UpdateAssignmentInput,
 } from './model';
 
-// ponytail: single-process cache keeps unimported Classroom items visible during cooldown; move to DB/Redis for multi-instance deployment.
-const externalClassroomCache = new Map<string, ExternalClassroomItem[]>();
+const CLASSROOM_CACHE_TTL_MS = 2 * 60 * 1000;
+const CLASSROOM_XP_SOURCE_TYPE = 'classroom_assignment';
+
+// ponytail: single-process cache avoids hammering Google Classroom API; move to Redis for multi-instance deployment.
+const classroomFeedCache = new Map<
+	string,
+	{ data: ClassroomFeedData; expiresAt: number }
+>();
 
 export const Assignments = {
 	/**
-	 * Lists DB assignments with the current user's submission status, runs best-effort
-	 * Classroom sync when off cooldown, and includes unimported external Classroom items.
+	 * Lists internal DB assignments with the current user's submission status.
 	 * @param userId Authenticated user ID.
 	 * @param query Pagination and source/status filter parameters.
 	 */
-	async list(
-		userId: string,
-		query: ListAssignmentsQuery,
-		skipSync = false,
-		role?: UserRole,
-	) {
+	async list(userId: string, query: ListAssignmentsQuery, role?: UserRole) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
-		const sync = skipSync
-			? {
-					status: 'skipped' as const,
-					syncedAt: null,
-					retryAfterSeconds: 0,
-					updatedStatuses: 0,
-					externalCount: 0,
-					message: null,
-				}
-			: await this.syncClassroom(userId, { strict: false });
 
 		const rows = await db.query.assignments.findMany({
-			...(query.source ? { where: { source: query.source } } : {}),
 			with: {
 				recipients: {
 					columns: { userId: true },
@@ -85,37 +73,6 @@ export const Assignments = {
 			},
 		});
 
-		const importedClassroomKeys = new Set<string>();
-		for (const row of rows) {
-			if (
-				row.source === 'classroom' &&
-				row.classroomCourseId &&
-				row.classroomItemId
-			) {
-				importedClassroomKeys.add(
-					`${row.classroomCourseId}:${row.classroomItemId}`,
-				);
-			}
-		}
-
-		// When source is filtered to 'internal', still load Classroom keys so external cache excludes imported items.
-		if (query.source === 'internal') {
-			const classroomRows = await db
-				.select({
-					classroomCourseId: assignments.classroomCourseId,
-					classroomItemId: assignments.classroomItemId,
-				})
-				.from(assignments)
-				.where(eq(assignments.source, 'classroom'));
-			for (const row of classroomRows) {
-				if (row.classroomCourseId && row.classroomItemId) {
-					importedClassroomKeys.add(
-						`${row.classroomCourseId}:${row.classroomItemId}`,
-					);
-				}
-			}
-		}
-
 		const hydrated = rows.map((row) => {
 			const submission = row.submissions[0] ?? null;
 			return {
@@ -126,10 +83,6 @@ export const Assignments = {
 				maxPoints: row.maxPoints,
 				recipientUserIds: row.recipients.map((r) => r.userId),
 				deadline: row.deadline,
-				source: row.source,
-				classroomCourseId: row.classroomCourseId,
-				classroomItemId: row.classroomItemId,
-				classroomUrl: row.classroomUrl,
 				attachments: row.attachments,
 				createdBy: row.createdBy,
 				createdAt: row.createdAt,
@@ -165,32 +118,8 @@ export const Assignments = {
 		const start = (page - 1) * limit;
 		const items = filtered.slice(start, start + limit);
 
-		const externalClassroom = (externalClassroomCache.get(userId) ?? []).filter(
-			(item) => {
-				if (
-					importedClassroomKeys.has(
-						`${item.classroomCourseId}:${item.classroomItemId}`,
-					)
-				) {
-					return false;
-				}
-				if (query.source === 'internal') {
-					return false;
-				}
-				if (query.status && item.myStatus !== query.status) {
-					return false;
-				}
-				return true;
-			},
-		);
-
 		return {
 			items,
-			externalClassroom,
-			sync: {
-				...sync,
-				externalCount: externalClassroom.length,
-			},
 			meta: {
 				page,
 				limit,
@@ -241,10 +170,6 @@ export const Assignments = {
 			maxPoints: row.maxPoints,
 			recipientUserIds,
 			deadline: row.deadline,
-			source: row.source,
-			classroomCourseId: row.classroomCourseId,
-			classroomItemId: row.classroomItemId,
-			classroomUrl: row.classroomUrl,
 			attachments: row.attachments,
 			createdBy: row.createdBy,
 			createdAt: row.createdAt,
@@ -265,89 +190,56 @@ export const Assignments = {
 	 * @param input Validated assignment creation payload.
 	 */
 	async create(createdBy: string, input: CreateAssignmentInput) {
-		const source = input.source ?? 'internal';
 		const deadline = this.parseDeadlineInput(input.deadline);
-
-		let classroomCourseId: string | null = null;
-		let classroomItemId: string | null = null;
-		let classroomUrl: string | null = null;
-
-		if (source === 'classroom') {
-			classroomCourseId = input.classroomCourseId?.trim() || null;
-			classroomItemId = input.classroomItemId?.trim() || null;
-			classroomUrl = input.classroomUrl?.trim() || null;
-
-			if (!classroomCourseId || !classroomItemId || !classroomUrl) {
-				throw new AppError(
-					'BAD_REQUEST',
-					'Classroom assignments require classroomCourseId, classroomItemId, and classroomUrl.',
-				);
-			}
-		}
-
 		const recipientUserIds = [...new Set(input.recipientUserIds ?? [])];
 
-		try {
-			const created = await db.transaction(async (tx) => {
-				const [row] = await tx
-					.insert(assignments)
-					.values({
-						title: input.title.trim(),
-						description: input.description ?? null,
-						topic: input.topic?.trim() || null,
-						maxPoints: input.maxPoints ?? null,
-						deadline,
-						source,
-						classroomCourseId,
-						classroomItemId,
-						classroomUrl,
-						attachments: input.attachments ?? [],
-						createdBy,
-					})
-					.returning();
+		const created = await db.transaction(async (tx) => {
+			const [row] = await tx
+				.insert(assignments)
+				.values({
+					title: input.title.trim(),
+					description: input.description ?? null,
+					topic: input.topic?.trim() || null,
+					maxPoints: input.maxPoints ?? null,
+					deadline,
+					attachments: input.attachments ?? [],
+					createdBy,
+				})
+				.returning();
 
-				if (!row) {
-					throw new AppError(
-						'INTERNAL_SERVER_ERROR',
-						'Failed to create assignment.',
-					);
-				}
-
-				if (recipientUserIds.length > 0) {
-					await tx.insert(assignmentRecipients).values(
-						recipientUserIds.map((userId) => ({
-							assignmentId: row.id,
-							userId,
-						})),
-					);
-				}
-
-				return row;
-			});
-
-			void evaluateGamification({
-				type: 'assignment.created',
-				userId: createdBy,
-				now: new Date(),
-				assignmentId: created.id,
-			}).catch((error) => {
-				console.error('assignment.created gamification failed:', error);
-			});
-
-			return {
-				...created,
-				recipientUserIds,
-				mySubmission: null,
-			};
-		} catch (error) {
-			if (isUniqueViolation(error)) {
+			if (!row) {
 				throw new AppError(
-					'CONFLICT',
-					'This Google Classroom assignment has already been added.',
+					'INTERNAL_SERVER_ERROR',
+					'Failed to create assignment.',
 				);
 			}
-			throw error;
-		}
+
+			if (recipientUserIds.length > 0) {
+				await tx.insert(assignmentRecipients).values(
+					recipientUserIds.map((userId) => ({
+						assignmentId: row.id,
+						userId,
+					})),
+				);
+			}
+
+			return row;
+		});
+
+		void evaluateGamification({
+			type: 'assignment.created',
+			userId: createdBy,
+			now: new Date(),
+			assignmentId: created.id,
+		}).catch((error) => {
+			console.error('assignment.created gamification failed:', error);
+		});
+
+		return {
+			...created,
+			recipientUserIds,
+			mySubmission: null,
+		};
 	},
 
 	/**
@@ -373,9 +265,6 @@ export const Assignments = {
 		}
 		if (input.deadline !== undefined) {
 			patch.deadline = this.parseDeadlineInput(input.deadline);
-		}
-		if (input.classroomUrl !== undefined) {
-			patch.classroomUrl = input.classroomUrl;
 		}
 		if (input.attachments !== undefined) {
 			patch.attachments = input.attachments;
@@ -485,7 +374,6 @@ export const Assignments = {
 				.select({
 					id: assignments.id,
 					title: assignments.title,
-					source: assignments.source,
 					deadline: assignments.deadline,
 					createdAt: assignments.createdAt,
 				})
@@ -495,13 +383,6 @@ export const Assignments = {
 
 			if (!assignment) {
 				throw new AppError('NOT_FOUND', 'Assignment not found.');
-			}
-
-			if (assignment.source === 'classroom') {
-				throw new AppError(
-					'BAD_REQUEST',
-					'Classroom assignments must be completed in Google Classroom.',
-				);
 			}
 
 			const [existing] = await tx
@@ -626,7 +507,6 @@ export const Assignments = {
 				.select({
 					id: assignments.id,
 					title: assignments.title,
-					source: assignments.source,
 					deadline: assignments.deadline,
 				})
 				.from(assignments)
@@ -635,13 +515,6 @@ export const Assignments = {
 
 			if (!assignment) {
 				throw new AppError('NOT_FOUND', 'Assignment not found.');
-			}
-
-			if (assignment.source === 'classroom') {
-				throw new AppError(
-					'BAD_REQUEST',
-					'Classroom assignments are synced from Google Classroom.',
-				);
 			}
 
 			const [existing] = await tx
@@ -725,52 +598,22 @@ export const Assignments = {
 	},
 
 	/**
-	 * Performs a one-way, read-only Google Classroom sync for the current user.
-	 * Updates local completion status/XP for imported Classroom assignments and caches
-	 * unimported Classroom items in memory.
+	 * Fetches read-only published Google Classroom coursework using the caller's
+	 * Google OAuth token (cached briefly per user). Does not store coursework rows
+	 * in `assignments`; student XP awards/reversals are recorded in `xp_logs`.
 	 * @param userId Authenticated user ID.
-	 * @param options Controls whether cooldown/OAuth/fetch errors throw (`strict: true`) or degrade gracefully.
+	 * @param role Authenticated user role.
+	 * @param options Set `force: true` to bypass the in-memory cache.
 	 */
-	async syncClassroom(
+	async getClassroomFeed(
 		userId: string,
-		options: SyncClassroomOptions,
-	): Promise<ClassroomSyncSummary> {
-		const [user] = await db
-			.select({
-				id: users.id,
-				lastClassroomSyncAt: users.lastClassroomSyncAt,
-			})
-			.from(users)
-			.where(eq(users.id, userId))
-			.limit(1);
-
-		if (!user) {
-			throw new AppError('NOT_FOUND', 'User not found.');
-		}
-
-		const now = new Date();
-		const retryAfterSeconds = computeClassroomCooldownRemainingSeconds(
-			user.lastClassroomSyncAt,
-			now,
-		);
-		const cachedExternal = externalClassroomCache.get(userId) ?? [];
-
-		if (retryAfterSeconds > 0) {
-			if (options.strict) {
-				throw new AppError(
-					'TOO_MANY_REQUESTS',
-					'Google Classroom sync is on cooldown.',
-					{ retryAfterSeconds },
-				);
-			}
-			return {
-				status: 'skipped_cooldown',
-				syncedAt: user.lastClassroomSyncAt,
-				retryAfterSeconds,
-				updatedStatuses: 0,
-				externalCount: cachedExternal.length,
-				message: null,
-			};
+		role: UserRole,
+		options?: { force?: boolean },
+	): Promise<ClassroomFeedData> {
+		const nowMs = Date.now();
+		const cached = classroomFeedCache.get(userId);
+		if (!options?.force && cached && cached.expiresAt > nowMs) {
+			return cached.data;
 		}
 
 		const [oauth] = await db
@@ -785,243 +628,168 @@ export const Assignments = {
 			.limit(1);
 
 		if (!oauth) {
-			if (options.strict) {
-				throw new AppError('BAD_REQUEST', 'Google account is not linked.');
-			}
 			return {
-				status: 'skipped_no_oauth',
-				syncedAt: user.lastClassroomSyncAt,
-				retryAfterSeconds: 0,
-				updatedStatuses: 0,
-				externalCount: 0,
-				message: null,
+				items: [],
+				status: 'no_oauth',
+				syncedAt: null,
+				message: 'Akun Google belum terhubung.',
 			};
 		}
 
-		const cutoff = new Date(
-			now.getTime() - CLASSROOM_SYNC_COOLDOWN_SECONDS * 1000,
-		);
-		const [claimed] = await db
-			.update(users)
-			.set({ lastClassroomSyncAt: now })
-			.where(
-				and(
-					eq(users.id, userId),
-					or(
-						isNull(users.lastClassroomSyncAt),
-						lte(users.lastClassroomSyncAt, cutoff),
-					),
-				),
-			)
-			.returning({ id: users.id });
-
-		if (!claimed) {
-			if (options.strict) {
-				throw new AppError(
-					'TOO_MANY_REQUESTS',
-					'Google Classroom sync is on cooldown.',
-					{ retryAfterSeconds: CLASSROOM_SYNC_COOLDOWN_SECONDS },
-				);
-			}
-			return {
-				status: 'skipped_cooldown',
-				syncedAt: user.lastClassroomSyncAt,
-				retryAfterSeconds: CLASSROOM_SYNC_COOLDOWN_SECONDS,
-				updatedStatuses: 0,
-				externalCount: cachedExternal.length,
-				message: null,
-			};
-		}
-
+		const now = new Date(nowMs);
 		try {
 			const accessToken = await this.resolveGoogleAccessToken(oauth);
-			const snapshot = await this.fetchClassroomSnapshot(accessToken);
+			const rawItems = await this.fetchClassroomFeed(accessToken, role);
+			const items = await this.reconcileClassroomXp(userId, rawItems, now);
 
-			const importedRows = await db
-				.select()
-				.from(assignments)
-				.where(eq(assignments.source, 'classroom'));
-			const importedByKey = new Map<string, (typeof importedRows)[number]>();
-			for (const row of importedRows) {
-				if (row.classroomCourseId && row.classroomItemId) {
-					importedByKey.set(
-						`${row.classroomCourseId}:${row.classroomItemId}`,
-						row,
-					);
-				}
-			}
-
-			const existingSubmissions = await db
-				.select()
-				.from(assignmentSubmissions)
-				.where(eq(assignmentSubmissions.userId, userId));
-			const submissionByAssignmentId = new Map(
-				existingSubmissions.map((sub) => [sub.assignmentId, sub]),
-			);
-
-			const externalItems: ExternalClassroomItem[] = [];
-			let updatedStatuses = 0;
-
-			for (const item of snapshot) {
-				const imported = importedByKey.get(
-					`${item.classroomCourseId}:${item.classroomItemId}`,
-				);
-
-				if (!imported) {
-					externalItems.push(item);
-					continue;
-				}
-
-				if (item.submissionState === null) {
-					continue;
-				}
-
-				const isDone = isClassroomSubmissionDone(item.submissionState);
-				const existing = submissionByAssignmentId.get(imported.id) ?? null;
-
-				if (isDone && existing?.status !== 'done') {
-					const completedAt = item.completedAt ?? now;
-					const multiplier = await getActiveMultiplier(
-						'assignment',
-						completedAt,
-					);
-					const xpEarned = applyEventMultiplier(
-						computeAssignmentXp(imported.deadline, completedAt),
-						multiplier,
-					);
-
-					await db.transaction(async (tx) => {
-						await tx
-							.insert(assignmentSubmissions)
-							.values({
-								assignmentId: imported.id,
-								userId,
-								status: 'done',
-								completedAt,
-								xpEarned,
-							})
-							.onConflictDoUpdate({
-								target: [
-									assignmentSubmissions.assignmentId,
-									assignmentSubmissions.userId,
-								],
-								set: {
-									status: 'done',
-									completedAt,
-									xpEarned,
-								},
-							});
-
-						await tx.insert(xpLogs).values({
-							userId,
-							sourceType: 'assignment',
-							sourceId: imported.id,
-							amount: xpEarned,
-							description: `Completed Classroom assignment: ${imported.title}`,
-						});
-
-						await tx
-							.update(users)
-							.set({
-								xp: sql`${users.xp} + ${xpEarned}`,
-								updatedAt: now,
-							})
-							.where(eq(users.id, userId));
-
-						const isEarly =
-							imported.deadline !== null &&
-							imported.deadline.getTime() - completedAt.getTime() >=
-								24 * 60 * 60 * 1000;
-						await adjustUserStats(
-							userId,
-							{
-								completedAssignments: 1,
-								...(isEarly ? { earlyAssignments: 1 } : {}),
-							},
-							tx,
-						);
-					});
-					updatedStatuses += 1;
-				} else if (!isDone && existing?.status === 'done') {
-					const priorXp = existing.xpEarned;
-					const wasEarly =
-						existing.completedAt !== null &&
-						imported.deadline !== null &&
-						imported.deadline.getTime() - existing.completedAt.getTime() >=
-							24 * 60 * 60 * 1000;
-
-					await db.transaction(async (tx) => {
-						await tx
-							.update(assignmentSubmissions)
-							.set({
-								status: 'pending',
-								completedAt: null,
-								xpEarned: 0,
-							})
-							.where(eq(assignmentSubmissions.id, existing.id));
-
-						await adjustUserStats(
-							userId,
-							{
-								completedAssignments: -1,
-								...(wasEarly ? { earlyAssignments: -1 } : {}),
-							},
-							tx,
-						);
-
-						if (priorXp > 0) {
-							await tx.insert(xpLogs).values({
-								userId,
-								sourceType: 'assignment',
-								sourceId: imported.id,
-								amount: -priorXp,
-								description: `Reverted Classroom assignment: ${imported.title}`,
-							});
-
-							await tx
-								.update(users)
-								.set({
-									xp: sql`GREATEST(0, ${users.xp} - ${priorXp})`,
-									updatedAt: now,
-								})
-								.where(eq(users.id, userId));
-						}
-					});
-					updatedStatuses += 1;
-				}
-			}
-
-			externalClassroomCache.set(userId, externalItems);
-
-			return {
-				status: 'synced',
+			const data: ClassroomFeedData = {
+				items,
+				status: 'ok',
 				syncedAt: now,
-				retryAfterSeconds: CLASSROOM_SYNC_COOLDOWN_SECONDS,
-				updatedStatuses,
-				externalCount: externalItems.length,
 				message: null,
 			};
+			classroomFeedCache.set(userId, {
+				data,
+				expiresAt: nowMs + CLASSROOM_CACHE_TTL_MS,
+			});
+			return data;
 		} catch (error) {
-			const message =
-				error instanceof Error
+			const isForbidden =
+				error instanceof AppError && error.code === 'FORBIDDEN';
+			const message = isForbidden
+				? 'Akses Google Classroom ditolak. Silakan masuk ulang dengan Google dan izinkan akses Classroom.'
+				: error instanceof Error
 					? error.message
-					: 'Google Classroom sync failed.';
-			if (options.strict) {
-				if (error instanceof AppError) {
-					throw error;
-				}
-				throw new AppError('BAD_REQUEST', message);
-			}
-			console.warn('[assignments] Classroom auto-sync failed:', message);
-			return {
-				status: 'failed',
+					: 'Gagal memuat tugas Google Classroom.';
+			const data: ClassroomFeedData = {
+				items: [],
+				status: isForbidden ? 'forbidden' : 'failed',
 				syncedAt: now,
-				retryAfterSeconds: CLASSROOM_SYNC_COOLDOWN_SECONDS,
-				updatedStatuses: 0,
-				externalCount: cachedExternal.length,
 				message,
 			};
+			classroomFeedCache.set(userId, {
+				data,
+				expiresAt: nowMs + 30_000,
+			});
+			return data;
 		}
+	},
+
+	/**
+	 * Reconciles XP rewards and reversals in `xp_logs` for student-view Classroom
+	 * coursework using deterministic UUIDs derived from `(courseId, itemId)`.
+	 */
+	async reconcileClassroomXp(
+		userId: string,
+		items: ClassroomWorkItem[],
+		now: Date,
+	): Promise<ClassroomWorkItem[]> {
+		const studentItems = items.filter((item) => item.viewMode === 'student');
+		if (studentItems.length === 0) {
+			return items;
+		}
+
+		const sourceIds = studentItems.map((item) =>
+			classroomWorkUuid(item.classroomCourseId, item.classroomItemId),
+		);
+		const logRows = await db
+			.select({
+				sourceId: xpLogs.sourceId,
+				amount: xpLogs.amount,
+			})
+			.from(xpLogs)
+			.where(
+				and(
+					eq(xpLogs.userId, userId),
+					eq(xpLogs.sourceType, CLASSROOM_XP_SOURCE_TYPE),
+					inArray(xpLogs.sourceId, sourceIds),
+				),
+			);
+
+		const netXpBySourceId = new Map<string, number>();
+		for (const row of logRows) {
+			if (!row.sourceId) continue;
+			netXpBySourceId.set(
+				row.sourceId,
+				(netXpBySourceId.get(row.sourceId) ?? 0) + row.amount,
+			);
+		}
+
+		const updated: ClassroomWorkItem[] = [];
+		for (const item of items) {
+			if (item.viewMode !== 'student') {
+				updated.push(item);
+				continue;
+			}
+
+			const sourceId = classroomWorkUuid(
+				item.classroomCourseId,
+				item.classroomItemId,
+			);
+			const netXp = netXpBySourceId.get(sourceId) ?? 0;
+
+			if (item.myStatus === 'done' && netXp === 0) {
+				const completedAt = item.completedAt ?? now;
+				const multiplier = await getActiveMultiplier('assignment', completedAt);
+				const xpEarned = applyEventMultiplier(
+					computeAssignmentXp(item.deadline, completedAt),
+					multiplier,
+				);
+				const isEarly =
+					item.deadline !== null &&
+					item.deadline.getTime() - completedAt.getTime() >=
+						24 * 60 * 60 * 1000;
+
+				await db.transaction(async (tx) => {
+					await tx.insert(xpLogs).values({
+						userId,
+						sourceType: CLASSROOM_XP_SOURCE_TYPE,
+						sourceId,
+						amount: xpEarned,
+						description: `Completed Classroom assignment: ${item.title}`,
+					});
+					await tx
+						.update(users)
+						.set({
+							xp: sql`${users.xp} + ${xpEarned}`,
+							updatedAt: now,
+						})
+						.where(eq(users.id, userId));
+					await adjustUserStats(
+						userId,
+						{
+							completedAssignments: 1,
+							...(isEarly ? { earlyAssignments: 1 } : {}),
+						},
+						tx,
+					);
+				});
+				updated.push({ ...item, xpEarned });
+			} else if (item.myStatus === 'pending' && netXp > 0) {
+				await db.transaction(async (tx) => {
+					await tx.insert(xpLogs).values({
+						userId,
+						sourceType: CLASSROOM_XP_SOURCE_TYPE,
+						sourceId,
+						amount: -netXp,
+						description: `Reverted Classroom assignment: ${item.title}`,
+					});
+					await tx
+						.update(users)
+						.set({
+							xp: sql`GREATEST(0, ${users.xp} - ${netXp})`,
+							updatedAt: now,
+						})
+						.where(eq(users.id, userId));
+					await adjustUserStats(userId, { completedAssignments: -1 }, tx);
+				});
+				updated.push({ ...item, xpEarned: 0 });
+			} else {
+				updated.push({ ...item, xpEarned: Math.max(0, netXp) });
+			}
+		}
+
+		return updated;
 	},
 
 	/**
@@ -1106,10 +874,13 @@ export const Assignments = {
 	 * current user's own student submission states.
 	 * @param accessToken Valid Google OAuth bearer token.
 	 */
-	async fetchClassroomSnapshot(
+	async fetchClassroomFeed(
 		accessToken: string,
-	): Promise<ClassroomSnapshotItem[]> {
+		role: UserRole,
+	): Promise<ClassroomWorkItem[]> {
 		const configuredCourseId = process.env.GOOGLE_CLASSROOM_COURSE_ID?.trim();
+		const isStaff = role === 'teacher' || role === 'admin';
+		let viewMode: 'student' | 'teacher' = isStaff ? 'teacher' : 'student';
 		let courses: ClassroomCourse[];
 
 		if (configuredCourseId) {
@@ -1134,15 +905,33 @@ export const Assignments = {
 			}
 
 			courses = [(await response.json()) as ClassroomCourse];
+		} else if (isStaff) {
+			const teacherCourses = await this.fetchClassroomPages<ClassroomCourse>(
+				accessToken,
+				`${CLASSROOM_API_BASE_URL}/courses?courseStates=ACTIVE&teacherId=me&pageSize=50`,
+				'courses',
+			);
+			if (teacherCourses.length > 0) {
+				courses = teacherCourses;
+				viewMode = 'teacher';
+			} else {
+				courses = await this.fetchClassroomPages<ClassroomCourse>(
+					accessToken,
+					`${CLASSROOM_API_BASE_URL}/courses?courseStates=ACTIVE&studentId=me&pageSize=50`,
+					'courses',
+				);
+				viewMode = 'student';
+			}
 		} else {
 			courses = await this.fetchClassroomPages<ClassroomCourse>(
 				accessToken,
 				`${CLASSROOM_API_BASE_URL}/courses?courseStates=ACTIVE&studentId=me&pageSize=50`,
 				'courses',
 			);
+			viewMode = 'student';
 		}
 
-		const results: ClassroomSnapshotItem[] = [];
+		const results: ClassroomWorkItem[] = [];
 
 		for (const course of courses) {
 			if (!course.id) {
@@ -1159,58 +948,107 @@ export const Assignments = {
 				'courseWork',
 			);
 
-			const submissionByItemId = new Map<string, ClassroomStudentSubmission>();
-			try {
-				const submissions =
-					await this.fetchClassroomPages<ClassroomStudentSubmission>(
-						accessToken,
-						`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWork/-/studentSubmissions?userId=me&pageSize=50`,
-						'studentSubmissions',
-					);
-				for (const sub of submissions) {
-					if (sub.courseWorkId) {
-						submissionByItemId.set(sub.courseWorkId, sub);
+			if (viewMode === 'teacher') {
+				const completionByItemId = new Map<
+					string,
+					{ doneCount: number; totalCount: number }
+				>();
+				try {
+					const submissions =
+						await this.fetchClassroomPages<ClassroomStudentSubmission>(
+							accessToken,
+							`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWork/-/studentSubmissions?pageSize=50`,
+							'studentSubmissions',
+						);
+					for (const sub of submissions) {
+						if (!sub.courseWorkId) continue;
+						const stat = completionByItemId.get(sub.courseWorkId) ?? {
+							doneCount: 0,
+							totalCount: 0,
+						};
+						stat.totalCount += 1;
+						if (isClassroomSubmissionDone(sub.state)) {
+							stat.doneCount += 1;
+						}
+						completionByItemId.set(sub.courseWorkId, stat);
+					}
+				} catch (error) {
+					if (!(error instanceof AppError && error.code === 'FORBIDDEN')) {
+						throw error;
 					}
 				}
-			} catch (error) {
-				if (error instanceof AppError && error.code === 'FORBIDDEN') {
-					// Skip submission lookup if the course disallows reading own submissions.
-				} else {
-					throw error;
+
+				for (const work of coursework) {
+					if (!work.id || !work.alternateLink) continue;
+					results.push({
+						classroomCourseId: courseId,
+						courseName,
+						classroomItemId: work.id,
+						classroomUrl: work.alternateLink,
+						title: work.title ?? 'Untitled Classroom Work',
+						description: work.description ?? null,
+						deadline: parseClassroomDueDate(work.dueDate, work.dueTime),
+						attachments: mapClassroomMaterials(work.materials),
+						viewMode: 'teacher',
+						myStatus: null,
+						completedAt: null,
+						xpEarned: 0,
+						completion: completionByItemId.get(work.id) ?? null,
+					});
 				}
-			}
-
-			for (const work of coursework) {
-				if (!work.id || !work.alternateLink) {
-					continue;
+			} else {
+				const submissionByItemId = new Map<
+					string,
+					ClassroomStudentSubmission
+				>();
+				try {
+					const submissions =
+						await this.fetchClassroomPages<ClassroomStudentSubmission>(
+							accessToken,
+							`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWork/-/studentSubmissions?userId=me&pageSize=50`,
+							'studentSubmissions',
+						);
+					for (const sub of submissions) {
+						if (sub.courseWorkId) {
+							submissionByItemId.set(sub.courseWorkId, sub);
+						}
+					}
+				} catch (error) {
+					if (!(error instanceof AppError && error.code === 'FORBIDDEN')) {
+						throw error;
+					}
 				}
 
-				const submission = submissionByItemId.get(work.id) ?? null;
-				const submissionState = submission?.state ?? null;
-				const isDone = submissionState
-					? isClassroomSubmissionDone(submissionState)
-					: false;
-				const completedAt =
-					isDone && submission?.updateTime
-						? new Date(submission.updateTime)
-						: null;
+				for (const work of coursework) {
+					if (!work.id || !work.alternateLink) continue;
+					const submission = submissionByItemId.get(work.id) ?? null;
+					const isDone = submission?.state
+						? isClassroomSubmissionDone(submission.state)
+						: false;
+					const completedAt =
+						isDone && submission?.updateTime
+							? new Date(submission.updateTime)
+							: null;
 
-				results.push({
-					classroomCourseId: courseId,
-					courseName,
-					classroomItemId: work.id,
-					classroomUrl: work.alternateLink,
-					title: work.title ?? 'Untitled Classroom Work',
-					description: work.description ?? null,
-					deadline: parseClassroomDueDate(work.dueDate, work.dueTime),
-					attachments: mapClassroomMaterials(work.materials),
-					myStatus: isDone ? 'done' : 'pending',
-					completedAt:
-						completedAt && !Number.isNaN(completedAt.getTime())
-							? completedAt
-							: null,
-					submissionState,
-				});
+					results.push({
+						classroomCourseId: courseId,
+						courseName,
+						classroomItemId: work.id,
+						classroomUrl: work.alternateLink,
+						title: work.title ?? 'Untitled Classroom Work',
+						description: work.description ?? null,
+						deadline: parseClassroomDueDate(work.dueDate, work.dueTime),
+						attachments: mapClassroomMaterials(work.materials),
+						viewMode: 'student',
+						myStatus: isDone ? 'done' : 'pending',
+						completedAt:
+							completedAt && !Number.isNaN(completedAt.getTime())
+								? completedAt
+								: null,
+						xpEarned: 0,
+						completion: null,
+					});
+				}
 			}
 		}
 
@@ -1325,7 +1163,6 @@ export const Assignments = {
 				.select({
 					id: assignments.id,
 					title: assignments.title,
-					source: assignments.source,
 					deadline: assignments.deadline,
 				})
 				.from(assignments),
@@ -1357,7 +1194,6 @@ export const Assignments = {
 			return {
 				id: item.id,
 				title: item.title,
-				source: item.source,
 				deadline: item.deadline,
 				doneCount,
 				pendingCount: Math.max(0, activeStudents - doneCount),
@@ -1460,14 +1296,6 @@ export const Assignments = {
 		return parsed;
 	},
 };
-
-interface SyncClassroomOptions {
-	strict: boolean;
-}
-
-interface ClassroomSnapshotItem extends ExternalClassroomItem {
-	submissionState: string | null;
-}
 
 interface ClassroomCourse {
 	id?: string;

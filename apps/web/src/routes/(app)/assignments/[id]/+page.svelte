@@ -206,9 +206,7 @@
 			<div class="flex flex-col gap-2">
 				<div class="flex flex-wrap items-center gap-2.5">
 					<span class="text-xs font-medium text-muted-foreground">
-						{assignment.source === 'classroom'
-							? 'Google Classroom'
-							: 'Tugas Internal'}
+						Tugas Kelas
 					</span>
 					<span class="text-muted-foreground" aria-hidden="true">·</span>
 					{#if assignment.mySubmission?.status === 'done'}
@@ -277,12 +275,11 @@
 			</div>
 
 			<div class="flex flex-wrap gap-2">
-				{#if assignment.source === 'internal' &&
-					can(
-						auth.user?.role,
-						auth.user?.effectivePermissions,
-						'assignments.submit',
-					)}
+				{#if can(
+					auth.user?.role,
+					auth.user?.effectivePermissions,
+					'assignments.submit',
+				)}
 					<Button
 						variant={assignment.mySubmission?.status === 'done'
 							? 'outline'
@@ -298,17 +295,6 @@
 						{assignment.mySubmission?.status === 'done'
 							? 'Batalkan Status Selesai'
 							: 'Tandai Selesai'}
-					</Button>
-				{/if}
-				{#if assignment.classroomUrl}
-					<Button
-						variant="outline"
-						href={assignment.classroomUrl}
-						target="_blank"
-						rel="noreferrer"
-					>
-						<IconExternalLink data-icon="inline-start" />
-						Buka di Classroom
 					</Button>
 				{/if}
 			</div>

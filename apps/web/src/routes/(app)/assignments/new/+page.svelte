@@ -28,7 +28,6 @@
 	let topic = $state('');
 	let maxPointsInput = $state('');
 	let deadlineLocal = $state('');
-	let classroomUrl = $state('');
 	let attachments = $state<AssignmentAttachment[]>([]);
 	let assignAll = $state(true);
 	let selectedRecipientIds = $state<string[]>([]);
@@ -86,9 +85,7 @@
 				maxPoints,
 				recipientUserIds: assignAll ? [] : selectedRecipientIds,
 				deadline: fromLocalDateTimeInput(deadlineLocal),
-				classroomUrl: classroomUrl.trim() || null,
 				attachments: cleanedAttachments,
-				source: 'internal',
 			});
 			const saved = unwrapApi(response).data as AssignmentItem;
 			toast.success('Tugas dibuat');
@@ -236,22 +233,6 @@
 							maxlength={100}
 							disabled={saving}
 						/>
-					</Field.Field>
-
-					<Field.Field>
-						<Field.FieldLabel for="assignment-url">
-							Tautan eksternal
-						</Field.FieldLabel>
-						<Input
-							id="assignment-url"
-							type="url"
-							bind:value={classroomUrl}
-							placeholder="https://classroom.google.com"
-							disabled={saving}
-						/>
-						<Field.FieldDescription>
-							Link Classroom atau sumber lain
-						</Field.FieldDescription>
 					</Field.Field>
 				</Field.FieldGroup>
 

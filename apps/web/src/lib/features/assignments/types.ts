@@ -11,10 +11,11 @@ export type AssignmentAttachment = AssignmentItem['attachments'][number];
 
 export type AssignmentSubmission = NonNullable<AssignmentItem['mySubmission']>;
 
-export type ExternalClassroomItem =
-	AssignmentsListData['externalClassroom'][number];
+export type ClassroomFeedData = Treaty.Data<
+	typeof api.assignments.classroom.get
+>['data'];
 
-export type ClassroomSyncInfo = AssignmentsListData['sync'];
+export type ClassroomWorkItem = ClassroomFeedData['items'][number];
 
 export type AssignmentRosterData = Treaty.Data<
 	ReturnType<typeof api.assignments>['submissions']['get']

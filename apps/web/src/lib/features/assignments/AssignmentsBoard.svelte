@@ -1,9 +1,7 @@
 <script lang="ts">
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconClipboardList from '@tabler/icons-svelte-runes/icons/clipboard-list';
-	import IconExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
-	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -12,24 +10,18 @@
 	import FilterPill, {
 		type FilterPillOption,
 	} from '#lib/components/shared/FilterPill.svelte';
-	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
-	import type {
-		AssignmentItem,
-		AssignmentsListData,
-		ClassroomSyncInfo,
-		ExternalClassroomItem,
-	} from './types.js';
+	import ClassroomAssignmentsSection from './ClassroomAssignmentsSection.svelte';
+	import type { AssignmentItem, AssignmentsListData } from './types.js';
 
 	let { refreshKey = 0 }: { refreshKey?: number } = $props();
 
@@ -37,12 +29,9 @@
 	const gamification = getGamificationContext();
 
 	let statusFilter = $state('all');
-	let sourceFilter = $state('all');
 	let data = $state<AssignmentsListData | null>(null);
 	let loading = $state(true);
-	let syncing = $state(false);
 	let busyId = $state<string | null>(null);
-	let importingId = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
 	let canCreate = $derived(
@@ -62,9 +51,6 @@
 					...(statusFilter !== 'all'
 						? { status: statusFilter as 'pending' | 'done' }
 						: {}),
-					...(sourceFilter !== 'all'
-						? { source: sourceFilter as 'internal' | 'classroom' }
-						: {}),
 				},
 			});
 			data = unwrapApi(response).data as AssignmentsListData;
@@ -76,22 +62,6 @@
 					: 'Daftar tugas belum bisa dimuat.';
 		} finally {
 			loading = false;
-		}
-	}
-
-	async function syncClassroom() {
-		syncing = true;
-		try {
-			const response = await api.assignments['sync-classroom'].post();
-			const info = unwrapApi(response).data as ClassroomSyncInfo;
-			toast.success(info.message ?? 'Sinkronisasi Classroom selesai.');
-			await load();
-		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Sinkronisasi Classroom gagal.',
-			);
-		} finally {
-			syncing = false;
 		}
 	}
 
@@ -119,53 +89,16 @@
 		}
 	}
 
-	async function importClassroomItem(item: ExternalClassroomItem) {
-		importingId = item.classroomItemId;
-		try {
-			const response = await api.assignments.post({
-				title: item.title,
-				description: item.description,
-				deadline:
-					item.deadline instanceof Date
-						? item.deadline.toISOString()
-						: item.deadline,
-				source: 'classroom',
-				classroomCourseId: item.classroomCourseId,
-				classroomItemId: item.classroomItemId,
-				classroomUrl: item.classroomUrl,
-				attachments: item.attachments,
-			});
-			unwrapApi(response);
-			toast.success('Tugas Classroom ditambahkan ke kelas.');
-			await load();
-		} catch (err) {
-			toast.error(
-				err instanceof ApiError ? err.message : 'Gagal mengimpor tugas.',
-			);
-		} finally {
-			importingId = null;
-		}
-	}
-
 	const STATUS_OPTIONS: readonly FilterPillOption[] = [
 		{ value: 'all', label: 'Semua status' },
 		{ value: 'pending', label: 'Belum' },
 		{ value: 'done', label: 'Selesai' },
 	];
 
-	const SOURCE_OPTIONS: readonly FilterPillOption[] = [
-		{ value: 'all', label: 'Semua sumber' },
-		{ value: 'internal', label: 'Internal' },
-		{ value: 'classroom', label: 'Classroom' },
-	];
-
-	let hasActiveFilters = $derived(
-		statusFilter !== 'all' || sourceFilter !== 'all',
-	);
+	let hasActiveFilters = $derived(statusFilter !== 'all');
 
 	function resetFilters() {
 		statusFilter = 'all';
-		sourceFilter = 'all';
 		void load();
 	}
 
@@ -190,44 +123,16 @@
 				bind:value={statusFilter}
 				onChange={() => void load()}
 			/>
-			<FilterPill
-				label="Sumber"
-				options={SOURCE_OPTIONS}
-				bind:value={sourceFilter}
-				onChange={() => void load()}
-			/>
 		</div>
 
-		<div class="flex shrink-0 items-center gap-2">
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<Button
-							{...props}
-							variant="outline"
-							size="icon"
-							class="shrink-0"
-							disabled={syncing}
-							aria-label="Sinkron Classroom"
-							onclick={syncClassroom}
-						>
-							{#if syncing}
-								<Spinner />
-							{:else}
-								<IconRefresh />
-							{/if}
-						</Button>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content>Sinkron Classroom</Tooltip.Content>
-			</Tooltip.Root>
-			{#if canCreate}
+		{#if canCreate}
+			<div class="flex shrink-0 items-center gap-2">
 				<Button href="/assignments/new" class="hidden md:inline-flex">
 					<IconPlus data-icon="inline-start" stroke={1.75} />
 					Tambah
 				</Button>
-			{/if}
-		</div>
+			</div>
+		{/if}
 	</div>
 
 	{#if error}
@@ -280,12 +185,6 @@
 								{/if}
 							</div>
 							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
-								<span
-									>{item.source === 'classroom'
-										? 'Classroom'
-										: 'Internal'}</span
-								>
-								·
 								{#if item.deadline}
 									Tenggat {formatWibShortDate(item.deadline)} ·
 									{formatWibTime(item.deadline)}
@@ -298,8 +197,8 @@
 							</p>
 						</div>
 
-						<div class="relative z-10 flex shrink-0 items-center gap-2">
-							{#if item.source === 'internal' && canSubmit}
+						{#if canSubmit}
+							<div class="relative z-10 flex shrink-0 items-center gap-2">
 								<Button
 									variant={item.mySubmission?.status === 'done'
 										? 'outline'
@@ -317,89 +216,13 @@
 										? 'Batal Selesai'
 										: 'Selesai'}
 								</Button>
-							{:else if item.classroomUrl}
-								<Button
-									variant="outline"
-									size="sm"
-									href={item.classroomUrl}
-									target="_blank"
-									rel="noreferrer"
-								>
-									<IconExternalLink data-icon="inline-start" />
-									Buka
-								</Button>
-							{/if}
-						</div>
+							</div>
+						{/if}
 					</article>
 				{/each}
 			</div>
 		{/if}
 	</section>
 
-	{#if data && data.externalClassroom.length > 0}
-		<section class="flex flex-col gap-4">
-			<SectionHeader
-				title="Google Classroom (Belum Diimpor)"
-				desc="Tugas aktif dari Classroom milikmu yang belum masuk daftar kelas."
-			/>
-
-			<div class="divide-y divide-border border-y border-border">
-				{#each data.externalClassroom as item (item.classroomItemId)}
-					<article
-						class="flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
-					>
-						<div class="min-w-0 flex-1">
-							<div class="flex min-w-0 flex-wrap items-center gap-2">
-								<p
-									class="font-display min-w-0 max-w-full truncate text-base font-semibold text-foreground"
-								>
-									{item.title}
-								</p>
-								{#if item.myStatus === 'done'}
-									<Badge variant="success" class="shrink-0">Diserahkan</Badge>
-								{/if}
-							</div>
-							<p class="text-muted-foreground mt-1 text-sm tabular-nums">
-								<span>{item.courseName}</span>
-								·
-								{#if item.deadline}
-									Tenggat {formatWibShortDate(item.deadline)} ·
-									{formatWibTime(item.deadline)}
-								{:else}
-									Tanpa tenggat waktu
-								{/if}
-							</p>
-						</div>
-
-						<div class="flex shrink-0 items-center gap-2">
-							<Button
-								variant="outline"
-								size="sm"
-								href={item.classroomUrl}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<IconExternalLink data-icon="inline-start" />
-								Classroom
-							</Button>
-							{#if canCreate}
-								<Button
-									size="sm"
-									disabled={importingId === item.classroomItemId}
-									onclick={() => importClassroomItem(item)}
-								>
-									{#if importingId === item.classroomItemId}
-										<Spinner data-icon="inline-start" />
-									{:else}
-										<IconPlus data-icon="inline-start" />
-									{/if}
-									Impor
-								</Button>
-							{/if}
-						</div>
-					</article>
-				{/each}
-			</div>
-		</section>
-	{/if}
+	<ClassroomAssignmentsSection />
 </div>

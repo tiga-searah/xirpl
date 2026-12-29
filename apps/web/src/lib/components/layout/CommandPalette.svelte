@@ -191,8 +191,7 @@
 					assignments = list.map((a) => ({
 						id: a.id,
 						title: a.title,
-						subtitle:
-							a.source === 'classroom' ? 'Google Classroom' : 'Internal',
+						subtitle: a.topic ?? 'Tugas Kelas',
 						href: `/assignments/${a.id}`,
 						haystack: `${a.title} ${a.description ?? ''}`.toLowerCase(),
 					}));

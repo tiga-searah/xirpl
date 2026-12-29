@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { authorizeScopedRead } from '#lib/utils/user-scope';
 import { authGuard } from '#/plugins/auth';
+import { authorizeScopedRead } from '#lib/utils/user-scope';
 import { AssignmentsModel } from './model';
 import { Assignments } from './service';
 
@@ -9,7 +9,7 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 
 	.group('/assignments', (app) =>
 		app
-			// GET /api/assignments - List assignments and unimported Classroom items
+			// GET /api/assignments - List internal DB assignments
 			.get(
 				'/',
 				{
@@ -24,7 +24,7 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 					detail: {
 						summary: 'List assignments',
 						description:
-							'Lists DB assignments with the caller submission state, triggers best-effort one-way Google Classroom sync (1-minute per-user cooldown), and returns unimported Classroom coursework under externalClassroom.',
+							'Lists internal DB assignments with the caller submission state.',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},
@@ -32,45 +32,43 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 					const result = await Assignments.list(
 						context.authUser.id,
 						context.query,
-						false,
 						context.authUser.role,
 					);
 					return {
 						success: true as const,
 						data: {
 							items: result.items,
-							externalClassroom: result.externalClassroom,
-							sync: result.sync,
 						},
 						meta: result.meta,
 					};
 				},
 			)
 
-			// POST /api/assignments/sync-classroom - Trigger manual Google Classroom sync
-			.post(
-				'/sync-classroom',
+			// GET /api/assignments/classroom - Read-only Google Classroom feed
+			.get(
+				'/classroom',
 				{
 					permission: 'assignments.view',
+					query: AssignmentsModel.classroomQuery,
 					response: {
-						200: AssignmentsModel.syncResponse,
-						400: AssignmentsModel.errorResponse,
+						200: AssignmentsModel.classroomResponse,
 						401: AssignmentsModel.errorResponse,
 						403: AssignmentsModel.errorResponse,
-						429: AssignmentsModel.errorResponse,
 					},
 					detail: {
-						summary: 'Sync Google Classroom',
+						summary: 'List Google Classroom coursework (read-only)',
 						description:
-							'Manually triggers one-way, read-only Google Classroom sync for the current user. Respects the 1-minute per-user cooldown (429 if called too soon) and updates completion status/XP for imported Classroom assignments.',
+							'Fetches published Google Classroom coursework using the caller Google OAuth token (cached briefly per user). Students receive their own submission status (with XP reconciled in xp_logs); teachers/admins receive class completion counts.',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},
 				async (context) => ({
 					success: true as const,
-					data: await Assignments.syncClassroom(context.authUser.id, {
-						strict: true,
-					}),
+					data: await Assignments.getClassroomFeed(
+						context.authUser.id,
+						context.authUser.role,
+						{ force: context.query.refresh === true },
+					),
 				}),
 			)
 
@@ -153,7 +151,7 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 				}),
 			)
 
-			// POST /api/assignments - Create internal assignment or import Classroom work
+			// POST /api/assignments - Create assignment
 			.post(
 				'/',
 				{
@@ -164,13 +162,11 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 						400: AssignmentsModel.errorResponse,
 						401: AssignmentsModel.errorResponse,
 						403: AssignmentsModel.errorResponse,
-						409: AssignmentsModel.errorResponse,
 						422: AssignmentsModel.errorResponse,
 					},
 					detail: {
 						summary: 'Create assignment',
-						description:
-							'Creates an internal assignment or imports an external Google Classroom coursework item (requires classroomCourseId, classroomItemId, and classroomUrl when source is "classroom").',
+						description: 'Creates a new internal class assignment.',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},
@@ -201,7 +197,7 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 					detail: {
 						summary: 'Update assignment',
 						description:
-							'Updates mutable fields on an existing assignment (title, description, deadline, attachments, or classroomUrl).',
+							'Updates mutable fields on an existing assignment (title, description, topic, maxPoints, deadline, recipients, or attachments).',
 						security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 					},
 				},
@@ -338,17 +334,11 @@ export const assignments = new Elysia({ tags: ['Assignments'] })
 						selfScope: 'assignments.view',
 						othersScope: 'assignments.others.view',
 					});
-					const result = await Assignments.list(
-						resolved.userId,
-						context.query,
-						!resolved.isSelf,
-					);
+					const result = await Assignments.list(resolved.userId, context.query);
 					return {
 						success: true as const,
 						data: {
 							items: result.items,
-							externalClassroom: result.externalClassroom,
-							sync: result.sync,
 						},
 						meta: result.meta,
 					};

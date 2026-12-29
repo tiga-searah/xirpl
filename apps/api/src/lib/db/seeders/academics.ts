@@ -1,5 +1,5 @@
 import { db } from '#lib/db/index';
-import { assignments, assignmentSubmissions } from '#lib/db/schema/assignments';
+import { assignmentSubmissions, assignments } from '#lib/db/schema/assignments';
 import { holidays } from '#lib/db/schema/checkins';
 import type { User } from '#lib/db/types';
 
@@ -75,7 +75,6 @@ export async function seedAcademics(allUsers: User[]) {
 					description:
 						'Implementasikan endpoint GET, POST, PATCH, dan DELETE lengkap dengan validasi TypeBox.',
 					deadline: new Date(now + 2 * dayMs),
-					source: 'internal',
 					attachments: [
 						{
 							title: 'Dokumentasi ElysiaJS',
@@ -90,10 +89,6 @@ export async function seedAcademics(allUsers: User[]) {
 					description:
 						'Rancang ERD minimal 5 tabel dalam bentuk PDF dan kumpulkan sebelum tenggat.',
 					deadline: new Date(now + 5 * dayMs),
-					source: 'classroom',
-					classroomCourseId: 'dev-course-rpl',
-					classroomItemId: 'dev-item-erd-001',
-					classroomUrl: 'https://classroom.google.com',
 					attachments: [],
 					createdBy: teacher.id,
 				},
@@ -101,7 +96,6 @@ export async function seedAcademics(allUsers: User[]) {
 					title: 'Latihan Soal Fungsi Kuadrat',
 					description: 'Kerjakan halaman 42 nomor 1 sampai 10 di buku catatan.',
 					deadline: new Date(now - 3 * dayMs),
-					source: 'internal',
 					attachments: [],
 					createdBy: teacher.id,
 				},
@@ -110,10 +104,6 @@ export async function seedAcademics(allUsers: User[]) {
 					description:
 						'Buat halaman portofolio responsif untuk mobile dan desktop.',
 					deadline: new Date(now + 7 * dayMs),
-					source: 'classroom',
-					classroomCourseId: 'dev-course-rpl',
-					classroomItemId: 'dev-item-tw-002',
-					classroomUrl: 'https://classroom.google.com',
 					attachments: [],
 					createdBy: teacher.id,
 				},
@@ -123,7 +113,8 @@ export async function seedAcademics(allUsers: User[]) {
 		const submissionRows: Array<typeof assignmentSubmissions.$inferInsert> = [];
 		for (const [aIndex, assignment] of createdAssignments.entries()) {
 			for (const [sIndex, student] of students.slice(0, 12).entries()) {
-				const isDone = aIndex === 2 || (aIndex === 0 && sIndex < 6) || sIndex % 3 === 0;
+				const isDone =
+					aIndex === 2 || (aIndex === 0 && sIndex < 6) || sIndex % 3 === 0;
 				submissionRows.push({
 					assignmentId: assignment.id,
 					userId: student.id,

@@ -373,9 +373,11 @@
 							<div class="flex flex-col gap-1">
 								{#each students as student (student.id)}
 									<label
+										for={`dialog-recipient-${student.id}`}
 										class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted/60"
 									>
 										<Checkbox
+											id={`dialog-recipient-${student.id}`}
 											checked={selectedRecipientIds.includes(student.id)}
 											onCheckedChange={() => toggleRecipient(student.id)}
 										/>

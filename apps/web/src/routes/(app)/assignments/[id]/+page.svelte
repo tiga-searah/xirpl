@@ -9,17 +9,14 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import MarkdownContent from '#lib/components/shared/MarkdownContent.svelte';
-	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
-	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import AssignmentFormDialog from '#lib/features/assignments/AssignmentFormDialog.svelte';
+	import AssignmentRosterSection from '#lib/features/assignments/AssignmentRosterSection.svelte';
 	import type {
 		AssignmentItem,
 		AssignmentRosterData,
@@ -36,16 +33,9 @@
 
 	let assignment = $state<AssignmentItem | null>(null);
 	let roster = $state<AssignmentRosterData | null>(null);
+	let rosterLoading = $state(false);
 	let loading = $state(true);
 	let busyDone = $state(false);
-
-	function handleBack() {
-		if (typeof window !== 'undefined' && window.history.length > 1) {
-			window.history.back();
-		} else {
-			void goto('/assignments');
-		}
-	}
 	let deleting = $state(false);
 	let editOpen = $state(false);
 	let deleteOpen = $state(false);
@@ -66,6 +56,14 @@
 		),
 	);
 
+	function handleBack() {
+		if (typeof window !== 'undefined' && window.history.length > 1) {
+			window.history.back();
+		} else {
+			void goto('/assignments');
+		}
+	}
+
 	async function load(id: string) {
 		if (!id) return;
 		loading = true;
@@ -85,11 +83,14 @@
 	}
 
 	async function loadRoster(id: string) {
+		rosterLoading = true;
 		try {
 			const response = await api.assignments({ id }).submissions.get();
 			roster = unwrapApi(response).data as AssignmentRosterData;
 		} catch {
 			roster = null;
+		} finally {
+			rosterLoading = false;
 		}
 	}
 
@@ -187,10 +188,7 @@
 	</div>
 
 	{#if loading && !assignment}
-		<div class="flex flex-col gap-4">
-			<Skeleton class="h-36 w-full rounded-3xl" />
-			<Skeleton class="h-44 w-full rounded-2xl" />
-		</div>
+		<Skeleton class="h-44 w-full rounded-2xl" />
 	{:else if error}
 		<Alert.Root variant="destructive">
 			<Alert.Title>Tugas tidak dapat dimuat</Alert.Title>
@@ -315,103 +313,10 @@
 				{/if}
 			</div>
 		</article>
+	{/if}
 
-		{#if canViewRoster && roster}
-			<section class="flex flex-col gap-4">
-				<SectionHeader
-					title="Pengumpulan Kelas"
-					desc={`${roster.doneCount} dari ${roster.totalStudents} siswa telah menyelesaikan tugas ini.`}
-				/>
-				<Progress
-					value={roster.totalStudents > 0
-						? Math.round((roster.doneCount / roster.totalStudents) * 100)
-						: 0}
-				/>
-				<ul
-					class="divide-y divide-border overflow-hidden rounded-xl border-2 border-border bg-card md:hidden"
-				>
-					{#each roster.students as row (row.user.id)}
-						<li class="flex items-center justify-between gap-3 px-4 py-3">
-							<a
-								href={`/u/${row.user.username}`}
-								class="flex min-w-0 flex-1 items-center gap-2.5 text-foreground hover:text-brand-ink"
-							>
-								<UserAvatar
-									name={row.user.displayName}
-									src={row.user.avatarUrl}
-									size="sm"
-								/>
-								<div class="min-w-0">
-									<p class="truncate text-sm font-semibold">
-										{row.user.displayName}
-									</p>
-									{#if row.completedAt}
-										<p class="text-muted-foreground text-xs tabular-nums">
-											{formatWibShortDate(row.completedAt)} ·
-											{formatWibTime(row.completedAt)}
-										</p>
-									{/if}
-								</div>
-							</a>
-							<Badge
-								variant={row.status === 'done' ? 'success' : 'outline'}
-								class="shrink-0"
-							>
-								{row.status === 'done' ? 'Selesai' : 'Belum'}
-							</Badge>
-						</li>
-					{/each}
-				</ul>
-
-				<div class="hidden md:block">
-					<Table.Root>
-						<Table.Header>
-							<Table.Row>
-								<Table.Head>Siswa</Table.Head>
-								<Table.Head>Status</Table.Head>
-								<Table.Head>Waktu Selesai</Table.Head>
-							</Table.Row>
-						</Table.Header>
-						<Table.Body>
-							{#each roster.students as row (row.user.id)}
-								<Table.Row>
-									<Table.Cell>
-										<a
-											href={`/u/${row.user.username}`}
-											class="flex items-center gap-2.5 font-semibold text-foreground hover:text-brand-ink"
-										>
-											<UserAvatar
-												name={row.user.displayName}
-												src={row.user.avatarUrl}
-												size="sm"
-											/>
-											<span>{row.user.displayName}</span>
-										</a>
-									</Table.Cell>
-									<Table.Cell>
-										<Badge
-											variant={row.status === 'done' ? 'success' : 'outline'}
-										>
-											{row.status === 'done' ? 'Selesai' : 'Belum'}
-										</Badge>
-									</Table.Cell>
-									<Table.Cell
-										class="text-muted-foreground text-sm tabular-nums"
-									>
-										{#if row.completedAt}
-											{formatWibShortDate(row.completedAt)} ·
-											{formatWibTime(row.completedAt)}
-										{:else}
-											—
-										{/if}
-									</Table.Cell>
-								</Table.Row>
-							{/each}
-						</Table.Body>
-					</Table.Root>
-				</div>
-			</section>
-		{/if}
+	{#if canViewRoster}
+		<AssignmentRosterSection {roster} loading={rosterLoading} />
 	{/if}
 </div>
 

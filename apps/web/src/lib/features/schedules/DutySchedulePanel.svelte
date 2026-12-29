@@ -319,9 +319,7 @@
 								{#each day.items as entry, idx (entry.id)}
 									<li>
 										<a
-											href={entry.user
-												? `/u/${entry.user.username}`
-												: '#'}
+											href={entry.user ? `/u/${entry.user.username}` : '#'}
 											class="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
 										>
 											<span

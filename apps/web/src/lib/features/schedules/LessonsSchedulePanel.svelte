@@ -1,14 +1,12 @@
 <script lang="ts">
 	import IconBook from '@tabler/icons-svelte-runes/icons/book';
 	import IconClock from '@tabler/icons-svelte-runes/icons/clock';
-	import IconMapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
 	import IconUsers from '@tabler/icons-svelte-runes/icons/users';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import {
@@ -21,24 +19,16 @@
 		type StructureNode,
 	} from '#lib/features/members/tree.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
-	import { cn } from '#lib/utils/cn.js';
 	import { can } from '#lib/utils/permissions.js';
 	import LessonScheduleEditorDialog from './LessonScheduleEditorDialog.svelte';
+	import LessonsMobileCards from './LessonsMobileCards.svelte';
+	import LessonsTimetableGrid from './LessonsTimetableGrid.svelte';
 	import StatCard from './StatCard.svelte';
 	import {
-		getSubjectBorderStyle,
-		getSubjectCellStyle,
-		getSubjectColor,
 		loadSubjectColorOverrides,
 		saveSubjectColorOverride,
 	} from './subject-colors.js';
 	import type { DayOfWeek, ScheduleLesson, ScheduleSlot } from './types.js';
-
-	interface TimetableCell {
-		period: number;
-		span: number;
-		lesson: ScheduleLesson | null;
-	}
 
 	const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 	const DEFAULT_TIMETABLE_PERIODS = 11;
@@ -148,34 +138,6 @@
 		return liveSecondsOfDay >= startSec && liveSecondsOfDay < endSec;
 	}
 
-	function buildTimetableCells(dayItems: ScheduleLesson[]): TimetableCell[] {
-		const starts = new Map<number, ScheduleLesson>();
-		for (const lesson of dayItems) {
-			if (lesson.endPeriod < 1) continue;
-			const from = Math.max(1, lesson.startPeriod);
-			if (from > maxPeriod) continue;
-			if (!starts.has(from)) {
-				starts.set(from, lesson);
-			}
-		}
-
-		const cells: TimetableCell[] = [];
-		for (let period = 1; period <= maxPeriod; ) {
-			const hit = starts.get(period);
-			if (hit) {
-				const from = Math.max(1, hit.startPeriod);
-				const to = Math.min(maxPeriod, hit.endPeriod);
-				const span = Math.max(1, to - from + 1);
-				cells.push({ period, span, lesson: hit });
-				period += span;
-			} else {
-				cells.push({ period, span: 1, lesson: null });
-				period += 1;
-			}
-		}
-		return cells;
-	}
-
 	function resolveWaliKelasName(roots: StructureNode[]): string | null {
 		const nodes = flattenStructure(roots);
 		const exact = nodes.find(
@@ -232,10 +194,6 @@
 		}
 	}
 
-	function openEditor() {
-		editOpen = true;
-	}
-
 	onMount(() => {
 		colorOverrides = loadSubjectColorOverrides();
 		void load();
@@ -251,7 +209,6 @@
 </script>
 
 <div class="flex flex-col gap-6">
-	<!-- Reference-style 3 StatCards -->
 	<div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
 		<StatCard
 			icon={IconUsers}
@@ -275,7 +232,7 @@
 
 	{#if canManage}
 		<div class="flex justify-end">
-			<Button variant="outline" onclick={openEditor}>
+			<Button variant="outline" onclick={() => (editOpen = true)}>
 				<IconPencil data-icon="inline-start" />
 				Atur Jadwal
 			</Button>
@@ -300,232 +257,20 @@
 			<Skeleton class="h-24 w-full rounded-3xl" />
 		</div>
 	{:else}
-		<!-- Desktop: class-board-style matrix table (rows = days, columns = periods) -->
-		<div
-			class="hidden overflow-hidden rounded-3xl border border-border bg-card md:block"
-		>
-			<div class="overflow-x-auto">
-				<table class="w-full min-w-220 table-fixed border-collapse">
-					<caption class="sr-only">
-						Jadwal pelajaran satu minggu, baris hari dan kolom jam pelajaran
-					</caption>
-					<thead>
-						<tr>
-							<th
-								scope="col"
-								class="w-24 border-b-2 border-border bg-secondary p-3 text-left text-xs font-semibold text-muted-foreground"
-							>
-								Hari
-							</th>
-							{#each periodNumbers as period (period)}
-								<th
-									scope="col"
-									class="border-b-2 border-l-2 border-border bg-secondary p-2.5 text-center text-base font-semibold text-foreground tabular-nums"
-								>
-									{period}
-								</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each lessonsByDay as day, dayIndex (day.key)}
-							{const isTodayRow = $derived(day.key === liveDayKey)}
-							{const rowLine = $derived(
-								dayIndex < lessonsByDay.length - 1 && 'border-b-2',
-							)}
-							<tr class="grid-row" style={`--delay: ${dayIndex * 50}ms`}>
-								<th
-									scope="row"
-									class={cn(
-										'border-border p-3 text-left align-middle',
-										isTodayRow
-											? 'bg-brand-soft/80 text-foreground dark:bg-brand/30 dark:text-brand-fg'
-											: 'bg-brand-soft/45 text-foreground dark:bg-brand/15 dark:text-foreground',
-										rowLine,
-									)}
-								>
-									<span class="font-display block text-base font-semibold">
-										{day.label}
-									</span>
-									{#if isTodayRow}
-										<Badge variant="default" class="mt-1 px-1.5 py-0 text-xs">
-											Hari Ini
-										</Badge>
-									{/if}
-								</th>
-								{#each buildTimetableCells(day.items) as cell (cell.period)}
-									{#if cell.lesson}
-										{const lesson = $derived(cell.lesson)}
-										{const color = $derived(
-											getSubjectColor(
-												lesson.subject,
-												colorOverrides,
-												lesson.color,
-											),
-										)}
-										{const isSlotActive = $derived(
-											isTodayRow &&
-												isTimeInRange(lesson.startTime, lesson.endTime),
-										)}
-										<td
-											colspan={cell.span}
-											class={cn(
-												'border-l-2 border-border p-2 align-top transition-shadow',
-												color.cellBg,
-												rowLine,
-												isSlotActive && 'ring-2 ring-brand ring-inset',
-											)}
-											style={getSubjectCellStyle(color)}
-										>
-											<p
-												class={cn(
-													'text-center text-sm leading-tight font-semibold text-balance',
-													color.text,
-												)}
-											>
-												{lesson.subject}
-											</p>
-											<p
-												class={cn(
-													'mt-1 text-center text-xs leading-tight font-medium text-balance',
-													color.mutedText,
-												)}
-											>
-												{lesson.teacher?.displayName ?? 'Guru belum diisi'}
-											</p>
-											{#if lesson.room}
-												<p
-													class={cn(
-														'mt-2 flex items-center justify-center gap-1 text-xs font-medium',
-														color.mutedText,
-													)}
-												>
-													<IconMapPin class="size-3 shrink-0" />
-													<span>{lesson.room}</span>
-												</p>
-											{/if}
-										</td>
-									{:else}
-										<td
-											class={cn(
-												'border-l-2 border-border bg-secondary/40',
-												rowLine,
-											)}
-										></td>
-									{/if}
-								{/each}
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</div>
-
-		<!-- Mobile: stacked per-day cards with left accent stripe -->
-		<div class="flex flex-col gap-5 md:hidden">
-			{#each lessonsByDay as day, dayIndex (day.key)}
-				{const isTodayCard = $derived(day.key === liveDayKey)}
-				<section
-					class={cn(
-						'flex flex-col gap-3 rounded-3xl border bg-card p-3',
-						isTodayCard ? 'border-brand/60' : 'border-border',
-					)}
-					style={`--delay: ${dayIndex * 50}ms`}
-				>
-					<div
-						class={cn(
-							'flex items-center justify-between rounded-2xl border-2 border-border px-4 py-3',
-							isTodayCard
-								? 'bg-brand-soft/80 dark:bg-brand/30'
-								: 'bg-brand-soft/45 dark:bg-brand/15',
-						)}
-					>
-						<div class="flex items-center gap-2">
-							<h3 class="font-display text-lg font-semibold text-foreground">
-								{day.label}
-							</h3>
-							{#if isTodayCard}
-								<Badge variant="default" class="px-1.5 py-0 text-xs">
-									Hari Ini
-								</Badge>
-							{/if}
-						</div>
-						<span
-							class="text-xs font-medium text-muted-foreground tabular-nums"
-						>
-							{day.items.length} mapel
-						</span>
-					</div>
-
-					{#if day.items.length === 0}
-						<p
-							class="py-4 text-center text-xs font-medium text-muted-foreground"
-						>
-							Belum ada pelajaran.
-						</p>
-					{:else}
-						{#each day.items as lesson (lesson.id)}
-							{const color = $derived(
-								getSubjectColor(lesson.subject, colorOverrides, lesson.color),
-							)}
-							{const isSlotActive = $derived(
-								isTodayCard && isTimeInRange(lesson.startTime, lesson.endTime),
-							)}
-							<div
-								class={cn(
-									'flex items-center gap-3.5 rounded-2xl border-2 border-border border-l-8 bg-card p-3.5 transition-colors',
-									color.border,
-									isSlotActive && 'bg-brand-soft/20',
-								)}
-								style={getSubjectBorderStyle(color)}
-							>
-								<span
-									class="w-16 shrink-0 text-sm font-semibold text-foreground tabular-nums"
-								>
-									{#if lesson.startTime && lesson.endTime}
-										{formatShortClock(lesson.startTime)}
-										<span
-											class="block text-xs font-medium text-muted-foreground tabular-nums"
-										>
-											{formatShortClock(lesson.endTime)}
-										</span>
-									{:else}
-										Jam {lesson.startPeriod}
-										{#if lesson.endPeriod !== lesson.startPeriod}
-											<span
-												class="block text-xs font-medium text-muted-foreground tabular-nums"
-											>
-												s/d {lesson.endPeriod}
-											</span>
-										{/if}
-									{/if}
-								</span>
-								<div class="flex min-w-0 flex-1 flex-col">
-									<span
-										class="text-sm leading-tight font-semibold text-foreground"
-									>
-										{lesson.subject}
-									</span>
-									<span
-										class="truncate text-xs font-medium text-muted-foreground"
-									>
-										{lesson.teacher?.displayName ?? 'Guru belum diisi'}
-									</span>
-								</div>
-								{#if lesson.room}
-									<span
-										class="flex shrink-0 items-center gap-1 rounded-full border-2 border-border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
-									>
-										<IconMapPin class="size-3.5" />
-										{lesson.room}
-									</span>
-								{/if}
-							</div>
-						{/each}
-					{/if}
-				</section>
-			{/each}
-		</div>
+		<LessonsTimetableGrid
+			{lessonsByDay}
+			{periodNumbers}
+			{maxPeriod}
+			{liveDayKey}
+			{colorOverrides}
+			{isTimeInRange}
+		/>
+		<LessonsMobileCards
+			{lessonsByDay}
+			{liveDayKey}
+			{colorOverrides}
+			{isTimeInRange}
+		/>
 	{/if}
 </div>
 

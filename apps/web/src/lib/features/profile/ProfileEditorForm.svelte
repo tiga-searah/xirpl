@@ -1,11 +1,7 @@
 <script lang="ts">
-	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
-	import IconEye from '@tabler/icons-svelte-runes/icons/eye';
-	import IconEyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
 	import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 	import IconTrash from '@tabler/icons-svelte-runes/icons/trash';
 	import IconUpload from '@tabler/icons-svelte-runes/icons/upload';
-	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
@@ -24,6 +20,11 @@
 		getFrameRingClass,
 		getTitleStyle,
 	} from './decorations.js';
+	import ProfileBannerPicker from './ProfileBannerPicker.svelte';
+	import ProfileColorPicker from './ProfileColorPicker.svelte';
+	import ProfileFramePicker from './ProfileFramePicker.svelte';
+	import ProfileTitlePicker from './ProfileTitlePicker.svelte';
+	import ProfileVisibilitySection from './ProfileVisibilitySection.svelte';
 	import type {
 		DecorationItem,
 		EquippedDecoration,
@@ -737,312 +738,41 @@
 			</Field.FieldGroup>
 		</section>
 
-		<!-- Banner Profil (Preset Dekorasi) -->
-		<section bind:this={bannerSectionEl} class="flex flex-col gap-3 py-6">
-			<div class="flex items-center justify-between gap-2">
-				<h3 class="text-sm font-semibold text-foreground">Gaya banner</h3>
-				{#if bannerUrl}
-					<span class="text-xs font-medium text-brand-ink">Gambar kustom</span>
-				{:else if selectedBannerSlug}
-					<span class="text-xs text-muted-foreground">Gaya terpasang</span>
-				{/if}
-			</div>
-			<p class="text-xs text-muted-foreground">
-				Dipakai saat tidak ada gambar banner kustom
-			</p>
+		<ProfileBannerPicker
+			bind:el={bannerSectionEl}
+			{ownedBanners}
+			bind:selectedBannerSlug
+			{bannerUrl}
+			disabled={saving}
+		/>
 
-			<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-				<button
-					type="button"
-					disabled={saving}
-					onclick={() => (selectedBannerSlug = null)}
-					aria-pressed={selectedBannerSlug === null}
-					class={cn(
-						'group flex flex-col overflow-hidden rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-						selectedBannerSlug === null
-							? 'border-brand ring-2 ring-brand/30'
-							: 'border-border hover:border-foreground/30',
-					)}
-				>
-					<div
-						class="relative flex h-12 w-full items-center justify-center bg-muted/60"
-					>
-						<IconPhoto class="size-4 text-muted-foreground" stroke={1.75} />
-						{#if selectedBannerSlug === null}
-							<span
-								class="bg-brand text-primary-foreground absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full"
-							>
-								<IconCheck class="size-3" stroke={3} />
-							</span>
-						{/if}
-					</div>
-					<span class="px-2.5 py-1.5 text-xs font-medium text-foreground">
-						Tanpa gaya
-					</span>
-				</button>
+		<ProfileFramePicker
+			bind:el={frameSectionEl}
+			{ownedFrames}
+			bind:selectedFrameSlug
+			disabled={saving}
+		/>
 
-				{#each ownedBanners as entry (entry.item.slug)}
-					<button
-						type="button"
-						disabled={saving}
-						onclick={() => (selectedBannerSlug = entry.item.slug)}
-						aria-pressed={selectedBannerSlug === entry.item.slug}
-						class={cn(
-							'group flex flex-col overflow-hidden rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							selectedBannerSlug === entry.item.slug
-								? 'border-brand ring-2 ring-brand/30'
-								: 'border-border hover:border-foreground/30',
-						)}
-					>
-						<div
-							class={cn('relative h-12 w-full', entry.style.className)}
-							style={entry.style.inlineStyle}
-						>
-							<div
-								class={cn('h-full w-full', entry.style.patternClass)}
-								aria-hidden="true"
-							></div>
-							{#if selectedBannerSlug === entry.item.slug}
-								<span
-									class="bg-brand text-primary-foreground absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full"
-								>
-									<IconCheck class="size-3" stroke={3} />
-								</span>
-							{/if}
-						</div>
-						<span
-							class="truncate px-2.5 py-1.5 text-xs font-medium text-foreground"
-						>
-							{entry.item.name}
-						</span>
-					</button>
-				{/each}
-			</div>
-		</section>
+		<ProfileColorPicker
+			swatches={COLOR_SWATCHES}
+			bind:profileColor
+			{validProfileColor}
+			{isColorValid}
+			disabled={saving}
+		/>
 
-		<!-- Bingkai Profil -->
-		<section bind:this={frameSectionEl} class="flex flex-col gap-3 py-6">
-			<h3 class="text-sm font-semibold text-foreground">Bingkai profil</h3>
+		<ProfileTitlePicker
+			{ownedTitles}
+			bind:selectedTitleSlug
+			disabled={saving}
+		/>
 
-			<div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-				<button
-					type="button"
-					disabled={saving}
-					onclick={() => (selectedFrameSlug = null)}
-					aria-pressed={selectedFrameSlug === null}
-					class={cn(
-						'flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-						selectedFrameSlug === null
-							? 'border-brand bg-brand-soft/30 ring-2 ring-brand/25'
-							: 'border-border hover:border-foreground/30',
-					)}
-				>
-					<span
-						class="flex size-10 items-center justify-center rounded-full border-2 border-border bg-muted/60 text-muted-foreground"
-						aria-hidden="true"
-					>
-						<IconX class="size-4" stroke={1.75} />
-					</span>
-					<span class="text-xs font-medium text-foreground">Tanpa</span>
-				</button>
-
-				{#each ownedFrames as entry (entry.item.slug)}
-					<button
-						type="button"
-						disabled={saving}
-						onclick={() => (selectedFrameSlug = entry.item.slug)}
-						aria-pressed={selectedFrameSlug === entry.item.slug}
-						class={cn(
-							'flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							selectedFrameSlug === entry.item.slug
-								? 'border-brand bg-brand-soft/30 ring-2 ring-brand/30'
-								: 'border-border hover:border-foreground/30',
-						)}
-					>
-						<span
-							class={cn(
-								'size-10 rounded-full border-2 bg-card',
-								entry.ringClass,
-							)}
-							aria-hidden="true"
-						></span>
-						<span class="line-clamp-1 text-xs font-medium text-foreground">
-							{entry.item.name}
-						</span>
-					</button>
-				{/each}
-			</div>
-		</section>
-
-		<!-- Warna Profil -->
-		<section class="flex flex-col gap-3 py-6">
-			<div class="flex items-center justify-between gap-2">
-				<label
-					for="profile-color-hex"
-					class="text-sm font-semibold text-foreground"
-				>
-					Warna profil
-				</label>
-				<span class="text-xs text-muted-foreground">
-					Dipakai saat tanpa banner
-				</span>
-			</div>
-
-			<div class="flex flex-wrap items-center gap-2">
-				{#each COLOR_SWATCHES as swatch (swatch)}
-					<button
-						type="button"
-						disabled={saving}
-						aria-label={`Pilih warna ${swatch}`}
-						aria-pressed={trimmedColor.toLowerCase() === swatch}
-						onclick={() => (profileColor = swatch)}
-						class={cn(
-							'size-7 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							trimmedColor.toLowerCase() === swatch
-								? 'border-foreground ring-2 ring-ring ring-offset-2 ring-offset-background'
-								: 'border-border hover:border-foreground/40',
-						)}
-						style:background-color={swatch}
-					></button>
-				{/each}
-
-				<div class="ml-auto flex items-center gap-2">
-					<input
-						type="color"
-						aria-label="Pilih warna profil kustom"
-						disabled={saving}
-						value={validProfileColor ?? '#10b981'}
-						oninput={(event) => {
-							profileColor = (event.currentTarget as HTMLInputElement).value;
-						}}
-						class="size-8 cursor-pointer rounded-md border border-border bg-transparent p-0.5 disabled:opacity-50"
-					>
-					<input
-						id="profile-color-hex"
-						type="text"
-						disabled={saving}
-						bind:value={profileColor}
-						placeholder="#10b981"
-						maxlength={7}
-						class={cn(
-							'h-8 w-24 rounded-md border bg-background px-2 font-mono text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							isColorValid ? 'border-input' : 'border-destructive',
-						)}
-					>
-					{#if profileColor}
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							disabled={saving}
-							aria-label="Hapus warna profil"
-							onclick={() => (profileColor = '')}
-						>
-							<IconX stroke={2} />
-						</Button>
-					{/if}
-				</div>
-			</div>
-
-			{#if !isColorValid}
-				<p class="text-xs font-medium text-destructive" role="alert">
-					Masukkan kode warna hex 6 digit (contoh: #10b981)
-				</p>
-			{/if}
-		</section>
-
-		<!-- Gelar Profil -->
-		{#if ownedTitles.length > 0}
-			<section class="flex flex-col gap-3 py-6">
-				<h3 class="text-sm font-semibold text-foreground">Gelar</h3>
-				<div class="flex flex-wrap gap-2">
-					<button
-						type="button"
-						disabled={saving}
-						aria-pressed={selectedTitleSlug === null}
-						onclick={() => (selectedTitleSlug = null)}
-						class={cn(
-							'rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-							selectedTitleSlug === null
-								? 'border-brand bg-brand-soft/40 text-brand-ink'
-								: 'border-border text-muted-foreground hover:border-foreground/30',
-						)}
-					>
-						Tanpa
-					</button>
-					{#each ownedTitles as entry (entry.item.slug)}
-						<button
-							type="button"
-							disabled={saving}
-							aria-pressed={selectedTitleSlug === entry.item.slug}
-							onclick={() =>
-								(selectedTitleSlug =
-									selectedTitleSlug === entry.item.slug
-										? null
-										: entry.item.slug)}
-							class={cn(
-								'rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-								selectedTitleSlug === entry.item.slug
-									? 'border-brand ring-2 ring-brand/25'
-									: 'opacity-80 hover:opacity-100',
-								entry.style?.className ??
-									'border-border bg-muted text-foreground',
-							)}
-						>
-							{entry.item.name}
-						</button>
-					{/each}
-				</div>
-			</section>
-		{/if}
-
-		<!-- Visibilitas Publik -->
-		<section class="flex flex-col gap-3 py-6">
-			<div class="flex flex-col gap-0.5">
-				<h3 class="text-sm font-semibold text-foreground">
-					Visibilitas publik
-				</h3>
-				<p class="text-xs text-muted-foreground">
-					Pilih bagian yang tampil ke anggota lain
-				</p>
-			</div>
-
-			<ul class="divide-y divide-border/70 border-t border-border/70">
-				{#each VISIBILITY_OPTIONS as option (option.key)}
-					<li
-						class="flex items-center justify-between gap-3 py-3 first:pt-2.5 last:pb-0"
-					>
-						<div class="min-w-0 flex-1">
-							<p class="text-sm font-medium text-foreground">{option.label}</p>
-							<p class="text-xs text-muted-foreground">{option.hint}</p>
-						</div>
-						<button
-							type="button"
-							disabled={saving}
-							aria-pressed={visibility[option.key]}
-							aria-label={visibility[option.key]
-								? `Sembunyikan ${option.label} dari publik`
-								: `Tampilkan ${option.label} ke publik`}
-							onclick={() => toggleVisibility(option.key)}
-							class={cn(
-								'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-								visibility[option.key]
-									? 'border-brand/50 bg-brand-soft/40 text-brand-ink'
-									: 'border-border bg-muted/60 text-muted-foreground',
-							)}
-						>
-							{#if visibility[option.key]}
-								<IconEye class="size-3.5" stroke={2} aria-hidden="true" />
-								Tampil
-							{:else}
-								<IconEyeOff class="size-3.5" stroke={2} aria-hidden="true" />
-								Tersembunyi
-							{/if}
-						</button>
-					</li>
-				{/each}
-			</ul>
-		</section>
+		<ProfileVisibilitySection
+			options={VISIBILITY_OPTIONS}
+			{visibility}
+			disabled={saving}
+			onToggle={toggleVisibility}
+		/>
 
 		<div class="flex flex-col gap-3 pt-6">
 			{#if formError}

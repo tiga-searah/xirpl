@@ -21,15 +21,10 @@
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { debounce } from '#lib/utils/debounce.js';
 	import { goto } from '$app/navigation';
+	import CommandResultGroup, {
+		type SearchableItem,
+	} from './CommandResultGroup.svelte';
 	import { getVisibleNavGroups, QUICK_LINKS } from './nav-config.js';
-
-	interface SearchableItem {
-		id: string;
-		title: string;
-		subtitle?: string;
-		href: string;
-		haystack: string;
-	}
 
 	interface SearchableUser {
 		id: string;
@@ -358,110 +353,41 @@
 			</Command.Group>
 		{/if}
 
-		{#if matchedAssignments.length > 0}
-			<Command.Group heading="Tugas">
-				{#each matchedAssignments as item (item.id)}
-					<Command.Item
-						value={`assignment:${item.id}`}
-						onSelect={() => void jump(item.href)}
-					>
-						<IconChecklist stroke={2} />
-						<div class="flex min-w-0 flex-1 flex-col">
-							<span class="truncate">{item.title}</span>
-							{#if item.subtitle}
-								<span class="text-muted-foreground truncate text-xs">
-									{item.subtitle}
-								</span>
-							{/if}
-						</div>
-					</Command.Item>
-				{/each}
-			</Command.Group>
-		{/if}
-
-		{#if matchedAnnouncements.length > 0}
-			<Command.Group heading="Pengumuman">
-				{#each matchedAnnouncements as item (item.id)}
-					<Command.Item
-						value={`announcement:${item.id}`}
-						onSelect={() => void jump(item.href)}
-					>
-						<IconBell stroke={2} />
-						<div class="flex min-w-0 flex-1 flex-col">
-							<span class="truncate">{item.title}</span>
-							{#if item.subtitle}
-								<span class="text-muted-foreground truncate text-xs">
-									{item.subtitle}
-								</span>
-							{/if}
-						</div>
-					</Command.Item>
-				{/each}
-			</Command.Group>
-		{/if}
-
-		{#if matchedAlbums.length > 0}
-			<Command.Group heading="Album">
-				{#each matchedAlbums as item (item.id)}
-					<Command.Item
-						value={`album:${item.id}`}
-						onSelect={() => void jump(item.href)}
-					>
-						<IconPhoto stroke={2} />
-						<div class="flex min-w-0 flex-1 flex-col">
-							<span class="truncate">{item.title}</span>
-							{#if item.subtitle}
-								<span class="text-muted-foreground truncate text-xs">
-									{item.subtitle}
-								</span>
-							{/if}
-						</div>
-					</Command.Item>
-				{/each}
-			</Command.Group>
-		{/if}
-
-		{#if matchedEvents.length > 0}
-			<Command.Group heading="Event">
-				{#each matchedEvents as item (item.id)}
-					<Command.Item
-						value={`event:${item.id}`}
-						onSelect={() => void jump(item.href)}
-					>
-						<IconCalendarEvent stroke={2} />
-						<div class="flex min-w-0 flex-1 flex-col">
-							<span class="truncate">{item.title}</span>
-							{#if item.subtitle}
-								<span class="text-muted-foreground truncate text-xs">
-									{item.subtitle}
-								</span>
-							{/if}
-						</div>
-					</Command.Item>
-				{/each}
-			</Command.Group>
-		{/if}
-
-		{#if matchedActivities.length > 0}
-			<Command.Group heading="Aktivitas">
-				{#each matchedActivities as item (item.id)}
-					<Command.Item
-						value={`activity:${item.id}`}
-						onSelect={() => void jump(item.href)}
-					>
-						<IconBolt stroke={2} />
-						<div class="flex min-w-0 flex-1 flex-col">
-							<span class="truncate">{item.title}</span>
-							{#if item.subtitle}
-								<span class="text-muted-foreground truncate text-xs">
-									{item.subtitle}
-								</span>
-							{/if}
-						</div>
-					</Command.Item>
-				{/each}
-			</Command.Group>
-		{/if}
+		<CommandResultGroup
+			heading="Tugas"
+			valuePrefix="assignment"
+			items={matchedAssignments}
+			icon={IconChecklist}
+			onSelect={(href) => void jump(href)}
+		/>
+		<CommandResultGroup
+			heading="Pengumuman"
+			valuePrefix="announcement"
+			items={matchedAnnouncements}
+			icon={IconBell}
+			onSelect={(href) => void jump(href)}
+		/>
+		<CommandResultGroup
+			heading="Album"
+			valuePrefix="album"
+			items={matchedAlbums}
+			icon={IconPhoto}
+			onSelect={(href) => void jump(href)}
+		/>
+		<CommandResultGroup
+			heading="Event"
+			valuePrefix="event"
+			items={matchedEvents}
+			icon={IconCalendarEvent}
+			onSelect={(href) => void jump(href)}
+		/>
+		<CommandResultGroup
+			heading="Aktivitas"
+			valuePrefix="activity"
+			items={matchedActivities}
+			icon={IconBolt}
+			onSelect={(href) => void jump(href)}
+		/>
 
 		{#if matchedGamification.length > 0}
 			<Command.Group heading="Misi & Lencana">

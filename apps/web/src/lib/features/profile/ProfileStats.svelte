@@ -34,9 +34,7 @@
 </script>
 
 <section aria-label="Statistik profil" class="grid grid-cols-3 gap-3 sm:gap-4">
-	<Card.Root
-		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
-	>
+	<Card.Root class="items-center gap-0.5 px-3 py-4 text-center sm:px-5">
 		<div class="flex items-center gap-1.5">
 			<XpIcon class="size-4" />
 			<span
@@ -48,9 +46,7 @@
 		<span class="text-xs text-muted-foreground">Total XP</span>
 	</Card.Root>
 
-	<Card.Root
-		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
-	>
+	<Card.Root class="items-center gap-0.5 px-3 py-4 text-center sm:px-5">
 		<div class="flex items-center gap-1.5">
 			<StreakIcon state={streakState} class="size-4" />
 			<span
@@ -65,9 +61,7 @@
 		<span class="text-xs text-muted-foreground">Streak</span>
 	</Card.Root>
 
-	<Card.Root
-		class="items-center gap-0.5 px-3 py-4 text-center sm:px-5"
-	>
+	<Card.Root class="items-center gap-0.5 px-3 py-4 text-center sm:px-5">
 		<div class="flex items-center gap-1.5">
 			{#if showAssignments}
 				<IconChecklist class="size-4 text-brand-ink" />

@@ -238,9 +238,7 @@
 				aria-hidden="true"
 			></span>
 			<div class="min-w-0 flex-1">
-				<p
-					class="text-xs font-medium text-foreground uppercase tabular-nums"
-				>
+				<p class="text-xs font-medium text-foreground uppercase tabular-nums">
 					{safeHex}
 				</p>
 				<p class="text-xs text-muted-foreground">

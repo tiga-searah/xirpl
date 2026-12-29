@@ -309,8 +309,10 @@
 				{/if}
 
 				{#each filteredPresets as item, i (item.name)}
-					{@const selected = normalizedSport === item.name.toLowerCase()}
-					{@const highlighted = i === highlightedIndex}
+					{const selected = $derived(
+						normalizedSport === item.name.toLowerCase(),
+					)}
+					{const highlighted = $derived(i === highlightedIndex)}
 					<button
 						id={`${listboxId}-opt-${i}`}
 						type="button"
@@ -374,8 +376,8 @@
 						aria-hidden="true"
 					></div>
 					{#each INTENSITY_ORDER as level (level)}
-						{@const allowed = allowedIntensities.includes(level)}
-						{@const active = intensity === level}
+						{const allowed = $derived(allowedIntensities.includes(level))}
+						{const active = $derived(intensity === level)}
 						<button
 							type="button"
 							aria-pressed={active}

@@ -7,7 +7,6 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
-	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -16,9 +15,12 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import LeaderboardRankingsList from '#lib/features/leaderboards/LeaderboardRankingsList.svelte';
 	import PodiumCard from '#lib/features/leaderboards/PodiumCard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
-	import { cn } from '#lib/utils/cn.js';
+
+	type LeaderboardData = Treaty.Data<typeof api.leaderboards.get>['data'];
+	type Category = LeaderboardData['category'];
 
 	const CURRENT_MONTH = 'current';
 	const CATEGORIES = [
@@ -112,9 +114,6 @@
 	$effect(() => {
 		void load(category, selectedMonth);
 	});
-
-	type LeaderboardData = Treaty.Data<typeof api.leaderboards.get>['data'];
-	type Category = LeaderboardData['category'];
 </script>
 
 <svelte:head>
@@ -165,11 +164,7 @@
 					aria-live="polite"
 					class="month-pill-enter min-w-34 px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground tabular-nums"
 				>
-					{#if board?.archived}
-						{monthLabel}
-					{:else}
-						{monthLabel}
-					{/if}
+					{monthLabel}
 				</span>
 			{/key}
 			<Button
@@ -283,60 +278,12 @@
 			{/if}
 
 			{#if remainingEntries.length > 0}
-				<section class="border-y border-border">
-					<ul class="divide-y divide-border">
-						{#each remainingEntries as entry (entry.userId)}
-							<li
-								id={entry.userId === auth.user?.id ? 'peringkatmu' : undefined}
-								class={entry.userId === auth.user?.id
-									? 'scroll-mt-20'
-									: undefined}
-							>
-								<a
-									href={`/u/${entry.username}`}
-									class={cn(
-										'flex items-center gap-3 px-4 py-3 transition-colors sm:px-5',
-										entry.userId === auth.user?.id
-											? 'bg-brand-soft/45 hover:bg-brand-soft/60'
-											: 'hover:bg-muted/40',
-									)}
-								>
-									<span
-										class="text-muted-foreground w-8 shrink-0 text-center text-sm font-semibold tabular-nums"
-									>
-										{entry.rank}
-									</span>
-									<UserAvatar
-										name={entry.displayName}
-										src={entry.avatarUrl}
-										size="sm"
-									/>
-									<span
-										class="min-w-0 truncate text-sm font-semibold text-foreground"
-									>
-										{entry.displayName}
-									</span>
-									{#if entry.userId === auth.user?.id}
-										<Badge variant="default" class="shrink-0">Kamu</Badge>
-									{/if}
-									<span
-										class="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums text-foreground"
-									>
-										{#if category === 'streaks'}
-											<StreakIcon class="size-4 shrink-0" />
-										{:else if category === 'xp'}
-											<XpIcon class="size-4 shrink-0" />
-										{/if}
-										{entry.score}
-										<span class="text-muted-foreground text-xs font-medium">
-											{activeUnit}
-										</span>
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</section>
+				<LeaderboardRankingsList
+					entries={remainingEntries}
+					{category}
+					unit={activeUnit}
+					currentUserId={auth.user?.id}
+				/>
 			{/if}
 		</div>
 	{/if}

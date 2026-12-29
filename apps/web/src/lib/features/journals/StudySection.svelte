@@ -240,7 +240,7 @@
 						</Field.FieldLabel>
 						<Textarea
 							id="study-skip-reason"
-							placeholder="Contoh: Ada kegiatan sekolah sampai malam."
+							placeholder="Ada kegiatan sekolah sampai malam."
 							rows={3}
 							disabled={!journal.isEditable}
 							bind:value={skipReason}
@@ -254,7 +254,7 @@
 						</Field.FieldLabel>
 						<Input
 							id="study-topic"
-							placeholder="Contoh: struktur data - linked list"
+							placeholder="struktur data - linked list"
 							disabled={!journal.isEditable}
 							bind:value={topic}
 							oninput={() => scheduleSave(500)}
@@ -268,7 +268,7 @@
 							</Field.FieldLabel>
 							<Input
 								id="study-media"
-								placeholder="Contoh: buku paket, video YouTube"
+								placeholder="buku paket, video YouTube"
 								disabled={!journal.isEditable}
 								bind:value={media}
 								oninput={() => scheduleSave(500)}

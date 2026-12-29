@@ -116,9 +116,7 @@
 					</Field.Field>
 				</div>
 				<Field.Field>
-					<Field.FieldLabel for="bz-flavors">
-						Varian rasa (pisahkan koma)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="bz-flavors">Varian rasa</Field.FieldLabel>
 					<Input
 						id="bz-flavors"
 						bind:value={flavorsText}
@@ -126,13 +124,11 @@
 					/>
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="bz-loc">
-						Lokasi / Kelas (opsional)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="bz-loc">Lokasi / Kelas</Field.FieldLabel>
 					<Input id="bz-loc" bind:value={location} />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="bz-notes">Catatan (opsional)</Field.FieldLabel>
+					<Field.FieldLabel for="bz-notes">Catatan</Field.FieldLabel>
 					<Textarea id="bz-notes" bind:value={notes} rows={2} />
 				</Field.Field>
 			</Field.FieldGroup>

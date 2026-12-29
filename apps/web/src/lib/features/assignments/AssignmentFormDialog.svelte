@@ -262,16 +262,14 @@
 					<Input
 						id="assignment-title"
 						bind:value={title}
-						placeholder="Contoh: Latihan REST API Elysia"
+						placeholder="Latihan REST API Elysia"
 						maxlength={200}
 						required
 					/>
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="assignment-desc">
-						Instruksi (Markdown)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="assignment-desc"> Instruksi </Field.FieldLabel>
 					<MarkdownEditor
 						id="assignment-desc"
 						bind:value={description}
@@ -283,19 +281,19 @@
 				<div class="grid gap-4 sm:grid-cols-2">
 					<Field.Field>
 						<Field.FieldLabel for="assignment-topic">
-							Topik / Mapel (opsional)
+							Topik / Mapel
 						</Field.FieldLabel>
 						<Input
 							id="assignment-topic"
 							bind:value={topic}
-							placeholder="Contoh: RPL-PWeb"
+							placeholder="RPL-PWeb"
 							maxlength={100}
 						/>
 					</Field.Field>
 
 					<Field.Field>
 						<Field.FieldLabel for="assignment-points">
-							Poin Maksimal (opsional)
+							Poin Maksimal
 						</Field.FieldLabel>
 						<Input
 							id="assignment-points"
@@ -304,21 +302,21 @@
 							max="1000"
 							step="1"
 							bind:value={maxPointsInput}
-							placeholder="100 (kosong = tanpa nilai)"
+							placeholder="100"
 						/>
 					</Field.Field>
 				</div>
 
 				<Field.Field>
 					<Field.FieldLabel for="assignment-deadline">
-						Tenggat (WIB)
+						Tenggat
 					</Field.FieldLabel>
 					<DateTimePicker id="assignment-deadline" bind:value={deadlineLocal} />
 				</Field.Field>
 
 				<Field.Field>
 					<Field.FieldLabel for="assignment-url">
-						Tautan Eksternal / Classroom (opsional)
+						Tautan Eksternal / Classroom
 					</Field.FieldLabel>
 					<Input
 						id="assignment-url"

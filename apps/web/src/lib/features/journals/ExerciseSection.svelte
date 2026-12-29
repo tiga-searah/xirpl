@@ -236,7 +236,7 @@
 						</Field.FieldLabel>
 						<Textarea
 							id="exercise-skip-reason"
-							placeholder="Contoh: Sedang kurang sehat atau cuaca hujan."
+							placeholder="Sedang kurang sehat atau cuaca hujan."
 							rows={3}
 							disabled={!journal.isEditable}
 							bind:value={skipReason}

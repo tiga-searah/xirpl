@@ -87,9 +87,7 @@
 					<Input id="ev-name" bind:value={name} required />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="ev-desc">
-						Deskripsi (opsional)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="ev-desc">Deskripsi</Field.FieldLabel>
 					<Textarea id="ev-desc" bind:value={description} rows={2} />
 				</Field.Field>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -125,7 +123,7 @@
 					</Field.Field>
 				</div>
 				<Field.Field>
-					<Field.FieldLabel for="ev-start">Mulai (WIB)</Field.FieldLabel>
+					<Field.FieldLabel for="ev-start">Mulai</Field.FieldLabel>
 					<DateTimePicker
 						id="ev-start"
 						bind:value={startsAt}
@@ -133,7 +131,7 @@
 					/>
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="ev-end">Selesai (WIB)</Field.FieldLabel>
+					<Field.FieldLabel for="ev-end">Selesai</Field.FieldLabel>
 					<DateTimePicker id="ev-end" bind:value={endsAt} clearable={false} />
 				</Field.Field>
 			</Field.FieldGroup>

@@ -159,9 +159,7 @@
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="pos-user"
-						>Pengurus (opsional)</Field.FieldLabel
-					>
+					<Field.FieldLabel for="pos-user">Pengurus</Field.FieldLabel>
 					<Select.Root
 						type="single"
 						value={userId}
@@ -190,9 +188,7 @@
 
 				<div class="grid gap-3 sm:grid-cols-[1fr_100px]">
 					<Field.Field>
-						<Field.FieldLabel for="pos-parent"
-							>Induk (opsional)</Field.FieldLabel
-						>
+						<Field.FieldLabel for="pos-parent">Induk</Field.FieldLabel>
 						<Select.Root
 							type="single"
 							value={parentId}

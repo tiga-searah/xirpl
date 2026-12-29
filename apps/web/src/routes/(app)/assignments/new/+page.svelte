@@ -163,7 +163,7 @@
 
 						<Field.Field>
 							<Field.FieldLabel for="assignment-desc">
-								Instruksi (Markdown, opsional)
+								Instruksi
 							</Field.FieldLabel>
 							<MarkdownEditor
 								id="assignment-desc"
@@ -214,7 +214,7 @@
 
 					<Field.Field>
 						<Field.FieldLabel for="assignment-deadline">
-							Tenggat waktu (WIB)
+							Tenggat waktu
 						</Field.FieldLabel>
 						<DateTimePicker
 							id="assignment-deadline"
@@ -232,7 +232,7 @@
 						<Input
 							id="assignment-topic"
 							bind:value={topic}
-							placeholder="Contoh: RPL-PWeb"
+							placeholder="RPL-PWeb"
 							maxlength={100}
 							disabled={saving}
 						/>

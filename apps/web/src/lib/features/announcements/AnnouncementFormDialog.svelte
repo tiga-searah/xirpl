@@ -150,7 +150,7 @@
 					<Input
 						id="ann-title"
 						bind:value={title}
-						placeholder="Contoh: Jadwal Praktikum Jumat"
+						placeholder="Jadwal Praktikum Jumat"
 						required
 					/>
 				</Field.Field>
@@ -170,9 +170,7 @@
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="ann-reminder">
-						Pengingat (WIB, opsional)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="ann-reminder"> Pengingat </Field.FieldLabel>
 					<DateTimePicker id="ann-reminder" bind:value={reminderLocal} />
 				</Field.Field>
 
@@ -187,7 +185,7 @@
 			<div class="flex flex-col gap-2">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-sm font-semibold text-foreground"
-						>Daftar Ceklis (opsional)</span
+						>Daftar Ceklis</span
 					>
 					<Button type="button" variant="outline" size="sm" onclick={addTodo}>
 						<IconPlus data-icon="inline-start" />

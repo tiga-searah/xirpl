@@ -146,8 +146,8 @@
 							id="tx-title"
 							bind:value={title}
 							placeholder={txType === 'income'
-								? 'Contoh: Untung bazar kelas'
-								: 'Contoh: Beli spidol & penghapus'}
+								? 'Untung bazar kelas'
+								: 'Beli spidol & penghapus'}
 							required
 						/>
 					</Field.Field>
@@ -155,18 +155,27 @@
 
 				<Field.Field>
 					<Field.FieldLabel for="tx-amount">
-						Nominal (Rp)
+						Nominal
 						<span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
-					<Input
-						id="tx-amount"
-						type="text"
-						inputmode="numeric"
-						value={formattedAmount}
-						oninput={onAmountInput}
-						placeholder="5.000"
-						required
-					/>
+					<div class="relative">
+						<span
+							class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none"
+							aria-hidden="true"
+						>
+							Rp
+						</span>
+						<Input
+							id="tx-amount"
+							type="text"
+							inputmode="numeric"
+							value={formattedAmount}
+							oninput={onAmountInput}
+							placeholder="5.000"
+							class="pl-9"
+							required
+						/>
+					</div>
 					{#if txType === 'expense' &&
 						currentBalance !== null &&
 						remainingBalance !== null}
@@ -196,9 +205,7 @@
 
 				{#if !isDuesIncome}
 					<Field.Field>
-						<Field.FieldLabel for="tx-desc">
-							Keterangan (opsional)
-						</Field.FieldLabel>
+						<Field.FieldLabel for="tx-desc">Keterangan</Field.FieldLabel>
 						<Textarea
 							id="tx-desc"
 							bind:value={description}

@@ -86,25 +86,34 @@
 			<Field.FieldGroup>
 				<Field.Field>
 					<Field.FieldLabel for="kas-fee">
-						Iuran Mingguan (Rp)
+						Iuran Mingguan
 						<span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
-					<Input
-						id="kas-fee"
-						type="text"
-						inputmode="numeric"
-						value={weeklyFee ? Number(weeklyFee).toLocaleString('id-ID') : ''}
-						oninput={(e) => {
-							const input = e.currentTarget as HTMLInputElement;
-							const digits = input.value.replace(/\D/g, '');
-							weeklyFee = digits;
-							input.value = digits
-								? Number(digits).toLocaleString('id-ID')
-								: '';
-						}}
-						placeholder="5.000"
-						required
-					/>
+					<div class="relative">
+						<span
+							class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none"
+							aria-hidden="true"
+						>
+							Rp
+						</span>
+						<Input
+							id="kas-fee"
+							type="text"
+							inputmode="numeric"
+							value={weeklyFee ? Number(weeklyFee).toLocaleString('id-ID') : ''}
+							oninput={(e) => {
+								const input = e.currentTarget as HTMLInputElement;
+								const digits = input.value.replace(/\D/g, '');
+								weeklyFee = digits;
+								input.value = digits
+									? Number(digits).toLocaleString('id-ID')
+									: '';
+							}}
+							placeholder="5.000"
+							class="pl-9"
+							required
+						/>
+					</div>
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="kas-start">

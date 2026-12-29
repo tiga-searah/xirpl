@@ -229,9 +229,7 @@
 				</Field.Field>
 
 				<Field.Field>
-					<Field.FieldLabel for="usr-gender">
-						Jenis Kelamin (opsional)
-					</Field.FieldLabel>
+					<Field.FieldLabel for="usr-gender">Jenis Kelamin</Field.FieldLabel>
 					<Select.Root
 						type="single"
 						value={gender}
@@ -256,22 +254,18 @@
 
 				<div class="grid gap-3 sm:grid-cols-2">
 					<Field.Field>
-						<Field.FieldLabel for="usr-nis">NIS (opsional)</Field.FieldLabel>
+						<Field.FieldLabel for="usr-nis">NIS</Field.FieldLabel>
 						<Input id="usr-nis" bind:value={nis} placeholder="24101" />
 					</Field.Field>
 
 					<Field.Field>
-						<Field.FieldLabel for="usr-rfid">
-							RFID UID (opsional)
-						</Field.FieldLabel>
+						<Field.FieldLabel for="usr-rfid">RFID UID</Field.FieldLabel>
 						<Input id="usr-rfid" bind:value={rfidUid} placeholder="A1B2C3D4" />
 					</Field.Field>
 				</div>
 
 				<Field.Field>
-					<Field.FieldLabel for="usr-password">
-						Kata Sandi {isEdit ? '(opsional)' : '(min. 8 karakter)'}
-					</Field.FieldLabel>
+					<Field.FieldLabel for="usr-password">Kata Sandi</Field.FieldLabel>
 					<PasswordInput
 						id="usr-password"
 						autocomplete="new-password"

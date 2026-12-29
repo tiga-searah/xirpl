@@ -309,9 +309,7 @@
 					<DatePicker id="override-date" bind:value={overrideDate} />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="override-reason"
-						>Alasan (opsional)</Field.FieldLabel
-					>
+					<Field.FieldLabel for="override-reason">Alasan</Field.FieldLabel>
 					<Textarea id="override-reason" bind:value={overrideReason} rows={2} />
 				</Field.Field>
 			</Field.FieldGroup>

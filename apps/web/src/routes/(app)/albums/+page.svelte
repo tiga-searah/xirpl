@@ -203,9 +203,7 @@
 					<Input id="album-title" bind:value={title} required />
 				</Field.Field>
 				<Field.Field>
-					<Field.FieldLabel for="album-desc"
-						>Deskripsi (opsional)</Field.FieldLabel
-					>
+					<Field.FieldLabel for="album-desc">Deskripsi</Field.FieldLabel>
 					<Textarea id="album-desc" bind:value={description} rows={3} />
 				</Field.Field>
 			</Field.FieldGroup>

@@ -284,7 +284,7 @@
 		{#if journal.isEditable && extras.length < 20}
 			<div class="flex gap-2">
 				<Input
-					placeholder="Contoh: Tadarus Al-Qur'an, Sedekah"
+					placeholder="Tadarus Al-Qur'an, Sedekah"
 					bind:value={newExtraName}
 					onkeydown={(event: KeyboardEvent) => {
 						if (event.key === 'Enter') {

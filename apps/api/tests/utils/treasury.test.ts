@@ -7,7 +7,9 @@ import {
 	getIsoWeek,
 	getIsoWeekEndDate,
 	getIsoWeekStartDate,
+	getWeekdaysInIsoWeek,
 	isDuesPaymentOnTime,
+	isNoKasWeek,
 	isValidIsoWeek,
 	listIsoWeeksInMonth,
 } from '#lib/utils/treasury';
@@ -51,6 +53,20 @@ describe('treasury helpers', () => {
 		);
 		expect(computeDuesXp(2025, 1, '2025-01-07', '2025-01-07')).toBe(15);
 		expect(listIsoWeeksInMonth('2025-01').length).toBeGreaterThanOrEqual(4);
+	});
+
+	test('getWeekdaysInIsoWeek and isNoKasWeek detect full-week holidays', () => {
+		const weekdays = getWeekdaysInIsoWeek(2026, 52);
+		expect(weekdays).toEqual([
+			'2026-12-21',
+			'2026-12-22',
+			'2026-12-23',
+			'2026-12-24',
+			'2026-12-25',
+		]);
+		expect(isNoKasWeek(2026, 52, new Set(weekdays))).toBe(true);
+		expect(isNoKasWeek(2026, 52, new Set(weekdays.slice(0, 4)))).toBe(false);
+		expect(isNoKasWeek(2026, 52, new Set())).toBe(false);
 	});
 
 	test('escapeXml escapes all five XML special characters', () => {

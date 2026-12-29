@@ -20,8 +20,6 @@
 		{ value: 'wednesday', label: 'Rabu' },
 		{ value: 'thursday', label: 'Kamis' },
 		{ value: 'friday', label: 'Jumat' },
-		{ value: 'saturday', label: 'Sabtu' },
-		{ value: 'sunday', label: 'Minggu' },
 	];
 
 	let {

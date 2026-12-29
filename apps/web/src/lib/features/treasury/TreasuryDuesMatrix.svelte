@@ -63,7 +63,10 @@
 			...row,
 			cells: weeks.map((week) => ({
 				key: `${week.year}-${week.week}`,
-				status: getDueStatus(row.dues, week.year, week.week),
+				isNoKasWeek: Boolean(week.isNoKasWeek),
+				status: week.isNoKasWeek
+					? ('holiday' as const)
+					: getDueStatus(row.dues, week.year, week.week),
 			})),
 		}));
 	});
@@ -187,7 +190,12 @@
 						<Table.Head
 							class="min-w-24 border-r border-border/40 text-center whitespace-nowrap"
 						>
-							{#if canOverrideWeek}
+							{#if week.isNoKasWeek}
+								<span class="text-xs font-semibold text-muted-foreground">
+									M{week.week}
+								</span>
+								<p class="text-muted-foreground text-xs font-medium">Libur</p>
+							{:else if canOverrideWeek}
 								<button
 									type="button"
 									onclick={() => openOverride(week)}
@@ -196,17 +204,27 @@
 									<IconCalendarEvent class="size-3.5" />
 									M{week.week}
 								</button>
+								<p
+									class="text-muted-foreground text-xs font-medium tabular-nums"
+								>
+									{formatWibShortDate(week.kasDate)}
+									{#if week.isOverride}
+										· ubah
+									{/if}
+								</p>
 							{:else}
 								<span class="text-xs font-semibold text-foreground">
 									M{week.week}
 								</span>
+								<p
+									class="text-muted-foreground text-xs font-medium tabular-nums"
+								>
+									{formatWibShortDate(week.kasDate)}
+									{#if week.isOverride}
+										· ubah
+									{/if}
+								</p>
 							{/if}
-							<p class="text-muted-foreground text-xs font-medium tabular-nums">
-								{formatWibShortDate(week.kasDate)}
-								{#if week.isOverride}
-									· ubah
-								{/if}
-							</p>
 						</Table.Head>
 					{/each}
 					<Table.Head
@@ -258,7 +276,9 @@
 								<Table.Cell
 									class="border-r border-border/40 text-center align-middle text-xs font-medium"
 								>
-									{#if cell.status === 'paid'}
+									{#if cell.status === 'holiday'}
+										<span class="text-muted-foreground/70">Libur</span>
+									{:else if cell.status === 'paid'}
 										<span class="text-success-ink font-semibold">Lunas</span>
 									{:else if cell.status === 'partial'}
 										<span class="text-warning-ink font-semibold">Cicil</span>

@@ -26,8 +26,7 @@ export const holidays = new Elysia({ prefix: '/holidays', tags: ['Holidays'] })
 			},
 		},
 		async (context) => {
-			context.set.headers['cache-control'] =
-				'private, max-age=60, stale-while-revalidate=300';
+			context.set.headers['cache-control'] = 'no-store';
 			return {
 				success: true as const,
 				data: await Holidays.list(context.query),
@@ -63,6 +62,64 @@ export const holidays = new Elysia({ prefix: '/holidays', tags: ['Holidays'] })
 				data: created,
 			};
 		},
+	)
+
+	// POST /api/holidays/range - Manually add holidays across a date range
+	.post(
+		'/range',
+		{
+			permission: 'holidays.create',
+			body: HolidaysModel.createRangeBody,
+			response: {
+				201: HolidaysModel.createRangeResponse,
+				400: HolidaysModel.errorResponse,
+				401: HolidaysModel.errorResponse,
+				403: HolidaysModel.errorResponse,
+				422: HolidaysModel.errorResponse,
+			},
+			detail: {
+				summary: 'Create manual holidays for a date range',
+				description:
+					'Adds manual holiday records for each date in [startDate, endDate] inclusive, skipping dates that already exist.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => {
+			const result = await Holidays.createRange(
+				context.authUser.id,
+				context.body,
+			);
+			context.set.status = 201;
+			return {
+				success: true as const,
+				data: result,
+			};
+		},
+	)
+
+	// DELETE /api/holidays/range - Delete multiple holidays
+	.delete(
+		'/range',
+		{
+			permission: 'holidays.delete',
+			body: HolidaysModel.deleteRangeBody,
+			response: {
+				200: HolidaysModel.deleteRangeResponse,
+				401: HolidaysModel.errorResponse,
+				403: HolidaysModel.errorResponse,
+				422: HolidaysModel.errorResponse,
+			},
+			detail: {
+				summary: 'Delete multiple holidays',
+				description:
+					'Removes multiple holiday records by UUID (used for grouped manual holiday ranges).',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Holidays.removeRange(context.body.ids),
+		}),
 	)
 
 	// POST /api/holidays/fetch - Fetch Indonesian national holidays from upstream API

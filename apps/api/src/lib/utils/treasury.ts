@@ -1,4 +1,8 @@
-import { DAY_ORDER, TREASURY_XP_LATE, TREASURY_XP_ON_TIME } from '#lib/constants';
+import {
+	DAY_ORDER,
+	TREASURY_XP_LATE,
+	TREASURY_XP_ON_TIME,
+} from '#lib/constants';
 import { shiftDateString, toWibDateString } from './time';
 
 /**
@@ -56,6 +60,33 @@ export function getDateForDayInIsoWeek(
 	return shiftDateString(
 		getIsoWeekStartDate(isoYear, isoWeek),
 		DAY_ORDER[kasDay],
+	);
+}
+
+/**
+ * Returns the 5 weekday dates (Monday through Friday) inside an ISO-8601 week.
+ * @param isoYear ISO-8601 week year.
+ * @param isoWeek ISO-8601 week number (`1..53`).
+ */
+export function getWeekdaysInIsoWeek(isoYear: number, isoWeek: number) {
+	const monday = getIsoWeekStartDate(isoYear, isoWeek);
+	return [0, 1, 2, 3, 4].map((offset) => shiftDateString(monday, offset));
+}
+
+/**
+ * Returns true when every weekday (Monday–Friday) of an ISO week is a holiday.
+ * Such weeks are automatically treated as "No Kas Weeks".
+ * @param isoYear ISO-8601 week year.
+ * @param isoWeek ISO-8601 week number (`1..53`).
+ * @param holidayDates Set of `YYYY-MM-DD` holiday dates.
+ */
+export function isNoKasWeek(
+	isoYear: number,
+	isoWeek: number,
+	holidayDates: ReadonlySet<string>,
+) {
+	return getWeekdaysInIsoWeek(isoYear, isoWeek).every((date) =>
+		holidayDates.has(date),
 	);
 }
 

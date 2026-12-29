@@ -211,6 +211,7 @@ export const TreasuryModel = {
 					kasDate: t.String(),
 					deadlineDate: t.String(),
 					isOverride: t.Boolean(),
+					isNoKasWeek: t.Boolean(),
 					reason: t.Nullable(t.String()),
 				}),
 			),

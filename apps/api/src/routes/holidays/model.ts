@@ -21,6 +21,20 @@ export const HolidaysModel = {
 		}),
 		name: t.String({ minLength: 1, maxLength: 120 }),
 	}),
+	createRangeBody: t.Object({
+		startDate: t.String({
+			pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+			description: 'Inclusive start date in YYYY-MM-DD format.',
+		}),
+		endDate: t.String({
+			pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+			description: 'Inclusive end date in YYYY-MM-DD format.',
+		}),
+		name: t.String({ minLength: 1, maxLength: 120 }),
+	}),
+	deleteRangeBody: t.Object({
+		ids: t.Array(t.String({ format: 'uuid' }), { minItems: 1, maxItems: 120 }),
+	}),
 	updateBody: t.Object({
 		date: t.Optional(
 			t.String({
@@ -65,6 +79,21 @@ export const HolidaysModel = {
 			deleted: t.Literal(true),
 		}),
 	}),
+	createRangeResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			created: t.Number(),
+			skipped: t.Number(),
+			items: t.Array(holidaySelectSchema),
+		}),
+	}),
+	deleteRangeResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			deletedCount: t.Number(),
+			deletedIds: t.Array(t.String({ format: 'uuid' })),
+		}),
+	}),
 	errorResponse: t.Object({
 		success: t.Literal(false),
 		error: t.Object({
@@ -77,4 +106,10 @@ export const HolidaysModel = {
 
 export type ListHolidaysQuery = UnwrapSchema<typeof HolidaysModel.listQuery>;
 export type CreateHolidayInput = UnwrapSchema<typeof HolidaysModel.createBody>;
+export type CreateHolidayRangeInput = UnwrapSchema<
+	typeof HolidaysModel.createRangeBody
+>;
+export type DeleteHolidayRangeInput = UnwrapSchema<
+	typeof HolidaysModel.deleteRangeBody
+>;
 export type UpdateHolidayInput = UnwrapSchema<typeof HolidaysModel.updateBody>;

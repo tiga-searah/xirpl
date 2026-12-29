@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4fe479cc-aa38-4a2a-83ac-40ebd5c1ec9e",
+  "prevIds": [
+    "fff563a7-6a7a-48c9-b71f-b8eddbef8f34"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "holidays"
+      ],
+      "writes": [
+        "s|uq|public.holidays.holidays_date_key",
+        "n|uq|public.holidays.holidays_date_key",
+        "e|uq|public.holidays.holidays_date_key",
+        "n|con|public.holidays.holidays_date_key",
+        "n|rel|public.holidays_date_key"
+      ],
+      "reads": [
+        "n|tbl|public.holidays",
+        "n|sch|public",
+        "e|col|public.holidays.date"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.holidays.date"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "holidays"
+      ],
+      "writes": [
+        "s|uq|public.holidays.holidays_date_name_unique",
+        "n|uq|public.holidays.holidays_date_name_unique",
+        "e|uq|public.holidays.holidays_date_name_unique",
+        "n|con|public.holidays.holidays_date_name_unique",
+        "n|rel|public.holidays_date_name_unique"
+      ],
+      "reads": [
+        "n|tbl|public.holidays",
+        "n|sch|public",
+        "n|col|public.holidays.date",
+        "n|col|public.holidays.name"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "holidays_date_name_unique",
+        "nameExplicit": false,
+        "columns": [
+          "date",
+          "name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"holidays\",\"holidays_date_key\"]"
+    }
+  ]
+}

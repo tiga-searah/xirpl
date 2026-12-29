@@ -10,7 +10,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
-	import DatePicker from '#lib/components/shared/DatePicker.svelte';
+	import DateRangePicker from '#lib/components/shared/DateRangePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -27,6 +27,64 @@
 	import { formatWibShortDate } from '#lib/utils/format.js';
 	import { can } from '#lib/utils/permissions.js';
 
+	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
+
+	interface HolidayGroup {
+		key: string;
+		ids: string[];
+		startDate: string;
+		endDate: string;
+		name: string;
+		source: 'api' | 'manual';
+		dayCount: number;
+	}
+
+	function toDateKey(value: Date | string): string {
+		if (typeof value === 'string') return value.slice(0, 10);
+		return new Date(value.getTime() + 7 * 60 * 60 * 1000)
+			.toISOString()
+			.slice(0, 10);
+	}
+
+	function isNextDay(prevDate: string, nextDate: string): boolean {
+		const prev = new Date(`${prevDate}T00:00:00Z`).getTime();
+		const next = new Date(`${nextDate}T00:00:00Z`).getTime();
+		return Math.round((next - prev) / 86_400_000) === 1;
+	}
+
+	function groupHolidays(items: HolidayItem[]): HolidayGroup[] {
+		const groups: HolidayGroup[] = [];
+		for (const item of items) {
+			const dateKey = toDateKey(item.date as Date | string);
+			if (item.source === 'manual') {
+				const match = [...groups]
+					.reverse()
+					.find(
+						(g) =>
+							g.source === 'manual' &&
+							g.name === item.name &&
+							isNextDay(g.endDate, dateKey),
+					);
+				if (match) {
+					match.endDate = dateKey;
+					match.ids.push(item.id);
+					match.dayCount += 1;
+					continue;
+				}
+			}
+			groups.push({
+				key: item.id,
+				ids: [item.id],
+				startDate: dateKey,
+				endDate: dateKey,
+				name: item.name,
+				source: item.source,
+				dayCount: 1,
+			});
+		}
+		return groups;
+	}
+
 	const auth = getAuthContext();
 	const currentYear = String(new Date().getFullYear());
 
@@ -39,14 +97,16 @@
 
 	let year = $state(currentYear);
 	let holidays = $state<HolidayItem[]>([]);
+	let groupedHolidays = $derived(groupHolidays(holidays));
 	let loading = $state(true);
 	let syncing = $state(false);
 	let error = $state<string | null>(null);
 	let createOpen = $state(false);
-	let newDate = $state('');
+	let newStartDate = $state('');
+	let newEndDate = $state('');
 	let newName = $state('');
 	let saving = $state(false);
-	let deleteTarget = $state<HolidayItem | null>(null);
+	let deleteTarget = $state<HolidayGroup | null>(null);
 	let deleting = $state(false);
 
 	function changeYear(delta: number) {
@@ -88,14 +148,32 @@
 
 	async function addHoliday(event: SubmitEvent) {
 		event.preventDefault();
+		const startDate = newStartDate.trim();
+		const endDate = newEndDate.trim();
+		const name = newName.trim();
+		if (!startDate || !name) return;
+		if (endDate && endDate < startDate) {
+			toast.error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+			return;
+		}
 		saving = true;
 		try {
-			unwrapApi(
-				await api.holidays.post({ date: newDate, name: newName.trim() }),
-			);
-			toast.success('Hari libur manual ditambahkan.');
+			if (endDate && endDate > startDate) {
+				const res = unwrapApi(
+					await api.holidays.range.post({ startDate, endDate, name }),
+				).data;
+				toast.success(
+					res.skipped > 0
+						? `${res.created} hari libur ditambahkan (${res.skipped} dilewati).`
+						: `${res.created} hari libur ditambahkan.`,
+				);
+			} else {
+				unwrapApi(await api.holidays.post({ date: startDate, name }));
+				toast.success('Hari libur manual ditambahkan.');
+			}
 			createOpen = false;
-			newDate = '';
+			newStartDate = '';
+			newEndDate = '';
 			newName = '';
 			await load();
 		} catch (err) {
@@ -111,8 +189,17 @@
 		if (!deleteTarget) return;
 		deleting = true;
 		try {
-			unwrapApi(await api.holidays({ id: deleteTarget.id }).delete());
-			toast.success(`Hari libur "${deleteTarget.name}" dihapus.`);
+			if (deleteTarget.ids.length > 1) {
+				const res = unwrapApi(
+					await api.holidays.range.delete({ ids: deleteTarget.ids }),
+				).data;
+				toast.success(
+					`${res.deletedCount} hari libur "${deleteTarget.name}" dihapus.`,
+				);
+			} else {
+				unwrapApi(await api.holidays({ id: deleteTarget.ids[0] }).delete());
+				toast.success(`Hari libur "${deleteTarget.name}" dihapus.`);
+			}
 			deleteTarget = null;
 			await load();
 		} catch (err) {
@@ -127,8 +214,6 @@
 	onMount(() => {
 		void load();
 	});
-
-	type HolidayItem = Treaty.Data<typeof api.holidays.get>['data'][number];
 </script>
 
 <svelte:head>
@@ -139,7 +224,7 @@
 	<PageHero
 		pill="Holidays"
 		title="Kalender Hari Libur"
-		desc="Daftar hari libur nasional dan sekolah untuk penyesuaian mode absen"
+		desc="Daftar hari libur nasional dan sekolah untuk penyesuaian mode absen & kas"
 	>
 		{#snippet actions()}
 			{#if canCreate}
@@ -226,7 +311,7 @@
 		</Alert.Root>
 	{:else if loading && holidays.length === 0}
 		<Skeleton class="h-64 w-full rounded-2xl" />
-	{:else if holidays.length === 0}
+	{:else if groupedHolidays.length === 0}
 		<Empty.Root class="border-y border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconCalendarOff /></Empty.Media>
@@ -250,19 +335,29 @@
 				</Table.Row>
 			</Table.Header>
 			<Table.Body class="divide-y divide-border/60">
-				{#each holidays as holiday (holiday.id)}
+				{#each groupedHolidays as group (group.key)}
 					<Table.Row class="transition-colors hover:bg-muted/35">
 						<Table.Cell class="font-semibold whitespace-nowrap tabular-nums">
-							{formatWibShortDate(holiday.date)}
+							{#if group.dayCount > 1}
+								<span>
+									{formatWibShortDate(group.startDate)} –
+									{formatWibShortDate(group.endDate)}
+								</span>
+								<span class="ml-1.5 text-xs font-medium text-muted-foreground">
+									({group.dayCount} hari)
+								</span>
+							{:else}
+								{formatWibShortDate(group.startDate)}
+							{/if}
 						</Table.Cell>
-						<Table.Cell>{holiday.name}</Table.Cell>
+						<Table.Cell>{group.name}</Table.Cell>
 						<Table.Cell>
 							<span
-								class={holiday.source === 'manual'
+								class={group.source === 'manual'
 									? 'text-xs font-medium text-warning-ink'
 									: 'text-xs font-medium text-muted-foreground'}
 							>
-								{holiday.source === 'manual' ? 'Manual' : 'Nasional'}
+								{group.source === 'manual' ? 'Manual' : 'Nasional'}
 							</span>
 						</Table.Cell>
 						{#if canDelete}
@@ -270,8 +365,10 @@
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									aria-label="Hapus hari libur"
-									onclick={() => (deleteTarget = holiday)}
+									aria-label={group.dayCount > 1
+										? 'Hapus rentang hari libur'
+										: 'Hapus hari libur'}
+									onclick={() => (deleteTarget = group)}
 								>
 									<IconTrash />
 								</Button>
@@ -292,17 +389,28 @@
 		<form class="flex flex-col gap-4" onsubmit={addHoliday}>
 			<Field.FieldGroup>
 				<Field.Field>
-					<Field.FieldLabel for="hol-date">
-						Tanggal <span class="text-destructive" aria-hidden="true">*</span>
+					<Field.FieldLabel for="hol-date-range">
+						Tanggal
+						<span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
-					<DatePicker id="hol-date" bind:value={newDate} />
+					<DateRangePicker
+						id="hol-date-range"
+						bind:startDate={newStartDate}
+						bind:endDate={newEndDate}
+						clearable
+					/>
 				</Field.Field>
 				<Field.Field>
 					<Field.FieldLabel for="hol-name">
 						Nama Hari Libur
 						<span class="text-destructive" aria-hidden="true">*</span>
 					</Field.FieldLabel>
-					<Input id="hol-name" bind:value={newName} required />
+					<Input
+						id="hol-name"
+						bind:value={newName}
+						placeholder="Liburan Akhir Semester"
+						required
+					/>
 				</Field.Field>
 			</Field.FieldGroup>
 			<Dialog.Footer>
@@ -337,11 +445,23 @@
 >
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Hapus hari libur?</AlertDialog.Title>
+			<AlertDialog.Title>
+				{deleteTarget && deleteTarget.dayCount > 1
+					? `Hapus ${deleteTarget.dayCount} hari libur?`
+					: 'Hapus hari libur?'}
+			</AlertDialog.Title>
 			<AlertDialog.Description>
-				Hari libur "{deleteTarget?.name}" ({deleteTarget
-					? formatWibShortDate(deleteTarget.date)
-					: ''}) akan dihapus dari kalender.
+				{#if deleteTarget && deleteTarget.dayCount > 1}
+					Rentang hari libur "{deleteTarget.name}" ({formatWibShortDate(
+						deleteTarget.startDate,
+					)}
+					– {formatWibShortDate(deleteTarget.endDate)}) akan dihapus dari
+					kalender.
+				{:else if deleteTarget}
+					Hari libur "{deleteTarget.name}" ({formatWibShortDate(
+						deleteTarget.startDate,
+					)}) akan dihapus dari kalender.
+				{/if}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>

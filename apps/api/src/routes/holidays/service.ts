@@ -1,15 +1,24 @@
-import { and, asc, eq, gte, lte } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import { holidaysCache } from '#lib/cache';
 import { HOLIDAYS_API_URL } from '#lib/constants';
 import { db } from '#lib/db/index';
 import { holidays } from '#lib/db/schema/checkins';
 import { AppError, isUniqueViolation } from '#lib/utils/errors';
-import { toWibDateString } from '#lib/utils/time';
+import {
+	diffDays,
+	isValidDateString,
+	shiftDateString,
+	toWibDateString,
+} from '#lib/utils/time';
+import { Treasury } from '../treasury/service';
 import type {
 	CreateHolidayInput,
+	CreateHolidayRangeInput,
 	ListHolidaysQuery,
 	UpdateHolidayInput,
 } from './model';
+
+const MAX_HOLIDAY_RANGE_DAYS = 120;
 
 export const Holidays = {
 	/**
@@ -70,16 +79,77 @@ export const Holidays = {
 			}
 
 			holidaysCache.clear();
+			await Treasury.recomputeAllActiveStudentsDues();
 			return created;
 		} catch (error) {
 			if (isUniqueViolation(error)) {
 				throw new AppError(
 					'CONFLICT',
-					'A holiday already exists for this date.',
+					'A holiday with this name already exists for this date.',
 				);
 			}
 			throw error;
 		}
+	},
+
+	/**
+	 * Creates manual holiday records across an inclusive `[startDate, endDate]` range.
+	 * Existing dates are skipped so national or prior manual holidays stay intact.
+	 * @param actorId Authenticated user ID creating the holidays.
+	 * @param input Inclusive date range and holiday name.
+	 * @returns Summary counts and newly created holiday records.
+	 */
+	async createRange(actorId: string, input: CreateHolidayRangeInput) {
+		if (
+			!isValidDateString(input.startDate) ||
+			!isValidDateString(input.endDate)
+		) {
+			throw new AppError('BAD_REQUEST', 'Invalid holiday date range.');
+		}
+		if (input.startDate > input.endDate) {
+			throw new AppError('BAD_REQUEST', 'startDate cannot be after endDate.');
+		}
+		const totalDays = diffDays(input.startDate, input.endDate) + 1;
+		if (totalDays > MAX_HOLIDAY_RANGE_DAYS) {
+			throw new AppError(
+				'BAD_REQUEST',
+				`Holiday range cannot exceed ${MAX_HOLIDAY_RANGE_DAYS} days.`,
+			);
+		}
+
+		const trimmedName = input.name.trim();
+		const dates: string[] = [];
+		let cursor = input.startDate;
+		while (cursor <= input.endDate) {
+			dates.push(cursor);
+			cursor = shiftDateString(cursor, 1);
+		}
+
+		const inserted = await db.transaction(async (tx) => {
+			return tx
+				.insert(holidays)
+				.values(
+					dates.map((date) => ({
+						date,
+						name: trimmedName,
+						source: 'manual' as const,
+						createdBy: actorId,
+					})),
+				)
+				.onConflictDoNothing({ target: [holidays.date, holidays.name] })
+				.returning();
+		});
+
+		holidaysCache.clear();
+		if (inserted.length > 0) {
+			await Treasury.recomputeAllActiveStudentsDues();
+		}
+
+		return {
+			created: inserted.length,
+			skipped: dates.length - inserted.length,
+			items: inserted.sort((a, b) => a.date.localeCompare(b.date)),
+		};
 	},
 
 	/**
@@ -128,7 +198,7 @@ export const Holidays = {
 			if (isUniqueViolation(error)) {
 				throw new AppError(
 					'CONFLICT',
-					'A holiday already exists for this date.',
+					'A holiday with this name already exists for this date.',
 				);
 			}
 			throw error;
@@ -151,9 +221,33 @@ export const Holidays = {
 		}
 
 		holidaysCache.clear();
+		await Treasury.recomputeAllActiveStudentsDues();
 		return {
 			id: deleted.id,
 			deleted: true as const,
+		};
+	},
+
+	/**
+	 * Deletes multiple holiday records by UUID.
+	 * @param ids Array of holiday UUIDs to remove.
+	 * @returns Deleted count and removed UUIDs.
+	 */
+	async removeRange(ids: string[]) {
+		const uniqueIds = [...new Set(ids)];
+		const deleted = await db
+			.delete(holidays)
+			.where(inArray(holidays.id, uniqueIds))
+			.returning({ id: holidays.id });
+
+		holidaysCache.clear();
+		if (deleted.length > 0) {
+			await Treasury.recomputeAllActiveStudentsDues();
+		}
+
+		return {
+			deletedCount: deleted.length,
+			deletedIds: deleted.map((row) => row.id),
 		};
 	},
 
@@ -216,14 +310,27 @@ export const Holidays = {
 				),
 			);
 
-		const existingByDate = new Map(existingRows.map((row) => [row.date, row]));
+		const existingApiByDate = new Map(
+			existingRows
+				.filter((row) => row.source === 'api')
+				.map((row) => [row.date, row]),
+		);
+		const existingManualKeys = new Set(
+			existingRows
+				.filter((row) => row.source === 'manual')
+				.map((row) => `${row.date}:${row.name}`),
+		);
 		let inserted = 0;
 		let updated = 0;
 		let skippedManual = 0;
 
 		await db.transaction(async (tx) => {
 			for (const [holidayDate, name] of byDate) {
-				const existing = existingByDate.get(holidayDate);
+				if (existingManualKeys.has(`${holidayDate}:${name}`)) {
+					skippedManual++;
+					continue;
+				}
+				const existing = existingApiByDate.get(holidayDate);
 				if (!existing) {
 					await tx.insert(holidays).values({
 						date: holidayDate,
@@ -232,11 +339,6 @@ export const Holidays = {
 						createdBy: null,
 					});
 					inserted++;
-					continue;
-				}
-
-				if (existing.source === 'manual') {
-					skippedManual++;
 					continue;
 				}
 

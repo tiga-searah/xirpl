@@ -16,6 +16,7 @@ import {
 } from '#lib/constants';
 import { db } from '#lib/db/index';
 import { users } from '#lib/db/schema/auth';
+import { holidays } from '#lib/db/schema/checkins';
 import { xpLogs } from '#lib/db/schema/gamification';
 import {
 	treasuryDueAllocations,
@@ -29,15 +30,21 @@ import {
 	evaluateGamification,
 } from '#lib/gamification/engine';
 import { AppError } from '#lib/utils/errors';
-import { isValidDateString, toWibDateString } from '#lib/utils/time';
+import {
+	isValidDateString,
+	isWeekendDate,
+	toWibDateString,
+} from '#lib/utils/time';
 import {
 	compareIsoWeek,
 	computeDuesXp,
 	getDateForDayInIsoWeek,
 	getDueDeadlineDate,
 	getIsoWeek,
+	getIsoWeekEndDate,
 	getIsoWeekStartDate,
 	isDuesPaymentOnTime,
+	isNoKasWeek,
 	isValidIsoWeek,
 	listIsoWeeksInMonth,
 	listIsoWeeksInRange,
@@ -144,7 +151,29 @@ export const Treasury = {
 		const joinedDate = toWibDateString(student.createdAt);
 		const startDate =
 			settings.startDate > joinedDate ? settings.startDate : joinedDate;
-		const requiredWeeks = listIsoWeeksInRange(startDate, throughDate);
+		const candidateWeeks = listIsoWeeksInRange(startDate, throughDate);
+		const firstCandidate = candidateWeeks[0];
+		const lastCandidate = candidateWeeks.at(-1);
+		const rangeStart = firstCandidate
+			? getIsoWeekStartDate(firstCandidate.year, firstCandidate.week)
+			: startDate;
+		const rangeEnd = lastCandidate
+			? getIsoWeekEndDate(lastCandidate.year, lastCandidate.week)
+			: throughDate;
+
+		const holidayRows =
+			candidateWeeks.length > 0
+				? await tx
+						.select({ date: holidays.date })
+						.from(holidays)
+						.where(
+							and(gte(holidays.date, rangeStart), lte(holidays.date, rangeEnd)),
+						)
+				: [];
+		const holidayDates = new Set(holidayRows.map((row) => row.date));
+		const requiredWeeks = candidateWeeks.filter(
+			(w) => !isNoKasWeek(w.year, w.week, holidayDates),
+		);
 
 		if (requiredWeeks.length > 0) {
 			await tx
@@ -170,7 +199,7 @@ export const Treasury = {
 				});
 		}
 
-		const [allDues, duesTxs] = await Promise.all([
+		const [rawDues, duesTxs] = await Promise.all([
 			tx.select().from(treasuryDues).where(eq(treasuryDues.userId, userId)),
 			tx
 				.select()
@@ -187,6 +216,59 @@ export const Treasury = {
 					asc(treasuryTransactions.createdAt),
 				),
 		]);
+
+		// Remove dues rows belonging to weeks that became automatic "No Kas Weeks".
+		const noKasDues = rawDues.filter((d) =>
+			isNoKasWeek(d.periodYear, d.periodWeek, holidayDates),
+		);
+		if (noKasDues.length > 0) {
+			const noKasDueIds = noKasDues.map((d) => d.id);
+			let revokedXp = 0;
+			let revokedPaid = 0;
+			let revokedOnTime = 0;
+			for (const due of noKasDues) {
+				if (due.xpEarned !== 0) {
+					revokedXp -= due.xpEarned;
+					await tx.insert(xpLogs).values({
+						userId,
+						sourceType: 'treasury_due',
+						sourceId: due.id,
+						amount: -due.xpEarned,
+						description: `Adjusted kas XP for holiday week ${due.periodYear}-W${String(due.periodWeek).padStart(2, '0')}`,
+					});
+				}
+				if (due.status === 'paid') {
+					revokedPaid -= 1;
+					if (due.xpEarned > 5) revokedOnTime -= 1;
+				}
+			}
+			await tx
+				.delete(treasuryDueAllocations)
+				.where(inArray(treasuryDueAllocations.dueId, noKasDueIds));
+			await tx
+				.delete(treasuryDues)
+				.where(inArray(treasuryDues.id, noKasDueIds));
+			if (revokedXp !== 0) {
+				await tx
+					.update(users)
+					.set({ xp: sql`greatest(0, ${users.xp} + ${revokedXp})` })
+					.where(eq(users.id, userId));
+			}
+			if (revokedPaid !== 0 || revokedOnTime !== 0) {
+				await adjustUserStats(
+					userId,
+					{ paidDuesCount: revokedPaid, onTimeDuesCount: revokedOnTime },
+					tx,
+				);
+			}
+		}
+
+		const allDues =
+			noKasDues.length > 0
+				? rawDues.filter(
+						(d) => !isNoKasWeek(d.periodYear, d.periodWeek, holidayDates),
+					)
+				: rawDues;
 
 		const sortedDues = [...allDues].sort((a, b) =>
 			compareIsoWeek(
@@ -1000,35 +1082,60 @@ export const Treasury = {
 				)
 			: activeStudents;
 
-		const [overrides, allDuesRows, allKasTxs] = await Promise.all([
-			db.select().from(treasuryWeekOverrides),
-			db.query.treasuryDues.findMany({
-				with: {
-					allocations: {
-						with: {
-							transaction: {
-								columns: {
-									id: true,
-									transactionDate: true,
+		const firstMonthWeek = monthWeeks[0];
+		const lastMonthWeek = monthWeeks.at(-1);
+		const monthRangeStart = firstMonthWeek
+			? getIsoWeekStartDate(firstMonthWeek.year, firstMonthWeek.week)
+			: `${targetMonth}-01`;
+		const monthRangeEnd = lastMonthWeek
+			? getIsoWeekEndDate(lastMonthWeek.year, lastMonthWeek.week)
+			: `${targetMonth}-28`;
+
+		const [overrides, allDuesRows, allKasTxs, monthHolidayRows] =
+			await Promise.all([
+				db.select().from(treasuryWeekOverrides),
+				db.query.treasuryDues.findMany({
+					with: {
+						allocations: {
+							with: {
+								transaction: {
+									columns: {
+										id: true,
+										transactionDate: true,
+									},
 								},
 							},
 						},
 					},
-				},
-			}),
-			db
-				.select({
-					userId: treasuryTransactions.userId,
-					amount: treasuryTransactions.amount,
-				})
-				.from(treasuryTransactions)
-				.where(
-					and(
-						eq(treasuryTransactions.type, 'income'),
-						eq(treasuryTransactions.incomeSource, 'dues'),
+				}),
+				db
+					.select({
+						userId: treasuryTransactions.userId,
+						amount: treasuryTransactions.amount,
+					})
+					.from(treasuryTransactions)
+					.where(
+						and(
+							eq(treasuryTransactions.type, 'income'),
+							eq(treasuryTransactions.incomeSource, 'dues'),
+						),
 					),
-				),
-		]);
+				db
+					.select({ date: holidays.date })
+					.from(holidays)
+					.where(
+						and(
+							gte(holidays.date, monthRangeStart),
+							lte(holidays.date, monthRangeEnd),
+						),
+					),
+			]);
+		const holidayDates = new Set(monthHolidayRows.map((row) => row.date));
+		const noKasWeekKeys = new Set(
+			monthWeeks
+				.filter((w) => isNoKasWeek(w.year, w.week, holidayDates))
+				.map((w) => `${w.year}-W${w.week}`),
+		);
 
 		const overrideMap = new Map(
 			overrides.map((o) => [`${o.periodYear}-W${o.periodWeek}`, o]),
@@ -1076,6 +1183,7 @@ export const Treasury = {
 					continue;
 				}
 				const key = `${w.year}-W${w.week}`;
+				if (noKasWeekKeys.has(key)) continue;
 				if (!existingKeys.has(key)) {
 					missingRows.push({
 						userId: student.id,
@@ -1139,22 +1247,25 @@ export const Treasury = {
 			}
 		}
 
-		const monthWeekKeys = new Set(
-			monthWeeks.map((w) => `${w.year}-W${w.week}`),
-		);
-		const weeksMeta = monthWeeks.map((w) => {
-			const ov = overrideMap.get(`${w.year}-W${w.week}`);
-			const kasDate =
-				ov?.kasDate ?? getDateForDayInIsoWeek(w.year, w.week, settings.kasDay);
-			return {
-				year: w.year,
-				week: w.week,
-				kasDate,
-				deadlineDate: getDueDeadlineDate(w.year, w.week, kasDate),
-				isOverride: Boolean(ov),
-				reason: ov?.reason ?? null,
-			};
-		});
+		const weeksMeta = monthWeeks
+			.map((w) => {
+				const key = `${w.year}-W${w.week}`;
+				const ov = overrideMap.get(key);
+				const kasDate =
+					ov?.kasDate ??
+					getDateForDayInIsoWeek(w.year, w.week, settings.kasDay);
+				return {
+					year: w.year,
+					week: w.week,
+					kasDate,
+					deadlineDate: getDueDeadlineDate(w.year, w.week, kasDate),
+					isOverride: Boolean(ov),
+					isNoKasWeek: noKasWeekKeys.has(key),
+					reason: ov?.reason ?? null,
+				};
+			})
+			.filter((w) => w.kasDate.startsWith(targetMonth));
+		const monthWeekKeys = new Set(weeksMeta.map((w) => `${w.year}-W${w.week}`));
 
 		const students = filteredStudents
 			.sort((a, b) => a.displayName.localeCompare(b.displayName))
@@ -1364,6 +1475,23 @@ export const Treasury = {
 				'kasDate cannot be earlier than the Monday of that ISO week.',
 			);
 		}
+		if (isWeekendDate(input.kasDate)) {
+			throw new AppError(
+				'BAD_REQUEST',
+				'Hari kas tidak boleh jatuh pada hari Sabtu atau Minggu.',
+			);
+		}
+		const [holidayHit] = await db
+			.select({ name: holidays.name })
+			.from(holidays)
+			.where(eq(holidays.date, input.kasDate))
+			.limit(1);
+		if (holidayHit) {
+			throw new AppError(
+				'BAD_REQUEST',
+				`Hari kas tidak boleh jatuh pada hari libur (${holidayHit.name}).`,
+			);
+		}
 
 		const now = new Date();
 		return db.transaction(async (tx) => {
@@ -1481,6 +1609,12 @@ export const Treasury = {
 		if (input.startDate !== undefined && !isValidDateString(input.startDate)) {
 			throw new AppError('BAD_REQUEST', 'Invalid startDate.');
 		}
+		if (input.kasDay === 'saturday' || input.kasDay === 'sunday') {
+			throw new AppError(
+				'BAD_REQUEST',
+				'Hari kas rutin tidak boleh hari Sabtu atau Minggu.',
+			);
+		}
 
 		const current = await this.getOrInitSettings();
 		const [updated] = await db
@@ -1576,6 +1710,23 @@ export const Treasury = {
 					'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 				'content-disposition': `attachment; filename="treasury-recap-${suffix}.xlsx"`,
 			},
+		});
+	},
+
+	/**
+	 * Recomputes weekly dues for all active students (used when holidays change No Kas Weeks).
+	 * @param throughDate Upper bound WIB date (`YYYY-MM-DD`).
+	 */
+	async recomputeAllActiveStudentsDues(throughDate = toWibDateString()) {
+		const activeStudents = await db
+			.select({ id: users.id })
+			.from(users)
+			.where(and(eq(users.role, 'student'), isNull(users.deletedAt)));
+		if (activeStudents.length === 0) return;
+		await db.transaction(async (tx) => {
+			for (const student of activeStudents) {
+				await this.recomputeStudentDues(tx, student.id, throughDate);
+			}
 		});
 	},
 

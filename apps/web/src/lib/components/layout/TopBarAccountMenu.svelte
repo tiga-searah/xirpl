@@ -56,7 +56,8 @@
 			logoutAllOpen = false;
 			loggingOutAll = false;
 			auth.clear();
-			await goto('/login');
+			toast.success('Kamu telah keluar dari semua akun.');
+			await goto('/', { invalidateAll: true });
 		}
 	}
 
@@ -95,7 +96,8 @@
 			);
 			if (res.data.wasCurrent) {
 				auth.clear();
-				await goto('/login');
+				toast.success('Kamu telah keluar dari akun.');
+				await goto('/', { invalidateAll: true });
 			}
 		} catch (err) {
 			toast.error(
@@ -105,12 +107,41 @@
 	}
 
 	async function handleLogout() {
+		let accounts = savedAccounts;
+		if (accounts.length === 0) {
+			try {
+				const res = await api.auth.accounts.get();
+				accounts = unwrapApi(res).data;
+				savedAccounts = accounts;
+			} catch {
+				// Fall back to regular logout if accounts list cannot be fetched.
+			}
+		}
+
+		const nextAccount = accounts.find((account) => !account.isCurrent);
 		try {
 			await api.auth.logout.post();
-		} finally {
-			auth.clear();
-			await goto('/login');
+		} catch {
+			// Continue switching or clearing local state even if revoke fails.
 		}
+
+		if (nextAccount) {
+			try {
+				unwrapApi(
+					await api.auth.accounts.switch.post({
+						sessionId: nextAccount.sessionId,
+					}),
+				);
+				window.location.assign(`${page.url.pathname}${page.url.search}`);
+				return;
+			} catch {
+				// If switching fails, fall through to guest landing.
+			}
+		}
+
+		auth.clear();
+		toast.success('Kamu telah keluar dari akun.');
+		await goto('/', { invalidateAll: true });
 	}
 
 	function handleThemeSelect(event: Event) {

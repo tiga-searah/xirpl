@@ -7,8 +7,11 @@
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	},
+	"portless": {
+		"name": "xirpl.local.tiga"
+	},
 	"scripts": {
-		"dev": "portless xirpl vite dev",
+		"dev": "portless run vite dev",
 		"build": "bun --bun vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

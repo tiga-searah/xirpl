@@ -10,7 +10,7 @@
 	],
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev --ui=tui",
+		"dev": "turbo run dev",
 		"dev:web": "turbo run dev --ui=tui --filter=@xirpl/api --filter=@xirpl/web",
 		"dev:mobile": "bun run --cwd apps/mobile dev",
 		"db": "bun run --cwd apps/api db",

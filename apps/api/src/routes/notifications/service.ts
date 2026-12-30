@@ -21,11 +21,9 @@ import { announcements } from '#lib/db/schema/announcements';
 import { userSettings } from '#lib/db/schema/auth';
 import { holidays } from '#lib/db/schema/checkins';
 import { notifications, pushTokens } from '#lib/db/schema/notifications';
-import {
-	getWibDayUtcBounds,
-	isJournalEmptyForReminder,
-} from '#lib/utils/cron';
+import { getWibDayUtcBounds, isJournalEmptyForReminder } from '#lib/utils/cron';
 import { AppError } from '#lib/utils/errors';
+import { resolveWebUrl } from '#lib/utils/http';
 import {
 	buildAnnouncementEmailHtml,
 	chunkItems,
@@ -38,7 +36,7 @@ import {
 } from '#lib/utils/time';
 import type { NotificationsInboxQuery, RegisterPushTokenInput } from './model';
 
-const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';
+const webUrl = resolveWebUrl();
 
 // ponytail: single-process FCM OAuth token cache; re-fetched automatically on expiry or restart.
 let cachedFcmToken: { token: string; expiresAtMs: number } | null = null;

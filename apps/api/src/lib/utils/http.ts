@@ -61,7 +61,58 @@ export function cookieOptions(maxAge: number) {
 }
 
 /**
+ * Rewrites a URL's TLD, protocol, and port to match the active `PORTLESS_URL`
+ * when running under portless (e.g. `*.localhost` -> `*.dev` or `*.local`).
+ * Returns the original URL untouched outside portless.
+ */
+function applyPortlessTld(rawUrl: string): string {
+	const portlessRaw = process.env.PORTLESS_URL?.trim();
+	if (!portlessRaw) return rawUrl;
+
+	try {
+		const target = new URL(rawUrl);
+		const portless = new URL(portlessRaw);
+		const tld = portless.hostname.includes('.')
+			? portless.hostname.slice(portless.hostname.lastIndexOf('.') + 1)
+			: '';
+		if (!tld) return rawUrl;
+
+		if (target.hostname.includes('.')) {
+			const base = target.hostname.slice(0, target.hostname.lastIndexOf('.'));
+			target.hostname = `${base}.${tld}`;
+		}
+		target.protocol = portless.protocol;
+		target.port = portless.port;
+		return target.origin;
+	} catch {
+		return rawUrl;
+	}
+}
+
+/**
+ * Resolves the API public origin, preferring `PORTLESS_URL` when running under portless.
+ */
+export function resolveApiUrl(): string {
+	const portlessRaw = process.env.PORTLESS_URL?.trim().replace(/\/$/, '');
+	if (portlessRaw) return portlessRaw;
+	return (
+		process.env.API_URL?.trim().replace(/\/$/, '') || 'http://localhost:3000'
+	);
+}
+
+/**
+ * Resolves the web app public origin, adapting its TLD/protocol/port to `PORTLESS_URL`
+ * when running under portless.
+ */
+export function resolveWebUrl(): string {
+	const raw =
+		process.env.WEB_URL?.trim().replace(/\/$/, '') || 'http://localhost:5173';
+	return applyPortlessTld(raw);
+}
+
+/**
  * Resolves allowed CORS origins from `CORS_ORIGINS` (comma-separated) or `WEB_URL`.
+ * Automatically adapts to `PORTLESS_URL` TLD when running under portless.
  * Returns `true` (reflect origin) in non-production when no explicit origins are configured.
  */
 export function resolveCorsOrigin(): string[] | true {
@@ -72,13 +123,13 @@ export function resolveCorsOrigin(): string[] | true {
 			.map((origin) => origin.trim().replace(/\/$/, ''))
 			.filter(Boolean);
 		if (list.length > 0) {
-			return list;
+			return list.map((origin) => applyPortlessTld(origin));
 		}
 	}
 
 	const webUrl = process.env.WEB_URL?.trim().replace(/\/$/, '');
 	if (webUrl) {
-		return [webUrl];
+		return [applyPortlessTld(webUrl)];
 	}
 
 	return process.env.NODE_ENV === 'production' ? [] : true;

@@ -215,6 +215,20 @@
       "source": "flutter/agent-plugins",
       "sourceType": "github"
     },
+    "oauth": {
+      "commit": "80a0c5bdd10be36e8b3b2a85d83a43f4a736733a",
+      "computedHash": "19d92dd4a230cc11f9087bfa9016d907fc56fe2eac7a337d61a2108df9a4b11f",
+      "skillPath": "skills/oauth/SKILL.md",
+      "source": "vercel-labs/portless",
+      "sourceType": "github"
+    },
+    "portless": {
+      "commit": "80a0c5bdd10be36e8b3b2a85d83a43f4a736733a",
+      "computedHash": "6004fa40f1f99e63686a95dfc38119ce9c0a84d4c8c831bc491b0f1913936428",
+      "skillPath": "skills/portless/SKILL.md",
+      "source": "vercel-labs/portless",
+      "sourceType": "github"
+    },
     "shadcn-svelte": {
       "commit": "bca34ee5996de4a66df8be376961b09a1d95cdb2",
       "computedHash": "22a09d8fa8f7278d23467b167aed562b24810e1fee34da9cb2955375f8613cbf",

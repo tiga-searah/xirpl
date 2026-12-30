@@ -20,10 +20,14 @@ import {
 	safeEqual,
 } from '#lib/utils/crypto';
 import { AppError } from '#lib/utils/errors';
-import { sanitizeRedirectPath } from '#lib/utils/http';
+import {
+	resolveApiUrl,
+	resolveWebUrl,
+	sanitizeRedirectPath,
+} from '#lib/utils/http';
 
-const webUrl = process.env.WEB_URL ?? 'http://localhost:5173';
-const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
+const webUrl = resolveWebUrl();
+const apiUrl = resolveApiUrl();
 
 export const Auth = {
 	/**

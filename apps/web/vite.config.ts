@@ -6,8 +6,33 @@ import { playwright } from '@vitest/browser-playwright';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+function applyPortlessTld(rawUrl: string, portlessRaw?: string): string {
+	if (!portlessRaw || !rawUrl) return rawUrl;
+	try {
+		const target = new URL(rawUrl);
+		const portless = new URL(portlessRaw);
+		const tld = portless.hostname.includes('.')
+			? portless.hostname.slice(portless.hostname.lastIndexOf('.') + 1)
+			: '';
+		if (!tld) return rawUrl;
+		if (target.hostname.includes('.')) {
+			const base = target.hostname.slice(0, target.hostname.lastIndexOf('.'));
+			target.hostname = `${base}.${tld}`;
+		}
+		target.protocol = portless.protocol;
+		target.port = portless.port;
+		return target.origin;
+	} catch {
+		return rawUrl;
+	}
+}
+
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, import.meta.dirname, '');
+	const portlessUrl = process.env.PORTLESS_URL?.trim();
+	if (portlessUrl && env.API_URL) {
+		process.env.API_URL = applyPortlessTld(env.API_URL, portlessUrl);
+	}
 
 	return {
 		plugins: [

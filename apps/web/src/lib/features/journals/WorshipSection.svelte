@@ -10,7 +10,6 @@
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { getGamificationContext } from '#lib/stores/gamification.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
@@ -46,10 +45,12 @@
 	function currentPayload() {
 		return {
 			core: { tahajud, dhuha, qobliyahSubuh, badiyahIsya },
-			extras: extras.map((item) => ({
-				name: item.name,
-				completed: item.completed,
-			})),
+			extras: extras
+				.map((item) => ({
+					name: item.name.trim(),
+					completed: item.completed,
+				}))
+				.filter((item) => item.name.length > 0),
 		};
 	}
 
@@ -100,13 +101,15 @@
 			"Salat Ba'diyah Isya",
 			'badiyah_isya',
 		]);
-		extras = entries
-			.filter((item) => !item.isCore)
-			.map((item) => ({
-				id: item.id,
-				name: item.name,
-				completed: item.completed,
-			}));
+		if (isDateChange) {
+			extras = entries
+				.filter((item) => !item.isCore)
+				.map((item) => ({
+					id: item.id,
+					name: item.name,
+					completed: item.completed,
+				}));
+		}
 		lastSavedSignature = untrack(() => signatureOf(currentPayload()));
 	});
 
@@ -128,20 +131,53 @@
 		scheduleSave();
 	}
 
-	function addExtra() {
-		const trimmed = newExtraName.trim();
-		if (!trimmed || extras.length >= 20) return;
-		extras = [
-			...extras,
-			{ id: `new-${crypto.randomUUID()}`, name: trimmed, completed: true },
-		];
+	let draftInputEl = $state<HTMLInputElement | null>(null);
+	let pendingFocusId = $state<string | null>(null);
+
+	function handleDraftInput(event: Event) {
+		const target = event.currentTarget as HTMLInputElement;
+		const value = target.value;
+		if (!value.trim() || extras.length >= 20) {
+			newExtraName = value;
+			return;
+		}
+		const id = `new-${crypto.randomUUID()}`;
+		extras = [...extras, { id, name: value, completed: true }];
 		newExtraName = '';
+		target.value = '';
+		pendingFocusId = id;
 		scheduleSave();
+	}
+
+	function handleExtraNameInput(extraId: string, value: string) {
+		const target = extras.find((item) => item.id === extraId);
+		if (!target) return;
+		target.name = value;
+		scheduleSave();
+	}
+
+	function handleExtraBlur(extraId: string) {
+		const target = extras.find((item) => item.id === extraId);
+		if (!target) return;
+		if (!target.name.trim()) {
+			removeExtra(extraId);
+			return;
+		}
+		target.name = target.name.trim();
 	}
 
 	function removeExtra(id: string) {
 		extras = extras.filter((item) => item.id !== id);
 		scheduleSave();
+	}
+
+	function focusIfPending(node: HTMLInputElement, id: string) {
+		if (pendingFocusId === id) {
+			pendingFocusId = null;
+			node.focus();
+			const len = node.value.length;
+			node.setSelectionRange(len, len);
+		}
 	}
 
 	async function handleSave() {
@@ -234,27 +270,54 @@
 				</div>
 			</li>
 		{/each}
-	</ul>
 
-	<div class="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4">
-		<div class="flex items-center justify-between gap-2">
-			<span class="text-sm font-medium text-foreground">
-				Amalan tambahan ({extras.length}/20)
-			</span>
-		</div>
-
-		{#if extras.length > 0}
-			<ul class="divide-y divide-border/70">
-				{#each extras as extra (extra.id)}
-					<li class="flex items-center gap-3 py-2.5">
-						<Checkbox
-							checked={extra.completed}
-							disabled={!journal.isEditable}
-							onCheckedChange={(checked) => {
-								extra.completed = checked === true;
-								scheduleSave();
+		{#each extras as extra (extra.id)}
+			<li>
+				<div
+					class={cn(
+						'group flex items-center gap-3 py-3',
+						!journal.isEditable && 'opacity-70',
+					)}
+				>
+					<Checkbox
+						checked={extra.completed}
+						disabled={!journal.isEditable}
+						onCheckedChange={(checked) => {
+							extra.completed = checked === true;
+							scheduleSave();
+						}}
+					/>
+					{#if journal.isEditable}
+						<input
+							type="text"
+							maxlength={100}
+							value={extra.name}
+							aria-label="Nama amalan tambahan"
+							use:focusIfPending={extra.id}
+							oninput={(event) =>
+								handleExtraNameInput(
+									extra.id,
+									(event.currentTarget as HTMLInputElement).value,
+								)}
+							onblur={() => handleExtraBlur(extra.id)}
+							onkeydown={(event: KeyboardEvent) => {
+								if (event.key === 'Enter') {
+									event.preventDefault();
+									draftInputEl?.focus();
+								} else if (event.key === 'Backspace' && !extra.name) {
+									event.preventDefault();
+									removeExtra(extra.id);
+									draftInputEl?.focus();
+								}
 							}}
-						/>
+							class={cn(
+								'min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground',
+								extra.completed
+									? 'text-foreground'
+									: 'text-muted-foreground line-through',
+							)}
+						>
+					{:else}
 						<span
 							class={cn(
 								'min-w-0 flex-1 truncate text-sm font-medium',
@@ -265,44 +328,43 @@
 						>
 							{extra.name}
 						</span>
-						{#if journal.isEditable}
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon-xs"
-								aria-label={`Hapus ${extra.name}`}
-								onclick={() => removeExtra(extra.id)}
-							>
-								<IconTrash stroke={2} />
-							</Button>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		{/if}
+					{/if}
+					{#if journal.isEditable}
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							class="text-muted-foreground hover:text-destructive shrink-0"
+							aria-label={`Hapus ${extra.name || 'amalan'}`}
+							onclick={() => removeExtra(extra.id)}
+						>
+							<IconTrash stroke={2} />
+						</Button>
+					{/if}
+				</div>
+			</li>
+		{/each}
 
 		{#if journal.isEditable && extras.length < 20}
-			<div class="flex gap-2">
-				<Input
-					placeholder="Tadarus Al-Qur'an, Sedekah"
-					bind:value={newExtraName}
-					onkeydown={(event: KeyboardEvent) => {
-						if (event.key === 'Enter') {
-							event.preventDefault();
-							addExtra();
-						}
-					}}
-				/>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={!newExtraName.trim()}
-					onclick={addExtra}
-				>
-					<IconPlus data-icon="inline-start" stroke={2.25} />
-					Tambah
-				</Button>
-			</div>
+			<li>
+				<div class="flex items-center gap-3 py-3">
+					<IconPlus
+						class="text-muted-foreground size-4 shrink-0"
+						stroke={2.25}
+						aria-hidden="true"
+					/>
+					<input
+						bind:this={draftInputEl}
+						type="text"
+						maxlength={100}
+						placeholder="Tambah amalan lainnya..."
+						aria-label="Tambah amalan tambahan"
+						value={newExtraName}
+						oninput={handleDraftInput}
+						class="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
+					>
+				</div>
+			</li>
 		{/if}
-	</div>
+	</ul>
 </section>

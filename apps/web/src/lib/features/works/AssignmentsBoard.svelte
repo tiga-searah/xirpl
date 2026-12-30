@@ -425,7 +425,7 @@
 				<div class="min-w-0">
 					<p class="text-sm font-semibold text-foreground">Google Classroom</p>
 					<p class="text-xs text-muted-foreground">
-						Hubungkan dengan Classroom untuk melihat tugas-tugasmu di sini
+						Hubungkan dengan Classroom untuk melihat tugas-tugasnya di sini.
 					</p>
 				</div>
 			</div>
@@ -455,7 +455,7 @@
 				</span>
 				<div class="min-w-0">
 					<p class="text-sm font-semibold text-foreground">
-						Belum bergabung ke kelas
+						Kelas Tidak Ditemukan
 					</p>
 					<p class="text-xs text-muted-foreground">
 						Kamu belum bergabung ke kelas Google Classroom ini.
@@ -463,7 +463,7 @@
 				</div>
 			</div>
 			<div class="flex shrink-0 items-center gap-1.5">
-				{#if classroomFeed.joinUrl}
+				{#if classroomFeed.joinUrl && auth.user?.role === 'student'}
 					<Button
 						href={classroomFeed.joinUrl}
 						target="_blank"

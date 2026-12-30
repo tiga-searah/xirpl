@@ -532,7 +532,7 @@
 										: 'secondary'}
 								>
 									{#if classroomFeed?.status === 'not_enrolled'}
-										Belum bergabung
+										Kelas Tidak Ditemukan
 									{:else if account.classroomConnected}
 										Terhubung
 									{:else}
@@ -546,7 +546,7 @@
 								{:else if account.classroomConnected}
 									Tugas dari Google Classroom akan tampil di halaman Tugas.
 								{:else}
-									Hubungkan dengan Classroom untuk melihat tugas-tugasmu di
+									Hubungkan dengan Classroom untuk melihat tugas-tugasnya di
 									sini.
 								{/if}
 							</p>
@@ -555,7 +555,8 @@
 
 					<div class="flex shrink-0 flex-wrap items-center gap-2">
 						{#if classroomFeed?.status === 'not_enrolled' &&
-							classroomFeed.joinUrl}
+							classroomFeed.joinUrl &&
+							auth.user?.role === 'student'}
 							<Button
 								href={classroomFeed.joinUrl}
 								target="_blank"

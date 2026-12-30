@@ -728,7 +728,7 @@ export const Works = {
 				status: 'not_connected',
 				syncedAt: null,
 				message:
-					'Hubungkan dengan Classroom untuk melihat tugas-tugasmu di sini.',
+					'Hubungkan dengan Classroom untuk melihat tugas-tugasnya di sini.',
 				joinUrl,
 			};
 		}

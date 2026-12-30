@@ -27,14 +27,14 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
 	HOST=0.0.0.0 \
-	PORT=3001
+	PORT=3000
 
 COPY --from=build --chown=bun:bun /app/apps/web/build ./build
 
 USER bun
-EXPOSE 3001
+EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-	CMD bun -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3001) + '/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
+	CMD bun -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
 
 CMD ["bun", "build/index.js"]

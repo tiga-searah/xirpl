@@ -19,6 +19,12 @@ export const AuthModel = {
 					'Same-origin relative path to redirect to after successful OAuth login.',
 			}),
 		),
+		classroom: t.Optional(
+			t.BooleanString({
+				description:
+					'When true, also requests read-only Google Classroom scopes.',
+			}),
+		),
 	}),
 	googleCallbackQuery: t.Object({
 		code: t.Optional(
@@ -176,6 +182,26 @@ export const AuthModel = {
 			sessionId: t.String({ format: 'uuid' }),
 			removed: t.Literal(true),
 			wasCurrent: t.Boolean(),
+		}),
+	}),
+	setPasswordBody: t.Object({
+		currentPassword: t.Optional(t.String({ minLength: 1 })),
+		newPassword: t.String({ minLength: 8, maxLength: 128 }),
+	}),
+	accountStatusResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			hasPassword: t.Boolean(),
+			googleLinked: t.Boolean(),
+			classroomConnected: t.Boolean(),
+		}),
+	}),
+	accountActionResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			hasPassword: t.Boolean(),
+			googleLinked: t.Boolean(),
+			classroomConnected: t.Boolean(),
 		}),
 	}),
 	errorResponse: t.Object({

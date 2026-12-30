@@ -1,7 +1,11 @@
+import type { UserRole } from '@xirpl/shared/permissions';
 import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import { invalidateSessionCache, sessionCache } from '#lib/cache';
 import {
 	ACCESS_TOKEN_TTL_SECONDS,
+	GOOGLE_CLASSROOM_SCOPES,
+	GOOGLE_CLASSROOM_STUDENT_SCOPES,
+	GOOGLE_CLASSROOM_TEACHER_SCOPES,
 	GOOGLE_OAUTH_AUTH_URL,
 	GOOGLE_OAUTH_SCOPES,
 	GOOGLE_OAUTH_TOKEN_URL,
@@ -25,6 +29,7 @@ import {
 	resolveWebUrl,
 	sanitizeRedirectPath,
 } from '#lib/utils/http';
+import { hasClassroomScopes } from '#lib/utils/works';
 
 const webUrl = resolveWebUrl();
 const apiUrl = resolveApiUrl();
@@ -94,7 +99,10 @@ export const Auth = {
 	 * @param redirectTo Optional frontend path to redirect to after authentication.
 	 * @returns Google authorization URL and serialized oauth_state cookie value.
 	 */
-	buildGoogleAuthUrl(redirectTo?: string) {
+	buildGoogleAuthUrl(
+		redirectTo?: string,
+		options?: { includeClassroom?: boolean; role?: UserRole },
+	) {
 		const clientId = process.env.GOOGLE_CLIENT_ID;
 		const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 		if (!clientId || !clientSecret) {
@@ -107,12 +115,22 @@ export const Auth = {
 		const state = generateOpaqueToken();
 		const { codeVerifier, codeChallenge } = createPkcePair();
 		const redirectPath = sanitizeRedirectPath(redirectTo);
+		const classroomScopes =
+			options?.role === 'student'
+				? GOOGLE_CLASSROOM_STUDENT_SCOPES
+				: options?.role === 'teacher'
+					? GOOGLE_CLASSROOM_TEACHER_SCOPES
+					: GOOGLE_CLASSROOM_SCOPES;
+		const scopes = options?.includeClassroom
+			? [...GOOGLE_OAUTH_SCOPES, ...classroomScopes]
+			: [...GOOGLE_OAUTH_SCOPES];
 
 		const url = new URL(GOOGLE_OAUTH_AUTH_URL);
 		url.searchParams.set('client_id', clientId);
 		url.searchParams.set('redirect_uri', `${apiUrl}/api/auth/google/callback`);
 		url.searchParams.set('response_type', 'code');
-		url.searchParams.set('scope', GOOGLE_OAUTH_SCOPES.join(' '));
+		url.searchParams.set('scope', scopes.join(' '));
+		url.searchParams.set('include_granted_scopes', 'true');
 		url.searchParams.set('access_type', 'offline');
 		url.searchParams.set('prompt', 'consent');
 		url.searchParams.set('state', state);
@@ -223,6 +241,7 @@ export const Auth = {
 				? new Date(Date.now() + tokens.expires_in * 1000)
 				: null;
 
+		const hasClassroom = hasClassroomScopes(tokens.scope);
 		await db
 			.insert(oauthAccounts)
 			.values({
@@ -231,6 +250,8 @@ export const Auth = {
 				providerAccountId: profile.sub,
 				accessToken: encryptedAccessToken,
 				refreshToken: encryptedRefreshToken ?? null,
+				scope: tokens.scope ?? null,
+				classroomSyncEnabled: hasClassroom,
 				expiresAt,
 				updatedAt: now,
 			})
@@ -241,6 +262,8 @@ export const Auth = {
 					accessToken: encryptedAccessToken,
 					expiresAt,
 					updatedAt: now,
+					...(tokens.scope ? { scope: tokens.scope } : {}),
+					...(hasClassroom ? { classroomSyncEnabled: true } : {}),
 					...(encryptedRefreshToken !== undefined
 						? { refreshToken: encryptedRefreshToken }
 						: {}),
@@ -254,6 +277,15 @@ export const Auth = {
 				.where(eq(users.id, user.id));
 		}
 
+		if (input.currentUserId && input.currentUserId === user.id) {
+			return {
+				ok: true as const,
+				reusedSession: true as const,
+				userId: user.id,
+				redirectUrl: `${webUrl}${sanitizeRedirectPath(cookieState.redirectPath)}`,
+			};
+		}
+
 		const issued = await this.issueSession({
 			userId: user.id,
 			ip: input.ip,
@@ -263,6 +295,8 @@ export const Auth = {
 
 		return {
 			ok: true as const,
+			reusedSession: false as const,
+			userId: user.id,
 			sessionId: issued.sessionId,
 			accessToken: issued.accessToken,
 			refreshToken: issued.refreshToken,
@@ -582,23 +616,31 @@ export const Auth = {
 		);
 		const bySessionId = new Map(activeRows.map((row) => [row.id, row]));
 		const activeSessionIds = new Set(activeRows.map((row) => row.id));
-		const accounts = sessionIds.flatMap((sessionId) => {
-			const row = bySessionId.get(sessionId);
-			if (!row) return [];
-			return [
-				{
-					sessionId: row.id,
-					isCurrent: currentSessionId !== null && row.id === currentSessionId,
-					user: {
-						id: row.user.id,
-						username: row.user.username,
-						displayName: row.user.displayName,
-						role: row.user.role,
-						avatarUrl: row.user.avatarUrl,
+		const seenUserIds = new Set<string>();
+		const accounts = sessionIds
+			.flatMap((sessionId) => {
+				const row = bySessionId.get(sessionId);
+				if (!row) return [];
+				return [
+					{
+						sessionId: row.id,
+						isCurrent: currentSessionId !== null && row.id === currentSessionId,
+						user: {
+							id: row.user.id,
+							username: row.user.username,
+							displayName: row.user.displayName,
+							role: row.user.role,
+							avatarUrl: row.user.avatarUrl,
+						},
 					},
-				},
-			];
-		});
+				];
+			})
+			.sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent))
+			.filter((entry) => {
+				if (seenUserIds.has(entry.user.id)) return false;
+				seenUserIds.add(entry.user.id);
+				return true;
+			});
 
 		return { accounts, activeSessionIds };
 	},
@@ -657,6 +699,152 @@ export const Auth = {
 
 		return { id: revoked.id };
 	},
+
+	/**
+	 * Returns sign-in method flags and Google Classroom connection status for the user.
+	 */
+	async getAccountStatus(userId: string) {
+		const [[user], [oauth]] = await Promise.all([
+			db
+				.select({ passwordHash: users.passwordHash })
+				.from(users)
+				.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+				.limit(1),
+			db
+				.select({
+					scope: oauthAccounts.scope,
+					classroomSyncEnabled: oauthAccounts.classroomSyncEnabled,
+				})
+				.from(oauthAccounts)
+				.where(
+					and(
+						eq(oauthAccounts.userId, userId),
+						eq(oauthAccounts.provider, 'google'),
+					),
+				)
+				.limit(1),
+		]);
+
+		if (!user) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		return {
+			hasPassword: user.passwordHash !== null,
+			googleLinked: Boolean(oauth),
+			classroomConnected: Boolean(
+				oauth && oauth.classroomSyncEnabled && hasClassroomScopes(oauth.scope),
+			),
+		};
+	},
+
+	/**
+	 * Sets or changes the authenticated user's password.
+	 * Requires `currentPassword` when a password is already configured.
+	 */
+	async setPassword(
+		userId: string,
+		input: { currentPassword?: string; newPassword: string },
+	) {
+		const [user] = await db
+			.select({ passwordHash: users.passwordHash })
+			.from(users)
+			.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+			.limit(1);
+
+		if (!user) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		if (user.passwordHash) {
+			if (!input.currentPassword) {
+				throw new AppError('BAD_REQUEST', 'Kata sandi saat ini wajib diisi.');
+			}
+			const valid = await Bun.password.verify(
+				input.currentPassword,
+				user.passwordHash,
+			);
+			if (!valid) {
+				throw new AppError('UNAUTHORIZED', 'Kata sandi saat ini salah.');
+			}
+		}
+
+		const nextHash = await Bun.password.hash(input.newPassword);
+		await db
+			.update(users)
+			.set({ passwordHash: nextHash, updatedAt: new Date() })
+			.where(eq(users.id, userId));
+
+		return this.getAccountStatus(userId);
+	},
+
+	/**
+	 * Disables password sign-in when Google OAuth is linked so the user cannot lock themselves out.
+	 */
+	async disablePassword(userId: string) {
+		const status = await this.getAccountStatus(userId);
+		if (!status.googleLinked) {
+			throw new AppError(
+				'BAD_REQUEST',
+				'Hubungkan Google terlebih dahulu sebelum menonaktifkan kata sandi.',
+			);
+		}
+
+		await db
+			.update(users)
+			.set({ passwordHash: null, updatedAt: new Date() })
+			.where(eq(users.id, userId));
+
+		return {
+			...status,
+			hasPassword: false,
+		};
+	},
+
+	/**
+	 * Unlinks Google OAuth when password sign-in is enabled so the user cannot lock themselves out.
+	 */
+	async unlinkGoogle(userId: string) {
+		const status = await this.getAccountStatus(userId);
+		if (!status.hasPassword) {
+			throw new AppError(
+				'BAD_REQUEST',
+				'Aktifkan kata sandi terlebih dahulu sebelum memutuskan Google.',
+			);
+		}
+
+		await db
+			.delete(oauthAccounts)
+			.where(
+				and(
+					eq(oauthAccounts.userId, userId),
+					eq(oauthAccounts.provider, 'google'),
+				),
+			);
+
+		return {
+			...status,
+			googleLinked: false,
+			classroomConnected: false,
+		};
+	},
+
+	/**
+	 * Disables Google Classroom sync without unlinking Google OAuth sign-in.
+	 */
+	async disconnectClassroom(userId: string) {
+		await db
+			.update(oauthAccounts)
+			.set({ classroomSyncEnabled: false, updatedAt: new Date() })
+			.where(
+				and(
+					eq(oauthAccounts.userId, userId),
+					eq(oauthAccounts.provider, 'google'),
+				),
+			);
+
+		return this.getAccountStatus(userId);
+	},
 };
 
 type SignAccessToken = (
@@ -680,6 +868,7 @@ interface GoogleCallbackInput {
 	state?: string;
 	error?: string;
 	oauthStateCookie?: string;
+	currentUserId?: string;
 	ip: string | null;
 	userAgent: string | null;
 	signAccessToken: SignAccessToken;
@@ -711,6 +900,7 @@ interface OAuthCookieState {
 interface GoogleTokenResponse {
 	access_token?: string;
 	refresh_token?: string;
+	scope?: string;
 	expires_in?: number;
 }
 

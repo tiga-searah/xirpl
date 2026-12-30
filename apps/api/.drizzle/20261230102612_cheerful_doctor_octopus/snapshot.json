@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bf01c114-409b-4f80-9664-bdfc9bb25608",
+  "prevIds": [
+    "238e0928-9ed5-406d-8ce0-eb1889355bf8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_accounts",
+        "classroom_sync_enabled"
+      ],
+      "writes": [
+        "s|col|public.oauth_accounts.classroom_sync_enabled",
+        "n|col|public.oauth_accounts.classroom_sync_enabled",
+        "e|col|public.oauth_accounts.classroom_sync_enabled"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_accounts",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "oauth_accounts",
+        "name": "classroom_sync_enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

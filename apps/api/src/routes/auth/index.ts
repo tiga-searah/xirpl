@@ -1,5 +1,6 @@
 import { Elysia } from 'elysia';
 import { authGuard } from '#/plugins/auth';
+import { Works } from '#/routes/works/service';
 import {
 	ACCESS_TOKEN_COOKIE,
 	ACCESS_TOKEN_TTL_SECONDS,
@@ -91,15 +92,33 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			detail: {
 				summary: 'Start Google OAuth flow',
 				description:
-					'Stores PKCE verifier, CSRF state, and sanitized redirect path in a short-lived HttpOnly oauth_state cookie (10m), then redirects (302) to Google OAuth consent screen with profile and Classroom read-only scopes.',
+					'Stores PKCE verifier, CSRF state, and sanitized redirect path in a short-lived HttpOnly oauth_state cookie (10m), then redirects (302) to Google OAuth consent screen. Requests only profile scopes by default; pass classroom=true to also request read-only Classroom scopes.',
 				responses: {
 					302: { description: 'Redirect to Google OAuth consent screen.' },
 					500: { description: 'Google OAuth is not configured.' },
 				},
 			},
 		},
-		(context) => {
-			const result = Auth.buildGoogleAuthUrl(context.query.redirect_to);
+		async (context) => {
+			let role: 'student' | 'teacher' | 'admin' | undefined;
+			if (context.query.classroom === true) {
+				const accessRaw = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
+				if (typeof accessRaw === 'string' && accessRaw.length > 0) {
+					try {
+						const resolved = await Auth.resolveSession({
+							token: accessRaw,
+							verifyAccessToken: (token) => context.jwt.verify(token),
+						});
+						role = resolved.user.role;
+					} catch {
+						// Ignore expired/invalid session; fall back to full Classroom scopes.
+					}
+				}
+			}
+			const result = Auth.buildGoogleAuthUrl(context.query.redirect_to, {
+				includeClassroom: context.query.classroom === true,
+				role,
+			});
 			context.cookie[OAUTH_STATE_COOKIE]?.set({
 				value: result.oauthStateCookie,
 				...cookieOptions(OAUTH_COOKIE_TTL_SECONDS),
@@ -133,6 +152,19 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 				...cookieOptions(0),
 			});
 
+			let currentUserId: string | undefined;
+			const accessRaw = context.cookie[ACCESS_TOKEN_COOKIE]?.value;
+			if (typeof accessRaw === 'string' && accessRaw.length > 0) {
+				try {
+					const payload = await context.jwt.verify(accessRaw);
+					if (payload && typeof payload.sub === 'string') {
+						currentUserId = payload.sub;
+					}
+				} catch {
+					// Ignore invalid/expired access token.
+				}
+			}
+
 			const result = await Auth.handleGoogleCallback({
 				code: context.query.code,
 				state: context.query.state,
@@ -143,6 +175,7 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 						: rawStateCookie && typeof rawStateCookie === 'object'
 							? JSON.stringify(rawStateCookie)
 							: undefined,
+				currentUserId,
 				ip: resolveClientIp(
 					context.headers,
 					context.server?.requestIP(context.request)?.address,
@@ -154,23 +187,26 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			});
 
 			if (result.ok) {
-				context.cookie[ACCESS_TOKEN_COOKIE]?.set({
-					value: result.accessToken,
-					...cookieOptions(ACCESS_TOKEN_TTL_SECONDS),
-				});
-				context.cookie[REFRESH_TOKEN_COOKIE]?.set({
-					value: result.refreshToken,
-					...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
-				});
-				const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
-				const nextVault = upsertAccountVault(
-					parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
-					{ sessionId: result.sessionId, refreshToken: result.refreshToken },
-				);
-				context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
-					value: serializeAccountVault(nextVault),
-					...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
-				});
+				Works.invalidateClassroomCache(result.userId);
+				if (!result.reusedSession) {
+					context.cookie[ACCESS_TOKEN_COOKIE]?.set({
+						value: result.accessToken,
+						...cookieOptions(ACCESS_TOKEN_TTL_SECONDS),
+					});
+					context.cookie[REFRESH_TOKEN_COOKIE]?.set({
+						value: result.refreshToken,
+						...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+					});
+					const vaultRaw = context.cookie[ACCOUNT_SESSIONS_COOKIE]?.value;
+					const nextVault = upsertAccountVault(
+						parseAccountVault(typeof vaultRaw === 'string' ? vaultRaw : null),
+						{ sessionId: result.sessionId, refreshToken: result.refreshToken },
+					);
+					context.cookie[ACCOUNT_SESSIONS_COOKIE]?.set({
+						value: serializeAccountVault(nextVault),
+						...cookieOptions(REFRESH_TOKEN_TTL_SECONDS),
+					});
+				}
 			}
 
 			return context.redirect(result.redirectUrl);
@@ -340,6 +376,132 @@ export const auth = new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			success: true as const,
 			data: await Auth.revokeSession(context.authUser.id, context.params.id),
 		}),
+	)
+
+	// GET /api/auth/account - Get sign-in methods and Classroom status
+	.get(
+		'/account',
+		{
+			auth: true,
+			response: {
+				200: AuthModel.accountStatusResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Get account sign-in options',
+				description:
+					'Returns whether password login, Google OAuth, and Google Classroom scopes are enabled.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Auth.getAccountStatus(context.authUser.id),
+		}),
+	)
+
+	// PATCH /api/auth/account/password - Set or change password
+	.patch(
+		'/account/password',
+		{
+			auth: true,
+			body: AuthModel.setPasswordBody,
+			response: {
+				200: AuthModel.accountActionResponse,
+				400: AuthModel.errorResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+				422: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Set or change account password',
+				description:
+					'Sets a password when disabled, or updates an existing password after verifying currentPassword.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Auth.setPassword(context.authUser.id, context.body),
+		}),
+	)
+
+	// DELETE /api/auth/account/password - Disable password sign-in
+	.delete(
+		'/account/password',
+		{
+			auth: true,
+			response: {
+				200: AuthModel.accountActionResponse,
+				400: AuthModel.errorResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Disable password sign-in',
+				description:
+					'Removes passwordHash when Google OAuth is linked so the account cannot be locked out.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Auth.disablePassword(context.authUser.id),
+		}),
+	)
+
+	// DELETE /api/auth/account/google - Unlink Google OAuth
+	.delete(
+		'/account/google',
+		{
+			auth: true,
+			response: {
+				200: AuthModel.accountActionResponse,
+				400: AuthModel.errorResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Unlink Google OAuth',
+				description:
+					'Removes the linked Google OAuth account when password sign-in is enabled.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => {
+			Works.invalidateClassroomCache(context.authUser.id);
+			return {
+				success: true as const,
+				data: await Auth.unlinkGoogle(context.authUser.id),
+			};
+		},
+	)
+
+	// DELETE /api/auth/account/classroom - Disconnect Classroom sync only
+	.delete(
+		'/account/classroom',
+		{
+			auth: true,
+			response: {
+				200: AuthModel.accountActionResponse,
+				401: AuthModel.errorResponse,
+				404: AuthModel.errorResponse,
+			},
+			detail: {
+				summary: 'Disconnect Google Classroom sync',
+				description:
+					'Disables Classroom sync for the authenticated user while keeping Google OAuth sign-in linked.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => {
+			Works.invalidateClassroomCache(context.authUser.id);
+			return {
+				success: true as const,
+				data: await Auth.disconnectClassroom(context.authUser.id),
+			};
+		},
 	)
 
 	// GET /api/auth/accounts - List active saved accounts on this browser

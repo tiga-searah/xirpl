@@ -21,8 +21,10 @@ import { AppError } from '#lib/utils/errors';
 import { applyEventMultiplier } from '#lib/utils/gamification';
 import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
 import {
+	buildClassroomJoinUrl,
 	classroomWorkUuid,
 	computeAssignmentXp,
+	hasClassroomScopes,
 	isClassroomSubmissionDone,
 	mapClassroomMaterials,
 	mapClassroomWorkType,
@@ -106,6 +108,13 @@ function extractMetaImage(html: string, baseUrl: string): string | null {
 }
 
 export const Works = {
+	/**
+	 * Clears a user's cached Google Classroom feed.
+	 */
+	invalidateClassroomCache(userId: string) {
+		classroomFeedCache.delete(userId);
+	},
+
 	/**
 	 * Lists internal DB works with the current user's submission status.
 	 * @param userId Authenticated user ID.
@@ -701,12 +710,26 @@ export const Works = {
 			)
 			.limit(1);
 
+		const joinUrl = buildClassroomJoinUrl();
+
 		if (!oauth) {
 			return {
 				items: [],
 				status: 'no_oauth',
 				syncedAt: null,
 				message: 'Akun Google belum terhubung.',
+				joinUrl,
+			};
+		}
+
+		if (!oauth.classroomSyncEnabled || !hasClassroomScopes(oauth.scope)) {
+			return {
+				items: [],
+				status: 'not_connected',
+				syncedAt: null,
+				message:
+					'Hubungkan dengan Classroom untuk melihat tugas-tugasmu di sini.',
+				joinUrl,
 			};
 		}
 
@@ -721,6 +744,7 @@ export const Works = {
 				status: 'ok',
 				syncedAt: now,
 				message: null,
+				joinUrl,
 			};
 			classroomFeedCache.set(userId, {
 				data,
@@ -730,16 +754,25 @@ export const Works = {
 		} catch (error) {
 			const isForbidden =
 				error instanceof AppError && error.code === 'FORBIDDEN';
-			const message = isForbidden
-				? 'Akses Google Classroom ditolak. Silakan masuk ulang dengan Google dan izinkan akses Classroom.'
-				: error instanceof Error
-					? error.message
-					: 'Gagal memuat tugas Google Classroom.';
+			const isNotEnrolled =
+				error instanceof AppError && error.code === 'NOT_FOUND';
+			const message = isNotEnrolled
+				? 'Kamu belum bergabung ke kelas Google Classroom ini.'
+				: isForbidden
+					? 'Akses Google Classroom ditolak. Silakan hubungkan ulang Google dan izinkan akses Classroom.'
+					: error instanceof Error
+						? error.message
+						: 'Gagal memuat tugas Google Classroom.';
 			const data: ClassroomFeedData = {
 				items: [],
-				status: isForbidden ? 'forbidden' : 'failed',
+				status: isNotEnrolled
+					? 'not_enrolled'
+					: isForbidden
+						? 'forbidden'
+						: 'failed',
 				syncedAt: now,
 				message,
+				joinUrl,
 			};
 			classroomFeedCache.set(userId, {
 				data,
@@ -1173,6 +1206,13 @@ export const Works = {
 				},
 			);
 
+			if (response.status === 404) {
+				throw new AppError(
+					'NOT_FOUND',
+					'Kamu belum bergabung ke kelas Google Classroom ini.',
+				);
+			}
+
 			if (response.status === 403) {
 				throw new AppError('FORBIDDEN', 'Google Classroom access denied.');
 			}
@@ -1455,6 +1495,13 @@ export const Works = {
 					Authorization: `Bearer ${accessToken}`,
 				},
 			});
+
+			if (response.status === 404) {
+				throw new AppError(
+					'NOT_FOUND',
+					'Kamu belum bergabung ke kelas Google Classroom ini.',
+				);
+			}
 
 			if (response.status === 403) {
 				throw new AppError('FORBIDDEN', 'Google Classroom access denied.');

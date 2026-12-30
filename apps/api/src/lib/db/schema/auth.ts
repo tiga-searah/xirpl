@@ -81,6 +81,8 @@ export const oauthAccounts = pg.table(
 		providerAccountId: text().notNull(),
 		accessToken: text().notNull(),
 		refreshToken: text(),
+		scope: text(),
+		classroomSyncEnabled: boolean().default(false).notNull(),
 		expiresAt: timestamp({ withTimezone: true }),
 		updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 	},

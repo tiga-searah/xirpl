@@ -1,13 +1,15 @@
 <script lang="ts">
 	import IconBook from '@tabler/icons-svelte-runes/icons/book';
 	import IconClipboardList from '@tabler/icons-svelte-runes/icons/clipboard-list';
+	import IconExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import IconMessageQuestion from '@tabler/icons-svelte-runes/icons/message-question';
 	import IconPaperclip from '@tabler/icons-svelte-runes/icons/paperclip';
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import IconRefresh from '@tabler/icons-svelte-runes/icons/refresh';
+	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { api } from '#lib/api/client.js';
+	import { API_BASE_URL, api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import FilterClearButton from '#lib/components/shared/FilterClearButton.svelte';
 	import FilterPill, {
@@ -48,6 +50,8 @@
 	};
 
 	const CLASSROOM_CACHE_KEY = 'classroom-feed-cache-v3';
+	const DISMISS_CONNECT_KEY = 'classroom-connect-dismissed';
+	const DISMISS_NOT_ENROLLED_KEY = 'classroom-not-enrolled-dismissed';
 
 	let { refreshKey = 0 }: { refreshKey?: number } = $props();
 
@@ -61,6 +65,10 @@
 	let loadingInternal = $state(true);
 	let refreshingClassroom = $state(false);
 	let error = $state<string | null>(null);
+	let connectDismissed = $state(false);
+	let notEnrolledDismissed = $state(false);
+
+	let classroomConnectUrl = `${API_BASE_URL}/api/auth/google?classroom=true&redirect_to=${encodeURIComponent('/works')}`;
 
 	let canCreate = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'works.create'),
@@ -297,7 +305,29 @@
 		void loadInternal();
 	}
 
+	function readDismissed(baseKey: string): boolean {
+		if (typeof localStorage === 'undefined' || !auth.user?.id) return false;
+		try {
+			return localStorage.getItem(`${baseKey}:${auth.user.id}`) === '1';
+		} catch {
+			return false;
+		}
+	}
+
+	function dismissBanner(baseKey: string) {
+		if (baseKey === DISMISS_CONNECT_KEY) connectDismissed = true;
+		if (baseKey === DISMISS_NOT_ENROLLED_KEY) notEnrolledDismissed = true;
+		if (typeof localStorage === 'undefined' || !auth.user?.id) return;
+		try {
+			localStorage.setItem(`${baseKey}:${auth.user.id}`, '1');
+		} catch {
+			// Ignore storage errors.
+		}
+	}
+
 	onMount(() => {
+		connectDismissed = readDismissed(DISMISS_CONNECT_KEY);
+		notEnrolledDismissed = readDismissed(DISMISS_NOT_ENROLLED_KEY);
 		const cached = readClassroomCache();
 		if (cached) classroomFeed = cached;
 		void Promise.all([loadInternal(), loadClassroom(false)]);
@@ -379,7 +409,87 @@
 		</Alert.Root>
 	{/if}
 
-	{#if classroomFeed && classroomFeed.status !== 'ok' && classroomFeed.message}
+	{#if classroomFeed &&
+		(classroomFeed.status === 'no_oauth' ||
+			classroomFeed.status === 'not_connected') &&
+		!connectDismissed}
+		<div
+			class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3.5 sm:px-5"
+		>
+			<div class="flex min-w-0 items-center gap-3.5">
+				<span
+					class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted"
+				>
+					<GoogleClassroomIcon class="size-5" />
+				</span>
+				<div class="min-w-0">
+					<p class="text-sm font-semibold text-foreground">Google Classroom</p>
+					<p class="text-xs text-muted-foreground">
+						Hubungkan dengan Classroom untuk melihat tugas-tugasmu di sini
+					</p>
+				</div>
+			</div>
+			<div class="flex shrink-0 items-center gap-1.5">
+				<Button href={classroomConnectUrl} size="sm">Hubungkan</Button>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Sembunyikan"
+					onclick={() => dismissBanner(DISMISS_CONNECT_KEY)}
+				>
+					<IconX class="size-4" stroke={2} />
+				</Button>
+			</div>
+		</div>
+	{:else if classroomFeed &&
+		classroomFeed.status === 'not_enrolled' &&
+		!notEnrolledDismissed}
+		<div
+			class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3.5 sm:px-5"
+		>
+			<div class="flex min-w-0 items-center gap-3.5">
+				<span
+					class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted"
+				>
+					<GoogleClassroomIcon class="size-5" />
+				</span>
+				<div class="min-w-0">
+					<p class="text-sm font-semibold text-foreground">
+						Belum bergabung ke kelas
+					</p>
+					<p class="text-xs text-muted-foreground">
+						Kamu belum bergabung ke kelas Google Classroom ini.
+					</p>
+				</div>
+			</div>
+			<div class="flex shrink-0 items-center gap-1.5">
+				{#if classroomFeed.joinUrl}
+					<Button
+						href={classroomFeed.joinUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						size="sm"
+					>
+						Gabung kelas
+						<IconExternalLink data-icon="inline-end" stroke={1.75} />
+					</Button>
+				{/if}
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Sembunyikan"
+					onclick={() => dismissBanner(DISMISS_NOT_ENROLLED_KEY)}
+				>
+					<IconX class="size-4" stroke={2} />
+				</Button>
+			</div>
+		</div>
+	{:else if classroomFeed &&
+		classroomFeed.status !== 'ok' &&
+		classroomFeed.status !== 'no_oauth' &&
+		classroomFeed.status !== 'not_connected' &&
+		classroomFeed.status !== 'not_enrolled' &&
+		classroomFeed.message}
 		<Alert.Root>
 			<Alert.Description
 				class="flex flex-wrap items-center justify-between gap-2"

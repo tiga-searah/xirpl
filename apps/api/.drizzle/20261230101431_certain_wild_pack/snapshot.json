@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "238e0928-9ed5-406d-8ce0-eb1889355bf8",
+  "prevIds": [
+    "8f605ba6-6a9b-42e8-9b52-61a0416994f3"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_accounts",
+        "scope"
+      ],
+      "writes": [
+        "s|col|public.oauth_accounts.scope",
+        "n|col|public.oauth_accounts.scope",
+        "e|col|public.oauth_accounts.scope"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_accounts",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "oauth_accounts",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

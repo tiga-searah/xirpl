@@ -4,6 +4,7 @@ import {
 	ASSIGNMENT_XP_BASE,
 	ASSIGNMENT_XP_EARLY_BONUS,
 	CLASSROOM_SYNC_COOLDOWN_SECONDS,
+	GOOGLE_CLASSROOM_SCOPES,
 } from '#lib/constants';
 import type { WorkAttachment } from '#lib/db/schema/works';
 
@@ -210,6 +211,28 @@ function isHttpUrl(value: string | undefined): value is string {
 	} catch {
 		return false;
 	}
+}
+
+/**
+ * Checks whether a space-delimited OAuth scope string includes Google Classroom read access.
+ * @param scope Raw `scope` string stored on `oauth_accounts`.
+ */
+export function hasClassroomScopes(scope: string | null | undefined) {
+	if (!scope) return false;
+	const granted = new Set(scope.split(/\s+/).filter(Boolean));
+	return GOOGLE_CLASSROOM_SCOPES.some((required) => granted.has(required));
+}
+
+/**
+ * Builds the Google Classroom invite URL when `GOOGLE_CLASSROOM_COURSE_ID`
+ * and `GOOGLE_CLASSROOM_COURSE_CODE` are configured.
+ */
+export function buildClassroomJoinUrl() {
+	const courseId = process.env.GOOGLE_CLASSROOM_COURSE_ID?.trim();
+	const code = process.env.GOOGLE_CLASSROOM_COURSE_CODE?.trim();
+	if (!courseId || !code) return null;
+	const encodedCourseId = Buffer.from(courseId, 'utf8').toString('base64url');
+	return `https://classroom.google.com/c/${encodedCourseId}?cjc=${encodeURIComponent(code)}`;
 }
 
 interface ClassroomDueDate {

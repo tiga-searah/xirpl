@@ -156,15 +156,25 @@ export const GOOGLE_OAUTH_AUTH_URL =
 export const GOOGLE_OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 export const GOOGLE_USERINFO_URL =
 	'https://openidconnect.googleapis.com/v1/userinfo';
-export const GOOGLE_OAUTH_SCOPES = [
-	'openid',
-	'email',
-	'profile',
+export const GOOGLE_OAUTH_SCOPES = ['openid', 'email', 'profile'] as const;
+const GOOGLE_CLASSROOM_COMMON_SCOPES = [
 	'https://www.googleapis.com/auth/classroom.courses.readonly',
-	'https://www.googleapis.com/auth/classroom.coursework.me.readonly',
-	'https://www.googleapis.com/auth/classroom.coursework.students.readonly',
 	'https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly',
 	'https://www.googleapis.com/auth/classroom.topics.readonly',
+] as const;
+export const GOOGLE_CLASSROOM_STUDENT_SCOPES = [
+	...GOOGLE_CLASSROOM_COMMON_SCOPES,
+	'https://www.googleapis.com/auth/classroom.coursework.me.readonly',
+] as const;
+export const GOOGLE_CLASSROOM_TEACHER_SCOPES = [
+	...GOOGLE_CLASSROOM_COMMON_SCOPES,
+	'https://www.googleapis.com/auth/classroom.coursework.students.readonly',
+	'https://www.googleapis.com/auth/classroom.rosters.readonly',
+] as const;
+export const GOOGLE_CLASSROOM_SCOPES = [
+	...GOOGLE_CLASSROOM_COMMON_SCOPES,
+	'https://www.googleapis.com/auth/classroom.coursework.me.readonly',
+	'https://www.googleapis.com/auth/classroom.coursework.students.readonly',
 	'https://www.googleapis.com/auth/classroom.rosters.readonly',
 ] as const;
 

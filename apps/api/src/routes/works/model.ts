@@ -5,7 +5,14 @@ const enums = {
 	workType: t.UnionEnum(['assignment', 'question', 'material']),
 	attachmentType: t.UnionEnum(['link', 'file', 'drive', 'youtube', 'form']),
 	submissionStatus: t.UnionEnum(['pending', 'done']),
-	classroomFeedStatus: t.UnionEnum(['ok', 'no_oauth', 'forbidden', 'failed']),
+	classroomFeedStatus: t.UnionEnum([
+		'ok',
+		'no_oauth',
+		'not_connected',
+		'not_enrolled',
+		'forbidden',
+		'failed',
+	]),
 	classroomViewMode: t.UnionEnum(['student', 'teacher']),
 };
 
@@ -185,6 +192,7 @@ export const WorksModel = {
 			status: enums.classroomFeedStatus,
 			syncedAt: t.Nullable(t.Date()),
 			message: t.Nullable(t.String()),
+			joinUrl: t.Nullable(t.String()),
 		}),
 	}),
 	classroomItemResponse: t.Object({

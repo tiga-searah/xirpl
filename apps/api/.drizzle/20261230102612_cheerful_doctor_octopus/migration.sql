@@ -1,0 +1,1 @@
+ALTER TABLE "oauth_accounts" ADD COLUMN "classroom_sync_enabled" boolean DEFAULT false NOT NULL;

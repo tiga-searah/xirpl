@@ -7,7 +7,6 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
@@ -248,9 +247,6 @@
 				>
 					{todayDayLabel}
 				</h2>
-				<Badge variant="secondary" class="px-2 py-0.5 text-xs">
-					Hari Ini
-				</Badge>
 			</div>
 
 			<div class="relative">

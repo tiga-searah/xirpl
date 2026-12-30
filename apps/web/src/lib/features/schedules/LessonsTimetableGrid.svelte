@@ -101,7 +101,7 @@
 							class={cn(
 								'border-border p-3 text-left align-middle',
 								isTodayRow
-									? 'bg-brand-soft/80 text-foreground dark:bg-brand/30 dark:text-brand-fg'
+									? 'bg-brand-soft/80 text-foreground dark:bg-brand/30 dark:text-foreground'
 									: 'bg-brand-soft/45 text-foreground dark:bg-brand/15 dark:text-foreground',
 								rowLine,
 							)}

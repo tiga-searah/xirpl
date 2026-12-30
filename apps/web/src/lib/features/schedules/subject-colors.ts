@@ -127,20 +127,24 @@ const PRESET_BY_KEY = new Map<string, SubjectColorStyle>(
  * Default subject colors matching the official SMKN 1 Kandeman XI RPL timetable.
  */
 const DEFAULT_SUBJECT_COLORS: Record<string, string> = {
-	'bahasa inggris': 'orange',
-	pabp: 'pink',
-	kik: 'amber',
-	'rpl-ptgm': 'green',
-	'mapel pilihan desain grafis': '#9ebbff',
-	'rpl-pweb': 'violet',
-	'mapel pilihan bahasa jepang': '#fef9c3',
-	'bhs indonesia': 'sky',
-	sejarah: '#6b3a0a',
-	'pendidikan pancasila': 'blue',
-	'bahasa jawa': 'emerald',
-	'pend. jasmani olahraga kesehatan': 'violet',
-	matematika: '#9b2c2c',
-	'bimbingan konseling': 'yellow',
+	'bahasa inggris': '#ff9966',
+	pabp: '#f58bea',
+	kik: '#f8bb99',
+	'rpl-ptgm': '#91ff60',
+	'mapel pilihan desain grafis': '#c9e3f0',
+	'desain grafis': '#c9e3f0',
+	'rpl-pweb': '#ad8bea',
+	'mapel pilihan bahasa jepang': '#ffffbf',
+	'bahasa jepang': '#ffffbf',
+	'bhs indonesia': '#0bb7e8',
+	'bahasa indonesia': '#0bb7e8',
+	sejarah: '#743700',
+	'pendidikan pancasila': '#58b2df',
+	'bahasa jawa': '#98ef8d',
+	'pend. jasmani olahraga kesehatan': '#c89bea',
+	pjok: '#c89bea',
+	matematika: '#a83539',
+	'bimbingan konseling': '#ffff00',
 };
 
 function normalizeSubjectKey(subject: string): string {
@@ -182,8 +186,8 @@ function buildCustomColorStyle(hex: string): SubjectColorStyle {
 		hex,
 		cellBg: '',
 		border: '',
-		text: 'text-foreground',
-		mutedText: 'text-muted-foreground',
+		text: 'text-black',
+		mutedText: 'text-black',
 		customHex: hex,
 	};
 }
@@ -288,7 +292,7 @@ export function getSubjectCellStyle(
 	color: SubjectColorStyle,
 ): string | undefined {
 	if (!color.customHex) return undefined;
-	return `background-color: color-mix(in srgb, ${color.customHex} 24%, var(--card));`;
+	return `background-color: ${color.customHex};`;
 }
 
 /**

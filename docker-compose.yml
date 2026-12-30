@@ -9,7 +9,6 @@ services:
     volumes:
       - /data/data/xirpl/postgres:/var/lib/postgresql
     networks:
-      default:
       drizzle-net:
         aliases:
           - xirpl-postgres

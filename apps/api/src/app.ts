@@ -9,7 +9,6 @@ import { rateLimit } from './plugins/rate-limit';
 import { activities } from './routes/activities';
 import { albums } from './routes/albums';
 import { announcements } from './routes/announcements';
-import { assignments } from './routes/assignments';
 import { auth } from './routes/auth';
 import { checkins } from './routes/checkins';
 import { events } from './routes/events';
@@ -22,6 +21,7 @@ import { schedules } from './routes/schedules';
 import { storage } from './routes/storage';
 import { treasury } from './routes/treasury';
 import { users } from './routes/users';
+import { works } from './routes/works';
 
 const version = (await Bun.file('package.json').json()).version;
 const startTime = Date.now();
@@ -167,7 +167,7 @@ export const app = new Elysia({ prefix: '/api' })
 	.use(checkins)
 	.use(holidays)
 	.use(journals)
-	.use(assignments)
+	.use(works)
 	.use(announcements)
 	.use(notifications)
 	.use(treasury)

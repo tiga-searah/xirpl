@@ -8,38 +8,36 @@ import {
 	GOOGLE_OAUTH_TOKEN_URL,
 } from '#lib/constants';
 import { db } from '#lib/db/index';
-import {
-	assignmentRecipients,
-	assignmentSubmissions,
-	assignments,
-} from '#lib/db/schema/assignments';
 import { oauthAccounts, users } from '#lib/db/schema/auth';
 import { xpLogs } from '#lib/db/schema/gamification';
+import { workRecipients, workSubmissions, works } from '#lib/db/schema/works';
 import {
 	adjustUserStats,
 	evaluateGamification,
 } from '#lib/gamification/engine';
 import { getActiveMultiplier } from '#lib/gamification/multiplier-cache';
+import { decryptSecret, encryptSecret } from '#lib/utils/crypto';
+import { AppError } from '#lib/utils/errors';
+import { applyEventMultiplier } from '#lib/utils/gamification';
+import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
 import {
 	classroomWorkUuid,
 	computeAssignmentXp,
 	isClassroomSubmissionDone,
 	mapClassroomMaterials,
+	mapClassroomWorkType,
 	parseClassroomDueDate,
-} from '#lib/utils/assignments';
-import { decryptSecret, encryptSecret } from '#lib/utils/crypto';
-import { AppError } from '#lib/utils/errors';
-import { applyEventMultiplier } from '#lib/utils/gamification';
-import { extractPublicObjectKeyFromUrl } from '#lib/utils/storage';
+} from '#lib/utils/works';
 import type {
 	ClassroomFeedData,
 	ClassroomWorkItem,
-	CreateAssignmentInput,
-	ListAssignmentsQuery,
-	UpdateAssignmentInput,
+	CreateWorkInput,
+	ListWorksQuery,
+	UpdateWorkInput,
 } from './model';
 
 const CLASSROOM_CACHE_TTL_MS = 2 * 60 * 1000;
+const LINK_PREVIEW_CACHE_TTL_MS = 60 * 60 * 1000;
 const CLASSROOM_XP_SOURCE_TYPE = 'classroom_assignment';
 
 // ponytail: single-process cache avoids hammering Google Classroom API; move to Redis for multi-instance deployment.
@@ -48,17 +46,77 @@ const classroomFeedCache = new Map<
 	{ data: ClassroomFeedData; expiresAt: number }
 >();
 
-export const Assignments = {
+const linkPreviewCache = new Map<
+	string,
+	{
+		data: { imageUrl: string | null; faviconUrl: string | null };
+		expiresAt: number;
+	}
+>();
+
+function isSafePublicUrl(raw: string): URL | null {
+	try {
+		const url = new URL(raw);
+		if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+		const host = url.hostname.toLowerCase();
+		if (
+			host === 'localhost' ||
+			host === '127.0.0.1' ||
+			host === '0.0.0.0' ||
+			host === '::1' ||
+			host.endsWith('.local') ||
+			/^10\./.test(host) ||
+			/^192\.168\./.test(host) ||
+			/^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+			/^169\.254\./.test(host)
+		) {
+			return null;
+		}
+		return url;
+	} catch {
+		return null;
+	}
+}
+
+function extractMetaImage(html: string, baseUrl: string): string | null {
+	const metaTags = html.match(/<meta\s+[^>]*>/gi) ?? [];
+	for (const tag of metaTags) {
+		const propMatch = /(?:property|name)=["']([^"']+)["']/i.exec(tag);
+		const prop = propMatch?.[1]?.toLowerCase();
+		if (
+			prop !== 'og:image' &&
+			prop !== 'og:image:url' &&
+			prop !== 'twitter:image'
+		) {
+			continue;
+		}
+		const contentMatch = /content=["']([^"']+)["']/i.exec(tag);
+		const rawContent = contentMatch?.[1]?.trim();
+		if (!rawContent) continue;
+		try {
+			const resolved = new URL(rawContent, baseUrl);
+			if (resolved.protocol === 'http:' || resolved.protocol === 'https:') {
+				return resolved.href;
+			}
+		} catch {
+			// Ignore malformed meta URL.
+		}
+	}
+	return null;
+}
+
+export const Works = {
 	/**
-	 * Lists internal DB assignments with the current user's submission status.
+	 * Lists internal DB works with the current user's submission status.
 	 * @param userId Authenticated user ID.
-	 * @param query Pagination and source/status filter parameters.
+	 * @param query Pagination and type/status filter parameters.
 	 */
-	async list(userId: string, query: ListAssignmentsQuery, role?: UserRole) {
+	async list(userId: string, query: ListWorksQuery, role?: UserRole) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
 
-		const rows = await db.query.assignments.findMany({
+		const rows = await db.query.works.findMany({
+			...(query.type ? { where: { type: query.type } } : {}),
 			with: {
 				recipients: {
 					columns: { userId: true },
@@ -77,6 +135,7 @@ export const Assignments = {
 			const submission = row.submissions[0] ?? null;
 			return {
 				id: row.id,
+				type: row.type,
 				title: row.title,
 				description: row.description,
 				topic: row.topic,
@@ -109,6 +168,7 @@ export const Assignments = {
 
 		const filtered = query.status
 			? visible.filter((item) => {
+					if (item.type === 'material') return false;
 					const currentStatus = item.mySubmission?.status ?? 'pending';
 					return currentStatus === query.status;
 				})
@@ -134,7 +194,7 @@ export const Assignments = {
 	 * @param id Assignment UUID.
 	 */
 	async getById(userId: string, id: string, role?: UserRole) {
-		const row = await db.query.assignments.findFirst({
+		const row = await db.query.works.findFirst({
 			where: { id },
 			with: {
 				recipients: {
@@ -148,7 +208,7 @@ export const Assignments = {
 		});
 
 		if (!row) {
-			throw new AppError('NOT_FOUND', 'Assignment not found.');
+			throw new AppError('NOT_FOUND', 'Work not found.');
 		}
 
 		const recipientUserIds = row.recipients.map((r) => r.userId);
@@ -158,12 +218,13 @@ export const Assignments = {
 			!recipientUserIds.includes(userId) &&
 			row.createdBy !== userId
 		) {
-			throw new AppError('NOT_FOUND', 'Assignment not found.');
+			throw new AppError('NOT_FOUND', 'Work not found.');
 		}
 
 		const submission = row.submissions[0] ?? null;
 		return {
 			id: row.id,
+			type: row.type,
 			title: row.title,
 			description: row.description,
 			topic: row.topic,
@@ -189,35 +250,34 @@ export const Assignments = {
 	 * @param createdBy Authenticated creator user ID.
 	 * @param input Validated assignment creation payload.
 	 */
-	async create(createdBy: string, input: CreateAssignmentInput) {
+	async create(createdBy: string, input: CreateWorkInput) {
 		const deadline = this.parseDeadlineInput(input.deadline);
+		const workType = input.type ?? 'assignment';
 		const recipientUserIds = [...new Set(input.recipientUserIds ?? [])];
 
 		const created = await db.transaction(async (tx) => {
 			const [row] = await tx
-				.insert(assignments)
+				.insert(works)
 				.values({
+					type: workType,
 					title: input.title.trim(),
 					description: input.description ?? null,
 					topic: input.topic?.trim() || null,
-					maxPoints: input.maxPoints ?? null,
-					deadline,
+					maxPoints: workType === 'material' ? null : (input.maxPoints ?? null),
+					deadline: workType === 'material' ? null : deadline,
 					attachments: input.attachments ?? [],
 					createdBy,
 				})
 				.returning();
 
 			if (!row) {
-				throw new AppError(
-					'INTERNAL_SERVER_ERROR',
-					'Failed to create assignment.',
-				);
+				throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to create work.');
 			}
 
 			if (recipientUserIds.length > 0) {
-				await tx.insert(assignmentRecipients).values(
+				await tx.insert(workRecipients).values(
 					recipientUserIds.map((userId) => ({
-						assignmentId: row.id,
+						workId: row.id,
 						userId,
 					})),
 				);
@@ -243,14 +303,17 @@ export const Assignments = {
 	},
 
 	/**
-	 * Updates mutable fields on an existing assignment.
+	 * Updates mutable fields on an existing work item.
 	 * @param userId Authenticated user ID for hydrating `mySubmission`.
-	 * @param id Assignment UUID.
+	 * @param id Work UUID.
 	 * @param input Validated partial update payload.
 	 */
-	async update(userId: string, id: string, input: UpdateAssignmentInput) {
-		const patch: Partial<typeof assignments.$inferInsert> = {};
+	async update(userId: string, id: string, input: UpdateWorkInput) {
+		const patch: Partial<typeof works.$inferInsert> = {};
 
+		if (input.type !== undefined) {
+			patch.type = input.type;
+		}
 		if (input.title !== undefined) {
 			patch.title = input.title.trim();
 		}
@@ -282,32 +345,30 @@ export const Assignments = {
 				let prevAttachments: { title: string; url: string }[] | null = null;
 				if (input.attachments !== undefined) {
 					const [existing] = await tx
-						.select({ attachments: assignments.attachments })
-						.from(assignments)
-						.where(eq(assignments.id, id))
+						.select({ attachments: works.attachments })
+						.from(works)
+						.where(eq(works.id, id))
 						.limit(1);
 					prevAttachments = existing?.attachments ?? null;
 				}
 
 				const [row] = await tx
-					.update(assignments)
+					.update(works)
 					.set(patch)
-					.where(eq(assignments.id, id))
-					.returning({ id: assignments.id });
+					.where(eq(works.id, id))
+					.returning({ id: works.id });
 
 				if (!row) {
-					throw new AppError('NOT_FOUND', 'Assignment not found.');
+					throw new AppError('NOT_FOUND', 'Work not found.');
 				}
 
 				if (hasRecipientUpdate) {
-					await tx
-						.delete(assignmentRecipients)
-						.where(eq(assignmentRecipients.assignmentId, id));
+					await tx.delete(workRecipients).where(eq(workRecipients.workId, id));
 					const uniqueRecipients = [...new Set(input.recipientUserIds ?? [])];
 					if (uniqueRecipients.length > 0) {
-						await tx.insert(assignmentRecipients).values(
+						await tx.insert(workRecipients).values(
 							uniqueRecipients.map((recipientId) => ({
-								assignmentId: id,
+								workId: id,
 								userId: recipientId,
 							})),
 						);
@@ -341,12 +402,12 @@ export const Assignments = {
 	 */
 	async remove(id: string) {
 		const [deleted] = await db
-			.delete(assignments)
-			.where(eq(assignments.id, id))
-			.returning({ id: assignments.id, attachments: assignments.attachments });
+			.delete(works)
+			.where(eq(works.id, id))
+			.returning({ id: works.id, attachments: works.attachments });
 
 		if (!deleted) {
-			throw new AppError('NOT_FOUND', 'Assignment not found.');
+			throw new AppError('NOT_FOUND', 'Work not found.');
 		}
 
 		const keysToDelete = (deleted.attachments ?? [])
@@ -372,26 +433,34 @@ export const Assignments = {
 		const txResult = await db.transaction(async (tx) => {
 			const [assignment] = await tx
 				.select({
-					id: assignments.id,
-					title: assignments.title,
-					deadline: assignments.deadline,
-					createdAt: assignments.createdAt,
+					id: works.id,
+					type: works.type,
+					title: works.title,
+					deadline: works.deadline,
+					createdAt: works.createdAt,
 				})
-				.from(assignments)
-				.where(eq(assignments.id, assignmentId))
+				.from(works)
+				.where(eq(works.id, assignmentId))
 				.limit(1);
 
 			if (!assignment) {
-				throw new AppError('NOT_FOUND', 'Assignment not found.');
+				throw new AppError('NOT_FOUND', 'Work not found.');
+			}
+
+			if (assignment.type === 'material') {
+				throw new AppError(
+					'BAD_REQUEST',
+					'Materials cannot be marked as done.',
+				);
 			}
 
 			const [existing] = await tx
 				.select()
-				.from(assignmentSubmissions)
+				.from(workSubmissions)
 				.where(
 					and(
-						eq(assignmentSubmissions.assignmentId, assignmentId),
-						eq(assignmentSubmissions.userId, userId),
+						eq(workSubmissions.workId, assignmentId),
+						eq(workSubmissions.userId, userId),
 					),
 				)
 				.limit(1);
@@ -423,19 +492,16 @@ export const Assignments = {
 			);
 
 			await tx
-				.insert(assignmentSubmissions)
+				.insert(workSubmissions)
 				.values({
-					assignmentId,
+					workId: assignmentId,
 					userId,
 					status: 'done',
 					completedAt,
 					xpEarned,
 				})
 				.onConflictDoUpdate({
-					target: [
-						assignmentSubmissions.assignmentId,
-						assignmentSubmissions.userId,
-					],
+					target: [workSubmissions.workId, workSubmissions.userId],
 					set: {
 						status: 'done',
 						completedAt,
@@ -505,25 +571,33 @@ export const Assignments = {
 		return db.transaction(async (tx) => {
 			const [assignment] = await tx
 				.select({
-					id: assignments.id,
-					title: assignments.title,
-					deadline: assignments.deadline,
+					id: works.id,
+					type: works.type,
+					title: works.title,
+					deadline: works.deadline,
 				})
-				.from(assignments)
-				.where(eq(assignments.id, assignmentId))
+				.from(works)
+				.where(eq(works.id, assignmentId))
 				.limit(1);
 
 			if (!assignment) {
-				throw new AppError('NOT_FOUND', 'Assignment not found.');
+				throw new AppError('NOT_FOUND', 'Work not found.');
+			}
+
+			if (assignment.type === 'material') {
+				throw new AppError(
+					'BAD_REQUEST',
+					'Materials cannot be marked as done.',
+				);
 			}
 
 			const [existing] = await tx
 				.select()
-				.from(assignmentSubmissions)
+				.from(workSubmissions)
 				.where(
 					and(
-						eq(assignmentSubmissions.assignmentId, assignmentId),
-						eq(assignmentSubmissions.userId, userId),
+						eq(workSubmissions.workId, assignmentId),
+						eq(workSubmissions.userId, userId),
 					),
 				)
 				.limit(1);
@@ -542,13 +616,13 @@ export const Assignments = {
 					24 * 60 * 60 * 1000;
 
 			await tx
-				.update(assignmentSubmissions)
+				.update(workSubmissions)
 				.set({
 					status: 'pending',
 					completedAt: null,
 					xpEarned: 0,
 				})
-				.where(eq(assignmentSubmissions.id, existing.id));
+				.where(eq(workSubmissions.id, existing.id));
 
 			await adjustUserStats(
 				userId,
@@ -676,6 +750,48 @@ export const Assignments = {
 	},
 
 	/**
+	 * Resolves a single Classroom work item from the caller's Classroom feed
+	 * using a base64url-encoded `courseId:itemId` key.
+	 */
+	async getClassroomItem(
+		userId: string,
+		role: UserRole,
+		encodedKey: string,
+	): Promise<ClassroomWorkItem> {
+		let decoded = '';
+		try {
+			decoded = Buffer.from(encodedKey, 'base64url').toString('utf8');
+		} catch {
+			throw new AppError('BAD_REQUEST', 'Invalid Classroom item ID.');
+		}
+
+		const sepIndex = decoded.indexOf(':');
+		if (sepIndex <= 0 || sepIndex === decoded.length - 1) {
+			throw new AppError('BAD_REQUEST', 'Invalid Classroom item ID.');
+		}
+
+		const courseId = decoded.slice(0, sepIndex);
+		const itemId = decoded.slice(sepIndex + 1);
+		const feed = await this.getClassroomFeed(userId, role);
+
+		if (feed.status !== 'ok') {
+			throw new AppError(
+				feed.status === 'forbidden' ? 'FORBIDDEN' : 'BAD_REQUEST',
+				feed.message ?? 'Failed to load Google Classroom item.',
+			);
+		}
+
+		const match = feed.items.find(
+			(item) =>
+				item.classroomCourseId === courseId && item.classroomItemId === itemId,
+		);
+		if (!match) {
+			throw new AppError('NOT_FOUND', 'Classroom work not found.');
+		}
+		return match;
+	},
+
+	/**
 	 * Reconciles XP rewards and reversals in `xp_logs` for student-view Classroom
 	 * coursework using deterministic UUIDs derived from `(courseId, itemId)`.
 	 */
@@ -684,7 +800,9 @@ export const Assignments = {
 		items: ClassroomWorkItem[],
 		now: Date,
 	): Promise<ClassroomWorkItem[]> {
-		const studentItems = items.filter((item) => item.viewMode === 'student');
+		const studentItems = items.filter(
+			(item) => item.viewMode === 'student' && item.type !== 'material',
+		);
 		if (studentItems.length === 0) {
 			return items;
 		}
@@ -717,7 +835,7 @@ export const Assignments = {
 
 		const updated: ClassroomWorkItem[] = [];
 		for (const item of items) {
-			if (item.viewMode !== 'student') {
+			if (item.viewMode !== 'student' || item.type === 'material') {
 				updated.push(item);
 				continue;
 			}
@@ -942,6 +1060,24 @@ export const Assignments = {
 			const courseName = course.name ?? 'Google Classroom Course';
 			const encodedCourseId = encodeURIComponent(courseId);
 
+			const topicNameById = new Map<string, string>();
+			try {
+				const topics = await this.fetchClassroomPages<ClassroomTopic>(
+					accessToken,
+					`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/topics?pageSize=50`,
+					'topic',
+				);
+				for (const topic of topics) {
+					if (topic.topicId && topic.name) {
+						topicNameById.set(topic.topicId, topic.name);
+					}
+				}
+			} catch (error) {
+				if (!(error instanceof AppError && error.code === 'FORBIDDEN')) {
+					// Keep coursework visible even if topics endpoint fails.
+				}
+			}
+
 			const coursework = await this.fetchClassroomPages<ClassroomCourseWork>(
 				accessToken,
 				`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWork?courseWorkStates=PUBLISHED&pageSize=50`,
@@ -980,17 +1116,31 @@ export const Assignments = {
 
 				for (const work of coursework) {
 					if (!work.id || !work.alternateLink) continue;
+					const postedAt = work.creationTime
+						? new Date(work.creationTime)
+						: null;
 					results.push({
 						classroomCourseId: courseId,
 						courseName,
 						classroomItemId: work.id,
 						classroomUrl: work.alternateLink,
+						type: mapClassroomWorkType(work.workType),
+						topicName: work.topicId
+							? (topicNameById.get(work.topicId) ?? null)
+							: null,
 						title: work.title ?? 'Untitled Classroom Work',
 						description: work.description ?? null,
+						maxPoints:
+							typeof work.maxPoints === 'number' ? work.maxPoints : null,
+						grade: null,
+						postedAt:
+							postedAt && !Number.isNaN(postedAt.getTime()) ? postedAt : null,
 						deadline: parseClassroomDueDate(work.dueDate, work.dueTime),
 						attachments: mapClassroomMaterials(work.materials),
+						myAttachments: [],
 						viewMode: 'teacher',
 						myStatus: null,
+						isLate: false,
 						completedAt: null,
 						xpEarned: 0,
 						completion: completionByItemId.get(work.id) ?? null,
@@ -1029,18 +1179,37 @@ export const Assignments = {
 						isDone && submission?.updateTime
 							? new Date(submission.updateTime)
 							: null;
+					const postedAt = work.creationTime
+						? new Date(work.creationTime)
+						: null;
 
 					results.push({
 						classroomCourseId: courseId,
 						courseName,
 						classroomItemId: work.id,
 						classroomUrl: work.alternateLink,
+						type: mapClassroomWorkType(work.workType),
+						topicName: work.topicId
+							? (topicNameById.get(work.topicId) ?? null)
+							: null,
 						title: work.title ?? 'Untitled Classroom Work',
 						description: work.description ?? null,
+						maxPoints:
+							typeof work.maxPoints === 'number' ? work.maxPoints : null,
+						grade:
+							typeof submission?.assignedGrade === 'number'
+								? submission.assignedGrade
+								: null,
+						postedAt:
+							postedAt && !Number.isNaN(postedAt.getTime()) ? postedAt : null,
 						deadline: parseClassroomDueDate(work.dueDate, work.dueTime),
 						attachments: mapClassroomMaterials(work.materials),
+						myAttachments: mapClassroomMaterials(
+							submission?.assignmentSubmission?.attachments,
+						),
 						viewMode: 'student',
 						myStatus: isDone ? 'done' : 'pending',
+						isLate: Boolean(isDone && submission?.late),
 						completedAt:
 							completedAt && !Number.isNaN(completedAt.getTime())
 								? completedAt
@@ -1048,6 +1217,50 @@ export const Assignments = {
 						xpEarned: 0,
 						completion: null,
 					});
+				}
+			}
+
+			// Fetch published Classroom materials (best-effort if caller lacks scope).
+			try {
+				const materials = await this.fetchClassroomPages<ClassroomCourseWork>(
+					accessToken,
+					`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWorkMaterials?courseWorkMaterialStates=PUBLISHED&pageSize=50`,
+					'courseWorkMaterial',
+				);
+				for (const material of materials) {
+					if (!material.id || !material.alternateLink) continue;
+					const postedAt = material.creationTime
+						? new Date(material.creationTime)
+						: null;
+					results.push({
+						classroomCourseId: courseId,
+						courseName,
+						classroomItemId: `material:${material.id}`,
+						classroomUrl: material.alternateLink,
+						type: 'material',
+						topicName: material.topicId
+							? (topicNameById.get(material.topicId) ?? null)
+							: null,
+						title: material.title ?? 'Untitled Classroom Material',
+						description: material.description ?? null,
+						maxPoints: null,
+						grade: null,
+						postedAt:
+							postedAt && !Number.isNaN(postedAt.getTime()) ? postedAt : null,
+						deadline: null,
+						attachments: mapClassroomMaterials(material.materials),
+						myAttachments: [],
+						viewMode,
+						myStatus: null,
+						isLate: false,
+						completedAt: null,
+						xpEarned: 0,
+						completion: null,
+					});
+				}
+			} catch (error) {
+				if (!(error instanceof AppError && error.code === 'FORBIDDEN')) {
+					throw error;
 				}
 			}
 		}
@@ -1116,25 +1329,30 @@ export const Assignments = {
 	 */
 	async getUserSummary(userId: string) {
 		const now = new Date();
-		const [allAssignments, doneRows] = await Promise.all([
+		const [allWorks, doneRows] = await Promise.all([
 			db
-				.select({ id: assignments.id, deadline: assignments.deadline })
-				.from(assignments),
+				.select({
+					id: works.id,
+					type: works.type,
+					deadline: works.deadline,
+				})
+				.from(works),
 			db
-				.select({ assignmentId: assignmentSubmissions.assignmentId })
-				.from(assignmentSubmissions)
+				.select({ workId: workSubmissions.workId })
+				.from(workSubmissions)
 				.where(
 					and(
-						eq(assignmentSubmissions.userId, userId),
-						eq(assignmentSubmissions.status, 'done'),
+						eq(workSubmissions.userId, userId),
+						eq(workSubmissions.status, 'done'),
 					),
 				),
 		]);
 
-		const doneSet = new Set(doneRows.map((row) => row.assignmentId));
-		const total = allAssignments.length;
-		const done = allAssignments.filter((item) => doneSet.has(item.id)).length;
-		const overdue = allAssignments.filter(
+		const submittable = allWorks.filter((item) => item.type !== 'material');
+		const doneSet = new Set(doneRows.map((row) => row.workId));
+		const total = submittable.length;
+		const done = submittable.filter((item) => doneSet.has(item.id)).length;
+		const overdue = submittable.filter(
 			(item) =>
 				!doneSet.has(item.id) &&
 				item.deadline !== null &&
@@ -1151,30 +1369,32 @@ export const Assignments = {
 	},
 
 	/**
-	 * Computes class-wide assignment completion metrics across all active students.
+	 * Computes class-wide work completion metrics across all active students.
 	 */
 	async getClassSummary() {
-		const [studentRows, allAssignments, doneRows] = await Promise.all([
+		const [studentRows, allWorks, doneRows] = await Promise.all([
 			db
 				.select({ id: users.id })
 				.from(users)
 				.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
 			db
 				.select({
-					id: assignments.id,
-					title: assignments.title,
-					deadline: assignments.deadline,
+					id: works.id,
+					type: works.type,
+					title: works.title,
+					deadline: works.deadline,
 				})
-				.from(assignments),
+				.from(works),
 			db
 				.select({
-					assignmentId: assignmentSubmissions.assignmentId,
-					userId: assignmentSubmissions.userId,
+					workId: workSubmissions.workId,
+					userId: workSubmissions.userId,
 				})
-				.from(assignmentSubmissions)
-				.where(eq(assignmentSubmissions.status, 'done')),
+				.from(workSubmissions)
+				.where(eq(workSubmissions.status, 'done')),
 		]);
 
+		const allAssignments = allWorks.filter((item) => item.type !== 'material');
 		const studentIds = new Set(studentRows.map((row) => row.id));
 		const activeStudents = studentIds.size;
 		const doneCountByAssignment = new Map<string, number>();
@@ -1182,8 +1402,8 @@ export const Assignments = {
 		for (const row of doneRows) {
 			if (!studentIds.has(row.userId)) continue;
 			doneCountByAssignment.set(
-				row.assignmentId,
-				(doneCountByAssignment.get(row.assignmentId) ?? 0) + 1,
+				row.workId,
+				(doneCountByAssignment.get(row.workId) ?? 0) + 1,
 			);
 		}
 
@@ -1193,6 +1413,7 @@ export const Assignments = {
 			totalDonePairs += doneCount;
 			return {
 				id: item.id,
+				type: item.type,
 				title: item.title,
 				deadline: item.deadline,
 				doneCount,
@@ -1222,12 +1443,12 @@ export const Assignments = {
 		const [[assignment], studentRows, submissionRows] = await Promise.all([
 			db
 				.select({
-					id: assignments.id,
-					title: assignments.title,
-					deadline: assignments.deadline,
+					id: works.id,
+					title: works.title,
+					deadline: works.deadline,
 				})
-				.from(assignments)
-				.where(eq(assignments.id, assignmentId))
+				.from(works)
+				.where(eq(works.id, assignmentId))
 				.limit(1),
 			db
 				.select({
@@ -1241,13 +1462,13 @@ export const Assignments = {
 				.where(and(eq(users.role, 'student'), isNull(users.deletedAt))),
 			db
 				.select({
-					userId: assignmentSubmissions.userId,
-					status: assignmentSubmissions.status,
-					completedAt: assignmentSubmissions.completedAt,
-					xpEarned: assignmentSubmissions.xpEarned,
+					userId: workSubmissions.userId,
+					status: workSubmissions.status,
+					completedAt: workSubmissions.completedAt,
+					xpEarned: workSubmissions.xpEarned,
 				})
-				.from(assignmentSubmissions)
-				.where(eq(assignmentSubmissions.assignmentId, assignmentId)),
+				.from(workSubmissions)
+				.where(eq(workSubmissions.workId, assignmentId)),
 		]);
 
 		if (!assignment) {
@@ -1283,6 +1504,52 @@ export const Assignments = {
 	 * Parses an optional nullable ISO-8601 deadline string into a Date.
 	 * @param raw Optional raw deadline string or null.
 	 */
+	async getLinkPreview(rawUrl: string) {
+		const parsed = isSafePublicUrl(rawUrl);
+		if (!parsed) {
+			return { imageUrl: null, faviconUrl: null };
+		}
+
+		const nowMs = Date.now();
+		const cached = linkPreviewCache.get(parsed.href);
+		if (cached && cached.expiresAt > nowMs) {
+			return cached.data;
+		}
+
+		const fallbackFavicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=64`;
+		let imageUrl: string | null = null;
+		let faviconUrl: string | null = fallbackFavicon;
+
+		try {
+			const response = await fetch(parsed.href, {
+				redirect: 'follow',
+				signal: AbortSignal.timeout(4000),
+				headers: {
+					'user-agent': 'Mozilla/5.0 (compatible; XIRPLBot/1.0)',
+					accept: 'text/html,application/xhtml+xml',
+				},
+			});
+			const finalUrl = isSafePublicUrl(response.url);
+			if (finalUrl) {
+				faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(finalUrl.hostname)}&sz=64`;
+			}
+			const contentType = response.headers.get('content-type') ?? '';
+			if (response.ok && finalUrl && contentType.includes('text/html')) {
+				const html = (await response.text()).slice(0, 120_000);
+				imageUrl = extractMetaImage(html, finalUrl.href);
+			}
+		} catch {
+			// Best-effort preview only.
+		}
+
+		const data = { imageUrl, faviconUrl };
+		linkPreviewCache.set(parsed.href, {
+			data,
+			expiresAt: nowMs + LINK_PREVIEW_CACHE_TTL_MS,
+		});
+		return data;
+	},
+
 	parseDeadlineInput(raw: string | null | undefined) {
 		if (!raw) {
 			return null;
@@ -1302,23 +1569,60 @@ interface ClassroomCourse {
 	name?: string;
 }
 
+interface ClassroomTopic {
+	topicId?: string;
+	name?: string;
+}
+
 interface ClassroomCourseWork {
 	id?: string;
 	title?: string;
 	description?: string;
+	workType?: string;
+	topicId?: string;
+	maxPoints?: number;
+	creationTime?: string;
 	alternateLink?: string;
 	dueDate?: { year?: number; month?: number; day?: number };
 	dueTime?: { hours?: number; minutes?: number };
 	materials?: Array<{
-		driveFile?: { driveFile?: { title?: string; alternateLink?: string } };
-		youtubeVideo?: { title?: string; alternateLink?: string };
-		link?: { title?: string; url?: string };
-		form?: { title?: string; formUrl?: string };
+		driveFile?: {
+			driveFile?: {
+				title?: string;
+				alternateLink?: string;
+				thumbnailUrl?: string;
+			};
+		};
+		youtubeVideo?: {
+			title?: string;
+			alternateLink?: string;
+			thumbnailUrl?: string;
+		};
+		link?: { title?: string; url?: string; thumbnailUrl?: string };
+		form?: { title?: string; formUrl?: string; thumbnailUrl?: string };
 	}>;
 }
 
 interface ClassroomStudentSubmission {
 	courseWorkId?: string;
 	state?: string;
+	late?: boolean;
+	assignedGrade?: number;
 	updateTime?: string;
+	assignmentSubmission?: {
+		attachments?: Array<{
+			driveFile?: {
+				title?: string;
+				alternateLink?: string;
+				thumbnailUrl?: string;
+			};
+			youtubeVideo?: {
+				title?: string;
+				alternateLink?: string;
+				thumbnailUrl?: string;
+			};
+			link?: { title?: string; url?: string; thumbnailUrl?: string };
+			form?: { title?: string; formUrl?: string; thumbnailUrl?: string };
+		}>;
+	};
 }

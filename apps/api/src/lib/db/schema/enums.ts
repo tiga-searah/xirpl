@@ -24,6 +24,11 @@ export const exerciseIntensityEnum = pgEnum('exercise_intensity', [
 	'medium',
 	'heavy',
 ]);
+export const workTypeEnum = pgEnum('work_type', [
+	'assignment',
+	'question',
+	'material',
+]);
 export const submissionStatusEnum = pgEnum('submission_status', [
 	'pending',
 	'done',

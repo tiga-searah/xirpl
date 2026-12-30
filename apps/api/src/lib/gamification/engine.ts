@@ -7,7 +7,6 @@ import {
 } from '#lib/constants';
 import { db } from '#lib/db/index';
 import { announcementTodos } from '#lib/db/schema/announcements';
-import { assignmentSubmissions } from '#lib/db/schema/assignments';
 import { users } from '#lib/db/schema/auth';
 import {
 	leaderboardSnapshots,
@@ -19,7 +18,11 @@ import {
 	xpLogs,
 } from '#lib/db/schema/gamification';
 import { journals } from '#lib/db/schema/journals';
-import { treasurySettings, treasuryWeekOverrides } from '#lib/db/schema/treasury';
+import {
+	treasurySettings,
+	treasuryWeekOverrides,
+} from '#lib/db/schema/treasury';
+import { workSubmissions } from '#lib/db/schema/works';
 import {
 	getPreviousWibMonth,
 	getWibMonthUtcBounds,
@@ -476,19 +479,22 @@ async function loadEvalContext(
 					)
 			: Promise.resolve([]),
 		needsQuestsOverview
-			? db.query.assignments.findMany({
-					where: { deadline: { gte: event.now } },
+			? db.query.works.findMany({
+					where: {
+						deadline: { gte: event.now },
+						type: { ne: 'material' },
+					},
 					columns: { id: true, deadline: true, createdAt: true },
 				})
 			: Promise.resolve([]),
 		needsQuestsOverview
 			? db
-					.select({ assignmentId: assignmentSubmissions.assignmentId })
-					.from(assignmentSubmissions)
+					.select({ assignmentId: workSubmissions.workId })
+					.from(workSubmissions)
 					.where(
 						and(
-							eq(assignmentSubmissions.userId, event.userId),
-							eq(assignmentSubmissions.status, 'done'),
+							eq(workSubmissions.userId, event.userId),
+							eq(workSubmissions.status, 'done'),
 						),
 					)
 			: Promise.resolve([]),
@@ -1191,17 +1197,17 @@ export async function computeLeaderboard(
 	} else if (category === 'assignments') {
 		const subs = await db
 			.select({
-				userId: assignmentSubmissions.userId,
-				completedAt: assignmentSubmissions.completedAt,
-				xpEarned: assignmentSubmissions.xpEarned,
+				userId: workSubmissions.userId,
+				completedAt: workSubmissions.completedAt,
+				xpEarned: workSubmissions.xpEarned,
 			})
-			.from(assignmentSubmissions)
+			.from(workSubmissions)
 			.where(
 				and(
-					inArray(assignmentSubmissions.userId, studentIds),
-					eq(assignmentSubmissions.status, 'done'),
-					gte(assignmentSubmissions.completedAt, bounds.startUtc),
-					lte(assignmentSubmissions.completedAt, bounds.endUtc),
+					inArray(workSubmissions.userId, studentIds),
+					eq(workSubmissions.status, 'done'),
+					gte(workSubmissions.completedAt, bounds.startUtc),
+					lte(workSubmissions.completedAt, bounds.endUtc),
 				),
 			);
 		for (const sub of subs) {

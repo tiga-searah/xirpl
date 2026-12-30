@@ -9,27 +9,28 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './auth';
-import { submissionStatusEnum } from './enums';
+import { submissionStatusEnum, workTypeEnum } from './enums';
 
-export const assignments = pg.table('assignments', {
+export const works = pg.table('works', {
 	id: uuid().defaultRandom().primaryKey(),
+	type: workTypeEnum().default('assignment').notNull(),
 	title: text().notNull(),
 	description: text(),
 	topic: text(),
 	maxPoints: integer(),
 	deadline: timestamp({ withTimezone: true }),
-	attachments: jsonb().$type<AssignmentAttachment[]>().default([]).notNull(),
+	attachments: jsonb().$type<WorkAttachment[]>().default([]).notNull(),
 	createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
 	createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 	updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
 
-export const assignmentSubmissions = pg.table(
-	'assignment_submissions',
+export const workSubmissions = pg.table(
+	'work_submissions',
 	{
 		id: uuid().defaultRandom().primaryKey(),
-		assignmentId: uuid()
-			.references(() => assignments.id, { onDelete: 'cascade' })
+		workId: uuid()
+			.references(() => works.id, { onDelete: 'cascade' })
 			.notNull(),
 		userId: uuid()
 			.references(() => users.id, { onDelete: 'cascade' })
@@ -38,24 +39,25 @@ export const assignmentSubmissions = pg.table(
 		completedAt: timestamp({ withTimezone: true }),
 		xpEarned: integer().default(0).notNull(),
 	},
-	(table) => [unique().on(table.assignmentId, table.userId)],
+	(table) => [unique().on(table.workId, table.userId)],
 );
 
-export const assignmentRecipients = pg.table(
-	'assignment_recipients',
+export const workRecipients = pg.table(
+	'work_recipients',
 	{
-		assignmentId: uuid()
-			.references(() => assignments.id, { onDelete: 'cascade' })
+		workId: uuid()
+			.references(() => works.id, { onDelete: 'cascade' })
 			.notNull(),
 		userId: uuid()
 			.references(() => users.id, { onDelete: 'cascade' })
 			.notNull(),
 	},
-	(table) => [primaryKey({ columns: [table.assignmentId, table.userId] })],
+	(table) => [primaryKey({ columns: [table.workId, table.userId] })],
 );
 
-export interface AssignmentAttachment {
+export interface WorkAttachment {
 	title: string;
 	url: string;
 	type?: 'link' | 'file' | 'drive' | 'youtube' | 'form';
+	thumbnailUrl?: string;
 }

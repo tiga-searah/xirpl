@@ -29,7 +29,7 @@
 		{ prefix: '/settings/holidays', scopes: ['holidays.view'] },
 		{ prefix: '/journals/habit/summary', scopes: ['journals.class.summary'] },
 		{ prefix: '/journals/habit', scopes: ['journals.submit'] },
-		{ prefix: '/assignments/new', scopes: ['assignments.create'] },
+		{ prefix: '/works/new', scopes: ['works.create'] },
 	];
 
 	let { children }: LayoutProps = $props();

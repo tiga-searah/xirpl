@@ -10,19 +10,22 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import AssignmentAttachmentsField from '#lib/features/assignments/AssignmentAttachmentsField.svelte';
-	import AssignmentRecipientsPicker from '#lib/features/assignments/AssignmentRecipientsPicker.svelte';
+	import AssignmentAttachmentsField from '#lib/features/works/AssignmentAttachmentsField.svelte';
+	import AssignmentRecipientsPicker from '#lib/features/works/AssignmentRecipientsPicker.svelte';
 	import type {
 		AssignmentAttachment,
 		AssignmentItem,
-	} from '#lib/features/assignments/types.js';
+		WorkType,
+	} from '#lib/features/works/types.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
 	import { goto } from '$app/navigation';
 
 	const auth = getAuthContext();
 
+	let type = $state<WorkType>('assignment');
 	let title = $state('');
 	let description = $state('');
 	let topic = $state('');
@@ -36,7 +39,7 @@
 	let error = $state<string | null>(null);
 
 	let canCreate = $derived(
-		can(auth.user?.role, auth.user?.effectivePermissions, 'assignments.create'),
+		can(auth.user?.role, auth.user?.effectivePermissions, 'works.create'),
 	);
 
 	function fromLocalDateTimeInput(value: string) {
@@ -78,7 +81,8 @@
 			.filter((item) => item.title && item.url);
 
 		try {
-			const response = await api.assignments.post({
+			const response = await api.works.post({
+				type,
 				title: title.trim(),
 				description: description.trim() || null,
 				topic: topic.trim() || null,
@@ -89,7 +93,7 @@
 			});
 			const saved = unwrapApi(response).data as AssignmentItem;
 			toast.success('Tugas dibuat');
-			void goto(`/assignments/${saved.id}`);
+			void goto(`/works/${saved.id}`);
 		} catch (err) {
 			error = err instanceof ApiError ? err.message : 'Tugas belum bisa dibuat';
 		} finally {
@@ -120,7 +124,7 @@
 					class="flex flex-wrap items-center justify-between gap-2"
 				>
 					<span>Kamu tidak punya izin untuk membuat tugas baru</span>
-					<Button variant="outline" size="sm" href="/assignments">
+					<Button variant="outline" size="sm" href="/works">
 						Kembali ke tugas
 					</Button>
 				</Alert.Description>
@@ -142,6 +146,39 @@
 
 				<section class="pb-6">
 					<Field.FieldGroup class="gap-5">
+						<Field.Field>
+							<Field.FieldLabel for="work-type">Jenis</Field.FieldLabel>
+							<Select.Root
+								type="single"
+								value={type}
+								disabled={saving}
+								onValueChange={(next) => {
+									if (next) type = next as WorkType;
+								}}
+							>
+								<Select.Trigger id="work-type" class="h-10 rounded-xl">
+									{type === 'question'
+										? 'Pertanyaan'
+										: type === 'material'
+											? 'Materi'
+											: 'Tugas'}
+								</Select.Trigger>
+								<Select.Content>
+									<Select.Group>
+										<Select.Item value="assignment" label="Tugas">
+											Tugas
+										</Select.Item>
+										<Select.Item value="question" label="Pertanyaan">
+											Pertanyaan
+										</Select.Item>
+										<Select.Item value="material" label="Materi">
+											Materi
+										</Select.Item>
+									</Select.Group>
+								</Select.Content>
+							</Select.Root>
+						</Field.Field>
+
 						<Field.Field>
 							<Field.FieldLabel for="assignment-title">
 								Judul
@@ -211,7 +248,7 @@
 
 					<Field.Field>
 						<Field.FieldLabel for="assignment-deadline">
-							Tenggat waktu
+							Batas waktu
 						</Field.FieldLabel>
 						<DateTimePicker
 							id="assignment-deadline"
@@ -254,7 +291,7 @@
 						variant="outline"
 						class="w-full"
 						disabled={saving || uploadingFile}
-						href="/assignments"
+						href="/works"
 					>
 						Batal
 					</Button>

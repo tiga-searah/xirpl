@@ -30,8 +30,8 @@ describe('evaluatePermission', () => {
 		expect(
 			evaluatePermission(
 				'admin',
-				[{ scope: 'assignments.*', allowed: false }],
-				'assignments.delete',
+				[{ scope: 'works.*', allowed: false }],
+				'works.delete',
 			),
 		).toBe(true);
 	});
@@ -41,10 +41,10 @@ describe('evaluatePermission', () => {
 			evaluatePermission(
 				'student',
 				[
-					{ scope: 'assignments.*', allowed: true },
-					{ scope: 'assignments.delete', allowed: false },
+					{ scope: 'works.*', allowed: true },
+					{ scope: 'works.delete', allowed: false },
 				],
-				'assignments.delete',
+				'works.delete',
 			),
 		).toBe(false);
 	});
@@ -53,8 +53,8 @@ describe('evaluatePermission', () => {
 		expect(
 			evaluatePermission(
 				'student',
-				[{ scope: 'assignments.create', allowed: true }],
-				'assignments.create',
+				[{ scope: 'works.create', allowed: true }],
+				'works.create',
 			),
 		).toBe(true);
 	});
@@ -70,8 +70,8 @@ describe('evaluatePermission', () => {
 		expect(
 			evaluatePermission(
 				'teacher',
-				[{ scope: 'assignments.*', allowed: false }],
-				'assignments.create',
+				[{ scope: 'works.*', allowed: false }],
+				'works.create',
 			),
 		).toBe(false);
 	});
@@ -120,15 +120,15 @@ describe('evaluatePermission', () => {
 		expect(
 			evaluatePermission(
 				'student',
-				[{ scope: 'assignments.manage', allowed: true }],
-				'assignments.class.view',
+				[{ scope: 'works.manage', allowed: true }],
+				'works.class.view',
 			),
 		).toBe(false);
 		expect(
 			evaluatePermission(
 				'student',
-				[{ scope: 'assignments.manage', allowed: true }],
-				'assignments.others.view',
+				[{ scope: 'works.manage', allowed: true }],
+				'works.others.view',
 			),
 		).toBe(false);
 		expect(
@@ -144,18 +144,18 @@ describe('evaluatePermission', () => {
 	});
 
 	test('falls back to role defaults and denies unknown scopes', () => {
-		expect(evaluatePermission('student', [], 'assignments.view')).toBe(true);
-		expect(evaluatePermission('student', [], 'assignments.create')).toBe(false);
-		expect(evaluatePermission('teacher', [], 'assignments.create')).toBe(true);
+		expect(evaluatePermission('student', [], 'works.view')).toBe(true);
+		expect(evaluatePermission('student', [], 'works.create')).toBe(false);
+		expect(evaluatePermission('teacher', [], 'works.create')).toBe(true);
 		expect(evaluatePermission('teacher', [], 'users.delete')).toBe(false);
 	});
 });
 
 describe('permission and error helpers', () => {
 	test('isValidPermissionScope validates exact and multi-level wildcard scopes', () => {
-		expect(isValidPermissionScope('assignments.create')).toBe(true);
+		expect(isValidPermissionScope('works.create')).toBe(true);
 		expect(isValidPermissionScope('users.permissions.update')).toBe(true);
-		expect(isValidPermissionScope('assignments.*')).toBe(true);
+		expect(isValidPermissionScope('works.*')).toBe(true);
 		expect(isValidPermissionScope('journals.others.*')).toBe(true);
 		expect(isValidPermissionScope('gamification.others.badges.*')).toBe(true);
 		expect(isValidPermissionScope('users.permissions.edit')).toBe(false);
@@ -171,11 +171,11 @@ describe('permission and error helpers', () => {
 		]);
 
 		const studentEffective = computeEffectivePermissions('student', [
-			{ scope: 'assignments.view', allowed: false },
-			{ scope: 'assignments.create', allowed: true },
+			{ scope: 'works.view', allowed: false },
+			{ scope: 'works.create', allowed: true },
 		]);
-		expect(studentEffective).not.toContain('assignments.view');
-		expect(studentEffective).toContain('assignments.create');
+		expect(studentEffective).not.toContain('works.view');
+		expect(studentEffective).toContain('works.create');
 	});
 
 	test('isUniqueViolation detects 23505 directly or on cause', () => {

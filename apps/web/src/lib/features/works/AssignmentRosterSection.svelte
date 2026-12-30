@@ -5,7 +5,7 @@
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import type { AssignmentRosterData } from '#lib/features/assignments/types.js';
+	import type { AssignmentRosterData } from '#lib/features/works/types.js';
 	import { formatWibShortDate, formatWibTime } from '#lib/utils/format.js';
 
 	let {

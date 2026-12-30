@@ -2,13 +2,14 @@ import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '#/routes/gamification/model';
 
 const enums = {
+	workType: t.UnionEnum(['assignment', 'question', 'material']),
 	attachmentType: t.UnionEnum(['link', 'file', 'drive', 'youtube', 'form']),
 	submissionStatus: t.UnionEnum(['pending', 'done']),
 	classroomFeedStatus: t.UnionEnum(['ok', 'no_oauth', 'forbidden', 'failed']),
 	classroomViewMode: t.UnionEnum(['student', 'teacher']),
 };
 
-export const AssignmentsModel = {
+export const WorksModel = {
 	enums,
 	idParams: t.Object({
 		id: t.String({ format: 'uuid' }),
@@ -22,9 +23,11 @@ export const AssignmentsModel = {
 	listQuery: t.Object({
 		page: t.Optional(t.Numeric({ minimum: 1 })),
 		limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+		type: t.Optional(enums.workType),
 		status: t.Optional(enums.submissionStatus),
 	}),
 	createBody: t.Object({
+		type: t.Optional(enums.workType),
 		title: t.String({ minLength: 1, maxLength: 200 }),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 10_000 }))),
 		topic: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
@@ -48,6 +51,7 @@ export const AssignmentsModel = {
 		),
 	}),
 	updateBody: t.Object({
+		type: t.Optional(enums.workType),
 		title: t.Optional(t.String({ minLength: 1, maxLength: 200 })),
 		description: t.Optional(t.Nullable(t.String({ maxLength: 10_000 }))),
 		topic: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
@@ -70,8 +74,21 @@ export const AssignmentsModel = {
 			),
 		),
 	}),
+	classroomItemParams: t.Object({
+		id: t.String({ minLength: 1, maxLength: 512 }),
+	}),
 	classroomQuery: t.Object({
 		refresh: t.Optional(t.BooleanString()),
+	}),
+	linkPreviewQuery: t.Object({
+		url: t.String({ format: 'uri', maxLength: 2000 }),
+	}),
+	linkPreviewResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			imageUrl: t.Nullable(t.String()),
+			faviconUrl: t.Nullable(t.String()),
+		}),
 	}),
 	listResponse: t.Object({
 		success: t.Literal(true),
@@ -79,6 +96,7 @@ export const AssignmentsModel = {
 			items: t.Array(
 				t.Object({
 					id: t.String({ format: 'uuid' }),
+					type: enums.workType,
 					title: t.String(),
 					description: t.Nullable(t.String()),
 					topic: t.Nullable(t.String()),
@@ -90,6 +108,9 @@ export const AssignmentsModel = {
 							title: t.String({ minLength: 1, maxLength: 300 }),
 							url: t.String({ format: 'uri', maxLength: 2000 }),
 							type: t.Optional(enums.attachmentType),
+							thumbnailUrl: t.Optional(
+								t.String({ format: 'uri', maxLength: 2000 }),
+							),
 						}),
 					),
 					createdBy: t.Nullable(t.String({ format: 'uuid' })),
@@ -120,18 +141,37 @@ export const AssignmentsModel = {
 					courseName: t.String(),
 					classroomItemId: t.String(),
 					classroomUrl: t.String(),
+					type: enums.workType,
+					topicName: t.Nullable(t.String()),
 					title: t.String(),
 					description: t.Nullable(t.String()),
+					maxPoints: t.Nullable(t.Number()),
+					grade: t.Nullable(t.Number()),
+					postedAt: t.Nullable(t.Date()),
 					deadline: t.Nullable(t.Date()),
 					attachments: t.Array(
 						t.Object({
 							title: t.String({ minLength: 1, maxLength: 300 }),
 							url: t.String({ format: 'uri', maxLength: 2000 }),
 							type: t.Optional(enums.attachmentType),
+							thumbnailUrl: t.Optional(
+								t.String({ format: 'uri', maxLength: 2000 }),
+							),
+						}),
+					),
+					myAttachments: t.Array(
+						t.Object({
+							title: t.String({ minLength: 1, maxLength: 300 }),
+							url: t.String({ format: 'uri', maxLength: 2000 }),
+							type: t.Optional(enums.attachmentType),
+							thumbnailUrl: t.Optional(
+								t.String({ format: 'uri', maxLength: 2000 }),
+							),
 						}),
 					),
 					viewMode: enums.classroomViewMode,
 					myStatus: t.Nullable(enums.submissionStatus),
+					isLate: t.Boolean(),
 					completedAt: t.Nullable(t.Date()),
 					xpEarned: t.Number(),
 					completion: t.Nullable(
@@ -147,10 +187,59 @@ export const AssignmentsModel = {
 			message: t.Nullable(t.String()),
 		}),
 	}),
+	classroomItemResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			classroomCourseId: t.String(),
+			courseName: t.String(),
+			classroomItemId: t.String(),
+			classroomUrl: t.String(),
+			type: enums.workType,
+			topicName: t.Nullable(t.String()),
+			title: t.String(),
+			description: t.Nullable(t.String()),
+			maxPoints: t.Nullable(t.Number()),
+			grade: t.Nullable(t.Number()),
+			postedAt: t.Nullable(t.Date()),
+			deadline: t.Nullable(t.Date()),
+			attachments: t.Array(
+				t.Object({
+					title: t.String({ minLength: 1, maxLength: 300 }),
+					url: t.String({ format: 'uri', maxLength: 2000 }),
+					type: t.Optional(enums.attachmentType),
+					thumbnailUrl: t.Optional(
+						t.String({ format: 'uri', maxLength: 2000 }),
+					),
+				}),
+			),
+			myAttachments: t.Array(
+				t.Object({
+					title: t.String({ minLength: 1, maxLength: 300 }),
+					url: t.String({ format: 'uri', maxLength: 2000 }),
+					type: t.Optional(enums.attachmentType),
+					thumbnailUrl: t.Optional(
+						t.String({ format: 'uri', maxLength: 2000 }),
+					),
+				}),
+			),
+			viewMode: enums.classroomViewMode,
+			myStatus: t.Nullable(enums.submissionStatus),
+			isLate: t.Boolean(),
+			completedAt: t.Nullable(t.Date()),
+			xpEarned: t.Number(),
+			completion: t.Nullable(
+				t.Object({
+					doneCount: t.Integer(),
+					totalCount: t.Integer(),
+				}),
+			),
+		}),
+	}),
 	itemResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Object({
 			id: t.String({ format: 'uuid' }),
+			type: enums.workType,
 			title: t.String(),
 			description: t.Nullable(t.String()),
 			topic: t.Nullable(t.String()),
@@ -213,6 +302,7 @@ export const AssignmentsModel = {
 			byAssignment: t.Array(
 				t.Object({
 					id: t.String({ format: 'uuid' }),
+					type: enums.workType,
 					title: t.String(),
 					deadline: t.Nullable(t.Date()),
 					doneCount: t.Integer(),
@@ -256,16 +346,10 @@ export const AssignmentsModel = {
 	}),
 };
 
-export type ListAssignmentsQuery = UnwrapSchema<
-	typeof AssignmentsModel.listQuery
->;
-export type CreateAssignmentInput = UnwrapSchema<
-	typeof AssignmentsModel.createBody
->;
-export type UpdateAssignmentInput = UnwrapSchema<
-	typeof AssignmentsModel.updateBody
->;
+export type ListWorksQuery = UnwrapSchema<typeof WorksModel.listQuery>;
+export type CreateWorkInput = UnwrapSchema<typeof WorksModel.createBody>;
+export type UpdateWorkInput = UnwrapSchema<typeof WorksModel.updateBody>;
 export type ClassroomFeedData = UnwrapSchema<
-	typeof AssignmentsModel.classroomResponse
+	typeof WorksModel.classroomResponse
 >['data'];
 export type ClassroomWorkItem = ClassroomFeedData['items'][number];

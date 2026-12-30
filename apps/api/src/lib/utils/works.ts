@@ -5,7 +5,7 @@ import {
 	ASSIGNMENT_XP_EARLY_BONUS,
 	CLASSROOM_SYNC_COOLDOWN_SECONDS,
 } from '#lib/constants';
-import type { AssignmentAttachment } from '#lib/db/schema/assignments';
+import type { WorkAttachment } from '#lib/db/schema/works';
 
 /**
  * Computes XP awarded for completing an assignment, including the 24h early bonus.
@@ -64,16 +64,26 @@ export function mapClassroomMaterials(materials?: ClassroomMaterial[]) {
 		return [];
 	}
 
-	const result: AssignmentAttachment[] = [];
+	const result: WorkAttachment[] = [];
 
 	for (const material of materials) {
-		if (material.driveFile?.driveFile) {
-			const file = material.driveFile.driveFile;
+		if (material.driveFile) {
+			const file =
+				'driveFile' in material.driveFile && material.driveFile.driveFile
+					? material.driveFile.driveFile
+					: (material.driveFile as {
+							title?: string;
+							alternateLink?: string;
+							thumbnailUrl?: string;
+						});
 			if (isHttpUrl(file.alternateLink)) {
 				result.push({
 					title: (file.title ?? 'Google Drive file').slice(0, 300),
 					url: file.alternateLink,
 					type: 'drive',
+					...(isHttpUrl(file.thumbnailUrl)
+						? { thumbnailUrl: file.thumbnailUrl }
+						: {}),
 				});
 			}
 			continue;
@@ -86,6 +96,9 @@ export function mapClassroomMaterials(materials?: ClassroomMaterial[]) {
 					title: (video.title ?? 'YouTube video').slice(0, 300),
 					url: video.alternateLink,
 					type: 'youtube',
+					...(isHttpUrl(video.thumbnailUrl)
+						? { thumbnailUrl: video.thumbnailUrl }
+						: {}),
 				});
 			}
 			continue;
@@ -97,6 +110,9 @@ export function mapClassroomMaterials(materials?: ClassroomMaterial[]) {
 					title: (material.link.title ?? material.link.url).slice(0, 300),
 					url: material.link.url,
 					type: 'link',
+					...(isHttpUrl(material.link.thumbnailUrl)
+						? { thumbnailUrl: material.link.thumbnailUrl }
+						: {}),
 				});
 			}
 			continue;
@@ -108,6 +124,9 @@ export function mapClassroomMaterials(materials?: ClassroomMaterial[]) {
 					title: (material.form.title ?? 'Google Form').slice(0, 300),
 					url: material.form.formUrl,
 					type: 'form',
+					...(isHttpUrl(material.form.thumbnailUrl)
+						? { thumbnailUrl: material.form.thumbnailUrl }
+						: {}),
 				});
 			}
 		}
@@ -164,6 +183,19 @@ export function classroomWorkUuid(courseId: string, itemId: string) {
 }
 
 /**
+ * Maps a raw Google Classroom `workType` string into our normalized work type.
+ */
+export function mapClassroomWorkType(workType?: string) {
+	if (
+		workType === 'SHORT_ANSWER_QUESTION' ||
+		workType === 'MULTIPLE_CHOICE_QUESTION'
+	) {
+		return 'question' as const;
+	}
+	return 'assignment' as const;
+}
+
+/**
  * Checks whether a candidate string is an `http:` or `https:` URL.
  * @param value Candidate URL string.
  */
@@ -196,18 +228,25 @@ interface ClassroomMaterial {
 		driveFile?: {
 			title?: string;
 			alternateLink?: string;
+			thumbnailUrl?: string;
 		};
+		title?: string;
+		alternateLink?: string;
+		thumbnailUrl?: string;
 	};
 	youtubeVideo?: {
 		title?: string;
 		alternateLink?: string;
+		thumbnailUrl?: string;
 	};
 	link?: {
 		title?: string;
 		url?: string;
+		thumbnailUrl?: string;
 	};
 	form?: {
 		title?: string;
 		formUrl?: string;
+		thumbnailUrl?: string;
 	};
 }

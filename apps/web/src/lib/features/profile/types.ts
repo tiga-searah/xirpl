@@ -48,7 +48,7 @@ export type JournalSummary = Treaty.Data<
 >['data'];
 
 export type AssignmentSummary = Treaty.Data<
-	ReturnType<typeof api.users>['assignments']['summary']['get']
+	ReturnType<typeof api.users>['works']['summary']['get']
 >['data'];
 
 export type TreasuryDuesSummary = Treaty.Data<

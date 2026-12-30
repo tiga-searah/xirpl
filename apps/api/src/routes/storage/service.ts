@@ -6,12 +6,12 @@ import {
 } from '#lib/constants';
 import { db } from '#lib/db/index';
 import { albumMedia, albums } from '#lib/db/schema/albums';
-import { assignments } from '#lib/db/schema/assignments';
 import { users } from '#lib/db/schema/auth';
 import {
 	journalExerciseEntries,
 	journalStudyEntries,
 } from '#lib/db/schema/journals';
+import { works } from '#lib/db/schema/works';
 import type { EffectiveUser, UserPermissionOverride } from '#lib/types';
 import { AppError } from '#lib/utils/errors';
 import { evaluatePermission } from '#lib/utils/permissions';
@@ -294,7 +294,7 @@ export const Storage = {
 			db
 				.select({ avatarUrl: users.avatarUrl, bannerUrl: users.bannerUrl })
 				.from(users),
-			db.select({ attachments: assignments.attachments }).from(assignments),
+			db.select({ attachments: works.attachments }).from(works),
 			db
 				.select({ proofUrl: journalExerciseEntries.proofUrl })
 				.from(journalExerciseEntries),

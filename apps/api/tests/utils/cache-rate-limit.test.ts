@@ -99,7 +99,7 @@ describe('rate limiting', () => {
 		});
 		const sync = resolveRateLimitChecks({
 			method: 'POST',
-			pathname: '/api/assignments/classroom/sync',
+			pathname: '/api/works/classroom/sync',
 			userId: 'user-a',
 			ip: '203.0.113.10',
 		});

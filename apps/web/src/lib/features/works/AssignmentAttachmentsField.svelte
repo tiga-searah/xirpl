@@ -9,7 +9,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import type { AssignmentAttachment } from '#lib/features/assignments/types.js';
+	import type { AssignmentAttachment } from '#lib/features/works/types.js';
 
 	let {
 		attachments = $bindable<AssignmentAttachment[]>([]),

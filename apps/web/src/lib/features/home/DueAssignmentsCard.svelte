@@ -18,7 +18,7 @@
 		loading = true;
 		error = null;
 		try {
-			const response = await api.assignments.get({
+			const response = await api.works.get({
 				query: { status: 'pending', page: 1, limit: 4 },
 			});
 			items = unwrapApi(response).data.items as AssignmentSummaryItem[];
@@ -40,7 +40,7 @@
 	<SectionHeader
 		title="Tugas"
 		desc="Yang perlu segera diselesaikan"
-		href="/assignments"
+		href="/works"
 		linkLabel="Semua"
 	/>
 
@@ -81,7 +81,7 @@
 			{#each items as task, i (task.id)}
 				<div class={i > 0 ? 'border-t border-border/80' : ''}>
 					<a
-						href="/assignments/{task.id}"
+						href="/works/{task.id}"
 						class="hover:bg-muted/50 -mx-2 flex items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors"
 					>
 						<div class="flex min-w-0 flex-1 flex-col gap-0.5">

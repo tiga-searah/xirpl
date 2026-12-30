@@ -15,8 +15,13 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import type { AssignmentAttachment, AssignmentItem } from './types.js';
+	import type {
+		AssignmentAttachment,
+		AssignmentItem,
+		WorkType,
+	} from './types.js';
 
 	interface StudentOption {
 		id: string;
@@ -34,6 +39,7 @@
 		onSaved: (saved: AssignmentItem) => void;
 	} = $props();
 
+	let type = $state<WorkType>('assignment');
 	let title = $state('');
 	let description = $state('');
 	let topic = $state('');
@@ -88,6 +94,7 @@
 
 	$effect(() => {
 		if (!open) return;
+		type = assignment?.type ?? 'assignment';
 		title = assignment?.title ?? '';
 		description = assignment?.description ?? '';
 		topic = assignment?.topic ?? '';
@@ -206,6 +213,7 @@
 			.filter((item) => item.title && item.url);
 
 		const payload = {
+			type,
 			title: title.trim(),
 			description: description.trim() || null,
 			topic: topic.trim() || null,
@@ -217,8 +225,8 @@
 
 		try {
 			const response = assignment
-				? await api.assignments({ id: assignment.id }).patch(payload)
-				: await api.assignments.post({ ...payload, source: 'internal' });
+				? await api.works({ id: assignment.id }).patch(payload)
+				: await api.works.post(payload);
 			const saved = unwrapApi(response).data as AssignmentItem;
 			toast.success(assignment ? 'Tugas diperbarui.' : 'Tugas dibuat.');
 			open = false;
@@ -239,7 +247,7 @@
 				>{assignment ? 'Edit Tugas' : 'Tambah Tugas Baru'}</Dialog.Title
 			>
 			<Dialog.Description>
-				Lengkapi judul, topik, poin, penerima, tenggat waktu WIB, dan lampiran.
+				Lengkapi judul, topik, poin, penerima, batas waktu WIB, dan lampiran.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -251,6 +259,38 @@
 			{/if}
 
 			<Field.FieldGroup>
+				<Field.Field>
+					<Field.FieldLabel for="work-type">Jenis</Field.FieldLabel>
+					<Select.Root
+						type="single"
+						value={type}
+						onValueChange={(next) => {
+							if (next) type = next as WorkType;
+						}}
+					>
+						<Select.Trigger id="work-type" class="h-10 rounded-xl">
+							{type === 'question'
+								? 'Pertanyaan'
+								: type === 'material'
+									? 'Materi'
+									: 'Tugas'}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								<Select.Item value="assignment" label="Tugas">
+									Tugas
+								</Select.Item>
+								<Select.Item value="question" label="Pertanyaan">
+									Pertanyaan
+								</Select.Item>
+								<Select.Item value="material" label="Materi">
+									Materi
+								</Select.Item>
+							</Select.Group>
+						</Select.Content>
+					</Select.Root>
+				</Field.Field>
+
 				<Field.Field>
 					<Field.FieldLabel for="assignment-title">
 						Judul Tugas
@@ -306,7 +346,7 @@
 
 				<Field.Field>
 					<Field.FieldLabel for="assignment-deadline">
-						Tenggat
+						Batas waktu
 					</Field.FieldLabel>
 					<DateTimePicker id="assignment-deadline" bind:value={deadlineLocal} />
 				</Field.Field>

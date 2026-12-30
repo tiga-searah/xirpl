@@ -162,7 +162,7 @@ export function resolveRateLimitChecks(input: ResolveRateLimitInput) {
 	if (
 		input.method === 'POST' &&
 		(input.pathname === '/api/holidays/fetch' ||
-			(input.pathname.startsWith('/api/assignments/') &&
+			(input.pathname.startsWith('/api/works/') &&
 				input.pathname.endsWith('/sync')))
 	) {
 		const subject = input.userId ? `user:${input.userId}` : `ip:${input.ip}`;

@@ -150,7 +150,7 @@
 			] = await Promise.allSettled([
 				api.albums.get(),
 				api.announcements.get(),
-				api.assignments.get(),
+				api.works.get(),
 				api.activities.get(),
 				api.events.get(),
 			]);
@@ -192,7 +192,7 @@
 						id: a.id,
 						title: a.title,
 						subtitle: a.topic ?? 'Tugas Kelas',
-						href: `/assignments/${a.id}`,
+						href: `/works/${a.id}`,
 						haystack: `${a.title} ${a.description ?? ''}`.toLowerCase(),
 					}));
 				} catch {

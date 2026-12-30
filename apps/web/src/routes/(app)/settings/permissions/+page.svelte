@@ -27,7 +27,7 @@
 		checkins: 'Presensi / Check-in',
 		holidays: 'Hari Libur',
 		journals: 'Jurnal',
-		assignments: 'Tugas',
+		works: 'Tugas & Materi',
 		announcements: 'Pengumuman',
 		treasury: 'Kas',
 		gamification: 'Gamifikasi',

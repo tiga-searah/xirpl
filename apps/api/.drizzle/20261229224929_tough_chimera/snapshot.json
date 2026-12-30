@@ -1,0 +1,214 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e5cedeb8-4f5a-44ce-b603-628892a2fc87",
+  "prevIds": [
+    "01c96481-553c-4897-be6d-1df9f5670397"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "work_type"
+      ],
+      "writes": [
+        "s|enum|public.work_type",
+        "n|enum|public.work_type",
+        "e|enum|public.work_type",
+        "n|type|public.work_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "assignment_recipients"
+      ],
+      "writes": [
+        "s|tbl|public.assignment_recipients",
+        "n|tbl|public.assignment_recipients",
+        "n|rel|public.assignment_recipients",
+        "n|type|public.assignment_recipients",
+        "s|tbl|public.work_recipients",
+        "n|tbl|public.work_recipients",
+        "n|rel|public.work_recipients",
+        "n|type|public.work_recipients"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "assignment_submissions"
+      ],
+      "writes": [
+        "s|tbl|public.assignment_submissions",
+        "n|tbl|public.assignment_submissions",
+        "n|rel|public.assignment_submissions",
+        "n|type|public.assignment_submissions",
+        "s|tbl|public.work_submissions",
+        "n|tbl|public.work_submissions",
+        "n|rel|public.work_submissions",
+        "n|type|public.work_submissions"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "assignments"
+      ],
+      "writes": [
+        "s|tbl|public.assignments",
+        "n|tbl|public.assignments",
+        "n|rel|public.assignments",
+        "n|type|public.assignments",
+        "s|tbl|public.works",
+        "n|tbl|public.works",
+        "n|rel|public.works",
+        "n|type|public.works"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "work_recipients",
+        "assignment_id"
+      ],
+      "writes": [
+        "s|col|public.work_recipients.assignment_id",
+        "n|col|public.work_recipients.assignment_id",
+        "s|col|public.work_recipients.work_id",
+        "n|col|public.work_recipients.work_id"
+      ],
+      "reads": [
+        "n|tbl|public.work_recipients",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "work_submissions",
+        "assignment_id"
+      ],
+      "writes": [
+        "s|col|public.work_submissions.assignment_id",
+        "n|col|public.work_submissions.assignment_id",
+        "s|col|public.work_submissions.work_id",
+        "n|col|public.work_submissions.work_id"
+      ],
+      "reads": [
+        "n|tbl|public.work_submissions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "works",
+        "type"
+      ],
+      "writes": [
+        "s|col|public.works.type",
+        "n|col|public.works.type",
+        "e|col|public.works.type"
+      ],
+      "reads": [
+        "n|tbl|public.works",
+        "n|sch|public",
+        "n|enum|public.work_type"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"assignment_recipients\"]",
+      "set": {
+        "name": "work_recipients"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"assignment_submissions\"]",
+      "set": {
+        "name": "work_submissions"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"assignments\"]",
+      "set": {
+        "name": "works"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"work_recipients\",\"assignment_id\"]",
+      "set": {
+        "name": "work_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"work_submissions\",\"assignment_id\"]",
+      "set": {
+        "name": "work_id"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "work_type",
+        "values": [
+          "assignment",
+          "question",
+          "material"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "works",
+        "name": "type",
+        "type": "work_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'assignment'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

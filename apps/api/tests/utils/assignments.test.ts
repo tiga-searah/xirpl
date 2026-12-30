@@ -5,7 +5,7 @@ import {
 	isClassroomSubmissionDone,
 	mapClassroomMaterials,
 	parseClassroomDueDate,
-} from '#lib/utils/assignments';
+} from '#lib/utils/works';
 
 describe('computeAssignmentXp', () => {
 	const completedAt = new Date('2026-12-20T12:00:00Z');

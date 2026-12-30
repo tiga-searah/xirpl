@@ -4,9 +4,11 @@
 
 	let {
 		content,
+		size = 'sm',
 		class: className,
 	}: {
 		content: string;
+		size?: 'sm' | 'base';
 		class?: string;
 	} = $props();
 
@@ -15,7 +17,8 @@
 
 <div
 	class={cn(
-		'prose prose-sm dark:prose-invert max-w-none wrap-break-word text-foreground/90 prose-a:text-brand-ink prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5',
+		'prose dark:prose-invert max-w-none wrap-break-word text-foreground/90 prose-a:text-brand-ink prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5',
+		size === 'base' ? 'prose-base' : 'prose-sm',
 		className,
 	)}
 >

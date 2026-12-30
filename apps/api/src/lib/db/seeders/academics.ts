@@ -1,18 +1,10 @@
 import { db } from '#lib/db/index';
-import { assignmentSubmissions, assignments } from '#lib/db/schema/assignments';
 import { holidays } from '#lib/db/schema/checkins';
+import { workSubmissions, works } from '#lib/db/schema/works';
 import type { User } from '#lib/db/types';
 
-const WEEKDAYS = [
-	'monday',
-	'tuesday',
-	'wednesday',
-	'thursday',
-	'friday',
-] as const;
-
 /**
- * Seeds holidays, schedule slots, lesson schedules, duty schedules, and assignments.
+ * Seeds holidays and sample works (assignments, questions, materials) with submissions.
  */
 export async function seedAcademics(allUsers: User[]) {
 	const students = allUsers.filter((u) => u.role === 'student');
@@ -60,17 +52,18 @@ export async function seedAcademics(allUsers: User[]) {
 		.returning({ id: holidays.id });
 	console.log(`Seeded ${insertedHolidays.length} holidays.`);
 
-	// Assignments + sample submissions
-	const existingAssignments = await db.query.assignments.findMany({
+	// Works + sample submissions
+	const existingWorks = await db.query.works.findMany({
 		columns: { id: true },
 	});
-	if (existingAssignments.length === 0) {
+	if (existingWorks.length === 0) {
 		const now = Date.now();
 		const dayMs = 86_400_000;
-		const createdAssignments = await db
-			.insert(assignments)
+		const createdWorks = await db
+			.insert(works)
 			.values([
 				{
+					type: 'assignment',
 					title: 'Buat REST API CRUD dengan ElysiaJS',
 					description:
 						'Implementasikan endpoint GET, POST, PATCH, dan DELETE lengkap dengan validasi TypeBox.',
@@ -85,38 +78,40 @@ export async function seedAcademics(allUsers: User[]) {
 					createdBy: teacher.id,
 				},
 				{
-					title: 'ERD Sistem Perpustakaan Digital',
-					description:
-						'Rancang ERD minimal 5 tabel dalam bentuk PDF dan kumpulkan sebelum tenggat.',
-					deadline: new Date(now + 5 * dayMs),
+					type: 'question',
+					title: 'Apa perbedaan PRIMARY KEY dan UNIQUE?',
+					description: 'Jelaskan singkat dengan contoh kasus di PostgreSQL.',
+					deadline: new Date(now + 4 * dayMs),
 					attachments: [],
 					createdBy: teacher.id,
 				},
 				{
+					type: 'material',
+					title: 'Slide Pengantar Normalisasi Database',
+					description: 'Pelajari 1NF sampai 3NF sebelum pertemuan berikutnya.',
+					deadline: null,
+					attachments: [],
+					createdBy: teacher.id,
+				},
+				{
+					type: 'assignment',
 					title: 'Latihan Soal Fungsi Kuadrat',
 					description: 'Kerjakan halaman 42 nomor 1 sampai 10 di buku catatan.',
 					deadline: new Date(now - 3 * dayMs),
 					attachments: [],
 					createdBy: teacher.id,
 				},
-				{
-					title: 'Mini Project Landing Page Tailwind',
-					description:
-						'Buat halaman portofolio responsif untuk mobile dan desktop.',
-					deadline: new Date(now + 7 * dayMs),
-					attachments: [],
-					createdBy: teacher.id,
-				},
 			])
-			.returning({ id: assignments.id });
+			.returning({ id: works.id, type: works.type });
 
-		const submissionRows: Array<typeof assignmentSubmissions.$inferInsert> = [];
-		for (const [aIndex, assignment] of createdAssignments.entries()) {
+		const submissionRows: Array<typeof workSubmissions.$inferInsert> = [];
+		for (const [wIndex, work] of createdWorks.entries()) {
+			if (work.type === 'material') continue;
 			for (const [sIndex, student] of students.slice(0, 12).entries()) {
 				const isDone =
-					aIndex === 2 || (aIndex === 0 && sIndex < 6) || sIndex % 3 === 0;
+					wIndex === 3 || (wIndex === 0 && sIndex < 6) || sIndex % 3 === 0;
 				submissionRows.push({
-					assignmentId: assignment.id,
+					workId: work.id,
 					userId: student.id,
 					status: isDone ? 'done' : 'pending',
 					completedAt: isDone ? new Date(now - (sIndex + 1) * 3_600_000) : null,
@@ -126,14 +121,14 @@ export async function seedAcademics(allUsers: User[]) {
 		}
 		if (submissionRows.length > 0) {
 			await db
-				.insert(assignmentSubmissions)
+				.insert(workSubmissions)
 				.values(submissionRows)
 				.onConflictDoNothing();
 		}
 		console.log(
-			`Seeded ${createdAssignments.length} assignments and ${submissionRows.length} submissions.`,
+			`Seeded ${createdWorks.length} works and ${submissionRows.length} submissions.`,
 		);
 	} else {
-		console.log('Skipped assignments (already seeded).');
+		console.log('Skipped works (already seeded).');
 	}
 }

@@ -2,7 +2,7 @@
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
-	import AssignmentsBoard from '#lib/features/assignments/AssignmentsBoard.svelte';
+	import AssignmentsBoard from '#lib/features/works/AssignmentsBoard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
 	import { goto } from '$app/navigation';
@@ -10,7 +10,7 @@
 	const auth = getAuthContext();
 
 	let canCreate = $derived(
-		can(auth.user?.role, auth.user?.effectivePermissions, 'assignments.create'),
+		can(auth.user?.role, auth.user?.effectivePermissions, 'works.create'),
 	);
 </script>
 
@@ -37,8 +37,5 @@
 </div>
 
 {#if canCreate}
-	<FloatingActionButton
-		label="Tambah"
-		onclick={() => goto('/assignments/new')}
-	/>
+	<FloatingActionButton label="Tambah" onclick={() => goto('/works/new')} />
 {/if}

@@ -105,7 +105,7 @@
 					? api.users({ id: username }).journals.summary.get()
 					: Promise.reject('skip'),
 				isStudent
-					? api.users({ id: username }).assignments.summary.get()
+					? api.users({ id: username }).works.summary.get()
 					: Promise.reject('skip'),
 				isStudent
 					? api.users({ id: username }).treasury.dues.get()

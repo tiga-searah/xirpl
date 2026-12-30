@@ -7,11 +7,6 @@ import {
 	announcementTodoChecks,
 	announcementTodos,
 } from './schema/announcements';
-import {
-	type AssignmentAttachment as AssignmentAttachmentType,
-	assignmentSubmissions,
-	assignments,
-} from './schema/assignments';
 import { classPositions, sessions, userSettings, users } from './schema/auth';
 import { checkins, holidays } from './schema/checkins';
 import {
@@ -43,6 +38,11 @@ import {
 	treasuryTransactions,
 	treasuryWeekOverrides,
 } from './schema/treasury';
+import {
+	type WorkAttachment as WorkAttachmentType,
+	workSubmissions,
+	works,
+} from './schema/works';
 
 export const userSelectSchema = createSelectSchema(users);
 export const sessionSelectSchema = createSelectSchema(sessions);
@@ -68,10 +68,8 @@ export const journalExerciseEntrySelectSchema = createSelectSchema(
 );
 export const journalStudyEntrySelectSchema =
 	createSelectSchema(journalStudyEntries);
-export const assignmentSelectSchema = createSelectSchema(assignments);
-export const assignmentSubmissionSelectSchema = createSelectSchema(
-	assignmentSubmissions,
-);
+export const workSelectSchema = createSelectSchema(works);
+export const workSubmissionSelectSchema = createSelectSchema(workSubmissions);
 export const announcementSelectSchema = createSelectSchema(announcements);
 export const announcementTodoSelectSchema =
 	createSelectSchema(announcementTodos);
@@ -118,8 +116,8 @@ export type Journal = typeof journals.$inferSelect;
 export type JournalWorshipEntry = typeof journalWorshipEntries.$inferSelect;
 export type JournalExerciseEntry = typeof journalExerciseEntries.$inferSelect;
 export type JournalStudyEntry = typeof journalStudyEntries.$inferSelect;
-export type Assignment = typeof assignments.$inferSelect;
-export type AssignmentSubmission = typeof assignmentSubmissions.$inferSelect;
+export type Work = typeof works.$inferSelect;
+export type WorkSubmission = typeof workSubmissions.$inferSelect;
 export type Announcement = typeof announcements.$inferSelect;
 export type AnnouncementTodo = typeof announcementTodos.$inferSelect;
 export type AnnouncementTodoCheck = typeof announcementTodoChecks.$inferSelect;
@@ -138,4 +136,4 @@ export type LessonSchedule = typeof lessonSchedules.$inferSelect;
 export type DutySchedule = typeof dutySchedules.$inferSelect;
 export type Activity = typeof activities.$inferSelect;
 export type BazaarOrder = typeof bazaarOrders.$inferSelect;
-export type AssignmentAttachment = AssignmentAttachmentType;
+export type WorkAttachment = WorkAttachmentType;

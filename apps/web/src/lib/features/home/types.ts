@@ -20,7 +20,7 @@ export type LessonScheduleItem = Treaty.Data<
 export type DayOfWeek = LessonScheduleItem['day'];
 
 export type AssignmentSummaryItem = Treaty.Data<
-	typeof api.assignments.get
+	typeof api.works.get
 >['data']['items'][number];
 
 export type QuestItem = Treaty.Data<

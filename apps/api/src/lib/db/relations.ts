@@ -8,11 +8,6 @@ import {
 	announcementTodos,
 } from './schema/announcements';
 import {
-	assignmentRecipients,
-	assignmentSubmissions,
-	assignments,
-} from './schema/assignments';
-import {
 	classPositions,
 	oauthAccounts,
 	sessions,
@@ -50,6 +45,7 @@ import {
 	treasuryTransactions,
 	treasuryWeekOverrides,
 } from './schema/treasury';
+import { workRecipients, workSubmissions, works } from './schema/works';
 
 export const relations = defineRelations(
 	{
@@ -73,9 +69,9 @@ export const relations = defineRelations(
 		journalWorshipEntries,
 		journalExerciseEntries,
 		journalStudyEntries,
-		assignments,
-		assignmentRecipients,
-		assignmentSubmissions,
+		works,
+		workRecipients,
+		workSubmissions,
 		announcements,
 		announcementTodos,
 		announcementTodoChecks,
@@ -157,17 +153,17 @@ export const relations = defineRelations(
 				from: r.users.id,
 				to: r.journals.userId,
 			}),
-			createdAssignments: r.many.assignments({
+			createdWorks: r.many.works({
 				from: r.users.id,
-				to: r.assignments.createdBy,
+				to: r.works.createdBy,
 			}),
-			assignmentSubmissions: r.many.assignmentSubmissions({
+			workSubmissions: r.many.workSubmissions({
 				from: r.users.id,
-				to: r.assignmentSubmissions.userId,
+				to: r.workSubmissions.userId,
 			}),
-			assignedAssignments: r.many.assignmentRecipients({
+			assignedWorks: r.many.workRecipients({
 				from: r.users.id,
-				to: r.assignmentRecipients.userId,
+				to: r.workRecipients.userId,
 			}),
 			createdAnnouncements: r.many.announcements({
 				from: r.users.id,
@@ -366,37 +362,37 @@ export const relations = defineRelations(
 				to: r.journals.id,
 			}),
 		},
-		assignments: {
+		works: {
 			creator: r.one.users({
-				from: r.assignments.createdBy,
+				from: r.works.createdBy,
 				to: r.users.id,
 			}),
-			recipients: r.many.assignmentRecipients({
-				from: r.assignments.id,
-				to: r.assignmentRecipients.assignmentId,
+			recipients: r.many.workRecipients({
+				from: r.works.id,
+				to: r.workRecipients.workId,
 			}),
-			submissions: r.many.assignmentSubmissions({
-				from: r.assignments.id,
-				to: r.assignmentSubmissions.assignmentId,
+			submissions: r.many.workSubmissions({
+				from: r.works.id,
+				to: r.workSubmissions.workId,
 			}),
 		},
-		assignmentRecipients: {
-			assignment: r.one.assignments({
-				from: r.assignmentRecipients.assignmentId,
-				to: r.assignments.id,
+		workRecipients: {
+			work: r.one.works({
+				from: r.workRecipients.workId,
+				to: r.works.id,
 			}),
 			user: r.one.users({
-				from: r.assignmentRecipients.userId,
+				from: r.workRecipients.userId,
 				to: r.users.id,
 			}),
 		},
-		assignmentSubmissions: {
-			assignment: r.one.assignments({
-				from: r.assignmentSubmissions.assignmentId,
-				to: r.assignments.id,
+		workSubmissions: {
+			work: r.one.works({
+				from: r.workSubmissions.workId,
+				to: r.works.id,
 			}),
 			user: r.one.users({
-				from: r.assignmentSubmissions.userId,
+				from: r.workSubmissions.userId,
 				to: r.users.id,
 			}),
 		},

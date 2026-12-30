@@ -72,10 +72,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 			},
 			{
 				label: 'Tugas',
-				href: '/assignments',
+				href: '/works',
 				icon: IconClipboardCheck,
 				iconFilled: IconClipboardCheckFilled,
-				scopes: ['assignments.view'],
+				scopes: ['works.view'],
 			},
 			{
 				label: 'Jadwal',
@@ -189,10 +189,10 @@ export const MOBILE_PRIMARY_NAV: readonly NavItem[] = [
 	},
 	{
 		label: 'Tugas',
-		href: '/assignments',
+		href: '/works',
 		icon: IconClipboardCheck,
 		iconFilled: IconClipboardCheckFilled,
-		scopes: ['assignments.view'],
+		scopes: ['works.view'],
 	},
 	{
 		label: 'Jurnal',

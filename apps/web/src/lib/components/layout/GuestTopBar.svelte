@@ -78,7 +78,7 @@
 
 		<!-- Right: Login + Mobile menu trigger -->
 		<div class="col-start-3 flex items-center justify-self-end gap-2">
-			<Button href={loginHref} size="sm">
+			<Button href={loginHref}>
 				<IconLogin2 data-icon="inline-start" stroke={1.85} />
 				Masuk
 			</Button>
@@ -89,7 +89,7 @@
 						<Button
 							{...props}
 							variant="outline"
-							size="icon-sm"
+							size="icon"
 							class="md:hidden"
 							aria-label="Buka menu navigasi"
 						>

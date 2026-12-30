@@ -357,7 +357,7 @@
 						bind:this={draftInputEl}
 						type="text"
 						maxlength={100}
-						placeholder="Tambah amalan lainnya..."
+						placeholder="Tambah lainnya... (cth. Tadarus, Sedekah)"
 						aria-label="Tambah amalan tambahan"
 						value={newExtraName}
 						oninput={handleDraftInput}

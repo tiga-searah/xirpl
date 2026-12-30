@@ -9,7 +9,13 @@
 	import { unwrapApi } from '#lib/api/envelope.js';
 	import type { AssignmentAttachment } from './types.js';
 
-	let { attachment }: { attachment: AssignmentAttachment } = $props();
+	let {
+		attachment,
+		fullWidth = false,
+	}: {
+		attachment: AssignmentAttachment;
+		fullWidth?: boolean;
+	} = $props();
 
 	let imgFailed = $state(false);
 	let faviconFailed = $state(false);
@@ -89,10 +95,10 @@
 	href={attachment.url}
 	target="_blank"
 	rel="noreferrer"
-	class="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand/50 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+	class={`group flex flex-col gap-2 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${fullWidth ? 'w-full' : 'w-[calc(50%-0.375rem)] sm:w-56'}`}
 >
 	<div
-		class="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-border bg-muted/60"
+		class="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/60 transition-colors group-hover:border-brand/50"
 	>
 		{#if effectiveImage}
 			<img
@@ -129,7 +135,7 @@
 		{/if}
 	</div>
 
-	<div class="flex min-w-0 items-center gap-2.5 px-3 py-2.5">
+	<div class="flex min-w-0 items-center gap-2 px-0.5">
 		{#if faviconUrl && !faviconFailed}
 			<img
 				src={faviconUrl}

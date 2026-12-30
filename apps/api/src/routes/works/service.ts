@@ -753,11 +753,7 @@ export const Works = {
 	 * Resolves a single Classroom work item from the caller's Classroom feed
 	 * using a base64url-encoded `courseId:itemId` key.
 	 */
-	async getClassroomItem(
-		userId: string,
-		role: UserRole,
-		encodedKey: string,
-	): Promise<ClassroomWorkItem> {
+	async getClassroomItem(userId: string, role: UserRole, encodedKey: string) {
 		let decoded = '';
 		try {
 			decoded = Buffer.from(encodedKey, 'base64url').toString('utf8');
@@ -788,7 +784,173 @@ export const Works = {
 		if (!match) {
 			throw new AppError('NOT_FOUND', 'Classroom work not found.');
 		}
-		return match;
+
+		const students =
+			match.viewMode === 'teacher' && match.type !== 'material'
+				? await this.fetchClassroomRoster(userId, courseId, itemId)
+				: [];
+
+		return {
+			...match,
+			students,
+		};
+	},
+
+	/**
+	 * Fetches per-student submission roster for a single Classroom coursework item
+	 * (teacher view only; best-effort on 403 if caller lacks rosters scope).
+	 */
+	async fetchClassroomRoster(
+		userId: string,
+		courseId: string,
+		courseWorkId: string,
+	) {
+		const [oauth] = await db
+			.select()
+			.from(oauthAccounts)
+			.where(
+				and(
+					eq(oauthAccounts.userId, userId),
+					eq(oauthAccounts.provider, 'google'),
+				),
+			)
+			.limit(1);
+		if (!oauth) return [];
+
+		try {
+			const accessToken = await this.resolveGoogleAccessToken(oauth);
+			const encodedCourseId = encodeURIComponent(courseId);
+			const encodedWorkId = encodeURIComponent(courseWorkId);
+
+			const [studentRows, submissionRows] = await Promise.all([
+				this.fetchClassroomPages<ClassroomStudent>(
+					accessToken,
+					`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/students?pageSize=50`,
+					'students',
+				),
+				this.fetchClassroomPages<ClassroomStudentSubmission>(
+					accessToken,
+					`${CLASSROOM_API_BASE_URL}/courses/${encodedCourseId}/courseWork/${encodedWorkId}/studentSubmissions?pageSize=50`,
+					'studentSubmissions',
+				),
+			]);
+
+			const subByUserId = new Map<string, ClassroomStudentSubmission>();
+			for (const sub of submissionRows) {
+				if (sub.userId) subByUserId.set(sub.userId, sub);
+			}
+
+			const googleUserIds = studentRows
+				.map((s) => s.userId)
+				.filter((id): id is string => Boolean(id));
+			const emails = studentRows
+				.map((s) => s.profile?.emailAddress?.toLowerCase())
+				.filter((e): e is string => Boolean(e));
+
+			const linkedByGoogleId = new Map<
+				string,
+				{ username: string; displayName: string; avatarUrl: string | null }
+			>();
+			const linkedByEmail = new Map<
+				string,
+				{ username: string; displayName: string; avatarUrl: string | null }
+			>();
+
+			if (googleUserIds.length > 0) {
+				const oauthMatches = await db
+					.select({
+						providerAccountId: oauthAccounts.providerAccountId,
+						username: users.username,
+						displayName: users.displayName,
+						avatarUrl: users.avatarUrl,
+					})
+					.from(oauthAccounts)
+					.innerJoin(users, eq(oauthAccounts.userId, users.id))
+					.where(
+						and(
+							eq(oauthAccounts.provider, 'google'),
+							inArray(oauthAccounts.providerAccountId, googleUserIds),
+							isNull(users.deletedAt),
+						),
+					);
+				for (const row of oauthMatches) {
+					linkedByGoogleId.set(row.providerAccountId, {
+						username: row.username,
+						displayName: row.displayName,
+						avatarUrl: row.avatarUrl,
+					});
+				}
+			}
+
+			if (emails.length > 0) {
+				const emailMatches = await db
+					.select({
+						email: users.email,
+						username: users.username,
+						displayName: users.displayName,
+						avatarUrl: users.avatarUrl,
+					})
+					.from(users)
+					.where(and(inArray(users.email, emails), isNull(users.deletedAt)));
+				for (const row of emailMatches) {
+					linkedByEmail.set(row.email.toLowerCase(), {
+						username: row.username,
+						displayName: row.displayName,
+						avatarUrl: row.avatarUrl,
+					});
+				}
+			}
+
+			return studentRows
+				.flatMap((student) => {
+					const studentId = student.userId;
+					if (!studentId) return [];
+					const sub = subByUserId.get(studentId);
+					const isDone = sub?.state
+						? isClassroomSubmissionDone(sub.state)
+						: false;
+					const updatedAt =
+						isDone && sub?.updateTime ? new Date(sub.updateTime) : null;
+					const rawPhoto = student.profile?.photoUrl;
+					const googleAvatar = rawPhoto
+						? rawPhoto.startsWith('//')
+							? `https:${rawPhoto}`
+							: rawPhoto
+						: null;
+					const linked =
+						linkedByGoogleId.get(studentId) ??
+						(student.profile?.emailAddress
+							? linkedByEmail.get(student.profile.emailAddress.toLowerCase())
+							: undefined);
+
+					return [
+						{
+							userId: studentId,
+							username: linked?.username ?? null,
+							displayName:
+								linked?.displayName ??
+								(student.profile?.name?.fullName?.trim() || 'Siswa Classroom'),
+							avatarUrl: linked?.avatarUrl ?? googleAvatar,
+							status: isDone ? ('done' as const) : ('pending' as const),
+							isLate: Boolean(isDone && sub?.late),
+							grade:
+								typeof sub?.assignedGrade === 'number'
+									? sub.assignedGrade
+									: null,
+							completedAt:
+								updatedAt && !Number.isNaN(updatedAt.getTime())
+									? updatedAt
+									: null,
+						},
+					];
+				})
+				.sort((a, b) => a.displayName.localeCompare(b.displayName));
+		} catch (error) {
+			if (error instanceof AppError && error.code === 'FORBIDDEN') {
+				return [];
+			}
+			return [];
+		}
 	},
 
 	/**
@@ -1603,8 +1765,18 @@ interface ClassroomCourseWork {
 	}>;
 }
 
+interface ClassroomStudent {
+	userId?: string;
+	profile?: {
+		name?: { fullName?: string };
+		photoUrl?: string;
+		emailAddress?: string;
+	};
+}
+
 interface ClassroomStudentSubmission {
 	courseWorkId?: string;
+	userId?: string;
 	state?: string;
 	late?: boolean;
 	assignedGrade?: number;

@@ -125,7 +125,7 @@
 					statusLabel = 'Diserahkan';
 					statusTone = 'done';
 				} else {
-					statusLabel = 'Belum';
+					statusLabel = 'Ditugaskan';
 				}
 			} else if (item.completion) {
 				statusLabel = `${item.completion.doneCount}/${item.completion.totalCount} selesai`;

@@ -233,6 +233,18 @@ export const WorksModel = {
 					totalCount: t.Integer(),
 				}),
 			),
+			students: t.Array(
+				t.Object({
+					userId: t.String(),
+					username: t.Nullable(t.String()),
+					displayName: t.String(),
+					avatarUrl: t.Nullable(t.String()),
+					status: enums.submissionStatus,
+					isLate: t.Boolean(),
+					grade: t.Nullable(t.Number()),
+					completedAt: t.Nullable(t.Date()),
+				}),
+			),
 		}),
 	}),
 	itemResponse: t.Object({

@@ -17,6 +17,10 @@ export type ClassroomFeedData = Treaty.Data<
 
 export type ClassroomWorkItem = ClassroomFeedData['items'][number];
 
+export type ClassroomWorkDetailData = Treaty.Data<
+	ReturnType<typeof api.works.classroom>['get']
+>['data'];
+
 export type AssignmentRosterData = Treaty.Data<
 	ReturnType<typeof api.works>['submissions']['get']
 >['data'];

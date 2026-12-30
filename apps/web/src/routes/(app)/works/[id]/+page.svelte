@@ -57,6 +57,7 @@
 	let canViewRoster = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'works.class.view'),
 	);
+	let showSideCard = $derived(assignment?.type === 'material' || canSubmit);
 
 	function handleBack() {
 		if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -210,7 +211,11 @@
 		</Alert.Root>
 	{:else if assignment}
 		<div class="grid gap-8 lg:grid-cols-12 lg:items-start">
-			<article class="flex min-w-0 flex-col gap-6 lg:col-span-9">
+			<article
+				class={showSideCard
+					? 'flex min-w-0 flex-col gap-6 lg:col-span-9'
+					: 'flex min-w-0 flex-col gap-6 lg:col-span-12'}
+			>
 				<header class="flex flex-col gap-3 border-b border-border pb-5">
 					<div class="flex items-start gap-3.5">
 						<div
@@ -275,7 +280,7 @@
 					{/if}
 
 					{#if assignment.attachments.length > 0}
-						<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<div class="flex flex-wrap gap-3">
 							{#each assignment.attachments as file (file.url)}
 								<WorkAttachmentCard attachment={file} />
 							{/each}
@@ -284,80 +289,86 @@
 				</div>
 			</article>
 
-			<aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-3">
-				<Card.Root class="rounded-2xl py-2">
-					<Card.Header
-						class="flex flex-row items-center justify-between gap-2 pb-4"
-					>
-						<Card.Title class="text-lg font-semibold">
-							{assignment.type === 'material' ? 'Info Materi' : 'Tugas kamu'}
-						</Card.Title>
-						{#if assignment.type !== 'material'}
-							{#if assignment.mySubmission?.status === 'done'}
-								<span
-									class="text-sm font-semibold text-emerald-600 dark:text-emerald-400"
-								>
-									Selesai
-								</span>
-							{:else}
-								<span class="text-muted-foreground text-sm font-semibold">
-									Belum
-								</span>
-							{/if}
-						{/if}
-					</Card.Header>
-					<Card.Content class="flex flex-col gap-5 pb-5">
-						{#if assignment.type === 'material'}
-							<p class="text-muted-foreground text-sm leading-relaxed">
-								Materi belajar ini hanya untuk dibaca dan tidak perlu
-								dikumpulkan.
-							</p>
-						{:else if assignment.mySubmission?.status === 'done' &&
-							assignment.mySubmission.completedAt}
-							<p
-								class="text-muted-foreground text-sm leading-relaxed tabular-nums"
-							>
-								Selesai pada
-								{formatWibShortDate(assignment.mySubmission.completedAt)},
-								{formatWibTime(assignment.mySubmission.completedAt)}
-								{#if assignment.mySubmission.xpEarned > 0}
-									· +{assignment.mySubmission.xpEarned} XP
-								{/if}
-							</p>
-						{:else}
-							<p class="text-muted-foreground text-sm leading-relaxed">
-								Tandai selesai setelah kamu mengerjakan
-								{assignment.type === 'question' ? 'pertanyaan' : 'tugas'} ini.
-							</p>
-						{/if}
-
-						{#if assignment.type !== 'material' && canSubmit}
-							<Button
-								class="w-full"
-								variant={assignment.mySubmission?.status === 'done'
-									? 'outline'
-									: 'success'}
-								disabled={busyDone}
-								onclick={toggleDone}
-							>
-								{#if busyDone}
-									<Spinner data-icon="inline-start" />
+			{#if showSideCard}
+				<aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-3">
+					<Card.Root class="rounded-2xl py-2">
+						<Card.Header
+							class="flex flex-row items-center justify-between gap-2 pb-4"
+						>
+							<Card.Title class="text-lg font-semibold">
+								{assignment.type === 'material' ? 'Info Materi' : 'Tugas kamu'}
+							</Card.Title>
+							{#if assignment.type !== 'material'}
+								{#if assignment.mySubmission?.status === 'done'}
+									<span
+										class="text-sm font-semibold text-emerald-600 dark:text-emerald-400"
+									>
+										Selesai
+									</span>
 								{:else}
-									<IconCheck data-icon="inline-start" />
+									<span class="text-muted-foreground text-sm font-semibold">
+										Belum
+									</span>
 								{/if}
-								{assignment.mySubmission?.status === 'done'
-									? 'Batalkan Selesai'
-									: 'Tandai Selesai'}
-							</Button>
-						{/if}
-					</Card.Content>
-				</Card.Root>
-			</aside>
+							{/if}
+						</Card.Header>
+						<Card.Content class="flex flex-col gap-5 pb-5">
+							{#if assignment.type === 'material'}
+								<p class="text-muted-foreground text-sm leading-relaxed">
+									Materi belajar ini hanya untuk dibaca dan tidak perlu
+									dikumpulkan.
+								</p>
+							{:else if assignment.mySubmission?.status === 'done' &&
+								assignment.mySubmission.completedAt}
+								<p
+									class="text-muted-foreground text-sm leading-relaxed tabular-nums"
+								>
+									Selesai pada
+									{formatWibShortDate(assignment.mySubmission.completedAt)},
+									{formatWibTime(assignment.mySubmission.completedAt)}
+									{#if assignment.mySubmission.xpEarned > 0}
+										· +{assignment.mySubmission.xpEarned} XP
+									{/if}
+								</p>
+							{:else}
+								<p class="text-muted-foreground text-sm leading-relaxed">
+									Tandai selesai setelah kamu mengerjakan
+									{assignment.type === 'question' ? 'pertanyaan' : 'tugas'} ini.
+								</p>
+							{/if}
+
+							{#if assignment.type !== 'material' && canSubmit}
+								<Button
+									class="w-full"
+									variant={assignment.mySubmission?.status === 'done'
+										? 'outline'
+										: 'success'}
+									disabled={busyDone}
+									onclick={toggleDone}
+								>
+									{#if busyDone}
+										<Spinner data-icon="inline-start" />
+									{:else}
+										<IconCheck data-icon="inline-start" />
+									{/if}
+									{assignment.mySubmission?.status === 'done'
+										? 'Batalkan Selesai'
+										: 'Tandai Selesai'}
+								</Button>
+							{/if}
+						</Card.Content>
+					</Card.Root>
+				</aside>
+			{/if}
 		</div>
 	{/if}
 
 	{#if canViewRoster && assignment?.type !== 'material'}
-		<AssignmentRosterSection {roster} loading={rosterLoading} />
+		<AssignmentRosterSection
+			{roster}
+			loading={rosterLoading}
+			extraTopSpace={(assignment?.attachments.length ?? 0) > 0}
+		/>
 	{/if}
 </div>
 

@@ -65,7 +65,7 @@
 		<p
 			class="text-muted-foreground text-center text-xs font-medium tabular-nums"
 		>
-			V3.0.0
+			v{__APP_VERSION__}
 		</p>
 		<p
 			class="text-muted-foreground text-right text-xs font-medium whitespace-nowrap tabular-nums"
@@ -123,7 +123,7 @@
 	<p
 		class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums"
 	>
-		V3.0.0
+		v{__APP_VERSION__}
 	</p>
 	<p
 		class="text-muted-foreground mt-1 text-center text-xs font-medium tabular-nums"

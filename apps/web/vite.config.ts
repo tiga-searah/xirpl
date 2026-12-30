@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 
 function applyPortlessTld(rawUrl: string, portlessRaw?: string): string {
 	if (!portlessRaw || !rawUrl) return rawUrl;
@@ -35,6 +36,9 @@ export default defineConfig(({ mode }) => {
 	}
 
 	return {
+		define: {
+			__APP_VERSION__: JSON.stringify(pkg.version),
+		},
 		plugins: [
 			tailwindcss(),
 			enhancedImages(),

@@ -1,6 +1,6 @@
 {
 	"name": "@xirpl/api",
-	"version": "0.0.1",
+	"version": "3.0.0",
 	"module": "src/index.js",
 	"exports": {
 		"./app": "./src/app.ts"

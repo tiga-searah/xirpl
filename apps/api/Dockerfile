@@ -27,6 +27,7 @@ ENV NODE_ENV=production \
 	HOST=0.0.0.0 \
 	PORT=3000
 
+COPY --from=build --chown=bun:bun /app/apps/api/package.json ./package.json
 COPY --from=build --chown=bun:bun /app/apps/api/dist ./dist
 COPY --from=build --chown=bun:bun /app/apps/api/.drizzle ./.drizzle
 

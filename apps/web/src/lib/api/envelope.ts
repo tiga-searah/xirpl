@@ -6,6 +6,7 @@ import type { GamificationPayload } from './types';
 export class ApiError extends Error implements ApiErrorShape {
 	readonly status: number;
 	readonly code: string;
+	readonly details?: unknown;
 	readonly fieldErrors?: Record<string, string>;
 
 	constructor(input: ApiErrorShape) {
@@ -13,6 +14,7 @@ export class ApiError extends Error implements ApiErrorShape {
 		this.name = 'ApiError';
 		this.status = input.status;
 		this.code = input.code;
+		this.details = input.details;
 		this.fieldErrors = input.fieldErrors;
 	}
 }
@@ -59,14 +61,15 @@ export function normalizeApiError(status: number, errorValue: unknown) {
 					? errorValue.message
 					: `Permintaan gagal dengan status ${status}.`;
 
+		const rawDetails = 'details' in rawNested ? rawNested.details : undefined;
 		let fieldErrors: Record<string, string> | undefined;
 		if (
-			'details' in rawNested &&
-			typeof rawNested.details === 'object' &&
-			rawNested.details !== null
+			typeof rawDetails === 'object' &&
+			rawDetails !== null &&
+			!Array.isArray(rawDetails)
 		) {
 			const mapped: Record<string, string> = {};
-			for (const [key, value] of Object.entries(rawNested.details)) {
+			for (const [key, value] of Object.entries(rawDetails)) {
 				if (typeof value === 'string') {
 					mapped[key] = value;
 				}
@@ -76,7 +79,13 @@ export function normalizeApiError(status: number, errorValue: unknown) {
 			}
 		}
 
-		return new ApiError({ status, code, message, fieldErrors });
+		return new ApiError({
+			status,
+			code,
+			message,
+			details: rawDetails,
+			fieldErrors,
+		});
 	}
 
 	if (typeof errorValue === 'string' && errorValue.trim().length > 0) {
@@ -146,6 +155,7 @@ export interface ApiErrorShape {
 	status: number;
 	code: string;
 	message: string;
+	details?: unknown;
 	fieldErrors?: Record<string, string>;
 }
 

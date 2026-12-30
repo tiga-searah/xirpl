@@ -7,6 +7,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import { toastError } from '#lib/api/error-report.js';
 	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
@@ -88,11 +89,7 @@
 			await Promise.all([load(), auth.load({ force: true })]);
 			onCheckedIn?.();
 		} catch (err) {
-			toast.error(
-				err instanceof ApiError
-					? err.message
-					: 'Gagal melakukan absen. Coba lagi.',
-			);
+			toastError(err, 'Gagal melakukan absen. Coba lagi.');
 		} finally {
 			submitting = false;
 		}

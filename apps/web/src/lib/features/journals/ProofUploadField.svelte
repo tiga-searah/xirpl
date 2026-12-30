@@ -3,6 +3,7 @@
 	import IconUpload from '@tabler/icons-svelte-runes/icons/upload';
 	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import { toast } from 'svelte-sonner';
+	import { toastError } from '#lib/api/error-report.js';
 	import { uploadPrivateProof } from '#lib/api/upload.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -64,9 +65,7 @@
 			onChange(uploaded.objectKey);
 			toast.success('Bukti berhasil diunggah.');
 		} catch (err) {
-			toast.error(
-				err instanceof Error ? err.message : 'Gagal mengunggah bukti.',
-			);
+			toastError(err, 'Gagal mengunggah bukti.');
 		} finally {
 			uploading = false;
 			stage = 'idle';

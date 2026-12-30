@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import { toastError } from '#lib/api/error-report.js';
 	import DurationInput from '#lib/components/shared/DurationInput.svelte';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -148,9 +149,7 @@
 			onSaved(updated);
 		} catch (err) {
 			if (seq === saveSeq) {
-				toast.error(
-					err instanceof ApiError ? err.message : 'Gagal menyimpan belajar.',
-				);
+				toastError(err, 'Gagal menyimpan belajar.');
 			}
 		} finally {
 			if (seq === saveSeq) saving = false;

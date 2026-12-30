@@ -1,9 +1,12 @@
 import cors from '@elysia/cors';
 import openapi from '@elysia/openapi';
+import { and, eq, isNull } from 'drizzle-orm';
 import Elysia, { t } from 'elysia';
+import { db } from '#lib/db/index';
+import { users as usersTable } from '#lib/db/schema/auth';
 import { resolveApiUrl, resolveCorsOrigin } from '#lib/utils/http';
 import { authGuard } from './plugins/auth';
-import { errorHandler } from './plugins/error-handler';
+import { errorHandler, getCapturedServerError } from './plugins/error-handler';
 import { hardening } from './plugins/hardening';
 import { rateLimit } from './plugins/rate-limit';
 import { activities } from './routes/activities';
@@ -17,6 +20,7 @@ import { holidays } from './routes/holidays';
 import { journals } from './routes/journals';
 import { leaderboards } from './routes/leaderboards';
 import { notifications } from './routes/notifications';
+import { Notifications } from './routes/notifications/service';
 import { schedules } from './routes/schedules';
 import { storage } from './routes/storage';
 import { treasury } from './routes/treasury';
@@ -209,6 +213,112 @@ export const app = new Elysia()
 				uptime: Date.now() - startTime,
 			},
 		}),
+	)
+
+	// POST /error-reports - Email admins with diagnostic details for an unexpected error
+	.post(
+		'/error-reports',
+		{
+			optionalAuth: true,
+			body: t.Object({
+				requestId: t.Optional(t.String({ maxLength: 64 })),
+				status: t.Optional(t.Number()),
+				code: t.Optional(t.String({ maxLength: 100 })),
+				message: t.String({ minLength: 1, maxLength: 2_000 }),
+				url: t.Optional(t.String({ maxLength: 2_000 })),
+				details: t.Optional(t.Unknown()),
+				note: t.Optional(t.String({ maxLength: 1_000 })),
+			}),
+			response: {
+				200: t.Object({
+					success: t.Literal(true),
+					data: t.Object({
+						reportId: t.String(),
+						delivered: t.Boolean(),
+					}),
+				}),
+			},
+			detail: {
+				tags: ['System'],
+				summary: 'Report an application error',
+				description:
+					'Sends diagnostic error details (including captured server stack trace when requestId matches) to all active admin emails.',
+			},
+		},
+		async (context) => {
+			const reportId = crypto.randomUUID().slice(0, 8);
+			const captured = getCapturedServerError(context.body.requestId);
+			const reporter = context.authUser
+				? `${context.authUser.displayName} (@${context.authUser.username}, ${context.authUser.email})`
+				: 'Guest (unauthenticated)';
+			const userAgent = context.headers['user-agent'] ?? 'Unknown';
+			const detailsJson = (() => {
+				try {
+					return JSON.stringify(context.body.details ?? null, null, 2);
+				} catch {
+					return String(context.body.details);
+				}
+			})();
+			const escapeHtml = (value: string) =>
+				value
+					.replaceAll('&', '&amp;')
+					.replaceAll('<', '&lt;')
+					.replaceAll('>', '&gt;')
+					.replaceAll('"', '&quot;')
+					.replaceAll("'", '&#39;');
+
+			const lines = [
+				`Report ID: ${reportId}`,
+				`Time: ${new Date().toISOString()}`,
+				`Reporter: ${reporter}`,
+				`Page URL: ${context.body.url ?? 'Unknown'}`,
+				`User-Agent: ${userAgent}`,
+				`HTTP Status: ${context.body.status ?? 'Unknown'}`,
+				`Code: ${context.body.code ?? 'Unknown'}`,
+				`Request ID: ${context.body.requestId ?? 'None'}`,
+				`Message: ${context.body.message}`,
+				context.body.note ? `User Note: ${context.body.note}` : null,
+				'',
+				'--- Client Details ---',
+				detailsJson,
+				captured
+					? [
+							'',
+							'--- Captured Server Error ---',
+							`${captured.method} ${captured.path} (${captured.timestamp})`,
+							`${captured.name}: ${captured.message}`,
+							captured.stack ?? '(no stack trace)',
+						].join('\n')
+					: null,
+			]
+				.filter((line): line is string => line !== null)
+				.join('\n');
+
+			console.error(`[error-report] reportId=${reportId}\n${lines}`);
+
+			const admins = await db
+				.select({ email: usersTable.email })
+				.from(usersTable)
+				.where(and(eq(usersTable.role, 'admin'), isNull(usersTable.deletedAt)));
+
+			const subject =
+				`[XI RPL Error #${reportId}] ${context.body.status ?? 'ERR'} ${context.body.code ?? ''} ${context.body.message.slice(0, 60)}`.trim();
+			const html = `<pre style="font-family:monospace;white-space:pre-wrap;font-size:12px;line-height:1.5">${escapeHtml(lines)}</pre>`;
+			const emailResult = await Notifications.sendEmails(
+				admins,
+				subject,
+				html,
+				lines,
+			);
+
+			return {
+				success: true as const,
+				data: {
+					reportId,
+					delivered: emailResult.sent > 0,
+				},
+			};
+		},
 	);
 
 export type App = typeof app;

@@ -7,6 +7,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import { toastError } from '#lib/api/error-report.js';
 	import InfoHint from '#lib/components/shared/InfoHint.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -197,9 +198,7 @@
 			onSaved(updated);
 		} catch (err) {
 			if (seq === saveSeq) {
-				toast.error(
-					err instanceof ApiError ? err.message : 'Gagal menyimpan ibadah.',
-				);
+				toastError(err, 'Gagal menyimpan ibadah.');
 			}
 		} finally {
 			if (seq === saveSeq) saving = false;

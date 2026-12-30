@@ -6,6 +6,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import { toastError } from '#lib/api/error-report.js';
 	import { uploadPublicFile } from '#lib/api/upload.js';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -300,7 +301,7 @@
 			const msg =
 				err instanceof Error ? err.message : 'Gagal mengunggah foto profil.';
 			avatarUploadError = msg;
-			toast.error(msg);
+			toastError(err, 'Gagal mengunggah foto profil.');
 		} finally {
 			uploadingAvatar = false;
 			avatarUploadStage = 'idle';
@@ -349,7 +350,7 @@
 			const msg =
 				err instanceof Error ? err.message : 'Gagal mengunggah gambar banner.';
 			bannerUploadError = msg;
-			toast.error(msg);
+			toastError(err, 'Gagal mengunggah gambar banner.');
 		} finally {
 			uploadingBanner = false;
 			bannerUploadStage = 'idle';
@@ -493,7 +494,7 @@
 						? err.message
 						: 'Perubahan profil belum bisa disimpan.';
 			formError = msg;
-			toast.error(msg);
+			toastError(err, 'Perubahan profil belum bisa disimpan.');
 		} finally {
 			saving = false;
 		}

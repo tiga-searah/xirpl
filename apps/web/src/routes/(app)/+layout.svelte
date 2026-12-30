@@ -26,7 +26,13 @@
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
-	const PUBLIC_PREFIXES = ['/albums', '/members', '/schedules'];
+	const PUBLIC_PREFIXES = [
+		'/albums',
+		'/members',
+		'/schedules',
+		'/privacy',
+		'/terms',
+	];
 
 	function isPublicPath(pathname: string) {
 		if (pathname === '/') return true;
@@ -176,6 +182,21 @@
 		>
 			{@render children()}
 		</main>
+		<footer class="border-border/70 border-t py-6">
+			<div
+				class="text-muted-foreground mx-auto flex max-w-360 flex-wrap items-center justify-between gap-3 px-4 text-xs sm:px-6 lg:px-8"
+			>
+				<span>© 2026 TigaSearah · XI RPL</span>
+				<div class="flex items-center gap-4">
+					<a href="/privacy" class="hover:text-foreground transition-colors">
+						Privacy Policy
+					</a>
+					<a href="/terms" class="hover:text-foreground transition-colors">
+						Terms of Service
+					</a>
+				</div>
+			</div>
+		</footer>
 	</div>
 {:else}
 	<Sidebar.Provider>

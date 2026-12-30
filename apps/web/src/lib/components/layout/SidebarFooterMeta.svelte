@@ -73,6 +73,17 @@
 			© 2026 TigaSearah
 		</p>
 	</div>
+	<div
+		class="text-muted-foreground mt-1.5 flex items-center justify-center gap-2 text-xs"
+	>
+		<a href="/privacy" class="hover:text-foreground transition-colors">
+			Privacy Policy
+		</a>
+		<span aria-hidden="true">·</span>
+		<a href="/terms" class="hover:text-foreground transition-colors">
+			Terms of Service
+		</a>
+	</div>
 {:else}
 	{#if isYellow}
 		<div class="mb-1 flex justify-center">
@@ -130,4 +141,15 @@
 	>
 		© 2026 TigaSearah
 	</p>
+	<div
+		class="text-muted-foreground mt-1.5 flex items-center justify-center gap-2 text-xs"
+	>
+		<a href="/privacy" class="hover:text-foreground transition-colors">
+			Privacy Policy
+		</a>
+		<span aria-hidden="true">·</span>
+		<a href="/terms" class="hover:text-foreground transition-colors">
+			Terms of Service
+		</a>
+	</div>
 {/if}

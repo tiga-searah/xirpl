@@ -170,4 +170,20 @@
 			</form>
 		</Card.Content>
 	</Card.Root>
+
+	<p class="text-muted-foreground text-center text-xs">
+		<a
+			href="/privacy"
+			class="hover:text-foreground underline-offset-4 hover:underline"
+		>
+			Privacy Policy
+		</a>
+		<span class="mx-2" aria-hidden="true">·</span>
+		<a
+			href="/terms"
+			class="hover:text-foreground underline-offset-4 hover:underline"
+		>
+			Terms of Service
+		</a>
+	</p>
 </main>

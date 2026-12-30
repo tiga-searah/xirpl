@@ -265,7 +265,9 @@
 								<p
 									class="text-muted-foreground text-sm leading-relaxed tabular-nums"
 								>
-									Diserahkan pada {formatWibShortDate(item.completedAt)},
+									{item.grade !== null && item.maxPoints !== null
+										? 'Dinilai pada '
+										: 'Diserahkan pada '}{formatWibShortDate(item.completedAt)},
 									{formatWibTime(item.completedAt)}
 									{#if item.xpEarned > 0}
 										· +{item.xpEarned} XP
@@ -401,7 +403,7 @@
 									{#if row.status === 'done' && row.completedAt}
 										<span class="text-muted-foreground text-xs">
 											{row.grade !== null && item.maxPoints !== null
-												? 'Diserahkan pada '
+												? 'Dinilai pada '
 												: 'pada '}{formatWibShortDate(row.completedAt)},
 											{formatWibTime(row.completedAt)}
 										</span>
@@ -447,7 +449,7 @@
 									{#if row.status === 'done' && row.completedAt}
 										<span class="text-muted-foreground text-xs">
 											{row.grade !== null && item.maxPoints !== null
-												? 'Diserahkan pada '
+												? 'Dinilai pada '
 												: 'pada '}{formatWibShortDate(row.completedAt)},
 											{formatWibTime(row.completedAt)}
 										</span>

@@ -55,6 +55,7 @@
 
 	let statusFilter = $state('all');
 	let typeFilter = $state('all');
+	let sourceFilter = $state('all');
 	let internalData = $state<AssignmentsListData | null>(null);
 	let classroomFeed = $state<ClassroomFeedData | null>(null);
 	let loadingInternal = $state(true);
@@ -150,19 +151,23 @@
 	let topicGroups = $derived.by(() => {
 		const rows: UnifiedWorkRow[] = [];
 
-		for (const item of internalData?.items ?? []) {
-			rows.push(toInternalRow(item));
+		if (sourceFilter !== 'classroom') {
+			for (const item of internalData?.items ?? []) {
+				rows.push(toInternalRow(item));
+			}
 		}
 
-		for (const item of classroomFeed?.items ?? []) {
-			if (typeFilter !== 'all' && item.type !== typeFilter) continue;
-			if (statusFilter !== 'all') {
-				if (item.type === 'material') continue;
-				if (item.viewMode === 'student' && item.myStatus !== statusFilter) {
-					continue;
+		if (sourceFilter !== 'internal') {
+			for (const item of classroomFeed?.items ?? []) {
+				if (typeFilter !== 'all' && item.type !== typeFilter) continue;
+				if (statusFilter !== 'all') {
+					if (item.type === 'material') continue;
+					if (item.viewMode === 'student' && item.myStatus !== statusFilter) {
+						continue;
+					}
 				}
+				rows.push(toClassroomRow(item));
 			}
-			rows.push(toClassroomRow(item));
 		}
 
 		const groups = new Map<string, UnifiedWorkRow[]>();
@@ -275,13 +280,20 @@
 		{ value: 'material', label: 'Materi' },
 	];
 
+	const SOURCE_OPTIONS: readonly FilterPillOption[] = [
+		{ value: 'all', label: 'Semua sumber' },
+		{ value: 'internal', label: 'Internal' },
+		{ value: 'classroom', label: 'Classroom' },
+	];
+
 	let hasActiveFilters = $derived(
-		statusFilter !== 'all' || typeFilter !== 'all',
+		statusFilter !== 'all' || typeFilter !== 'all' || sourceFilter !== 'all',
 	);
 
 	function resetFilters() {
 		statusFilter = 'all';
 		typeFilter = 'all';
+		sourceFilter = 'all';
 		void loadInternal();
 	}
 
@@ -313,6 +325,11 @@
 				options={TYPE_OPTIONS}
 				bind:value={typeFilter}
 				onChange={() => void loadInternal()}
+			/>
+			<FilterPill
+				label="Sumber"
+				options={SOURCE_OPTIONS}
+				bind:value={sourceFilter}
 			/>
 		</div>
 

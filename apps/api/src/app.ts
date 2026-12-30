@@ -1,7 +1,7 @@
 import cors from '@elysia/cors';
 import openapi from '@elysia/openapi';
 import Elysia, { t } from 'elysia';
-import { resolveCorsOrigin } from '#lib/utils/http';
+import { resolveApiUrl, resolveCorsOrigin } from '#lib/utils/http';
 import { authGuard } from './plugins/auth';
 import { errorHandler } from './plugins/error-handler';
 import { hardening } from './plugins/hardening';
@@ -49,6 +49,7 @@ export const app = new Elysia()
 					version,
 					description: 'Backend API for the XI RPL Class Management System.',
 				},
+				servers: [{ url: resolveApiUrl() }],
 				tags: [
 					{
 						name: 'System',

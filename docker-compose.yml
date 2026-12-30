@@ -8,6 +8,11 @@ services:
       - POSTGRES_DB
     volumes:
       - /data/data/xirpl/postgres:/var/lib/postgresql
+    networks:
+      default:
+      drizzle-net:
+        aliases:
+          - xirpl-postgres
     healthcheck:
       test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 10s
@@ -88,3 +93,7 @@ services:
       - PORT=3001
       - API_URL
       - ORIGIN=${WEB_URL}
+
+networks:
+  drizzle-net:
+    external: true

@@ -127,7 +127,7 @@ export const Auth = {
 
 		const url = new URL(GOOGLE_OAUTH_AUTH_URL);
 		url.searchParams.set('client_id', clientId);
-		url.searchParams.set('redirect_uri', `${apiUrl}/api/auth/google/callback`);
+		url.searchParams.set('redirect_uri', `${apiUrl}/auth/google/callback`);
 		url.searchParams.set('response_type', 'code');
 		url.searchParams.set('scope', scopes.join(' '));
 		url.searchParams.set('include_granted_scopes', 'true');
@@ -186,7 +186,7 @@ export const Auth = {
 				code: input.code,
 				client_id: clientId,
 				client_secret: clientSecret,
-				redirect_uri: `${apiUrl}/api/auth/google/callback`,
+				redirect_uri: `${apiUrl}/auth/google/callback`,
 				grant_type: 'authorization_code',
 				code_verifier: cookieState.codeVerifier,
 			}),

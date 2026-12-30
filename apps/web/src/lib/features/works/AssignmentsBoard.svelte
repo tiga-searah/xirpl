@@ -68,7 +68,7 @@
 	let connectDismissed = $state(false);
 	let notEnrolledDismissed = $state(false);
 
-	let classroomConnectUrl = `${API_BASE_URL}/api/auth/google?classroom=true&redirect_to=${encodeURIComponent('/works')}`;
+	let classroomConnectUrl = `${API_BASE_URL}/auth/google?classroom=true&redirect_to=${encodeURIComponent('/works')}`;
 
 	let canCreate = $derived(
 		can(auth.user?.role, auth.user?.effectivePermissions, 'works.create'),

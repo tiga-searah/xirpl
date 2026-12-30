@@ -17,7 +17,7 @@
 
 	let nextPath = $derived(sanitizeNextPath(page.url.searchParams.get('next')));
 	let googleHref = $derived(
-		`${API_BASE_URL}/api/auth/google?redirect_to=${encodeURIComponent(nextPath)}`,
+		`${API_BASE_URL}/auth/google?redirect_to=${encodeURIComponent(nextPath)}`,
 	);
 
 	let identifier = $state('');

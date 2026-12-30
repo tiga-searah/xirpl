@@ -151,7 +151,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				href={`${API_BASE_URL}/api/treasury/export`}
+				href={`${API_BASE_URL}/treasury/export`}
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Unduh XLSX"
@@ -178,7 +178,7 @@
 		{/if}
 		<Button
 			variant="outline"
-			href={`${API_BASE_URL}/api/treasury/export`}
+			href={`${API_BASE_URL}/treasury/export`}
 			target="_blank"
 			rel="noreferrer"
 		>

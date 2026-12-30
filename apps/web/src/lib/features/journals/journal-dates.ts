@@ -165,7 +165,7 @@ export function getHeatmapLevel(score: number) {
  * @param objectKey Stored private storage object key.
  */
 export function getPrivateProofSrc(objectKey: string) {
-	return `${API_BASE_URL}/api/storage/private/${objectKey}`;
+	return `${API_BASE_URL}/storage/private/${objectKey}`;
 }
 
 /**
@@ -174,7 +174,7 @@ export function getPrivateProofSrc(objectKey: string) {
  * @param to Range end date (`YYYY-MM-DD`).
  */
 export function getSummaryExportUrl(from: string, to: string) {
-	return `${API_BASE_URL}/api/journals/summary/export?${new URLSearchParams({ from, to, format: 'xlsx' }).toString()}`;
+	return `${API_BASE_URL}/journals/summary/export?${new URLSearchParams({ from, to, format: 'xlsx' }).toString()}`;
 }
 
 /**

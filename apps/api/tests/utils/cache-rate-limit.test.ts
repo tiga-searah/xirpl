@@ -59,13 +59,13 @@ describe('rate limiting', () => {
 	test('keys authenticated requests by userId rather than shared school IP', () => {
 		const studentA = resolveRateLimitChecks({
 			method: 'GET',
-			pathname: '/api/journals',
+			pathname: '/journals',
 			userId: 'user-a',
 			ip: '203.0.113.10',
 		});
 		const studentB = resolveRateLimitChecks({
 			method: 'GET',
-			pathname: '/api/journals',
+			pathname: '/journals',
 			userId: 'user-b',
 			ip: '203.0.113.10',
 		});
@@ -78,7 +78,7 @@ describe('rate limiting', () => {
 	test('scopes login limits by account identifier plus generous IP backstop', () => {
 		const checks = resolveRateLimitChecks({
 			method: 'POST',
-			pathname: '/api/auth/login',
+			pathname: '/auth/login',
 			userId: null,
 			ip: '203.0.113.10',
 			loginIdentifier: 'akmal',
@@ -93,13 +93,13 @@ describe('rate limiting', () => {
 	test('keys presign and sync routes per userId', () => {
 		const presign = resolveRateLimitChecks({
 			method: 'POST',
-			pathname: '/api/storage/public/presign',
+			pathname: '/storage/public/presign',
 			userId: 'user-a',
 			ip: '203.0.113.10',
 		});
 		const sync = resolveRateLimitChecks({
 			method: 'POST',
-			pathname: '/api/works/classroom/sync',
+			pathname: '/works/classroom/sync',
 			userId: 'user-a',
 			ip: '203.0.113.10',
 		});

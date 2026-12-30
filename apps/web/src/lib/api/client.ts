@@ -10,7 +10,7 @@ export const API_BASE_URL = API_URL ? API_URL.replace(/\/$/, '') : '';
 
 export const api = treaty<App>(resolveBrowserOrigin(), {
 	fetcher,
-}).api;
+});
 
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -34,7 +34,7 @@ export async function refreshSessionOnce() {
 		return refreshPromise;
 	}
 
-	refreshPromise = fetch(`${resolveBrowserOrigin()}/api/auth/refresh`, {
+	refreshPromise = fetch(`${resolveBrowserOrigin()}/auth/refresh`, {
 		method: 'POST',
 		credentials: 'include',
 	})
@@ -64,8 +64,8 @@ export async function fetchWithRefresh(
 	const url = typeof input === 'string' ? input : input.toString();
 	if (
 		response.status !== 401 ||
-		url.includes('/api/auth/login') ||
-		url.includes('/api/auth/refresh')
+		url.includes('/auth/login') ||
+		url.includes('/auth/refresh')
 	) {
 		return response;
 	}

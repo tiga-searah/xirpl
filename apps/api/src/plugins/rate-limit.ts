@@ -61,7 +61,7 @@ export function rateLimit() {
 			let loginIdentifier: string | null = null;
 			if (
 				context.request.method === 'POST' &&
-				pathname === '/api/auth/login' &&
+				pathname === '/auth/login' &&
 				context.body &&
 				typeof context.body === 'object'
 			) {

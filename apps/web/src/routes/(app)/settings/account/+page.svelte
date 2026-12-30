@@ -49,8 +49,8 @@
 	let unlinkingGoogle = $state(false);
 	let disconnectingClassroom = $state(false);
 
-	let googleConnectUrl = `${API_BASE_URL}/api/auth/google?redirect_to=${encodeURIComponent('/settings/account')}`;
-	let classroomConnectUrl = `${API_BASE_URL}/api/auth/google?classroom=true&redirect_to=${encodeURIComponent('/settings/account')}`;
+	let googleConnectUrl = `${API_BASE_URL}/auth/google?redirect_to=${encodeURIComponent('/settings/account')}`;
+	let classroomConnectUrl = `${API_BASE_URL}/auth/google?classroom=true&redirect_to=${encodeURIComponent('/settings/account')}`;
 
 	let trimmedUsername = $derived(username.trim().toLowerCase());
 	let isUsernameDirty = $derived(

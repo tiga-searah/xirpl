@@ -1,6 +1,6 @@
 import { RATE_LIMIT_WINDOW_MS } from '#lib/constants';
 
-const SKIP_PATHS = ['/api/health', '/api/checkins/rfid'];
+const SKIP_PATHS = ['/health', '/checkins/rfid'];
 
 const RULES = {
 	loginAccount: {
@@ -99,8 +99,8 @@ export function buildRateLimiter(maxBuckets = 10_000) {
  */
 export function shouldSkipRateLimitPath(pathname: string) {
 	return (
-		pathname === '/api/docs' ||
-		pathname.startsWith('/api/docs/') ||
+		pathname === '/docs' ||
+		pathname.startsWith('/docs/') ||
 		SKIP_PATHS.includes(pathname)
 	);
 }
@@ -112,7 +112,7 @@ export function shouldSkipRateLimitPath(pathname: string) {
  * @param input Request routing and identity metadata.
  */
 export function resolveRateLimitChecks(input: ResolveRateLimitInput) {
-	if (input.method === 'POST' && input.pathname === '/api/auth/login') {
+	if (input.method === 'POST' && input.pathname === '/auth/login') {
 		const checks: { key: string; rule: RateLimitRule }[] = [
 			{
 				key: `${RULES.loginIpBackstop.name}:ip:${input.ip}`,
@@ -129,8 +129,8 @@ export function resolveRateLimitChecks(input: ResolveRateLimitInput) {
 	}
 
 	if (
-		(input.method === 'POST' && input.pathname === '/api/auth/refresh') ||
-		(input.method === 'GET' && input.pathname.startsWith('/api/auth/google'))
+		(input.method === 'POST' && input.pathname === '/auth/refresh') ||
+		(input.method === 'GET' && input.pathname.startsWith('/auth/google'))
 	) {
 		const subject = input.refreshTokenHash
 			? `rt:${input.refreshTokenHash}`
@@ -147,8 +147,8 @@ export function resolveRateLimitChecks(input: ResolveRateLimitInput) {
 
 	if (
 		input.method === 'POST' &&
-		(input.pathname === '/api/storage/public/presign' ||
-			input.pathname === '/api/storage/private/presign')
+		(input.pathname === '/storage/public/presign' ||
+			input.pathname === '/storage/private/presign')
 	) {
 		const subject = input.userId ? `user:${input.userId}` : `ip:${input.ip}`;
 		return [
@@ -161,8 +161,8 @@ export function resolveRateLimitChecks(input: ResolveRateLimitInput) {
 
 	if (
 		input.method === 'POST' &&
-		(input.pathname === '/api/holidays/fetch' ||
-			(input.pathname.startsWith('/api/works/') &&
+		(input.pathname === '/holidays/fetch' ||
+			(input.pathname.startsWith('/works/') &&
 				input.pathname.endsWith('/sync')))
 	) {
 		const subject = input.userId ? `user:${input.userId}` : `ip:${input.ip}`;

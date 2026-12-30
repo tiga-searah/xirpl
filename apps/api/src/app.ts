@@ -26,7 +26,7 @@ import { works } from './routes/works';
 const version = (await Bun.file('package.json').json()).version;
 const startTime = Date.now();
 
-export const app = new Elysia({ prefix: '/api' })
+export const app = new Elysia()
 	.use(hardening())
 	.use(
 		cors({

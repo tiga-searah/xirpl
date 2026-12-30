@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { evaluatePermission } from '#lib/utils/permissions';
 import { authGuard } from '#/plugins/auth';
+import { evaluatePermission } from '#lib/utils/permissions';
 import { UsersModel } from './model';
 import { Users } from './service';
 
@@ -111,25 +111,25 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.get(
 		'/structure',
 		{
-			permission: 'users.view',
+			optionalAuth: true,
 			response: {
 				200: UsersModel.structureResponse,
-				401: UsersModel.errorResponse,
-				403: UsersModel.errorResponse,
 			},
 			detail: {
 				summary: 'Get class structure tree',
 				description:
-					'Returns the nested class organization hierarchy (Walikelas, Ketua Kelas, Bendahara, etc.) with assigned member summaries.',
-				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+					'Returns the nested class organization hierarchy (Walikelas, Ketua Kelas, Bendahara, etc.) with assigned member summaries. Omits `nis` for unauthenticated callers.',
 			},
 		},
 		async (context) => {
-			context.set.headers['cache-control'] =
-				'private, max-age=60, stale-while-revalidate=300';
+			context.set.headers['cache-control'] = context.authUser
+				? 'private, max-age=60, stale-while-revalidate=300'
+				: 'public, max-age=60, stale-while-revalidate=300';
 			return {
 				success: true as const,
-				data: await Users.getStructure(),
+				data: await Users.getStructure({
+					includeNis: Boolean(context.authUser),
+				}),
 			};
 		},
 	)
@@ -245,30 +245,30 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 	.get(
 		'/',
 		{
-			permission: 'users.view',
+			optionalAuth: true,
 			query: UsersModel.listQuery,
 			response: {
 				200: UsersModel.listResponse,
-				401: UsersModel.errorResponse,
-				403: UsersModel.errorResponse,
 				422: UsersModel.errorResponse,
 			},
 			detail: {
 				summary: 'List members or users',
 				description:
-					'Permission-tiered list: `users.view` returns public directory fields and `positions[]` for active members; `users.list` adds private/admin fields and `includeDeleted`. Supports `?role=`, `?search=`, `?position=`, `?hasPosition=`, `?sortBy=`, and `?sortDir=`.',
-				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+					'Permission-tiered list: unauthenticated guests receive public directory fields (without `nis`); authenticated users receive `nis`; `users.list` adds private/admin fields and `includeDeleted`.',
 			},
 		},
 		async (context) => ({
 			success: true as const,
 			...(await Users.list(
 				context.query,
-				evaluatePermission(
-					context.authUser.role,
-					context.authPermissions,
-					'users.list',
-				),
+				context.authUser
+					? evaluatePermission(
+							context.authUser.role,
+							context.authPermissions,
+							'users.list',
+						)
+					: false,
+				Boolean(context.authUser),
 			)),
 		}),
 	)

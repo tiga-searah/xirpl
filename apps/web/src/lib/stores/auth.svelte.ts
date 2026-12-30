@@ -8,10 +8,35 @@ import { page } from '$app/state';
 
 export const [getAuthContext, setAuthContext] = createContext<AuthState>();
 
+const SESSION_HINT_KEY = 'xirpl-has-session';
+
+function readSessionHint(): boolean {
+	if (typeof localStorage === 'undefined') return false;
+	try {
+		return localStorage.getItem(SESSION_HINT_KEY) === '1';
+	} catch {
+		return false;
+	}
+}
+
+function writeSessionHint(value: boolean) {
+	if (typeof localStorage === 'undefined') return;
+	try {
+		if (value) {
+			localStorage.setItem(SESSION_HINT_KEY, '1');
+		} else {
+			localStorage.removeItem(SESSION_HINT_KEY);
+		}
+	} catch {
+		// Ignore storage errors.
+	}
+}
+
 export class AuthState {
 	user = $state.raw<AuthUser | null>(null);
 	loading = $state(true);
 	error = $state<string | null>(null);
+	hasSessionHint = $state(readSessionHint());
 	#inflight: Promise<AuthUser | null> | null = null;
 
 	/**
@@ -36,17 +61,23 @@ export class AuthState {
 			.then(async (response) => {
 				const user = unwrapApi(response).data;
 				this.user = user;
+				this.hasSessionHint = true;
+				writeSessionHint(true);
 				return user;
 			})
 			.catch(async (err: unknown) => {
 				if (err instanceof ApiError && err.status === 401) {
 					this.user = null;
-					const nextPath = sanitizeNextPath(
-						`${page.url.pathname}${page.url.search}`,
-					);
-					await goto(`/login?next=${encodeURIComponent(nextPath)}`, {
-						replace: true,
-					});
+					this.hasSessionHint = false;
+					writeSessionHint(false);
+					if (options?.redirectOnUnauth !== false) {
+						const nextPath = sanitizeNextPath(
+							`${page.url.pathname}${page.url.search}`,
+						);
+						await goto(`/login?next=${encodeURIComponent(nextPath)}`, {
+							replace: true,
+						});
+					}
 					return null;
 				}
 				this.error =
@@ -69,9 +100,12 @@ export class AuthState {
 		this.user = null;
 		this.error = null;
 		this.loading = true;
+		this.hasSessionHint = false;
+		writeSessionHint(false);
 	}
 }
 
 interface AuthLoadOptions {
 	force?: boolean;
+	redirectOnUnauth?: boolean;
 }

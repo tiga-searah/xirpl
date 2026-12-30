@@ -51,12 +51,14 @@
 
 	<AlbumPreviewCard />
 
-	<div class="grid min-w-0 gap-10 md:grid-cols-2">
-		<DueAssignmentsCard />
-		{#if canViewQuests}
-			<ActiveQuestsCard {refreshKey} />
-		{/if}
-	</div>
+	{#if auth.user}
+		<div class="grid min-w-0 gap-10 md:grid-cols-2">
+			<DueAssignmentsCard />
+			{#if canViewQuests}
+				<ActiveQuestsCard {refreshKey} />
+			{/if}
+		</div>
 
-	<LatestAnnouncementCard />
+		<LatestAnnouncementCard />
+	{/if}
 </div>

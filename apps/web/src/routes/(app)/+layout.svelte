@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import CommandPalette from '#lib/components/layout/CommandPalette.svelte';
+	import GuestTopBar from '#lib/components/layout/GuestTopBar.svelte';
 	import MobileBottomNav from '#lib/components/layout/MobileBottomNav.svelte';
 	import MoreSheet from '#lib/components/layout/MoreSheet.svelte';
 	import TopBar from '#lib/components/layout/TopBar.svelte';
@@ -19,10 +20,20 @@
 	import { getUiContext } from '#lib/stores/ui.svelte.js';
 	import { cn } from '#lib/utils/cn.js';
 	import { resolveDayTheme } from '#lib/utils/day-theme.js';
+	import { sanitizeNextPath } from '#lib/utils/format.js';
 	import { canAny } from '#lib/utils/permissions.js';
-	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
+
+	const PUBLIC_PREFIXES = ['/albums', '/members', '/schedules'];
+
+	function isPublicPath(pathname: string) {
+		if (pathname === '/') return true;
+		return PUBLIC_PREFIXES.some(
+			(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+		);
+	}
 
 	const ROUTE_PERMISSIONS: { prefix: string; scopes: PermissionScope[] }[] = [
 		{ prefix: '/settings/permissions', scopes: ['users.permissions.update'] },
@@ -32,7 +43,7 @@
 		{ prefix: '/works/new', scopes: ['works.create'] },
 	];
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 
 	const auth = getAuthContext();
 	const gamification = getGamificationContext();
@@ -40,6 +51,12 @@
 	const ui = getUiContext();
 	let isHome = $derived(page.url.pathname === '/');
 	let isProfile = $derived(page.url.pathname.startsWith('/u/'));
+	let isPublicRoute = $derived(isPublicPath(page.url.pathname));
+	let isGuestView = $derived(
+		!auth.user &&
+			isPublicRoute &&
+			!(auth.loading && (data.hasSession || auth.hasSessionHint)),
+	);
 	let routeRule = $derived(
 		ROUTE_PERMISSIONS.find(
 			(rule) =>
@@ -62,7 +79,9 @@
 
 	async function bootstrap() {
 		ui.setDayTheme(resolveDayTheme());
-		const user = await auth.load();
+		const user = await auth.load({
+			redirectOnUnauth: !isPublicPath(page.url.pathname),
+		});
 		if (user) {
 			void gamification.loadUnseen();
 			void notifications.refresh();
@@ -84,6 +103,18 @@
 	});
 
 	afterNavigate(({ to, type }) => {
+		if (
+			to?.url &&
+			!auth.loading &&
+			!auth.user &&
+			!isPublicPath(to.url.pathname)
+		) {
+			const nextPath = sanitizeNextPath(`${to.url.pathname}${to.url.search}`);
+			void goto(`/login?next=${encodeURIComponent(nextPath)}`, {
+				replace: true,
+			});
+			return;
+		}
 		if (type !== 'popstate' || !to?.url) return;
 		const key = `${to.url.pathname}${to.url.search}`;
 		const targetY = scrollPositions.get(key);
@@ -133,65 +164,86 @@
 	});
 </script>
 
-<Sidebar.Provider>
-	<AppSidebar />
-	<Sidebar.Inset
-		class="@container bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0 print:m-0 print:min-h-0 print:bg-white print:pt-0"
-	>
-		<TopBar />
-		{#if auth.error}
-			<div class="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
-				<Alert.Root
-					variant="destructive"
-					class="flex flex-wrap items-center justify-between gap-3"
-				>
-					<div class="flex items-start gap-2.5">
-						<IconAlertTriangle stroke={2} />
-						<div>
-							<Alert.Title>Gagal memuat akun</Alert.Title>
-							<Alert.Description>{auth.error}</Alert.Description>
-						</div>
-					</div>
-					<Button variant="outline" size="sm" onclick={() => void bootstrap()}>
-						Coba lagi
-					</Button>
-				</Alert.Root>
-			</div>
-		{/if}
-		<div
+{#if isGuestView}
+	<div class="bg-background flex min-h-svh w-full flex-col">
+		<GuestTopBar />
+		<main
 			style="view-transition-name: main-content;"
 			class={cn(
-				'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16 print:m-0 print:max-w-none print:p-0',
-				!isHome && !isProfile && 'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
+				'w-full min-w-0 flex-1 pb-16 print:m-0 print:max-w-none print:p-0',
+				!isHome && 'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
 			)}
 		>
-			{#if routeRule && auth.loading}
-				<div class="space-y-4">
-					<Skeleton class="h-10 w-64" />
-					<Skeleton class="h-40 w-full rounded-xl" />
+			{@render children()}
+		</main>
+	</div>
+{:else}
+	<Sidebar.Provider>
+		<AppSidebar />
+		<Sidebar.Inset
+			class="@container bg-background min-h-svh min-w-0 flex-1 overflow-x-clip pt-16 md:pt-0 print:m-0 print:min-h-0 print:bg-white print:pt-0"
+		>
+			<TopBar />
+			{#if auth.error}
+				<div class="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
+					<Alert.Root
+						variant="destructive"
+						class="flex flex-wrap items-center justify-between gap-3"
+					>
+						<div class="flex items-start gap-2.5">
+							<IconAlertTriangle stroke={2} />
+							<div>
+								<Alert.Title>Gagal memuat akun</Alert.Title>
+								<Alert.Description>{auth.error}</Alert.Description>
+							</div>
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							onclick={() => void bootstrap()}
+						>
+							Coba lagi
+						</Button>
+					</Alert.Root>
 				</div>
-			{:else if routeBlocked}
-				<Empty.Root class="my-12">
-					<Empty.Header>
-						<Empty.Media variant="icon">
-							<IconShieldLock stroke={2} />
-						</Empty.Media>
-						<Empty.Title>Akses ditolak</Empty.Title>
-						<Empty.Description>
-							Kamu tidak punya izin untuk membuka halaman ini.
-						</Empty.Description>
-					</Empty.Header>
-					<Empty.Content>
-						<Button href="/">Kembali ke Beranda</Button>
-					</Empty.Content>
-				</Empty.Root>
-			{:else}
-				{@render children()}
 			{/if}
-		</div>
-	</Sidebar.Inset>
-</Sidebar.Provider>
+			<div
+				style="view-transition-name: main-content;"
+				class={cn(
+					'w-full min-w-0 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-16 print:m-0 print:max-w-none print:p-0',
+					!isHome &&
+						!isProfile &&
+						'mx-auto max-w-360 px-4 pt-8 sm:px-6 lg:px-8',
+				)}
+			>
+				{#if routeRule && auth.loading}
+					<div class="space-y-4">
+						<Skeleton class="h-10 w-64" />
+						<Skeleton class="h-40 w-full rounded-xl" />
+					</div>
+				{:else if routeBlocked}
+					<Empty.Root class="my-12">
+						<Empty.Header>
+							<Empty.Media variant="icon">
+								<IconShieldLock stroke={2} />
+							</Empty.Media>
+							<Empty.Title>Akses ditolak</Empty.Title>
+							<Empty.Description>
+								Kamu tidak punya izin untuk membuka halaman ini.
+							</Empty.Description>
+						</Empty.Header>
+						<Empty.Content>
+							<Button href="/">Kembali ke Beranda</Button>
+						</Empty.Content>
+					</Empty.Root>
+				{:else}
+					{@render children()}
+				{/if}
+			</div>
+		</Sidebar.Inset>
+	</Sidebar.Provider>
 
-<MobileBottomNav />
-<MoreSheet />
-<CommandPalette />
+	<MobileBottomNav />
+	<MoreSheet />
+	<CommandPalette />
+{/if}

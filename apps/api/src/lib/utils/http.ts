@@ -45,18 +45,38 @@ export function sanitizeRedirectPath(raw?: string) {
 	return raw;
 }
 
+function resolveCookieDomain(): string | undefined {
+	const explicit = process.env.COOKIE_DOMAIN?.trim();
+	if (explicit) return explicit;
+
+	if (process.env.PORTLESS_URL?.trim()) {
+		try {
+			const host = new URL(resolveWebUrl()).hostname;
+			if (host && host !== 'localhost' && host !== '127.0.0.1') {
+				return host.startsWith('.') ? host : `.${host}`;
+			}
+		} catch {
+			return undefined;
+		}
+	}
+
+	return undefined;
+}
+
 /**
  * Builds standard cookie attributes for auth and OAuth state cookies.
  * @param maxAge Cookie lifetime in seconds.
  * @returns Cookie options object compatible with Elysia cookies.
  */
 export function cookieOptions(maxAge: number) {
+	const domain = resolveCookieDomain();
 	return {
 		httpOnly: true,
 		sameSite: 'lax' as const,
 		path: '/',
 		secure: process.env.NODE_ENV === 'production',
 		maxAge,
+		...(domain ? { domain } : {}),
 	};
 }
 

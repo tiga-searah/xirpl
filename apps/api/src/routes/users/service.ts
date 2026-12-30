@@ -522,7 +522,7 @@ export const Users = {
 	 * @param query Pagination, search, role, position, and sort parameters.
 	 * @param isPrivileged Whether the caller holds `users.list`.
 	 */
-	async list(query: ListUsersQuery, isPrivileged: boolean) {
+	async list(query: ListUsersQuery, isPrivileged: boolean, includeNis = true) {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 20;
 		const offset = (page - 1) * limit;
@@ -542,7 +542,7 @@ export const Users = {
 				or(
 					ilike(users.username, pattern),
 					ilike(users.displayName, pattern),
-					ilike(users.nis, pattern),
+					...(includeNis ? [ilike(users.nis, pattern)] : []),
 					...(isPrivileged ? [ilike(users.email, pattern)] : []),
 				),
 			);
@@ -655,7 +655,7 @@ export const Users = {
 						id: row.id,
 						username: row.username,
 						displayName: row.displayName,
-						nis: row.nis,
+						nis: includeNis ? row.nis : null,
 						role: row.role,
 						gender: row.gender,
 						avatarUrl: row.avatarUrl,
@@ -679,12 +679,13 @@ export const Users = {
 	/**
 	 * Fetches the class structure organization tree ordered by `order ASC, title ASC`.
 	 */
-	async getStructure() {
+	async getStructure(options?: { includeNis?: boolean }) {
+		const includeNis = options?.includeNis ?? true;
 		const cached = structureCache.get('structure') as
 			| StructureNode[]
 			| undefined;
 		if (cached) {
-			return cached;
+			return includeNis ? cached : stripStructureNis(cached);
 		}
 
 		const rows = await db.query.classPositions.findMany({
@@ -730,7 +731,7 @@ export const Users = {
 		}
 
 		structureCache.set('structure', roots);
-		return roots;
+		return includeNis ? roots : stripStructureNis(roots);
 	},
 
 	/**
@@ -1353,6 +1354,14 @@ export const Users = {
 		};
 	},
 };
+
+function stripStructureNis(nodes: StructureNode[]): StructureNode[] {
+	return nodes.map((node) => ({
+		...node,
+		user: node.user ? { ...node.user, nis: null } : null,
+		children: stripStructureNis(node.children),
+	}));
+}
 
 interface StructureNode {
 	id: string;

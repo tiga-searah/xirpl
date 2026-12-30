@@ -15,7 +15,7 @@ FROM deps AS build
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 
-RUN bun build apps/api/src/index.ts apps/api/src/lib/db/migrate.ts \
+RUN bun build apps/api/src/index.ts apps/api/src/lib/db/migrate.ts apps/api/src/lib/db/seeders/index.ts \
 	--outdir apps/api/dist \
 	--target bun \
 	--minify

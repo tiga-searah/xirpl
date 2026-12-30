@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8f605ba6-6a9b-42e8-9b52-61a0416994f3",
+  "prevIds": [
+    "e5cedeb8-4f5a-44ce-b603-628892a2fc87"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "decoration_type"
+      ],
+      "writes": [
+        "s|enum|public.decoration_type",
+        "n|enum|public.decoration_type",
+        "e|enum|public.decoration_type",
+        "n|type|public.decoration_type",
+        "s|colprop|public.user_decorations.decoration_type.type",
+        "s|colprop|public.user_decorations.decoration_type.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.user_decorations",
+        "n|sch|public",
+        "n|col|public.user_decorations.decoration_type"
+      ],
+      "sqlHash": "9b71f947d514cb98"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"decoration_type\"]",
+      "set": {
+        "values": [
+          "frame",
+          "banner",
+          "title"
+        ]
+      }
+    }
+  ]
+}

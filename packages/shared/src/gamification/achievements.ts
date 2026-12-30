@@ -10,7 +10,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'bronze',
 		target: 10,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: 'color-emerald',
+		decorationSlug: null,
 	},
 	{
 		slug: 'penjaga-pagi-silver',
@@ -270,7 +270,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'bronze',
 		target: 5,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: 'color-rose',
+		decorationSlug: null,
 	},
 	{
 		slug: 'proaktif-silver',
@@ -290,7 +290,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'bronze',
 		target: 4,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.bronze,
-		decorationSlug: 'color-amber',
+		decorationSlug: null,
 	},
 	{
 		slug: 'warga-taat-kas-silver',
@@ -310,7 +310,7 @@ export const ACHIEVEMENTS_META = [
 		tier: 'gold',
 		target: 24,
 		xpReward: ACHIEVEMENT_XP_BY_TIER.gold,
-		decorationSlug: 'color-gold',
+		decorationSlug: null,
 	},
 	{
 		slug: 'pemburu-misi-bronze',

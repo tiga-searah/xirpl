@@ -8,6 +8,6 @@ export const ACHIEVEMENT_XP_BY_TIER = {
 } as const;
 
 export type AchievementTier = keyof typeof ACHIEVEMENT_XP_BY_TIER;
-export type DecorationType = 'frame' | 'banner' | 'title' | 'color';
+export type DecorationType = 'frame' | 'banner' | 'title';
 export type BadgeCategory = 'deadlines' | 'habits' | 'social' | 'misc';
 export type QuestKind = 'daily' | 'weekly';

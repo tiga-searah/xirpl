@@ -169,34 +169,6 @@ export const DECORATIONS_META = [
 		description: 'Gelar guru untuk pengekspor rekap jurnal kelas.',
 		unlockHint: 'Earn badge Pengawal Disiplin',
 	},
-	{
-		slug: 'color-emerald',
-		name: 'Emerald Accent',
-		type: 'color',
-		description: 'Aksen warna zamrud untuk profil.',
-		unlockHint: 'Reach Penjaga Pagi (Bronze)',
-	},
-	{
-		slug: 'color-amber',
-		name: 'Amber Accent',
-		type: 'color',
-		description: 'Aksen warna kuning tua untuk profil.',
-		unlockHint: 'Reach Warga Taat Kas (Bronze)',
-	},
-	{
-		slug: 'color-rose',
-		name: 'Rose Accent',
-		type: 'color',
-		description: 'Aksen warna mawar untuk profil.',
-		unlockHint: 'Reach Proaktif (Bronze)',
-	},
-	{
-		slug: 'color-gold',
-		name: 'Gold Accent',
-		type: 'color',
-		description: 'Aksen warna emas untuk profil.',
-		unlockHint: 'Reach Warga Taat Kas (Gold)',
-	},
 ] as const satisfies readonly DecorationMeta[];
 
 export const DECORATIONS_BY_SLUG = new Map<string, DecorationMeta>(

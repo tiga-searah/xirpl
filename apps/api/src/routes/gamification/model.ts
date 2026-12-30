@@ -1,7 +1,7 @@
 import { t, type UnwrapSchema } from 'elysia';
 
 const enums = {
-	decorationType: t.UnionEnum(['frame', 'banner', 'title', 'color']),
+	decorationType: t.UnionEnum(['frame', 'banner', 'title']),
 	questKind: t.UnionEnum(['daily', 'weekly']),
 	achievementTier: t.UnionEnum(['bronze', 'silver', 'gold']),
 	questStatus: t.UnionEnum(['active', 'completed', 'expired']),

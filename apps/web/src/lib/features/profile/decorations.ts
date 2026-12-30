@@ -34,7 +34,6 @@ export const DECORATION_TYPE_LABELS = {
 	frame: 'Bingkai',
 	banner: 'Banner',
 	title: 'Gelar',
-	color: 'Warna',
 } as const satisfies Record<DecorationType, string>;
 
 const DEFAULT_FRAME_RING_CLASS = 'border-border';
@@ -249,43 +248,6 @@ export function getTitleStyle(slug: string | null | undefined) {
 	};
 }
 
-// -- Colors --------------------------
-export const COLOR_STYLES = {
-	'color-emerald': {
-		label: 'Aksen Zamrud',
-		hex: '#10b981',
-		swatchClass: 'bg-emerald-500',
-		textClass: 'text-emerald-700 dark:text-emerald-300',
-	},
-	'color-amber': {
-		label: 'Aksen Kuning Tua',
-		hex: '#f59e0b',
-		swatchClass: 'bg-amber-500',
-		textClass: 'text-amber-700 dark:text-amber-300',
-	},
-	'color-rose': {
-		label: 'Aksen Mawar',
-		hex: '#f43f5e',
-		swatchClass: 'bg-rose-500',
-		textClass: 'text-rose-700 dark:text-rose-300',
-	},
-	'color-gold': {
-		label: 'Aksen Emas',
-		hex: '#eab308',
-		swatchClass: 'bg-yellow-500',
-		textClass: 'text-yellow-700 dark:text-yellow-300',
-	},
-} as const;
-
-/**
- * Returns swatch metadata for a color decoration slug.
- * @param slug Decoration slug to resolve.
- */
-export function getColorStyle(slug: string | null | undefined) {
-	if (!slug) return null;
-	return COLOR_STYLES[slug as keyof typeof COLOR_STYLES] ?? null;
-}
-
 // -- Achievements --------------------
 export const ACHIEVEMENT_TIER_STYLES = {
 	bronze: {
@@ -393,8 +355,6 @@ export function formatDecorationLabel(slug: string) {
 	if (title) return title.label;
 	const banner = BANNER_STYLES[slug as keyof typeof BANNER_STYLES];
 	if (banner) return banner.label;
-	const color = getColorStyle(slug);
-	if (color) return color.label;
 
 	return slug
 		.split(/[-_]+/)

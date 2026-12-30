@@ -10,7 +10,6 @@ export const decorationTypeEnum = pgEnum('decoration_type', [
 	'frame',
 	'banner',
 	'title',
-	'color',
 ]);
 export const holidaySourceEnum = pgEnum('holiday_source', ['api', 'manual']);
 export const checkinModeEnum = pgEnum('checkin_mode', [

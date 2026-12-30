@@ -182,7 +182,7 @@ export interface EvalContext {
 export interface DecorationDef {
 	slug: string;
 	name: string;
-	type: 'frame' | 'banner' | 'title' | 'color';
+	type: 'frame' | 'banner' | 'title';
 	description: string;
 	unlockHint: string;
 }
@@ -264,6 +264,6 @@ export interface GamificationPayload {
 	decorations: Array<{
 		slug: string;
 		name: string;
-		type: 'frame' | 'banner' | 'title' | 'color';
+		type: 'frame' | 'banner' | 'title';
 	}>;
 }

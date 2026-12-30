@@ -60,7 +60,7 @@ export const users = pg.table('users', {
 - `submission_status`: `'pending' | 'done'`
 - `treasury_tx_type`: `'income' | 'expense'`
 - `due_status`: `'unpaid' | 'partial' | 'paid'`
-- `decoration_type`: `'frame' | 'banner' | 'title' | 'color'`
+- `decoration_type`: `'frame' | 'banner' | 'title'`
 - `quest_status`: `'active' | 'completed' | 'expired'`
 - `leaderboard_category`: `'xp' | 'assignments' | 'journal' | 'streaks'`
 - `activity_status`: `'active' | 'archived'`

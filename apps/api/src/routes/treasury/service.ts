@@ -1277,10 +1277,15 @@ export const Treasury = {
 				);
 				const totalTxSum = totalPaidTxByUser.get(student.id) ?? 0;
 				const creditBalance = Math.max(0, totalTxSum - allocatedSum);
-				const unpaidWeeks = allUserDues.filter(
-					(d) => d.status !== 'paid',
-				).length;
-				const totalOwed = allUserDues.reduce(
+				const overdueUnpaid = allUserDues.filter((d) => {
+					if (d.status === 'paid') return false;
+					const kasDate =
+						overrideMap.get(`${d.periodYear}-W${d.periodWeek}`)?.kasDate ??
+						getDateForDayInIsoWeek(d.periodYear, d.periodWeek, settings.kasDay);
+					return kasDate < today;
+				});
+				const unpaidWeeks = overdueUnpaid.length;
+				const totalOwed = overdueUnpaid.reduce(
 					(sum, d) => sum + Math.max(0, d.amountDue - d.amountPaid),
 					0,
 				);
@@ -1414,13 +1419,21 @@ export const Treasury = {
 		const allocatedSum = sorted.reduce((sum, d) => sum + d.amountPaid, 0);
 		const totalPaid = kasTxs.reduce((sum, t) => sum + t.amount, 0);
 
+		const overdueUnpaid = sorted.filter((d) => {
+			if (d.status === 'paid') return false;
+			const kasDate =
+				overrideMap.get(`${d.periodYear}-W${d.periodWeek}`) ??
+				getDateForDayInIsoWeek(d.periodYear, d.periodWeek, settings.kasDay);
+			return kasDate < today;
+		});
+
 		return {
 			startDate: settings.startDate,
 			weeklyFee: settings.weeklyFee,
 			kasDay: settings.kasDay,
 			creditBalance: Math.max(0, totalPaid - allocatedSum),
-			unpaidWeeks: sorted.filter((d) => d.status !== 'paid').length,
-			totalOwed: sorted.reduce(
+			unpaidWeeks: overdueUnpaid.length,
+			totalOwed: overdueUnpaid.reduce(
 				(sum, d) => sum + Math.max(0, d.amountDue - d.amountPaid),
 				0,
 			),

@@ -20,7 +20,7 @@ services:
       start_period: 10s
 
   rustfs:
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     command: ["/data"]
     environment:

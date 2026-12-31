@@ -50,8 +50,7 @@ const BODY_FONT =
  */
 function wrapEmailLayout(options: {
 	pill: string;
-	pillBg: string;
-	pillColor: string;
+	pillKind: 'info' | 'error';
 	title: string;
 	bodyHtml: string;
 	cta?: { label: string; url: string };
@@ -60,11 +59,16 @@ function wrapEmailLayout(options: {
 }) {
 	const safePill = escapeHtml(options.pill);
 	const safeTitle = escapeHtml(options.title);
+	const pillBg = options.pillKind === 'error' ? '#feecec' : '#e8f4ff';
+	const pillColor = options.pillKind === 'error' ? '#b91c1c' : '#0b5aa5';
+	const pillClass =
+		options.pillKind === 'error' ? 'email-pill-error' : 'email-pill-info';
+
 	const ctaBlock = options.cta
 		? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px">
 				<tr>
-					<td style="border-radius:12px;background:#1e88e5;border-bottom:3px solid #1268b8">
-						<a href="${escapeHtml(options.cta.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;font-family:${BODY_FONT};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">
+					<td class="email-cta" style="border-radius:12px;background:#1e88e5;border-bottom:3px solid #1268b8">
+						<a class="email-cta-link" href="${escapeHtml(options.cta.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;font-family:${BODY_FONT};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">
 							${escapeHtml(options.cta.label)}
 						</a>
 					</td>
@@ -72,7 +76,7 @@ function wrapEmailLayout(options: {
 			</table>`
 		: '';
 	const footerNote = options.footerNote
-		? `<p style="margin:0 0 6px 0;font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:#5b7086">${escapeHtml(options.footerNote)}</p>`
+		? `<p class="email-muted" style="margin:0 0 6px 0;font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:#5b7086">${escapeHtml(options.footerNote)}</p>`
 		: '';
 
 	return `<!doctype html>
@@ -80,16 +84,46 @@ function wrapEmailLayout(options: {
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta name="color-scheme" content="light dark" />
+	<meta name="supported-color-schemes" content="light dark" />
 	<title>${safeTitle}</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
 	<style>
 		@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap');
+		:root {
+			color-scheme: light dark;
+			supported-color-schemes: light dark;
+		}
+		@media (prefers-color-scheme: dark) {
+			.email-bg { background: #0f141b !important; }
+			.email-text { color: #edf2f7 !important; }
+			.email-muted { color: #9ba8b8 !important; }
+			.email-divider { border-top-color: #2b384a !important; }
+			.email-code {
+				background: #1e2733 !important;
+				border-color: #2b384a !important;
+				color: #edf2f7 !important;
+			}
+			.email-pill-info {
+				background: #182a3d !important;
+				color: #bfdbfe !important;
+			}
+			.email-pill-error {
+				background: #2f1414 !important;
+				color: #f87171 !important;
+			}
+			.email-cta {
+				background: #3fa9f5 !important;
+				border-bottom-color: #1565c0 !important;
+			}
+			.email-cta-link { color: #07192b !important; }
+		}
 	</style>
 </head>
-<body style="margin:0;padding:0;background:#fffdf7;font-family:${BODY_FONT};color:#0a2540;-webkit-font-smoothing:antialiased">
-	<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fffdf7">
+<body class="email-bg email-text" style="margin:0;padding:0;background:#fffdf7;font-family:${BODY_FONT};color:#0a2540;-webkit-font-smoothing:antialiased">
+	<table class="email-bg" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fffdf7">
 		<tr>
 			<td align="center" style="padding:36px 24px 44px 24px">
 				<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px">
@@ -100,7 +134,7 @@ function wrapEmailLayout(options: {
 									<td style="vertical-align:middle">
 										<img src="${EMAIL_FAVICON_URL}" width="28" height="28" alt="XI RPL" style="display:block;border-radius:8px;border:0" />
 									</td>
-									<td style="padding-left:10px;vertical-align:middle;font-family:${DISPLAY_FONT};font-size:20px;font-weight:600;color:#0a2540;letter-spacing:-0.01em">
+									<td class="email-text" style="padding-left:10px;vertical-align:middle;font-family:${DISPLAY_FONT};font-size:20px;font-weight:600;color:#0a2540;letter-spacing:-0.01em">
 										XI RPL
 									</td>
 								</tr>
@@ -109,21 +143,21 @@ function wrapEmailLayout(options: {
 					</tr>
 					<tr>
 						<td align="center" style="padding:0;text-align:center">
-							<h1 style="margin:0 0 12px 0;font-family:${DISPLAY_FONT};font-size:24px;line-height:1.25;font-weight:600;color:#0a2540;letter-spacing:-0.01em;text-align:center">${safeTitle}</h1>
-							<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${options.pillBg};color:${options.pillColor};font-family:${BODY_FONT};font-size:12px;font-weight:700;letter-spacing:0.01em">${safePill}</div>
+							<h1 class="email-text" style="margin:0 0 12px 0;font-family:${DISPLAY_FONT};font-size:24px;line-height:1.25;font-weight:600;color:#0a2540;letter-spacing:-0.01em;text-align:center">${safeTitle}</h1>
+							<div class="${pillClass}" style="display:inline-block;padding:4px 12px;border-radius:999px;background:${pillBg};color:${pillColor};font-family:${BODY_FONT};font-size:12px;font-weight:700;letter-spacing:0.01em">${safePill}</div>
 						</td>
 					</tr>
 					<tr>
 						<td style="padding:0">
-							<hr style="margin:24px 0;border:0;border-top:1px solid #e6ddcb" />
-							<div style="font-family:${BODY_FONT};font-size:15px;line-height:1.65;color:#0a2540">${options.bodyHtml}</div>
+							<hr class="email-divider" style="margin:24px 0;border:0;border-top:1px solid #e6ddcb" />
+							<div class="email-text" style="font-family:${BODY_FONT};font-size:15px;line-height:1.65;color:#0a2540">${options.bodyHtml}</div>
 							${ctaBlock}
 						</td>
 					</tr>
 					<tr>
-						<td style="padding-top:32px;border-top:1px solid #e6ddcb;margin-top:32px;text-align:center">
+						<td class="email-divider" style="padding-top:32px;border-top:1px solid #e6ddcb;margin-top:32px;text-align:center">
 							${footerNote}
-							<p style="margin:0;font-family:${BODY_FONT};font-size:12px;color:#5b7086">© 2026 TigaSearah · XI RPL · SMK N 1 Kandeman</p>
+							<p class="email-muted" style="margin:0;font-family:${BODY_FONT};font-size:12px;color:#5b7086">© 2026 TigaSearah · XI RPL · SMK N 1 Kandeman</p>
 						</td>
 					</tr>
 				</table>
@@ -150,10 +184,9 @@ export function buildAnnouncementEmailHtml(
 	return wrapEmailLayout({
 		lang: 'id',
 		pill: 'Pengumuman',
-		pillBg: '#e8f4ff',
-		pillColor: '#0b5aa5',
+		pillKind: 'info',
 		title,
-		bodyHtml: `<p style="margin:0;color:#0a2540">${safeContent}</p>`,
+		bodyHtml: `<p class="email-text" style="margin:0;color:#0a2540">${safeContent}</p>`,
 		cta: announcementUrl
 			? { label: 'Buka di XI RPL', url: announcementUrl }
 			: undefined,
@@ -167,8 +200,8 @@ function renderEmailMetaRows(rows: Array<{ label: string; value: string }>) {
 		${rows
 			.map(
 				(row) => `<tr>
-					<td style="padding:5px 14px 5px 0;font-family:${BODY_FONT};font-size:13px;font-weight:600;color:#5b7086;vertical-align:top;white-space:nowrap;width:110px">${escapeHtml(row.label)}</td>
-					<td style="padding:5px 0;font-family:${BODY_FONT};font-size:13px;color:#0a2540;word-break:break-word">${escapeHtml(row.value)}</td>
+					<td class="email-muted" style="padding:5px 14px 5px 0;font-family:${BODY_FONT};font-size:13px;font-weight:600;color:#5b7086;vertical-align:top;white-space:nowrap;width:110px">${escapeHtml(row.label)}</td>
+					<td class="email-text" style="padding:5px 0;font-family:${BODY_FONT};font-size:13px;color:#0a2540;word-break:break-word">${escapeHtml(row.value)}</td>
 				</tr>`,
 			)
 			.join('')}
@@ -188,14 +221,13 @@ export function buildErrorReportEmailHtml(options: {
 	return wrapEmailLayout({
 		lang: 'en',
 		pill: `Error #${options.reportId}`,
-		pillBg: '#feecec',
-		pillColor: '#b91c1c',
+		pillKind: 'error',
 		title: options.title,
 		bodyHtml: `
 			${renderEmailMetaRows(options.contextRows)}
-			<hr style="margin:20px 0;border:0;border-top:1px solid #e6ddcb" />
+			<hr class="email-divider" style="margin:20px 0;border:0;border-top:1px solid #e6ddcb" />
 			${renderEmailMetaRows(options.errorRows)}
-			<pre style="margin:18px 0 0 0;padding:16px;border-radius:12px;border:1px solid #e6ddcb;background:#f5f0e3;color:#0a2540;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word">${escapeHtml(options.detailsText)}</pre>
+			<pre class="email-code" style="margin:18px 0 0 0;padding:16px;border-radius:12px;border:1px solid #e6ddcb;background:#f5f0e3;color:#0a2540;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word">${escapeHtml(options.detailsText)}</pre>
 		`,
 		footerNote: 'Sent automatically from the Report issue button.',
 	});

@@ -242,7 +242,7 @@
 	{/if}
 
 	{#if loading && duty.length === 0}
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+		<div class="anim-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
 			<Skeleton class="h-44 w-full rounded-2xl" />
 			<Skeleton class="h-44 w-full rounded-2xl" />
 			<Skeleton class="h-44 w-full rounded-2xl" />

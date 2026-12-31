@@ -15,9 +15,12 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import { toWibDateString } from '#lib/features/journals/journal-dates.js';
 	import LeaderboardRankingsList from '#lib/features/leaderboards/LeaderboardRankingsList.svelte';
 	import PodiumCard from '#lib/features/leaderboards/PodiumCard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 
 	type LeaderboardData = Treaty.Data<typeof api.leaderboards.get>['data'];
 	type Category = LeaderboardData['category'];
@@ -32,7 +35,27 @@
 
 	const auth = getAuthContext();
 
-	let category = $state<Category>('xp');
+	const initialTab = page.url.searchParams.get('tab');
+	let category = $state<Category>(
+		CATEGORIES.some((item) => item.value === initialTab)
+			? (initialTab as Category)
+			: 'xp',
+	);
+
+	function handleCategoryChange(next: string) {
+		if (!CATEGORIES.some((item) => item.value === next)) return;
+		if (next === category) return;
+		category = next as Category;
+		board = null;
+		const url = new URL(page.url);
+		if (next === 'xp') url.searchParams.delete('tab');
+		else url.searchParams.set('tab', next);
+		void goto(`${url.pathname}${url.search}`, {
+			replace: true,
+			shallow: true,
+			reset: false,
+		});
+	}
 	let selectedMonth = $state(CURRENT_MONTH);
 	let archivedMonths = $state<string[]>([]);
 	let board = $state<LeaderboardData | null>(null);
@@ -42,11 +65,7 @@
 	let activeUnit = $derived(
 		CATEGORIES.find((item) => item.value === category)?.unit ?? '',
 	);
-	let currentPeriodMonth = $derived.by(() => {
-		if (board?.periodMonth) return board.periodMonth;
-		const now = new Date();
-		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-	});
+	let currentPeriodMonth = $state(toWibDateString().slice(0, 7));
 	let monthPickerValue = $derived(
 		selectedMonth === CURRENT_MONTH ? currentPeriodMonth : selectedMonth,
 	);
@@ -116,9 +135,7 @@
 		<Tabs.Root
 			value={category}
 			class="w-full sm:w-auto"
-			onValueChange={(value) => {
-				if (value) category = value as Category;
-			}}
+			onValueChange={handleCategoryChange}
 		>
 			<Tabs.List>
 				{#each CATEGORIES as cat (cat.value)}

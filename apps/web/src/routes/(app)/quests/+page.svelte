@@ -13,14 +13,42 @@
 	import QuestsListSection from '#lib/features/quests/QuestsListSection.svelte';
 	import XpLogsSection from '#lib/features/quests/XpLogsSection.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+
+	type QuestTab = 'quests' | 'achievements' | 'badges' | 'xp-logs';
+	const VALID_TABS = new Set<QuestTab>([
+		'quests',
+		'achievements',
+		'badges',
+		'xp-logs',
+	]);
 
 	const auth = getAuthContext();
 	let canViewQuests = $derived(
 		auth.user?.role === 'student' || auth.user?.role === 'admin',
 	);
-	let activeTab = $state<'quests' | 'achievements' | 'badges' | 'xp-logs'>(
-		'quests',
+	const initialTab = page.url.searchParams.get('tab');
+	let activeTab = $state<QuestTab>(
+		initialTab && VALID_TABS.has(initialTab as QuestTab)
+			? (initialTab as QuestTab)
+			: 'quests',
 	);
+
+	function handleTabChange(next: string) {
+		if (!VALID_TABS.has(next as QuestTab)) return;
+		const nextTab = next as QuestTab;
+		activeTab = nextTab;
+		const url = new URL(page.url);
+		const defaultTab: QuestTab = canViewQuests ? 'quests' : 'badges';
+		if (nextTab === defaultTab) url.searchParams.delete('tab');
+		else url.searchParams.set('tab', nextTab);
+		void goto(`${url.pathname}${url.search}`, {
+			replace: true,
+			shallow: true,
+			reset: false,
+		});
+	}
 
 	$effect(() => {
 		if (
@@ -29,7 +57,7 @@
 			!canViewQuests &&
 			activeTab === 'quests'
 		) {
-			activeTab = 'badges';
+			handleTabChange('badges');
 		}
 	});
 </script>
@@ -54,7 +82,11 @@
 		/>
 	</PageHero>
 
-	<Tabs.Root bind:value={activeTab} class="anim-enter gap-6">
+	<Tabs.Root
+		value={activeTab}
+		onValueChange={handleTabChange}
+		class="anim-enter gap-6"
+	>
 		<div class="no-scrollbar w-full overflow-x-auto">
 			<Tabs.List>
 				{#if canViewQuests}

@@ -251,7 +251,7 @@
 	{/if}
 
 	{#if loading && lessons.length === 0}
-		<div class="flex flex-col gap-3">
+		<div class="anim-stagger flex flex-col gap-3">
 			<Skeleton class="h-24 w-full rounded-3xl" />
 			<Skeleton class="h-24 w-full rounded-3xl" />
 			<Skeleton class="h-24 w-full rounded-3xl" />

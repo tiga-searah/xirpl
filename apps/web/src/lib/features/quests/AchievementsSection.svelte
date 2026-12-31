@@ -71,7 +71,7 @@
 	</Empty.Root>
 {:else}
 	<div class="border-y border-border">
-		<ul class="divide-y divide-border">
+		<ul class="anim-stagger divide-y divide-border">
 			{#each achievementGroups as group (group.family)}
 				<li
 					class={group.unlockedCount === group.totalCount

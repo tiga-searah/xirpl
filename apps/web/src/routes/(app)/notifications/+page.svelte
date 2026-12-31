@@ -18,6 +18,8 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import NotificationListItem from '#lib/features/notifications/NotificationListItem.svelte';
 	import { getNotificationsContext } from '#lib/stores/notifications.svelte.js';
+	import { goto } from '$app/navigation';
+	import { page as pageState } from '$app/state';
 
 	type FilterMode = 'all' | 'unread';
 
@@ -27,7 +29,8 @@
 
 	let items = $state.raw<NotificationItem[]>([]);
 	let unreadCount = $state(0);
-	let filter = $state<FilterMode>('all');
+	const initialTab = pageState.url.searchParams.get('tab');
+	let filter = $state<FilterMode>(initialTab === 'unread' ? 'unread' : 'all');
 	let page = $state(1);
 	let totalPages = $state(1);
 	let loading = $state(true);
@@ -119,7 +122,16 @@
 		if (next !== 'all' && next !== 'unread') return;
 		if (next === filter) return;
 		filter = next;
+		items = [];
 		page = 1;
+		const url = new URL(pageState.url);
+		if (next === 'all') url.searchParams.delete('tab');
+		else url.searchParams.set('tab', next);
+		void goto(`${url.pathname}${url.search}`, {
+			replace: true,
+			shallow: true,
+			reset: false,
+		});
 		void load(1);
 	}
 
@@ -249,7 +261,7 @@
 			{/if}
 		</Empty.Root>
 	{:else}
-		<ul class="divide-border/70 border-border divide-y border-y">
+		<ul class="anim-stagger divide-border/70 border-border divide-y border-y">
 			{#each items as item (item.id)}
 				<NotificationListItem
 					{item}

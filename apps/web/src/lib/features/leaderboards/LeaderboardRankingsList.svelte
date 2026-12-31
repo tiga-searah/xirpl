@@ -25,7 +25,7 @@
 </script>
 
 <section class="border-y border-border">
-	<ul class="divide-y divide-border">
+	<ul class="anim-stagger divide-y divide-border">
 		{#each entries as entry (entry.userId)}
 			<li
 				id={entry.userId === currentUserId ? 'peringkatmu' : undefined}

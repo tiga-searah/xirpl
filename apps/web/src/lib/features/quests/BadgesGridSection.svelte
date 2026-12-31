@@ -61,7 +61,7 @@
 	</Empty.Root>
 {:else}
 	<div class="border-y border-border">
-		<ul class="sm:grid sm:grid-cols-2">
+		<ul class="anim-stagger sm:grid sm:grid-cols-2">
 			{#each badges as badge (badge.slug)}
 				<li
 					class={badge.awarded

@@ -83,7 +83,7 @@
 					<Table.Head class="text-right">XP</Table.Head>
 				</Table.Row>
 			</Table.Header>
-			<Table.Body>
+			<Table.Body class="anim-stagger">
 				{#each xpLogs as log (log.id)}
 					<Table.Row class="border-dashed">
 						<Table.Cell class="text-muted-foreground text-xs font-medium">

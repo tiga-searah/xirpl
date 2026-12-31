@@ -5,12 +5,26 @@
 	import DutySchedulePanel from '#lib/features/schedules/DutySchedulePanel.svelte';
 	import LessonsSchedulePanel from '#lib/features/schedules/LessonsSchedulePanel.svelte';
 	import ScheduleSlotsPanel from '#lib/features/schedules/ScheduleSlotsPanel.svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	const initialTab = page.url.searchParams.get('tab');
 	let activeTab = $state(
 		initialTab === 'slots' || initialTab === 'duty' ? initialTab : 'lessons',
 	);
+
+	function handleTabChange(next: string) {
+		if (next !== 'lessons' && next !== 'slots' && next !== 'duty') return;
+		activeTab = next;
+		const url = new URL(page.url);
+		if (next === 'lessons') url.searchParams.delete('tab');
+		else url.searchParams.set('tab', next);
+		void goto(`${url.pathname}${url.search}`, {
+			replace: true,
+			shallow: true,
+			reset: false,
+		});
+	}
 </script>
 
 <Seo
@@ -18,7 +32,11 @@
 	description="Jadwal pelajaran, jam istirahat, dan jadwal piket kelas XI RPL SMK N 1 Kandeman."
 />
 
-<Tabs.Root bind:value={activeTab} class="flex flex-col gap-8">
+<Tabs.Root
+	value={activeTab}
+	onValueChange={handleTabChange}
+	class="flex flex-col gap-8"
+>
 	<PageHero
 		pill="Schedule"
 		title="Jadwal Kelas"

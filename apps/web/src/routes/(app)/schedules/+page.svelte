@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import DutySchedulePanel from '#lib/features/schedules/DutySchedulePanel.svelte';
 	import LessonsSchedulePanel from '#lib/features/schedules/LessonsSchedulePanel.svelte';
@@ -12,9 +13,10 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Jadwal | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Jadwal"
+	description="Jadwal pelajaran, jam istirahat, dan jadwal piket kelas XI RPL SMK N 1 Kandeman."
+/>
 
 <Tabs.Root bind:value={activeTab} class="flex flex-col gap-8">
 	<PageHero

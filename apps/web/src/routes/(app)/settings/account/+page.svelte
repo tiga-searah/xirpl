@@ -8,6 +8,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import GoogleClassroomIcon from '#lib/components/shared/GoogleClassroomIcon.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -219,9 +220,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Akun & Masuk | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Akun & Masuk"
+	description="Kelola username, kata sandi, tautan Google, dan sinkronisasi Classroom."
+	noindex
+/>
 
 <div class="flex flex-col gap-6 pb-8">
 	<PageHero

@@ -3,6 +3,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -101,9 +102,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Edit Profil | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Edit Profil"
+	description="Ubah tampilan profil, bio, foto, dan dekorasi XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8 pb-8">
 	<PageHero pill="Profile" title="Edit Profil">

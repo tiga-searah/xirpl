@@ -8,6 +8,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -81,9 +82,10 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Album | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Album"
+	description="Galeri foto dan video kegiatan kelas XI RPL SMK N 1 Kandeman."
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

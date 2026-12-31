@@ -1,16 +1,14 @@
 <script lang="ts">
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 
 	const LAST_UPDATED = 'December 31, 2026';
 </script>
 
-<svelte:head>
-	<title>Terms of Service | XI RPL</title>
-	<meta
-		name="description"
-		content="Terms of Service for using the XI RPL Class Management System."
-	>
-</svelte:head>
+<Seo
+	title="Terms of Service"
+	description="Terms of Service for using the XI RPL Class Management System."
+/>
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-8">
 	<PageHero

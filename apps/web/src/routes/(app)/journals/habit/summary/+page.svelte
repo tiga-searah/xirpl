@@ -4,6 +4,7 @@
 	import IconPrinter from '@tabler/icons-svelte-runes/icons/printer';
 	import type { DateRange } from 'bits-ui';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { RangeCalendar } from '#lib/components/ui/range-calendar/index.js';
@@ -148,9 +149,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Rekap Jurnal | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Rekap Jurnal"
+	description="Rekap poin dan progres jurnal kebiasaan siswa XI RPL."
+	noindex
+/>
 
 <div class="w-full">
 	<PageHero

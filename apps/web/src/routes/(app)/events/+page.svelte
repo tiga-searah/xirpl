@@ -8,6 +8,7 @@
 	import EventIcon from '#lib/components/shared/EventIcon.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -79,9 +80,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Event XP | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Event XP"
+	description="Event bonus poin dan XP musiman kelas XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

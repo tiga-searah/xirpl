@@ -8,6 +8,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import { uploadPublicFile } from '#lib/api/upload.js';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -238,9 +239,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{album?.title ?? 'Detail Album'} | XI RPL</title>
-</svelte:head>
+<Seo
+	title={album?.title ?? 'Detail Album'}
+	description={album?.description?.trim() ||
+		'Dokumentasi foto dan video kegiatan kelas XI RPL SMK N 1 Kandeman.'}
+	image={album?.coverUrl ?? undefined}
+/>
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-2">

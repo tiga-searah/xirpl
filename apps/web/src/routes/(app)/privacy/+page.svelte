@@ -1,16 +1,14 @@
 <script lang="ts">
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 
 	const LAST_UPDATED = 'December 31, 2026';
 </script>
 
-<svelte:head>
-	<title>Privacy Policy | XI RPL</title>
-	<meta
-		name="description"
-		content="Privacy Policy for the XI RPL Class Management System, including Google OAuth and optional Google Classroom read-only data usage."
-	>
-</svelte:head>
+<Seo
+	title="Privacy Policy"
+	description="Privacy Policy for the XI RPL Class Management System, including Google OAuth and optional Google Classroom read-only data usage."
+/>
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-8">
 	<PageHero

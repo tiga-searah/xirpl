@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -25,14 +26,10 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{copy.title} | XI RPL</title>
-</svelte:head>
+<Seo title={copy.title} description={copy.body} noindex />
 
 <main class="flex min-h-svh items-center justify-center p-4">
-	<Card.Root
-		class="anim-enter w-[min(92vw,24rem)] rounded-3xl text-center"
-	>
+	<Card.Root class="anim-enter w-[min(92vw,24rem)] rounded-3xl text-center">
 		<Card.Header class="justify-items-center gap-2.5 pt-2">
 			<XiRplMascot
 				pose={code === 'NOT_ALLOWED' ? 'search' : 'angry'}

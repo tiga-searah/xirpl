@@ -4,6 +4,7 @@
 	import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
@@ -33,9 +34,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Misi & Pencapaian | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Misi & Pencapaian"
+	description="Misi harian, pencapaian, lencana, dan hadiah dekorasi XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import AssignmentsBoard from '#lib/features/works/AssignmentsBoard.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
@@ -14,9 +15,11 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Tugas | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Tugas"
+	description="Daftar tugas kelas dan sinkronisasi Google Classroom XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

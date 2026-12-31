@@ -3,6 +3,7 @@
 	import IconPrinter from '@tabler/icons-svelte-runes/icons/printer';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import {
@@ -111,9 +112,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Cetak Rekap Jurnal ({from} – {to}) | XI RPL</title>
-</svelte:head>
+<Seo
+	title={`Cetak Rekap Jurnal (${from} – ${to})`}
+	description="Tampilan cetak rekap jurnal kebiasaan siswa XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-6 print:block print:gap-0">
 	<div

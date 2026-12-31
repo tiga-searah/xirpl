@@ -51,6 +51,19 @@
 <svelte:head>
 	<title>XI RPL</title>
 	<link rel="icon" href="/favicon.ico">
+	<meta
+		name="theme-color"
+		content="#2563eb"
+		media="(prefers-color-scheme: light)"
+	>
+	<meta
+		name="theme-color"
+		content="#0f141b"
+		media="(prefers-color-scheme: dark)"
+	>
+	<meta property="og:site_name" content="XI RPL">
+	<meta property="og:locale" content="id_ID">
+	<meta name="twitter:card" content="summary_large_image">
 </svelte:head>
 
 <ModeWatcher />

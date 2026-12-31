@@ -4,6 +4,7 @@
 	import { API_BASE_URL, api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PasswordInput from '#lib/components/shared/PasswordInput.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -59,9 +60,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Masuk | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Masuk"
+	description="Masuk ke portal kelas XI RPL SMK N 1 Kandeman menggunakan Google atau username."
+	noindex
+/>
 
 <main
 	class="flex min-h-svh flex-col items-center justify-center gap-6 p-4 py-8"

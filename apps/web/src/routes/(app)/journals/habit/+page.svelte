@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconChartPie from '@tabler/icons-svelte-runes/icons/chart-pie';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import JournalCalendarPanel from '#lib/features/journals/JournalCalendarPanel.svelte';
 	import JournalEditor from '#lib/features/journals/JournalEditor.svelte';
@@ -44,9 +45,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Jurnal | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Jurnal"
+	description="Jurnal kebiasaan harian siswa XI RPL — ibadah, olahraga, dan belajar."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<div class="anim-enter">

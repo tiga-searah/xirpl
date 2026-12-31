@@ -5,6 +5,7 @@
 	import DateTimePicker from '#lib/components/shared/DateTimePicker.svelte';
 	import MarkdownEditor from '#lib/components/shared/MarkdownEditor.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -102,9 +103,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Buat Tugas | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Buat Tugas"
+	description="Buat tugas baru untuk siswa kelas XI RPL."
+	noindex
+/>
 
 <div class="flex min-h-[calc(100svh-8rem)] flex-col">
 	<PageHero title="Buat Tugas">

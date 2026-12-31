@@ -5,6 +5,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import StreakIcon from '#lib/components/shared/StreakIcon.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import XpIcon from '#lib/components/shared/XpIcon.svelte';
@@ -98,9 +99,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Peringkat | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Peringkat"
+	description="Papan peringkat XP, jurnal, tugas, dan streak siswa XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

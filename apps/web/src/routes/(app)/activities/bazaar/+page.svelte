@@ -12,6 +12,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -188,9 +189,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Pesanan Bazzar | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Pesanan Bazzar"
+	description="Catatan pesanan dan ringkasan penjualan bazar kelas XI RPL."
+	noindex
+/>
 
 <div class="space-y-6">
 	<PageHero

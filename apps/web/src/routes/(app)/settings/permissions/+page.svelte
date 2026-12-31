@@ -10,6 +10,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -196,9 +197,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Izin Akses | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Izin Akses"
+	description="Kelola izin peran dan akses fitur portal kelas XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

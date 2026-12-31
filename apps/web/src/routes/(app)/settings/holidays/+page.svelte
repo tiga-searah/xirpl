@@ -13,6 +13,7 @@
 	import DateRangePicker from '#lib/components/shared/DateRangePicker.svelte';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -224,9 +225,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Hari Libur | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Hari Libur"
+	description="Pengaturan hari libur kelas XI RPL untuk presensi dan kas."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

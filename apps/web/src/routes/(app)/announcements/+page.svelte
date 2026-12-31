@@ -2,6 +2,7 @@
 	import IconPlus from '@tabler/icons-svelte-runes/icons/plus';
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import AnnouncementFormDialog from '#lib/features/announcements/AnnouncementFormDialog.svelte';
@@ -23,9 +24,11 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Pengumuman | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Pengumuman"
+	description="Pengumuman terbaru, daftar ceklis, dan RSVP kelas XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

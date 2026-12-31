@@ -8,6 +8,7 @@
 	import FloatingActionButton from '#lib/components/shared/FloatingActionButton.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
 	import SectionHeader from '#lib/components/shared/SectionHeader.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -160,9 +161,10 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Anggota | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Anggota"
+	description="Daftar siswa, wali kelas, guru, dan struktur pengurus kelas XI RPL SMK N 1 Kandeman."
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

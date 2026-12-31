@@ -10,6 +10,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import MarkdownContent from '#lib/components/shared/MarkdownContent.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -154,9 +155,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{assignment?.title ?? 'Detail Tugas'} | XI RPL</title>
-</svelte:head>
+<Seo
+	title={assignment?.title ?? 'Detail Tugas'}
+	description="Detail tugas kelas XI RPL SMK N 1 Kandeman."
+	noindex
+/>
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-2">

@@ -9,6 +9,7 @@
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import type { NotificationItem } from '#lib/api/types.js';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -127,9 +128,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Kotak Masuk | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Kotak Masuk"
+	description="Notifikasi dan pemberitahuan akun XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-6">
 	<PageHero

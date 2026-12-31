@@ -3,14 +3,17 @@
 	import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
 	import IconUserEdit from '@tabler/icons-svelte-runes/icons/user-edit';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import AppearanceSettingsSection from '#lib/features/settings/AppearanceSettingsSection.svelte';
 	import NotificationSettingsSection from '#lib/features/settings/NotificationSettingsSection.svelte';
 </script>
 
-<svelte:head>
-	<title>Pengaturan | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Pengaturan"
+	description="Kelola akun, profil, hari libur, dan izin akses kelas XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-8">
 	<PageHero

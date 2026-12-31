@@ -8,6 +8,7 @@
 	import { unwrapApi } from '#lib/api/envelope.js';
 	import MonthPicker from '#lib/components/shared/MonthPicker.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -71,9 +72,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Matriks Kas | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Matriks Kas"
+	description="Pantauan status lunas dan cicilan iuran mingguan seluruh siswa XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-6">
 	<PageHero

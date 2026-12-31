@@ -7,6 +7,7 @@
 		type FilterPillOption,
 	} from '#lib/components/shared/FilterPill.svelte';
 	import PageHero from '#lib/components/shared/PageHero.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import XiRplMascot from '#lib/components/shared/XiRplMascot.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import TreasuryLedger from '#lib/features/treasury/TreasuryLedger.svelte';
@@ -50,9 +51,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Buku Kas | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Buku Kas"
+	description="Riwayat pemasukan dan pengeluaran kas kelas XI RPL per bulan."
+	noindex
+/>
 
 <div class="flex flex-col gap-6">
 	<PageHero

@@ -2,6 +2,7 @@
 	import { toast } from 'svelte-sonner';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import FeaturedMedals from '#lib/features/profile/FeaturedMedals.svelte';
@@ -281,9 +282,14 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{profile?.displayName ?? 'Profil'} | XI RPL</title>
-</svelte:head>
+<Seo
+	title={profile?.displayName ?? 'Profil'}
+	description={profile?.bio?.trim() ||
+		'Profil anggota kelas XI RPL SMK N 1 Kandeman.'}
+	image={profile?.avatarUrl ?? undefined}
+	type="profile"
+	noindex
+/>
 
 <div class="flex w-full flex-col gap-6 pb-8">
 	{#if loading && !profile}

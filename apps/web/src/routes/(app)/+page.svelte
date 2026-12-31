@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import ActiveQuestsCard from '#lib/features/home/ActiveQuestsCard.svelte';
 	import AlbumPreviewCard from '#lib/features/home/AlbumPreviewCard.svelte';
 	import CheckinCard from '#lib/features/home/CheckinCard.svelte';
@@ -25,9 +26,10 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Beranda | XI RPL</title>
-</svelte:head>
+<Seo
+	title="Beranda"
+	description="Portal kelas XI RPL SMK N 1 Kandeman — jadwal harian, album dokumentasi, daftar anggota, presensi, jurnal kebiasaan, dan kas kelas."
+/>
 
 <HomeBanner />
 

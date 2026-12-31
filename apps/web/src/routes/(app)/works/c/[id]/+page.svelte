@@ -7,6 +7,7 @@
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
 	import GoogleClassroomIcon from '#lib/components/shared/GoogleClassroomIcon.svelte';
+	import Seo from '#lib/components/shared/Seo.svelte';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -76,9 +77,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{item?.title ?? 'Detail Classroom'} | XI RPL</title>
-</svelte:head>
+<Seo
+	title={item?.title ?? 'Detail Classroom'}
+	description="Detail tugas atau materi Google Classroom XI RPL."
+	noindex
+/>
 
 <div class="flex flex-col gap-6">
 	<div class="flex items-center justify-between gap-2">

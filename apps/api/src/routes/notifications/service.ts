@@ -626,10 +626,17 @@ export const Notifications = {
 			return { status: 'skipped_no_recipients', sent: 0, failed: 0 };
 		}
 
+		const overrideTo =
+			process.env.NODE_ENV !== 'production'
+				? process.env.EMAIL_OVERRIDE_TO?.trim().toLowerCase()
+				: '';
+		const targetEmails = overrideTo ? [overrideTo] : uniqueEmails;
+		const finalSubject = overrideTo ? `[DEV] ${subject}` : subject;
+
 		let sent = 0;
 		let failed = 0;
 
-		for (const chunk of chunkItems(uniqueEmails, RESEND_BATCH_LIMIT)) {
+		for (const chunk of chunkItems(targetEmails, RESEND_BATCH_LIMIT)) {
 			try {
 				const response = await fetch(RESEND_BATCH_EMAIL_URL, {
 					method: 'POST',
@@ -641,7 +648,7 @@ export const Notifications = {
 						chunk.map((to) => ({
 							from,
 							to: [to],
-							subject,
+							subject: finalSubject,
 							html,
 							text,
 						})),

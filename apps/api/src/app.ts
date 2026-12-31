@@ -5,6 +5,7 @@ import Elysia, { t } from 'elysia';
 import { db } from '#lib/db/index';
 import { users as usersTable } from '#lib/db/schema/auth';
 import { resolveApiUrl, resolveCorsOrigin } from '#lib/utils/http';
+import { buildErrorReportEmailHtml } from '#lib/utils/notifications';
 import { authGuard } from './plugins/auth';
 import { errorHandler, getCapturedServerError } from './plugins/error-handler';
 import { hardening } from './plugins/hardening';
@@ -259,14 +260,6 @@ export const app = new Elysia()
 					return String(context.body.details);
 				}
 			})();
-			const escapeHtml = (value: string) =>
-				value
-					.replaceAll('&', '&amp;')
-					.replaceAll('<', '&lt;')
-					.replaceAll('>', '&gt;')
-					.replaceAll('"', '&quot;')
-					.replaceAll("'", '&#39;');
-
 			const lines = [
 				`Report ID: ${reportId}`,
 				`Time: ${new Date().toISOString()}`,
@@ -303,7 +296,42 @@ export const app = new Elysia()
 
 			const subject =
 				`[XI RPL Error #${reportId}] ${context.body.status ?? 'ERR'} ${context.body.code ?? ''} ${context.body.message.slice(0, 60)}`.trim();
-			const html = `<pre style="font-family:monospace;white-space:pre-wrap;font-size:12px;line-height:1.5">${escapeHtml(lines)}</pre>`;
+			const detailsText = [
+				detailsJson,
+				captured
+					? [
+							'',
+							'--- Captured Server Error ---',
+							`${captured.method} ${captured.path} (${captured.timestamp})`,
+							`${captured.name}: ${captured.message}`,
+							captured.stack ?? '(no stack trace)',
+						].join('\n')
+					: null,
+			]
+				.filter((line): line is string => line !== null)
+				.join('\n');
+			const html = buildErrorReportEmailHtml({
+				reportId,
+				title: context.body.message.slice(0, 120),
+				contextRows: [
+					{ label: 'Time', value: new Date().toISOString() },
+					{ label: 'Reporter', value: reporter },
+					{ label: 'Page URL', value: context.body.url ?? 'Unknown' },
+					{ label: 'User-Agent', value: userAgent },
+					...(context.body.note
+						? [{ label: 'Note', value: context.body.note }]
+						: []),
+				],
+				errorRows: [
+					{
+						label: 'HTTP Status',
+						value: String(context.body.status ?? 'Unknown'),
+					},
+					{ label: 'Code', value: context.body.code ?? 'Unknown' },
+					{ label: 'Request ID', value: context.body.requestId ?? 'None' },
+				],
+				detailsText,
+			});
 			const emailResult = await Notifications.sendEmails(
 				admins,
 				subject,

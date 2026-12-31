@@ -39,8 +39,103 @@ export function chunkItems<T>(items: T[], size: number) {
 	return chunks;
 }
 
+const EMAIL_FAVICON_URL = 'https://xirpl.tigasearah.my.id/favicon.ico';
+const DISPLAY_FONT =
+	"'Fredoka', 'Nunito', ui-rounded, 'DM Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const BODY_FONT =
+	"'DM Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
 /**
- * Builds an escaped HTML email body for a published class announcement.
+ * Wraps email content in the cardless XI RPL warm-cream layout matching the web design tokens.
+ */
+function wrapEmailLayout(options: {
+	pill: string;
+	pillBg: string;
+	pillColor: string;
+	title: string;
+	bodyHtml: string;
+	cta?: { label: string; url: string };
+	footerNote?: string;
+	lang?: 'id' | 'en';
+}) {
+	const safePill = escapeHtml(options.pill);
+	const safeTitle = escapeHtml(options.title);
+	const ctaBlock = options.cta
+		? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px">
+				<tr>
+					<td style="border-radius:12px;background:#1e88e5;border-bottom:3px solid #1268b8">
+						<a href="${escapeHtml(options.cta.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;font-family:${BODY_FONT};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">
+							${escapeHtml(options.cta.label)}
+						</a>
+					</td>
+				</tr>
+			</table>`
+		: '';
+	const footerNote = options.footerNote
+		? `<p style="margin:0 0 6px 0;font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:#5b7086">${escapeHtml(options.footerNote)}</p>`
+		: '';
+
+	return `<!doctype html>
+<html lang="${options.lang ?? 'id'}">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>${safeTitle}</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap');
+	</style>
+</head>
+<body style="margin:0;padding:0;background:#fffdf7;font-family:${BODY_FONT};color:#0a2540;-webkit-font-smoothing:antialiased">
+	<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fffdf7">
+		<tr>
+			<td align="center" style="padding:36px 24px 44px 24px">
+				<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px">
+					<tr>
+						<td align="center" style="padding-bottom:28px">
+							<table role="presentation" cellspacing="0" cellpadding="0" border="0">
+								<tr>
+									<td style="vertical-align:middle">
+										<img src="${EMAIL_FAVICON_URL}" width="28" height="28" alt="XI RPL" style="display:block;border-radius:8px;border:0" />
+									</td>
+									<td style="padding-left:10px;vertical-align:middle;font-family:${DISPLAY_FONT};font-size:20px;font-weight:600;color:#0a2540;letter-spacing:-0.01em">
+										XI RPL
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+					<tr>
+						<td align="center" style="padding:0;text-align:center">
+							<h1 style="margin:0 0 12px 0;font-family:${DISPLAY_FONT};font-size:24px;line-height:1.25;font-weight:600;color:#0a2540;letter-spacing:-0.01em;text-align:center">${safeTitle}</h1>
+							<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${options.pillBg};color:${options.pillColor};font-family:${BODY_FONT};font-size:12px;font-weight:700;letter-spacing:0.01em">${safePill}</div>
+						</td>
+					</tr>
+					<tr>
+						<td style="padding:0">
+							<hr style="margin:24px 0;border:0;border-top:1px solid #e6ddcb" />
+							<div style="font-family:${BODY_FONT};font-size:15px;line-height:1.65;color:#0a2540">${options.bodyHtml}</div>
+							${ctaBlock}
+						</td>
+					</tr>
+					<tr>
+						<td style="padding-top:32px;border-top:1px solid #e6ddcb;margin-top:32px;text-align:center">
+							${footerNote}
+							<p style="margin:0;font-family:${BODY_FONT};font-size:12px;color:#5b7086">© 2026 TigaSearah · XI RPL · SMK N 1 Kandeman</p>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</body>
+</html>`;
+}
+
+/**
+ * Builds an escaped HTML email body for a published class announcement (Indonesian).
  * @param title Announcement headline.
  * @param content Announcement plain-text content.
  * @param announcementUrl Optional deep link to view the announcement on the web app.
@@ -51,13 +146,59 @@ export function buildAnnouncementEmailHtml(
 	content: string,
 	announcementUrl: string | null,
 ) {
-	const safeTitle = escapeHtml(title);
 	const safeContent = escapeHtml(content).replace(/\r?\n/g, '<br />');
-	const cta = announcementUrl
-		? `<p style="margin-top:20px"><a href="${escapeHtml(announcementUrl)}">Open in XI RPL</a></p>`
-		: '';
+	return wrapEmailLayout({
+		lang: 'id',
+		pill: 'Pengumuman',
+		pillBg: '#e8f4ff',
+		pillColor: '#0b5aa5',
+		title,
+		bodyHtml: `<p style="margin:0;color:#0a2540">${safeContent}</p>`,
+		cta: announcementUrl
+			? { label: 'Buka di XI RPL', url: announcementUrl }
+			: undefined,
+		footerNote:
+			'Kamu menerima email ini karena notifikasi email pengumuman aktif di Pengaturan.',
+	});
+}
 
-	return `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5;color:#111"><h2>${safeTitle}</h2><p>${safeContent}</p>${cta}</body></html>`;
+function renderEmailMetaRows(rows: Array<{ label: string; value: string }>) {
+	return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+		${rows
+			.map(
+				(row) => `<tr>
+					<td style="padding:5px 14px 5px 0;font-family:${BODY_FONT};font-size:13px;font-weight:600;color:#5b7086;vertical-align:top;white-space:nowrap;width:110px">${escapeHtml(row.label)}</td>
+					<td style="padding:5px 0;font-family:${BODY_FONT};font-size:13px;color:#0a2540;word-break:break-word">${escapeHtml(row.value)}</td>
+				</tr>`,
+			)
+			.join('')}
+	</table>`;
+}
+
+/**
+ * Builds a cardless English diagnostic email sent to admins when a user reports an error.
+ */
+export function buildErrorReportEmailHtml(options: {
+	reportId: string;
+	title: string;
+	contextRows: Array<{ label: string; value: string }>;
+	errorRows: Array<{ label: string; value: string }>;
+	detailsText: string;
+}) {
+	return wrapEmailLayout({
+		lang: 'en',
+		pill: `Error #${options.reportId}`,
+		pillBg: '#feecec',
+		pillColor: '#b91c1c',
+		title: options.title,
+		bodyHtml: `
+			${renderEmailMetaRows(options.contextRows)}
+			<hr style="margin:20px 0;border:0;border-top:1px solid #e6ddcb" />
+			${renderEmailMetaRows(options.errorRows)}
+			<pre style="margin:18px 0 0 0;padding:16px;border-radius:12px;border:1px solid #e6ddcb;background:#f5f0e3;color:#0a2540;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word">${escapeHtml(options.detailsText)}</pre>
+		`,
+		footerNote: 'Sent automatically from the Report issue button.',
+	});
 }
 
 /**

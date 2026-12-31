@@ -525,19 +525,11 @@ Archived monthly standings viewable by all students.
 
 ### Activities (_Kegiatan_) & Notifications
 
-#### `activities`
-
-- `id` `uuid PK`
-- `slug` `text UNIQUE NOT NULL`
-- `name` `text NOT NULL`
-- `status` `activity_status NOT NULL DEFAULT 'active'`
-- `created_by` `uuid NULL FK -> users.id (SET NULL)`
-- `created_at` `timestamptz NOT NULL DEFAULT now()`
+Activity metadata (`bazaar`, etc.) is hardcoded in `apps/api/src/lib/constants.ts` (`CLASS_ACTIVITIES`).
 
 #### `bazaar_orders`
 
 - `id` `uuid PK`
-- `activity_id` `uuid NOT NULL FK -> activities.id (CASCADE)`
 - `buyer_name` `text NOT NULL`
 - `seller_name` `text NOT NULL`
 - `food_qty` `integer NOT NULL DEFAULT 0`
@@ -550,7 +542,7 @@ Archived monthly standings viewable by all students.
 - `recorded_by` `uuid NULL FK -> users.id (SET NULL)`
 - `created_at` `timestamptz NOT NULL DEFAULT now()`
 - `updated_at` `timestamptz NOT NULL DEFAULT now()`
-- **Index:** `bazaar_orders_activity_created_at_idx` on `(activity_id, created_at)`
+- **Index:** `bazaar_orders_created_at_idx` on `(created_at)`
 
 #### `push_tokens`
 
@@ -637,6 +629,6 @@ Daily class cleaning/duty assignments (_Jadwal Piket_).
 - `leaderboard_snapshots(period_month, category, rank)` — archived monthly leaderboard reads.
 - `album_media(album_id, created_at)` — fast gallery rendering and chronological sorting inside an album.
 - `lesson_schedules(day, start_period)` — fast ordered weekly timetable reads.
-- `bazaar_orders(activity_id, created_at)` — fast paginated order listing per activity.
+- `bazaar_orders(created_at)` — fast paginated order listing.
 - `class_positions(parent_id, sort_order)` — fast tree building for `GET /api/users/structure`.
 - `treasury_due_allocations(transaction_id)` and `treasury_due_allocations(due_id)` — fast FIFO recompute and cell transaction lookup.

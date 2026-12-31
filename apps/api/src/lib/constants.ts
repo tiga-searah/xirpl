@@ -142,6 +142,15 @@ export const BAZAAR_ACTIVITY_SLUG = 'bazaar';
 export const BAZAAR_UNIT_PRICE = 5_000;
 export const BAZAAR_FLAVORS = ['pedas', 'balado', 'manis', 'original'] as const;
 export const BAZAAR_MAX_FLAVOR_ITEMS = 1_024;
+export const CLASS_ACTIVITIES = [
+	{
+		slug: BAZAAR_ACTIVITY_SLUG,
+		name: 'Bazar XI RPL',
+		description: 'Pencatatan pesanan makanan dan minuman bazar kelas XI RPL.',
+		href: '/activities/bazaar',
+		status: 'archived' as const,
+	},
+] as const;
 
 // -- Cron Jobs -----------------------
 export const CHECKIN_REMINDER_WEEKEND_WIB = { hour: 5, minute: 45 } as const;

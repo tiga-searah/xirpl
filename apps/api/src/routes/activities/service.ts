@@ -1,25 +1,18 @@
+import { and, count, eq, ilike, or, type SQL, sql } from 'drizzle-orm';
 import {
-	and,
-	count,
-	desc,
-	eq,
-	ilike,
-	inArray,
-	or,
-	type SQL,
-	sql,
-} from 'drizzle-orm';
-import { BAZAAR_ACTIVITY_SLUG, BAZAAR_UNIT_PRICE } from '#lib/constants';
+	BAZAAR_ACTIVITY_SLUG,
+	BAZAAR_UNIT_PRICE,
+	CLASS_ACTIVITIES,
+} from '#lib/constants';
 import { db } from '#lib/db/index';
-import { activities, bazaarOrders } from '#lib/db/schema/activities';
+import { bazaarOrders } from '#lib/db/schema/activities';
 import { evaluateGamification } from '#lib/gamification/engine';
 import {
 	computeBazaarOrderPrice,
 	normalizeBazaarFlavors,
 } from '#lib/utils/activities';
-import { AppError, isUniqueViolation } from '#lib/utils/errors';
+import { AppError } from '#lib/utils/errors';
 import type {
-	CreateActivityInput,
 	CreateBazaarOrderInput,
 	ListActivitiesQuery,
 	ListBazaarOrdersQuery,
@@ -28,125 +21,30 @@ import type {
 
 export const Activities = {
 	/**
-	 * Lists active and archived class activities with associated bazaar order counts.
+	 * Lists hardcoded class activities with live bazaar order counts.
 	 * @param query Optional activity status filter.
 	 */
 	async list(query: ListActivitiesQuery) {
-		const rows = query.status
-			? await db
-					.select()
-					.from(activities)
-					.where(eq(activities.status, query.status))
-					.orderBy(desc(activities.createdAt))
-			: await db.select().from(activities).orderBy(desc(activities.createdAt));
+		const filtered = query.status
+			? CLASS_ACTIVITIES.filter((item) => item.status === query.status)
+			: CLASS_ACTIVITIES;
 
-		const countByActivity = new Map<string, number>();
-		if (rows.length > 0) {
-			const counts = await db
-				.select({
-					activityId: bazaarOrders.activityId,
-					orderCount: count(),
-				})
-				.from(bazaarOrders)
-				.where(
-					inArray(
-						bazaarOrders.activityId,
-						rows.map((row) => row.id),
-					),
-				)
-				.groupBy(bazaarOrders.activityId);
-			for (const entry of counts) {
-				countByActivity.set(entry.activityId, entry.orderCount);
-			}
+		let bazaarOrderCount = 0;
+		if (filtered.some((item) => item.slug === BAZAAR_ACTIVITY_SLUG)) {
+			const [countRow] = await db
+				.select({ orderCount: count() })
+				.from(bazaarOrders);
+			bazaarOrderCount = countRow?.orderCount ?? 0;
 		}
 
-		return rows.map((row) => ({
-			id: row.id,
-			slug: row.slug,
-			name: row.name,
-			status: row.status,
-			orderCount: countByActivity.get(row.id) ?? 0,
-			createdBy: row.createdBy,
-			createdAt: row.createdAt,
+		return filtered.map((item) => ({
+			slug: item.slug,
+			name: item.name,
+			description: item.description,
+			href: item.href,
+			status: item.status,
+			orderCount: item.slug === BAZAAR_ACTIVITY_SLUG ? bazaarOrderCount : 0,
 		}));
-	},
-
-	/**
-	 * Creates a new class activity record.
-	 * @param userId Authenticated creator UUID.
-	 * @param input Validated activity payload.
-	 */
-	async create(userId: string, input: CreateActivityInput) {
-		const name = input.name.trim();
-		if (name.length === 0) {
-			throw new AppError('BAD_REQUEST', 'Activity name cannot be empty.');
-		}
-
-		try {
-			const [created] = await db
-				.insert(activities)
-				.values({
-					slug: input.slug,
-					name,
-					status: input.status ?? 'active',
-					createdBy: userId,
-				})
-				.returning();
-
-			if (!created) {
-				throw new AppError(
-					'INTERNAL_SERVER_ERROR',
-					'Failed to create activity.',
-				);
-			}
-
-			return {
-				id: created.id,
-				slug: created.slug,
-				name: created.name,
-				status: created.status,
-				orderCount: 0,
-				createdBy: created.createdBy,
-				createdAt: created.createdAt,
-			};
-		} catch (error) {
-			if (isUniqueViolation(error)) {
-				throw new AppError('CONFLICT', 'Activity slug already exists.');
-			}
-			throw error;
-		}
-	},
-
-	/**
-	 * Updates an activity's lifecycle status (`active` or `archived`) by slug.
-	 * @param slug Activity slug identifier.
-	 * @param status Target lifecycle status.
-	 */
-	async updateStatus(slug: string, status: 'active' | 'archived') {
-		const [updated] = await db
-			.update(activities)
-			.set({ status })
-			.where(eq(activities.slug, slug))
-			.returning();
-
-		if (!updated) {
-			throw new AppError('NOT_FOUND', 'Activity not found.');
-		}
-
-		const [countRow] = await db
-			.select({ orderCount: count() })
-			.from(bazaarOrders)
-			.where(eq(bazaarOrders.activityId, updated.id));
-
-		return {
-			id: updated.id,
-			slug: updated.slug,
-			name: updated.name,
-			status: updated.status,
-			orderCount: countRow?.orderCount ?? 0,
-			createdBy: updated.createdBy,
-			createdAt: updated.createdAt,
-		};
 	},
 
 	/**
@@ -243,19 +141,17 @@ export const Activities = {
 	},
 
 	/**
-	 * Ensures the `bazaar` activity exists and is currently `active` before allowing mutations.
+	 * Ensures the hardcoded `bazaar` activity is currently `active` before allowing mutations.
 	 */
-	async requireActiveBazaar() {
-		const [bazaar] = await db
-			.select()
-			.from(activities)
-			.where(eq(activities.slug, BAZAAR_ACTIVITY_SLUG))
-			.limit(1);
+	requireActiveBazaar() {
+		const bazaar = CLASS_ACTIVITIES.find(
+			(item) => item.slug === BAZAAR_ACTIVITY_SLUG,
+		);
 
 		if (!bazaar) {
 			throw new AppError(
 				'NOT_FOUND',
-				'Bazaar activity has not been initialized.',
+				'Bazaar activity has not been configured.',
 			);
 		}
 
@@ -348,7 +244,6 @@ export const Activities = {
 		return {
 			items: rows.map((row) => ({
 				id: row.id,
-				activityId: row.activityId,
 				buyerName: row.buyerName,
 				sellerName: row.sellerName,
 				foodQty: row.foodQty,
@@ -398,7 +293,6 @@ export const Activities = {
 
 		return {
 			id: row.id,
-			activityId: row.activityId,
 			buyerName: row.buyerName,
 			sellerName: row.sellerName,
 			foodQty: row.foodQty,
@@ -421,7 +315,7 @@ export const Activities = {
 	 * @param input Validated bazaar order payload.
 	 */
 	async createBazaarOrder(userId: string, input: CreateBazaarOrderInput) {
-		const bazaar = await this.requireActiveBazaar();
+		this.requireActiveBazaar();
 		const buyerName = input.buyerName.trim();
 		const sellerName = input.sellerName.trim();
 		if (buyerName.length === 0 || sellerName.length === 0) {
@@ -441,7 +335,6 @@ export const Activities = {
 		const [inserted] = await db
 			.insert(bazaarOrders)
 			.values({
-				activityId: bazaar.id,
 				buyerName,
 				sellerName,
 				foodQty: input.foodQty,
@@ -479,7 +372,7 @@ export const Activities = {
 	 * @param input Partial update payload.
 	 */
 	async updateBazaarOrder(id: string, input: UpdateBazaarOrderInput) {
-		await this.requireActiveBazaar();
+		this.requireActiveBazaar();
 		const [existing] = await db
 			.select()
 			.from(bazaarOrders)
@@ -554,7 +447,7 @@ export const Activities = {
 	 * @param done Completion flag.
 	 */
 	async setBazaarOrderDone(id: string, done: boolean) {
-		await this.requireActiveBazaar();
+		this.requireActiveBazaar();
 		const [updated] = await db
 			.update(bazaarOrders)
 			.set({ done, updatedAt: new Date() })
@@ -573,7 +466,7 @@ export const Activities = {
 	 * @param id Bazaar order UUID.
 	 */
 	async deleteBazaarOrder(id: string) {
-		await this.requireActiveBazaar();
+		this.requireActiveBazaar();
 		const [deleted] = await db
 			.delete(bazaarOrders)
 			.where(eq(bazaarOrders.id, id))

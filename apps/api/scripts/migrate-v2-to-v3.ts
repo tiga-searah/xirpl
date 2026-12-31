@@ -895,22 +895,9 @@ async function main() {
 			}
 			console.log(`Inserted study entries (${studyRowsToInsert.length}).`);
 
-			// 5. Ensure bazaar activity exists & insert bazaar_orders in batches
-			let [bazaarActivity] = await tx`
-				SELECT id FROM activities WHERE slug = 'bazaar' LIMIT 1
-			`;
-			if (!bazaarActivity) {
-				[bazaarActivity] = await tx`
-					INSERT INTO activities (slug, name, status, created_by)
-					VALUES ('bazaar', 'Bazar XI RPL', 'archived', ${adminUser?.id ?? null})
-					RETURNING id
-				`;
-			}
-			const bazaarActivityId = String(bazaarActivity.id);
-
+			// 5. Insert bazaar_orders in batches
 			const bazaarRowsToInsert = bazaarInserts.map((b) => ({
 				id: b.id,
-				activity_id: bazaarActivityId,
 				buyer_name: b.buyerName,
 				seller_name: b.sellerName,
 				food_qty: b.foodQty,

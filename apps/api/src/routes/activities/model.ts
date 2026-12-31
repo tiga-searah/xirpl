@@ -7,16 +7,6 @@ const enums = {
 
 export const ActivitiesModel = {
 	enums,
-	slugParam: t.Object({
-		slug: t.String({
-			minLength: 1,
-			maxLength: 100,
-			pattern: '^[a-z0-9-]+$',
-		}),
-	}),
-	orderIdParam: t.Object({
-		id: t.String({ format: 'uuid' }),
-	}),
 	listActivitiesQuery: t.Object({
 		status: t.Optional(enums.status),
 	}),
@@ -30,17 +20,8 @@ export const ActivitiesModel = {
 		),
 		sortDir: t.Optional(t.UnionEnum(['asc', 'desc'])),
 	}),
-	createActivityBody: t.Object({
-		slug: t.String({
-			minLength: 1,
-			maxLength: 100,
-			pattern: '^[a-z0-9-]+$',
-		}),
-		name: t.String({ minLength: 1, maxLength: 150 }),
-		status: t.Optional(enums.status),
-	}),
-	updateActivityStatusBody: t.Object({
-		status: enums.status,
+	orderIdParam: t.Object({
+		id: t.String({ format: 'uuid' }),
 	}),
 	createBazaarOrderBody: t.Object({
 		buyerName: t.String({ minLength: 1, maxLength: 150 }),
@@ -71,34 +52,20 @@ export const ActivitiesModel = {
 		success: t.Literal(true),
 		data: t.Array(
 			t.Object({
-				id: t.String({ format: 'uuid' }),
 				slug: t.String(),
 				name: t.String(),
+				description: t.String(),
+				href: t.String(),
 				status: enums.status,
 				orderCount: t.Integer(),
-				createdBy: t.Nullable(t.String({ format: 'uuid' })),
-				createdAt: t.Date(),
 			}),
 		),
-	}),
-	activityResponse: t.Object({
-		success: t.Literal(true),
-		data: t.Object({
-			id: t.String({ format: 'uuid' }),
-			slug: t.String(),
-			name: t.String(),
-			status: enums.status,
-			orderCount: t.Integer(),
-			createdBy: t.Nullable(t.String({ format: 'uuid' })),
-			createdAt: t.Date(),
-		}),
 	}),
 	bazaarOrdersListResponse: t.Object({
 		success: t.Literal(true),
 		data: t.Array(
 			t.Object({
 				id: t.String({ format: 'uuid' }),
-				activityId: t.String({ format: 'uuid' }),
 				buyerName: t.String(),
 				sellerName: t.String(),
 				foodQty: t.Integer(),
@@ -164,7 +131,6 @@ export const ActivitiesModel = {
 		success: t.Literal(true),
 		data: t.Object({
 			id: t.String({ format: 'uuid' }),
-			activityId: t.String({ format: 'uuid' }),
 			buyerName: t.String(),
 			sellerName: t.String(),
 			foodQty: t.Integer(),
@@ -207,12 +173,6 @@ export const ActivitiesModel = {
 
 export type ListActivitiesQuery = UnwrapSchema<
 	typeof ActivitiesModel.listActivitiesQuery
->;
-export type CreateActivityInput = UnwrapSchema<
-	typeof ActivitiesModel.createActivityBody
->;
-export type UpdateActivityStatusInput = UnwrapSchema<
-	typeof ActivitiesModel.updateActivityStatusBody
 >;
 export type ListBazaarOrdersQuery = UnwrapSchema<
 	typeof ActivitiesModel.listBazaarOrdersQuery

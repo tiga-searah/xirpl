@@ -9,7 +9,7 @@ export const activities = new Elysia({
 })
 	.use(authGuard())
 
-	// GET /api/activities - List active and archived class activities
+	// GET /api/activities - List hardcoded class activities
 	.get(
 		'/',
 		{
@@ -24,7 +24,7 @@ export const activities = new Elysia({
 			detail: {
 				summary: 'List class activities',
 				description:
-					'Lists active and archived seasonal class activities with associated bazaar order counts.',
+					'Lists hardcoded seasonal class activities with associated bazaar order counts.',
 				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
 			},
 		},
@@ -32,36 +32,6 @@ export const activities = new Elysia({
 			success: true as const,
 			data: await Activities.list(context.query),
 		}),
-	)
-
-	// POST /api/activities - Create a class activity
-	.post(
-		'/',
-		{
-			permission: 'activities.create',
-			body: ActivitiesModel.createActivityBody,
-			response: {
-				201: ActivitiesModel.activityResponse,
-				400: ActivitiesModel.errorResponse,
-				401: ActivitiesModel.errorResponse,
-				403: ActivitiesModel.errorResponse,
-				409: ActivitiesModel.errorResponse,
-				422: ActivitiesModel.errorResponse,
-			},
-			detail: {
-				summary: 'Create class activity',
-				description:
-					'Creates a new activity record (use slug `bazaar` to initialize Bazaar order tracking).',
-				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-			},
-		},
-		async (context) => {
-			context.set.status = 201;
-			return {
-				success: true as const,
-				data: await Activities.create(context.authUser.id, context.body),
-			};
-		},
 	)
 
 	// GET /api/activities/bazaar/summary - Get aggregated bazaar sales summary
@@ -260,35 +230,5 @@ export const activities = new Elysia({
 		async (context) => ({
 			success: true as const,
 			data: await Activities.deleteBazaarOrder(context.params.id),
-		}),
-	)
-
-	// PATCH /api/activities/:slug/status - Toggle activity active/archived status
-	.patch(
-		'/:slug/status',
-		{
-			permission: 'activities.create',
-			params: ActivitiesModel.slugParam,
-			body: ActivitiesModel.updateActivityStatusBody,
-			response: {
-				200: ActivitiesModel.activityResponse,
-				401: ActivitiesModel.errorResponse,
-				403: ActivitiesModel.errorResponse,
-				404: ActivitiesModel.errorResponse,
-				422: ActivitiesModel.errorResponse,
-			},
-			detail: {
-				summary: 'Update activity status',
-				description:
-					'Sets an activity status to `active` or `archived` (archived activities lock mutations to read-only).',
-				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-			},
-		},
-		async (context) => ({
-			success: true as const,
-			data: await Activities.updateStatus(
-				context.params.slug,
-				context.body.status,
-			),
 		}),
 	);

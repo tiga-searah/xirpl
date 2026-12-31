@@ -1,0 +1,206 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "40d0ab05-b95c-4013-901d-ad0fa0da8e2d",
+  "prevIds": [
+    "bf01c114-409b-4f80-9664-bdfc9bb25608"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bazaar_orders"
+      ],
+      "writes": [
+        "s|fk|public.bazaar_orders.bazaar_orders_activity_id_activities_id_fkey",
+        "n|fk|public.bazaar_orders.bazaar_orders_activity_id_activities_id_fkey",
+        "e|fk|public.bazaar_orders.bazaar_orders_activity_id_activities_id_fkey",
+        "n|con|public.bazaar_orders.bazaar_orders_activity_id_activities_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bazaar_orders",
+        "n|sch|public",
+        "e|col|public.bazaar_orders.activity_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "activities"
+      ],
+      "writes": [
+        "s|tbl|public.activities",
+        "n|tbl|public.activities",
+        "e|tbl|public.activities",
+        "n|rel|public.activities",
+        "n|type|public.activities"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bazaar_orders",
+        "bazaar_orders_activity_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.bazaar_orders_activity_created_at_idx",
+        "n|idx|public.bazaar_orders_activity_created_at_idx",
+        "e|idx|public.bazaar_orders_activity_created_at_idx",
+        "n|rel|public.bazaar_orders_activity_created_at_idx"
+      ],
+      "reads": [
+        "e|tbl|public.bazaar_orders",
+        "n|sch|public",
+        "e|col|public.bazaar_orders.activity_id",
+        "e|col|public.bazaar_orders.created_at"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "bazaar_orders",
+        "activity_id"
+      ],
+      "writes": [
+        "s|col|public.bazaar_orders.activity_id",
+        "n|col|public.bazaar_orders.activity_id",
+        "e|col|public.bazaar_orders.activity_id"
+      ],
+      "reads": [
+        "n|tbl|public.bazaar_orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bazaar_orders",
+        "bazaar_orders_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.bazaar_orders_created_at_idx",
+        "n|idx|public.bazaar_orders_created_at_idx",
+        "e|idx|public.bazaar_orders_created_at_idx",
+        "n|rel|public.bazaar_orders_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bazaar_orders",
+        "n|sch|public",
+        "n|col|public.bazaar_orders.created_at"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "activity_status"
+      ],
+      "writes": [
+        "s|enum|public.activity_status",
+        "n|enum|public.activity_status",
+        "e|enum|public.activity_status",
+        "n|type|public.activity_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bazaar_orders",
+        "name": "bazaar_orders_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"activities\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"activity_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"slug\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"created_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"activities\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"bazaar_orders\",\"activity_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"bazaar_orders_activity_created_at_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"activities\",\"activities_created_by_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"bazaar_orders\",\"bazaar_orders_activity_id_activities_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"activities\",\"activities_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"activities\",\"activities_slug_key\"]"
+    }
+  ]
+}

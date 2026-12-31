@@ -1,5 +1,5 @@
 import { createSelectSchema } from 'drizzle-orm/typebox';
-import { activities, bazaarOrders } from './schema/activities';
+import { bazaarOrders } from './schema/activities';
 import { albumMedia, albums } from './schema/albums';
 import {
 	announcementRsvps,
@@ -96,7 +96,6 @@ export const albumMediaSelectSchema = createSelectSchema(albumMedia);
 export const scheduleSlotSelectSchema = createSelectSchema(scheduleSlots);
 export const lessonScheduleSelectSchema = createSelectSchema(lessonSchedules);
 export const dutyScheduleSelectSchema = createSelectSchema(dutySchedules);
-export const activitySelectSchema = createSelectSchema(activities);
 export const bazaarOrderSelectSchema = createSelectSchema(bazaarOrders);
 
 export type User = typeof users.$inferSelect;
@@ -134,6 +133,5 @@ export type AlbumMedia = typeof albumMedia.$inferSelect;
 export type ScheduleSlot = typeof scheduleSlots.$inferSelect;
 export type LessonSchedule = typeof lessonSchedules.$inferSelect;
 export type DutySchedule = typeof dutySchedules.$inferSelect;
-export type Activity = typeof activities.$inferSelect;
 export type BazaarOrder = typeof bazaarOrders.$inferSelect;
 export type WorkAttachment = WorkAttachmentType;

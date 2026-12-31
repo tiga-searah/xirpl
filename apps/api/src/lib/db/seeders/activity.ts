@@ -1,5 +1,5 @@
 import { db } from '#lib/db/index';
-import { activities, bazaarOrders } from '#lib/db/schema/activities';
+import { bazaarOrders } from '#lib/db/schema/activities';
 import { albums } from '#lib/db/schema/albums';
 import {
 	announcementRsvps,
@@ -280,74 +280,50 @@ export async function seedActivity(allUsers: User[]) {
 		console.log('Skipped announcements (already seeded).');
 	}
 
-	// Activities + bazaar orders
-	const [bazaar] = await db
-		.insert(activities)
-		.values({
-			slug: 'bazaar',
-			name: 'Bazar XI RPL',
-			status: 'active',
-			createdBy: admin.id,
-		})
-		.onConflictDoNothing()
-		.returning({ id: activities.id });
-
-	const bazaarActivity =
-		bazaar ??
-		(await db.query.activities.findFirst({
-			where: { slug: 'bazaar' },
-			columns: { id: true },
-		}));
-
-	if (bazaarActivity) {
-		const existingOrders = await db.query.bazaarOrders.findMany({
-			where: { activityId: bazaarActivity.id },
-			columns: { id: true },
-		});
-		if (existingOrders.length === 0) {
-			await db.insert(bazaarOrders).values([
-				{
-					activityId: bazaarActivity.id,
-					buyerName: 'Raka (XI TKJ)',
-					sellerName: 'Arya',
-					foodQty: 2,
-					drinkQty: 1,
-					foodFlavors: ['pedas', 'original'],
-					price: 15_000,
-					location: 'Kelas XI TKJ 1',
-					notes: 'Es dikit',
-					done: true,
-					recordedBy: admin.id,
-				},
-				{
-					activityId: bazaarActivity.id,
-					buyerName: 'Dina (XI AKL)',
-					sellerName: 'Intan',
-					foodQty: 1,
-					drinkQty: 2,
-					foodFlavors: ['balado'],
-					price: 14_000,
-					location: 'Depan Koperasi',
-					notes: null,
-					done: false,
-					recordedBy: admin.id,
-				},
-				{
-					activityId: bazaarActivity.id,
-					buyerName: 'Bu Sari',
-					sellerName: 'Bunga',
-					foodQty: 3,
-					drinkQty: 3,
-					foodFlavors: ['manis', 'original', 'pedas'],
-					price: 27_000,
-					location: 'Ruang Guru',
-					notes: 'Antar jam istirahat',
-					done: true,
-					recordedBy: admin.id,
-				},
-			]);
-			console.log('Seeded 3 bazaar_orders.');
-		}
+	// Bazaar orders
+	const existingOrders = await db.query.bazaarOrders.findMany({
+		columns: { id: true },
+	});
+	if (existingOrders.length === 0) {
+		await db.insert(bazaarOrders).values([
+			{
+				buyerName: 'Raka (XI TKJ)',
+				sellerName: 'Arya',
+				foodQty: 2,
+				drinkQty: 1,
+				foodFlavors: ['pedas', 'original'],
+				price: 15_000,
+				location: 'Kelas XI TKJ 1',
+				notes: 'Es dikit',
+				done: true,
+				recordedBy: admin.id,
+			},
+			{
+				buyerName: 'Dina (XI AKL)',
+				sellerName: 'Intan',
+				foodQty: 1,
+				drinkQty: 2,
+				foodFlavors: ['balado'],
+				price: 14_000,
+				location: 'Depan Koperasi',
+				notes: null,
+				done: false,
+				recordedBy: admin.id,
+			},
+			{
+				buyerName: 'Bu Sari',
+				sellerName: 'Bunga',
+				foodQty: 3,
+				drinkQty: 3,
+				foodFlavors: ['manis', 'original', 'pedas'],
+				price: 27_000,
+				location: 'Ruang Guru',
+				notes: 'Antar jam istirahat',
+				done: true,
+				recordedBy: admin.id,
+			},
+		]);
+		console.log('Seeded 3 bazaar_orders.');
 	}
 
 	// Albums
@@ -377,8 +353,9 @@ export async function seedActivity(allUsers: User[]) {
 		columns: { id: true },
 	});
 	if (existingNotifs.length === 0) {
-		const notifRows: Array<typeof notifications.$inferInsert> =
-			sampleStudents.slice(0, 6).flatMap((s) => [
+		const notifRows: Array<typeof notifications.$inferInsert> = sampleStudents
+			.slice(0, 6)
+			.flatMap((s) => [
 				{
 					userId: s.id,
 					type: 'announcement',

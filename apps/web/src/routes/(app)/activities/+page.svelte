@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Treaty } from '@elysia/eden';
-	import IconArrowRight from '@tabler/icons-svelte-runes/icons/arrow-right';
 	import IconBolt from '@tabler/icons-svelte-runes/icons/bolt';
+	import IconBuildingStore from '@tabler/icons-svelte-runes/icons/building-store';
+	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError, unwrapApi } from '#lib/api/envelope.js';
@@ -11,6 +12,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import BazaarIllustration from '#lib/features/bazaar/BazaarIllustration.svelte';
 
 	type ActivityItem = Treaty.Data<typeof api.activities.get>['data'][number];
 
@@ -44,7 +46,7 @@
 	<title>Aktivitas | XI RPL</title>
 </svelte:head>
 
-<div class="flex flex-col gap-8">
+<div class="flex flex-col gap-6">
 	<PageHero
 		pill="Activities"
 		title="Aktivitas Kelas"
@@ -69,77 +71,89 @@
 			</Alert.Description>
 		</Alert.Root>
 	{:else if loading && activities.length === 0}
-		<div class="divide-y divide-border border-y border-border">
-			<Skeleton class="h-18 w-full rounded-none" />
-			<Skeleton class="h-18 w-full rounded-none" />
-		</div>
+		<section class="grid gap-4 sm:grid-cols-2">
+			<Skeleton class="h-36 w-full rounded-2xl" />
+		</section>
 	{:else if activities.length === 0}
 		<Empty.Root class="rounded-2xl border border-dashed border-border py-12">
 			<Empty.Header>
 				<Empty.Media variant="icon"><IconBolt /></Empty.Media>
 				<Empty.Title>Belum ada aktivitas</Empty.Title>
 				<Empty.Description>
-					Kegiatan baru yang dibuat akan tampil di sini.
+					Kegiatan kelas yang tersedia akan tampil di sini.
 				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
 	{:else}
-		<div class="border-y border-border">
-			<ul class="divide-y divide-border">
-				{#each activities as activity (activity.id)}
-					<li>
-						<a
-							href={/baza?ar/i.test(activity.slug)
-								? '/activities/bazaar'
-								: '/activities'}
-							class="group flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
-						>
-							<div class="min-w-0 flex-1 basis-44">
-								<div
-									class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"
-								>
-									<h2
-										class="font-display min-w-0 text-lg font-semibold wrap-break-word text-foreground"
-									>
-										{activity.name}
-									</h2>
-									<span
-										class="inline-flex items-center gap-1.5 text-xs font-medium {activity.status ===
-										'active'
-											? 'text-success-ink'
-											: 'text-muted-foreground'}"
-									>
-										<span
-											class="size-1.5 rounded-full {activity.status === 'active'
-												? 'bg-success'
-												: 'bg-muted-foreground/50'}"
-											aria-hidden="true"
-										></span>
-										{activity.status === 'active' ? 'Aktif' : 'Arsip'}
-									</span>
-								</div>
-								<p class="text-muted-foreground mt-0.5 text-xs">
-									/{activity.slug}
-								</p>
-							</div>
-
-							<div class="flex shrink-0 items-center gap-4">
+		<section class="grid gap-4 sm:grid-cols-2">
+			{#each activities as activity (activity.slug)}
+				{@const isActive = activity.status === 'active'}
+				<a
+					href={activity.href}
+					class="group elevation-2 relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {isActive
+						? 'border-brand/45 bg-[linear-gradient(135deg,var(--brand-soft)_0%,var(--card)_100%)] [--ledge-color:color-mix(in_srgb,var(--brand)_45%,var(--ledge))] hover:border-brand/70'
+						: 'border-warning/50 bg-[linear-gradient(135deg,var(--warning-soft)_0%,var(--card)_100%)] [--ledge-color:color-mix(in_srgb,var(--warning)_55%,var(--ledge))] hover:border-warning/80'}"
+				>
+					{#if /baza?ar/i.test(activity.slug)}
+						<BazaarIllustration tone={isActive ? 'brand' : 'warning'} />
+					{/if}
+					<div class="relative z-10 flex flex-col gap-3">
+						<div class="flex items-center justify-between gap-2">
+							<span
+								class="flex size-10 items-center justify-center rounded-full shadow-sm {isActive
+									? 'bg-brand text-brand-fg'
+									: 'bg-warning text-warning-fg'}"
+								aria-hidden="true"
+							>
+								{#if /baza?ar/i.test(activity.slug)}
+									<IconBuildingStore class="size-5" stroke={2} />
+								{:else}
+									<IconBolt class="size-5" stroke={2} />
+								{/if}
+							</span>
+							<div class="flex items-center gap-2">
 								<span
-									class="text-muted-foreground text-sm font-medium tabular-nums"
+									class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium {isActive
+										? 'bg-success-soft text-success-ink'
+										: 'bg-background/75 text-muted-foreground'}"
+								>
+									<span
+										class="size-1.5 rounded-full {isActive
+											? 'bg-success'
+											: 'bg-muted-foreground/60'}"
+										aria-hidden="true"
+									></span>
+									{isActive ? 'Aktif' : 'Arsip'}
+								</span>
+								<IconChevronRight
+									class="size-5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 {isActive
+										? 'text-brand-ink/70 group-hover:text-brand-ink'
+										: 'text-warning-ink/70 group-hover:text-warning-ink'}"
+									stroke={2.25}
+									aria-hidden="true"
+								/>
+							</div>
+						</div>
+						<div>
+							<div
+								class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+							>
+								<h2 class="font-display text-lg font-semibold text-foreground">
+									{activity.name}
+								</h2>
+								<span
+									class="text-muted-foreground text-xs font-medium tabular-nums"
 								>
 									{activity.orderCount} pesanan
 								</span>
-								<span
-									class="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-transform group-hover:translate-x-0.5"
-								>
-									Buka
-									<IconArrowRight class="size-4" aria-hidden="true" />
-								</span>
 							</div>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</div>
+							<p class="text-muted-foreground mt-0.5 text-sm">
+								{activity.description}
+							</p>
+						</div>
+					</div>
+				</a>
+			{/each}
+		</section>
 	{/if}
 </div>

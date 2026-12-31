@@ -778,73 +778,124 @@ async function main() {
 				`;
 			}
 
-			// 3. Insert checkins
-			for (const c of checkinInserts) {
+			const BATCH_SIZE = 500;
+			const inBatches = <T>(items: T[]) => {
+				const out: T[][] = [];
+				for (let i = 0; i < items.length; i += BATCH_SIZE) {
+					out.push(items.slice(i, i + BATCH_SIZE));
+				}
+				return out;
+			};
+
+			// 3. Insert checkins in batches
+			const checkinRows = checkinInserts.map((c) => ({
+				id: c.id,
+				user_id: c.userId,
+				date: c.date,
+				mode: c.mode,
+				method: c.method,
+				checked_in_at: c.checkedInAt,
+				is_late: c.isLate,
+				points: c.points,
+				xp_earned: c.xpEarned,
+				freeze_used: c.freezeUsed,
+				created_at: c.createdAt,
+			}));
+			for (const batch of inBatches(checkinRows)) {
 				await tx`
-					INSERT INTO checkins (
-						id, user_id, date, mode, method, checked_in_at, is_late, points, xp_earned, freeze_used, created_at
-					)
-					VALUES (
-						${c.id}, ${c.userId}, ${c.date}, ${c.mode}, ${c.method}, ${c.checkedInAt},
-						${c.isLate}, ${c.points}, ${c.xpEarned}, ${c.freezeUsed}, ${c.createdAt}
-					)
+					INSERT INTO checkins ${tx(batch)}
 					ON CONFLICT (user_id, date) DO NOTHING
 				`;
 			}
+			console.log(`Inserted checkins (${checkinRows.length}).`);
 
-			// 4. Insert journals + child entries
-			for (const j of journalBundles) {
+			// 4. Insert journals + child entries in batches
+			const journalRows = journalBundles.map((j) => ({
+				id: j.id,
+				user_id: j.userId,
+				date: j.date,
+				type: 'habit',
+				checkin_id: j.checkinId,
+				checkin_points: j.checkinPoints,
+				total_points: j.totalPoints,
+				xp_earned: j.xpEarned,
+				multiplier: j.multiplier,
+				created_at: j.createdAt,
+				updated_at: j.updatedAt,
+			}));
+			const insertedJournalIds = new Set<string>();
+			for (const batch of inBatches(journalRows)) {
 				const inserted = await tx`
-					INSERT INTO journals (
-						id, user_id, date, type, checkin_id, checkin_points, total_points, xp_earned, multiplier, created_at, updated_at
-					)
-					VALUES (
-						${j.id}, ${j.userId}, ${j.date}, 'habit', ${j.checkinId}, ${j.checkinPoints},
-						${j.totalPoints}, ${j.xpEarned}, ${j.multiplier}, ${j.createdAt}, ${j.updatedAt}
-					)
+					INSERT INTO journals ${tx(batch)}
 					ON CONFLICT (user_id, date, type) DO NOTHING
 					RETURNING id
 				`;
-				if (inserted.length === 0) {
-					continue;
-				}
-				const journalId = String(inserted[0].id);
-
-				for (const w of j.worship) {
-					await tx`
-						INSERT INTO journal_worship_entries (journal_id, name, is_core, completed, points)
-						VALUES (${journalId}, ${w.name}, ${w.isCore}, ${w.completed}, ${w.points})
-					`;
-				}
-
-				if (j.exercise) {
-					await tx`
-						INSERT INTO journal_exercise_entries (
-							journal_id, performed, skip_reason, exercise_type, intensity, duration_minutes, proof_url, points
-						)
-						VALUES (
-							${journalId}, ${j.exercise.performed}, ${j.exercise.skipReason}, ${j.exercise.exerciseType},
-							${j.exercise.intensity}, ${j.exercise.durationMinutes}, ${j.exercise.proofUrl}, ${j.exercise.points}
-						)
-						ON CONFLICT (journal_id) DO NOTHING
-					`;
-				}
-
-				if (j.study) {
-					await tx`
-						INSERT INTO journal_study_entries (
-							journal_id, performed, skip_reason, topic, media, duration_minutes, start_proof_url, finish_proof_url, points
-						)
-						VALUES (
-							${journalId}, ${j.study.performed}, ${j.study.skipReason}, ${j.study.topic},
-							${j.study.media}, ${j.study.durationMinutes}, ${j.study.startProofUrl}, ${j.study.finishProofUrl}, ${j.study.points}
-						)
-						ON CONFLICT (journal_id) DO NOTHING
-					`;
+				for (const r of inserted) {
+					insertedJournalIds.add(String(r.id));
 				}
 			}
+			console.log(`Inserted journals (${insertedJournalIds.size}).`);
 
-			// 5. Ensure bazaar activity exists & insert bazaar_orders
+			const worshipRowsToInsert = journalBundles
+				.filter((j) => insertedJournalIds.has(j.id))
+				.flatMap((j) =>
+					j.worship.map((w) => ({
+						journal_id: j.id,
+						name: w.name,
+						is_core: w.isCore,
+						completed: w.completed,
+						points: w.points,
+					})),
+				);
+			for (const batch of inBatches(worshipRowsToInsert)) {
+				await tx`INSERT INTO journal_worship_entries ${tx(batch)}`;
+			}
+			console.log(`Inserted worship entries (${worshipRowsToInsert.length}).`);
+
+			const exerciseRowsToInsert = journalBundles
+				.filter((j) => insertedJournalIds.has(j.id) && j.exercise !== null)
+				.map((j) => ({
+					journal_id: j.id,
+					performed: j.exercise?.performed,
+					skip_reason: j.exercise?.skipReason,
+					exercise_type: j.exercise?.exerciseType,
+					intensity: j.exercise?.intensity,
+					duration_minutes: j.exercise?.durationMinutes,
+					proof_url: j.exercise?.proofUrl,
+					points: j.exercise?.points,
+				}));
+			for (const batch of inBatches(exerciseRowsToInsert)) {
+				await tx`
+					INSERT INTO journal_exercise_entries ${tx(batch)}
+					ON CONFLICT (journal_id) DO NOTHING
+				`;
+			}
+			console.log(
+				`Inserted exercise entries (${exerciseRowsToInsert.length}).`,
+			);
+
+			const studyRowsToInsert = journalBundles
+				.filter((j) => insertedJournalIds.has(j.id) && j.study !== null)
+				.map((j) => ({
+					journal_id: j.id,
+					performed: j.study?.performed,
+					skip_reason: j.study?.skipReason,
+					topic: j.study?.topic,
+					media: j.study?.media,
+					duration_minutes: j.study?.durationMinutes,
+					start_proof_url: j.study?.startProofUrl,
+					finish_proof_url: j.study?.finishProofUrl,
+					points: j.study?.points,
+				}));
+			for (const batch of inBatches(studyRowsToInsert)) {
+				await tx`
+					INSERT INTO journal_study_entries ${tx(batch)}
+					ON CONFLICT (journal_id) DO NOTHING
+				`;
+			}
+			console.log(`Inserted study entries (${studyRowsToInsert.length}).`);
+
+			// 5. Ensure bazaar activity exists & insert bazaar_orders in batches
 			let [bazaarActivity] = await tx`
 				SELECT id FROM activities WHERE slug = 'bazaar' LIMIT 1
 			`;
@@ -857,19 +908,29 @@ async function main() {
 			}
 			const bazaarActivityId = String(bazaarActivity.id);
 
-			for (const b of bazaarInserts) {
+			const bazaarRowsToInsert = bazaarInserts.map((b) => ({
+				id: b.id,
+				activity_id: bazaarActivityId,
+				buyer_name: b.buyerName,
+				seller_name: b.sellerName,
+				food_qty: b.foodQty,
+				drink_qty: b.drinkQty,
+				food_flavors: b.foodFlavors,
+				price: b.price,
+				location: b.location,
+				notes: b.notes,
+				done: b.done,
+				recorded_by: adminUser?.id ?? null,
+				created_at: b.createdAt,
+				updated_at: b.updatedAt,
+			}));
+			for (const batch of inBatches(bazaarRowsToInsert)) {
 				await tx`
-					INSERT INTO bazaar_orders (
-						id, activity_id, buyer_name, seller_name, food_qty, drink_qty, food_flavors, price, location, notes, done, recorded_by, created_at, updated_at
-					)
-					VALUES (
-						${b.id}, ${bazaarActivityId}, ${b.buyerName}, ${b.sellerName}, ${b.foodQty}, ${b.drinkQty},
-						${b.foodFlavors}, ${b.price}, ${b.location}, ${b.notes}, ${b.done}, ${adminUser?.id ?? null},
-						${b.createdAt}, ${b.updatedAt}
-					)
+					INSERT INTO bazaar_orders ${tx(batch)}
 					ON CONFLICT (id) DO NOTHING
 				`;
 			}
+			console.log(`Inserted bazaar orders (${bazaarRowsToInsert.length}).`);
 
 			// 6. Recompute users.xp, streakCount, streakFreezes, streakUpdatedAt from DB state
 			const migratedUserIds = new Set<string>([
@@ -878,6 +939,7 @@ async function main() {
 				...userStatsMap.keys(),
 			]);
 
+			const statsRowsToInsert = [];
 			for (const userId of migratedUserIds) {
 				const xp = userXpMap.get(userId) ?? 0;
 				const streak = userStreakState.get(userId);
@@ -894,15 +956,19 @@ async function main() {
 					WHERE id = ${userId}
 				`;
 
+				statsRowsToInsert.push({
+					user_id: userId,
+					on_time_checkins: stats.onTimeCheckins,
+					freeze_used_count: stats.freezeUsedCount,
+					total_journal_points: stats.totalJournalPoints,
+					perfect_journal_days: stats.perfectJournalDays,
+					full_core_worship_days: stats.fullCoreWorshipDays,
+					verified_workouts: stats.verifiedWorkouts,
+				});
+			}
+			if (statsRowsToInsert.length > 0) {
 				await tx`
-					INSERT INTO user_stats (
-						user_id, on_time_checkins, freeze_used_count, total_journal_points,
-						perfect_journal_days, full_core_worship_days, verified_workouts, updated_at
-					)
-					VALUES (
-						${userId}, ${stats.onTimeCheckins}, ${stats.freezeUsedCount}, ${stats.totalJournalPoints},
-						${stats.perfectJournalDays}, ${stats.fullCoreWorshipDays}, ${stats.verifiedWorkouts}, NOW()
-					)
+					INSERT INTO user_stats ${tx(statsRowsToInsert)}
 					ON CONFLICT (user_id) DO UPDATE SET
 						on_time_checkins = EXCLUDED.on_time_checkins,
 						freeze_used_count = EXCLUDED.freeze_used_count,
@@ -913,35 +979,46 @@ async function main() {
 						updated_at = NOW()
 				`;
 			}
+			console.log(`Updated users & stats (${migratedUserIds.size}).`);
 
-			// 7. Seed xp_logs for migrated checkins and journals (idempotent check)
+			// 7. Seed xp_logs for migrated checkins and journals in batches (idempotent check)
 			const existingLogs = await tx`
 				SELECT count(*)::int AS cnt FROM xp_logs
 				WHERE source_type IN ('checkin', 'journal')
 			`;
 			if (Number(existingLogs[0]?.cnt ?? 0) === 0) {
-				for (const c of checkinInserts) {
-					if (c.xpEarned <= 0) continue;
-					await tx`
-						INSERT INTO xp_logs (user_id, source_type, source_id, amount, description, created_at)
-						VALUES (
-							${c.userId}, 'checkin', ${c.id}, ${c.xpEarned},
-							${c.multiplier > 1 ? `Check-in ${c.date} (${c.multiplier}x November)` : `Check-in ${c.date}`},
-							${c.checkedInAt}
-						)
-					`;
+				const xpLogRows = [
+					...checkinInserts
+						.filter((c) => c.xpEarned > 0)
+						.map((c) => ({
+							user_id: c.userId,
+							source_type: 'checkin',
+							source_id: c.id,
+							amount: c.xpEarned,
+							description:
+								c.multiplier > 1
+									? `Check-in ${c.date} (${c.multiplier}x November)`
+									: `Check-in ${c.date}`,
+							created_at: c.checkedInAt,
+						})),
+					...journalBundles
+						.filter((j) => j.xpEarned > 0)
+						.map((j) => ({
+							user_id: j.userId,
+							source_type: 'journal',
+							source_id: j.id,
+							amount: j.xpEarned,
+							description:
+								Number(j.multiplier) > 1
+									? `Journal ${j.date} (${j.multiplier}x November)`
+									: `Journal ${j.date}`,
+							created_at: j.updatedAt,
+						})),
+				];
+				for (const batch of inBatches(xpLogRows)) {
+					await tx`INSERT INTO xp_logs ${tx(batch)}`;
 				}
-				for (const j of journalBundles) {
-					if (j.xpEarned <= 0) continue;
-					await tx`
-						INSERT INTO xp_logs (user_id, source_type, source_id, amount, description, created_at)
-						VALUES (
-							${j.userId}, 'journal', ${j.id}, ${j.xpEarned},
-							${Number(j.multiplier) > 1 ? `Journal ${j.date} (${j.multiplier}x November)` : `Journal ${j.date}`},
-							${j.updatedAt}
-						)
-					`;
-				}
+				console.log(`Inserted xp_logs (${xpLogRows.length}).`);
 			}
 		});
 

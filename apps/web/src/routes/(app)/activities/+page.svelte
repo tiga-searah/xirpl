@@ -90,7 +90,7 @@
 	{:else}
 		<section class="grid gap-4 sm:grid-cols-2">
 			{#each activities as activity (activity.slug)}
-				{@const isActive = activity.status === 'active'}
+				{const isActive = $derived(activity.status === 'active')}
 				<a
 					href={activity.href}
 					class="group elevation-2 relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {isActive

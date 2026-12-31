@@ -29,10 +29,11 @@
 				: `${title} | ${SITE_NAME}`
 			: `${SITE_NAME} — SMK N 1 Kandeman`,
 	);
-	let canonicalUrl = $derived(`${page.url.origin}${page.url.pathname}`);
+	let origin = $derived(page.data.origin ?? page.url.origin);
+	let canonicalUrl = $derived(`${origin}${page.url.pathname}`);
 	let imageUrl = $derived.by(() => {
 		const raw = image?.trim() || DEFAULT_IMAGE;
-		return /^https?:\/\//i.test(raw) ? raw : `${page.url.origin}${raw}`;
+		return /^https?:\/\//i.test(raw) ? raw : `${origin}${raw}`;
 	});
 </script>
 

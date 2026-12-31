@@ -60,7 +60,7 @@
 		<!-- Middle: Desktop nav -->
 		<nav aria-label="Navigasi utama" class="hidden items-center gap-1 md:flex">
 			{#each NAV_ITEMS as item (item.href)}
-				{@const active = isActive(item.href)}
+				{const active = $derived(isActive(item.href))}
 				<a
 					href={item.href}
 					aria-current={active ? 'page' : undefined}
@@ -105,7 +105,7 @@
 					</Sheet.Header>
 					<nav aria-label="Navigasi seluler" class="flex flex-col gap-1 px-3">
 						{#each NAV_ITEMS as item (item.href)}
-							{@const active = isActive(item.href)}
+							{const active = $derived(isActive(item.href))}
 							<a
 								href={item.href}
 								aria-current={active ? 'page' : undefined}

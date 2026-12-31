@@ -5,6 +5,7 @@ import {
 	desc,
 	eq,
 	exists,
+	gt,
 	ilike,
 	inArray,
 	isNotNull,
@@ -13,7 +14,11 @@ import {
 	or,
 } from 'drizzle-orm';
 import { Storage } from '#/routes/storage/service';
-import { invalidateUserSessionsCache, structureCache } from '#lib/cache';
+import {
+	invalidateSessionCache,
+	invalidateUserSessionsCache,
+	structureCache,
+} from '#lib/cache';
 import {
 	DEFAULT_PROFILE_VISIBILITY,
 	DEFAULT_USER_SETTINGS,
@@ -30,6 +35,7 @@ import { userAchievements, userBadges } from '#lib/db/schema/gamification';
 import { evaluateGamification } from '#lib/gamification/engine';
 import { AppError, isUniqueViolation } from '#lib/utils/errors';
 import {
+	compactPermissionOverrides,
 	computeEffectivePermissions,
 	isValidPermissionScope,
 } from '#lib/utils/permissions';
@@ -1266,37 +1272,103 @@ export const Users = {
 			throw new AppError('NOT_FOUND', 'User not found.');
 		}
 
-		const [override] = await db
-			.insert(userPermissions)
-			.values({ userId, scope, allowed })
-			.onConflictDoUpdate({
-				target: [userPermissions.userId, userPermissions.scope],
-				set: { allowed },
-			})
-			.returning({
-				id: userPermissions.id,
-				scope: userPermissions.scope,
-				allowed: userPermissions.allowed,
-				createdAt: userPermissions.createdAt,
-			});
+		const result = await db.transaction(async (tx) => {
+			await tx
+				.insert(userPermissions)
+				.values({ userId, scope, allowed })
+				.onConflictDoUpdate({
+					target: [userPermissions.userId, userPermissions.scope],
+					set: { allowed },
+				});
 
-		if (!override) {
-			throw new AppError('INTERNAL_SERVER_ERROR', 'Failed to save permission.');
-		}
+			const existingRows = await tx
+				.select({
+					id: userPermissions.id,
+					scope: userPermissions.scope,
+					allowed: userPermissions.allowed,
+					createdAt: userPermissions.createdAt,
+				})
+				.from(userPermissions)
+				.where(eq(userPermissions.userId, userId));
 
-		const overrides = await db
-			.select({
-				scope: userPermissions.scope,
-				allowed: userPermissions.allowed,
-			})
-			.from(userPermissions)
-			.where(eq(userPermissions.userId, userId));
+			const compacted = compactPermissionOverrides(
+				user.role,
+				existingRows.map((row) => ({ scope: row.scope, allowed: row.allowed })),
+			);
+			const compactedMap = new Map(
+				compacted.map((entry) => [entry.scope, entry.allowed]),
+			);
+			const existingMap = new Map(existingRows.map((row) => [row.scope, row]));
+
+			const toDelete = existingRows
+				.filter((row) => !compactedMap.has(row.scope))
+				.map((row) => row.scope);
+			if (toDelete.length > 0) {
+				await tx
+					.delete(userPermissions)
+					.where(
+						and(
+							eq(userPermissions.userId, userId),
+							inArray(userPermissions.scope, toDelete),
+						),
+					);
+			}
+
+			for (const entry of compacted) {
+				const prev = existingMap.get(entry.scope);
+				if (!prev || prev.allowed !== entry.allowed) {
+					await tx
+						.insert(userPermissions)
+						.values({ userId, scope: entry.scope, allowed: entry.allowed })
+						.onConflictDoUpdate({
+							target: [userPermissions.userId, userPermissions.scope],
+							set: { allowed: entry.allowed },
+						});
+				}
+			}
+
+			const finalRows = await tx
+				.select({
+					id: userPermissions.id,
+					scope: userPermissions.scope,
+					allowed: userPermissions.allowed,
+					createdAt: userPermissions.createdAt,
+				})
+				.from(userPermissions)
+				.where(eq(userPermissions.userId, userId));
+
+			const exact = finalRows.find((row) => row.scope === scope);
+			const fallbackWildcard = finalRows
+				.filter((row) => {
+					if (!row.scope.endsWith('.*')) return false;
+					const prefix = row.scope.slice(0, -1);
+					return scope.startsWith(prefix);
+				})
+				.sort((a, b) => b.scope.length - a.scope.length)[0];
+
+			return {
+				override: exact ??
+					fallbackWildcard ?? {
+						id: crypto.randomUUID(),
+						scope,
+						allowed,
+						createdAt: new Date(),
+					},
+				overrides: finalRows.map((row) => ({
+					scope: row.scope,
+					allowed: row.allowed,
+				})),
+			};
+		});
 
 		invalidateUserSessionsCache(userId);
 
 		return {
-			override,
-			effectivePermissions: computeEffectivePermissions(user.role, overrides),
+			override: result.override,
+			effectivePermissions: computeEffectivePermissions(
+				user.role,
+				result.overrides,
+			),
 		};
 	},
 
@@ -1352,6 +1424,89 @@ export const Users = {
 			scope,
 			effectivePermissions: computeEffectivePermissions(user.role, overrides),
 		};
+	},
+
+	/**
+	 * Lists active, non-revoked sessions for a target user (admin action).
+	 */
+	async listUserSessions(userId: string, currentSessionId: string) {
+		const [user] = await db
+			.select({ id: users.id })
+			.from(users)
+			.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+			.limit(1);
+		if (!user) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		const rows = await db
+			.select({
+				id: sessions.id,
+				ip: sessions.ip,
+				userAgent: sessions.userAgent,
+				expiresAt: sessions.expiresAt,
+				refreshedAt: sessions.refreshedAt,
+				lastUsedAt: sessions.lastUsedAt,
+				createdAt: sessions.createdAt,
+			})
+			.from(sessions)
+			.where(
+				and(
+					eq(sessions.userId, userId),
+					isNull(sessions.revokedAt),
+					gt(sessions.expiresAt, new Date()),
+				),
+			)
+			.orderBy(desc(sessions.lastUsedAt), desc(sessions.createdAt));
+
+		return rows.map((row) => ({
+			...row,
+			isCurrent: row.id === currentSessionId,
+		}));
+	},
+
+	/**
+	 * Revokes a single active session belonging to a target user.
+	 */
+	async revokeUserSession(userId: string, sessionId: string) {
+		const updated = await db
+			.update(sessions)
+			.set({ revokedAt: new Date() })
+			.where(
+				and(
+					eq(sessions.id, sessionId),
+					eq(sessions.userId, userId),
+					isNull(sessions.revokedAt),
+				),
+			)
+			.returning({ id: sessions.id });
+		if (updated.length === 0) {
+			throw new AppError('NOT_FOUND', 'Active session not found.');
+		}
+		invalidateSessionCache(sessionId);
+		return { revoked: true };
+	},
+
+	/**
+	 * Revokes all active sessions belonging to a target user.
+	 */
+	async revokeAllUserSessions(userId: string) {
+		const [user] = await db
+			.select({ id: users.id })
+			.from(users)
+			.where(and(eq(users.id, userId), isNull(users.deletedAt)))
+			.limit(1);
+		if (!user) {
+			throw new AppError('NOT_FOUND', 'User not found.');
+		}
+
+		const updated = await db
+			.update(sessions)
+			.set({ revokedAt: new Date() })
+			.where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+			.returning({ id: sessions.id });
+		invalidateUserSessionsCache(userId);
+		return { revokedCount: updated.length };
 	},
 };
 

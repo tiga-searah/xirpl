@@ -20,6 +20,7 @@
 	} from '#lib/features/profile/types.js';
 	import XpHistoryDrawer from '#lib/features/profile/XpHistoryDrawer.svelte';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
+	import { can } from '#lib/utils/permissions.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
@@ -63,6 +64,19 @@
 		Boolean(auth.user && profile && auth.user.id === profile.id),
 	);
 	let isStudentProfile = $derived(profile?.role === 'student');
+	let canManageUser = $derived(
+		can(auth.user?.role, auth.user?.effectivePermissions, 'users.update') ||
+			can(
+				auth.user?.role,
+				auth.user?.effectivePermissions,
+				'users.permissions.update',
+			) ||
+			can(
+				auth.user?.role,
+				auth.user?.effectivePermissions,
+				'users.sessions.manage',
+			),
+	);
 	let unlockedMedalCount = $derived(
 		achievements.filter((item) => item.unlocked).length,
 	);
@@ -351,6 +365,9 @@
 			onBack={handleBack}
 			onEdit={isSelf ? () => openEditor('profile') : undefined}
 			onEditPhoto={isSelf ? () => openEditor('avatar') : undefined}
+			manageHref={canManageUser
+				? `/u/${encodeURIComponent(profile.username)}/manage`
+				: undefined}
 		/>
 
 		<div

@@ -25,6 +25,7 @@
 	} from '#lib/features/members/tree.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 	import { can } from '#lib/utils/permissions.js';
+	import { goto } from '$app/navigation';
 
 	type MemberItem = Treaty.Data<typeof api.users.get>['data'][number];
 
@@ -242,8 +243,7 @@
 			memberDialogOpen = true;
 		}}
 		onEdit={(member) => {
-			editingMember = member;
-			memberDialogOpen = true;
+			void goto(`/u/${encodeURIComponent(member.username)}/manage`);
 		}}
 		onRestore={(member) => void restoreMember(member)}
 		onRequestDelete={(member) => (deleteMemberTarget = member)}

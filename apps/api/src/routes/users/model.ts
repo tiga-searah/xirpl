@@ -1,6 +1,10 @@
 import { t, type UnwrapSchema } from 'elysia';
 import { GamificationModel } from '#/routes/gamification/model';
-import { userDecorationSelectSchema, userSelectSchema } from '#lib/db/types';
+import {
+	sessionSelectSchema,
+	userDecorationSelectSchema,
+	userSelectSchema,
+} from '#lib/db/types';
 
 const enums = {
 	role: t.UnionEnum(['student', 'teacher', 'admin']),
@@ -114,6 +118,10 @@ export const UsersModel = {
 	}),
 	userIdParams: t.Object({
 		id: t.String({ format: 'uuid' }),
+	}),
+	userSessionParams: t.Object({
+		id: t.String({ format: 'uuid' }),
+		sessionId: t.String({ format: 'uuid' }),
 	}),
 	deleteQuery: t.Object({
 		hard: t.Optional(
@@ -371,6 +379,37 @@ export const UsersModel = {
 			deleted: t.Literal(true),
 			scope: t.String(),
 			effectivePermissions: t.Array(t.String()),
+		}),
+	}),
+	userSessionsResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Array(
+			t.Intersect([
+				t.Pick(sessionSelectSchema, [
+					'id',
+					'ip',
+					'userAgent',
+					'expiresAt',
+					'refreshedAt',
+					'lastUsedAt',
+					'createdAt',
+				]),
+				t.Object({
+					isCurrent: t.Boolean(),
+				}),
+			]),
+		),
+	}),
+	revokeUserSessionResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			revoked: t.Boolean(),
+		}),
+	}),
+	revokeAllUserSessionsResponse: t.Object({
+		success: t.Literal(true),
+		data: t.Object({
+			revokedCount: t.Number(),
 		}),
 	}),
 	updateSettingsBody: t.Object({

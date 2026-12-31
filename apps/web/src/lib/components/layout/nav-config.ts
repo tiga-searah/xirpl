@@ -18,8 +18,6 @@ import IconHomeFilled from '@tabler/icons-svelte-runes/icons/home-filled';
 import IconPhoto from '@tabler/icons-svelte-runes/icons/photo';
 import IconPhotoFilled from '@tabler/icons-svelte-runes/icons/photo-filled';
 import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
-import IconShieldLock from '@tabler/icons-svelte-runes/icons/shield-lock';
-import IconShieldLockFilled from '@tabler/icons-svelte-runes/icons/shield-lock-filled';
 import IconTarget from '@tabler/icons-svelte-runes/icons/target';
 import IconTargetFilled from '@tabler/icons-svelte-runes/icons/target-filled';
 import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
@@ -167,13 +165,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 				href: '/settings/holidays',
 				icon: IconCalendarOff,
 				scopes: ['holidays.view'],
-			},
-			{
-				label: 'Izin',
-				href: '/settings/permissions',
-				icon: IconShieldLock,
-				iconFilled: IconShieldLockFilled,
-				scopes: ['users.permissions.update'],
 			},
 		],
 	},

@@ -454,4 +454,86 @@ export const users = new Elysia({ prefix: '/users', tags: ['Users'] })
 				context.params.scope,
 			),
 		}),
+	)
+
+	// GET /users/:id/sessions - List active sessions for a target user
+	.get(
+		'/:id/sessions',
+		{
+			permission: 'users.sessions.manage',
+			params: UsersModel.userIdParams,
+			response: {
+				200: UsersModel.userSessionsResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'List user active sessions',
+				description:
+					'Returns all active, non-revoked sessions for the target user.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.listUserSessions(
+				context.params.id,
+				context.authSession.id,
+			),
+		}),
+	)
+
+	// DELETE /users/:id/sessions/:sessionId - Revoke one session for a target user
+	.delete(
+		'/:id/sessions/:sessionId',
+		{
+			permission: 'users.sessions.manage',
+			params: UsersModel.userSessionParams,
+			response: {
+				200: UsersModel.revokeUserSessionResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Revoke a user session',
+				description: 'Revokes a specific active session for the target user.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.revokeUserSession(
+				context.params.id,
+				context.params.sessionId,
+			),
+		}),
+	)
+
+	// DELETE /users/:id/sessions - Revoke all active sessions for a target user
+	.delete(
+		'/:id/sessions',
+		{
+			permission: 'users.sessions.manage',
+			params: UsersModel.userIdParams,
+			response: {
+				200: UsersModel.revokeAllUserSessionsResponse,
+				401: UsersModel.errorResponse,
+				403: UsersModel.errorResponse,
+				404: UsersModel.errorResponse,
+				422: UsersModel.errorResponse,
+			},
+			detail: {
+				summary: 'Revoke all user sessions',
+				description: 'Revokes every active session for the target user.',
+				security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+			},
+		},
+		async (context) => ({
+			success: true as const,
+			data: await Users.revokeAllUserSessions(context.params.id),
+		}),
 	);

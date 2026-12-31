@@ -3,6 +3,7 @@
 	import IconAward from '@tabler/icons-svelte-runes/icons/award';
 	import IconCamera from '@tabler/icons-svelte-runes/icons/camera';
 	import IconPencil from '@tabler/icons-svelte-runes/icons/pencil';
+	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import UserAvatar from '#lib/components/shared/UserAvatar.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -28,6 +29,7 @@
 		backHref,
 		onEdit,
 		onEditPhoto,
+		manageHref,
 	}: {
 		profile: UserProfile;
 		isSelf?: boolean;
@@ -35,6 +37,7 @@
 		backHref?: string;
 		onEdit?: () => void;
 		onEditPhoto?: () => void;
+		manageHref?: string;
 	} = $props();
 
 	let bannerSlug = $derived(getEquippedSlug(profile, 'banner'));
@@ -161,16 +164,21 @@
 				{/if}
 			</div>
 
-			{#if isSelf && onEdit}
-				<Button
-					variant="outline"
-					size="sm"
-					onclick={onEdit}
-					class="mb-1 shrink-0"
-				>
-					<IconPencil class="size-3.5" />
-					<span>Edit profil</span>
-				</Button>
+			{#if (isSelf && onEdit) || manageHref}
+				<div class="mb-1 flex shrink-0 items-center gap-2">
+					{#if manageHref}
+						<Button href={manageHref} variant="outline" size="sm">
+							<IconSettings class="size-3.5" />
+							<span>Kelola</span>
+						</Button>
+					{/if}
+					{#if isSelf && onEdit}
+						<Button variant="outline" size="sm" onclick={onEdit}>
+							<IconPencil class="size-3.5" />
+							<span>Edit profil</span>
+						</Button>
+					{/if}
+				</div>
 			{/if}
 		</div>
 

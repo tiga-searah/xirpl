@@ -42,7 +42,6 @@
 	}
 
 	const ROUTE_PERMISSIONS: { prefix: string; scopes: PermissionScope[] }[] = [
-		{ prefix: '/settings/permissions', scopes: ['users.permissions.update'] },
 		{ prefix: '/settings/holidays', scopes: ['holidays.view'] },
 		{ prefix: '/journals/habit/summary', scopes: ['journals.class.summary'] },
 		{ prefix: '/journals/habit', scopes: ['journals.submit'] },

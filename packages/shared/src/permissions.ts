@@ -12,6 +12,7 @@ export const PERMISSION_SCOPES = [
 	'users.update',
 	'users.delete',
 	'users.permissions.update',
+	'users.sessions.manage',
 	'users.structure.manage',
 	'checkins.view',
 	'checkins.create',

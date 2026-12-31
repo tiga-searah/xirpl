@@ -18,6 +18,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import ActiveSessionsList, {
+		type SessionRow,
+	} from '#lib/features/account/ActiveSessionsList.svelte';
 	import type { ClassroomFeedData } from '#lib/features/works/types.js';
 	import { getAuthContext } from '#lib/stores/auth.svelte.js';
 
@@ -49,6 +52,10 @@
 	let disablingPassword = $state(false);
 	let unlinkingGoogle = $state(false);
 	let disconnectingClassroom = $state(false);
+	let sessions = $state<SessionRow[]>([]);
+	let sessionsLoading = $state(true);
+	let sessionsError = $state<string | null>(null);
+	let revokingSessionId = $state<string | null>(null);
 
 	let googleConnectUrl = `${API_BASE_URL}/auth/google?redirect_to=${encodeURIComponent('/settings/account')}`;
 	let classroomConnectUrl = `${API_BASE_URL}/auth/google?classroom=true&redirect_to=${encodeURIComponent('/settings/account')}`;
@@ -214,9 +221,41 @@
 		}
 	}
 
+	async function loadSessions() {
+		sessionsLoading = true;
+		sessionsError = null;
+		try {
+			const res = await api.auth.sessions.get();
+			sessions = unwrapApi(res).data;
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 401) return;
+			sessionsError =
+				err instanceof ApiError ? err.message : 'Sesi aktif belum bisa dimuat.';
+		} finally {
+			sessionsLoading = false;
+		}
+	}
+
+	async function handleRevokeSession(sessionId: string) {
+		if (revokingSessionId) return;
+		revokingSessionId = sessionId;
+		try {
+			unwrapApi(await api.auth.sessions({ id: sessionId }).delete());
+			sessions = sessions.filter((item) => item.id !== sessionId);
+			toast.success('Sesi berhasil dicabut.');
+		} catch (err) {
+			toast.error(
+				err instanceof ApiError ? err.message : 'Gagal mencabut sesi.',
+			);
+		} finally {
+			revokingSessionId = null;
+		}
+	}
+
 	onMount(() => {
 		if (auth.user) username = auth.user.username;
 		void loadAccount();
+		void loadSessions();
 	});
 </script>
 
@@ -588,6 +627,27 @@
 						{/if}
 					</div>
 				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<!-- Sesi Aktif -->
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Sesi aktif</Card.Title>
+				<Card.Description>
+					Perangkat yang sedang masuk ke akunmu. Cabut sesi jika kamu tidak
+					mengenalinya.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<ActiveSessionsList
+					{sessions}
+					loading={sessionsLoading}
+					error={sessionsError}
+					busyId={revokingSessionId}
+					onRevoke={(id) => void handleRevokeSession(id)}
+					onRetry={() => void loadSessions()}
+				/>
 			</Card.Content>
 		</Card.Root>
 	{/if}

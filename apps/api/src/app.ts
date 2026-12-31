@@ -86,9 +86,9 @@ export const app = new Elysia()
 							'Daily Habit Journals, module scoring, date-range recaps, and XLSX export.',
 					},
 					{
-						name: 'Assignments',
+						name: 'Works',
 						description:
-							'Classwork management, internal completions with XP, and one-way Google Classroom sync.',
+							'Classworks, materials, internal submissions with XP, and optional read-only Google Classroom sync.',
 					},
 					{
 						name: 'Announcements',

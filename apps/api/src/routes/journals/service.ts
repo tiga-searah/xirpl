@@ -1208,13 +1208,11 @@ export const Journals = {
 		const worshipPoints = worshipRows.reduce((sum, row) => sum + row.points, 0);
 		const exercisePoints = exercise?.points ?? 0;
 		const studyPoints = study?.points ?? 0;
-		const totalPoints =
-			checkinPoints + worshipPoints + exercisePoints + studyPoints;
+		const baseJournalPoints = worshipPoints + exercisePoints + studyPoints;
 		const multiplier = await getActiveMultiplier('journal');
-		const xpEarned = applyEventMultiplier(
-			computeJournalXp(totalPoints),
-			multiplier,
-		);
+		const totalPoints =
+			checkinPoints + applyEventMultiplier(baseJournalPoints, multiplier);
+		const xpEarned = computeJournalXp(totalPoints);
 		const deltaXp = xpEarned - (journal?.xpEarned ?? 0);
 
 		await tx

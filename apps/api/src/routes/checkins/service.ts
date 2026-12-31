@@ -205,6 +205,7 @@ export const Checkins = {
 		}
 
 		const multiplier = await getActiveMultiplier('checkin', now);
+		const effectivePoints = applyEventMultiplier(evaluated.points, multiplier);
 		const effectiveXp = applyEventMultiplier(evaluated.xpEarned, multiplier);
 
 		try {
@@ -255,7 +256,7 @@ export const Checkins = {
 						method,
 						checkedInAt: now,
 						isLate: evaluated.isLate,
-						points: evaluated.points,
+						points: effectivePoints,
 						xpEarned: effectiveXp,
 						freezeUsed: streak.freezeUsed,
 					})

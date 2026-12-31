@@ -3,6 +3,17 @@
 All notable changes to `@xirpl/api` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2027-01-01
+
+### Added
+- Added `users.sessions.manage` permission scope (default `admin` only).
+- Added admin session management endpoints: `GET /users/:id/sessions`, `DELETE /users/:id/sessions/:sessionId`, and `DELETE /users/:id/sessions`.
+- Automatic bottom-up wildcard permission compaction inside `Users.setPermission()` (collapses full subscope and parent scope overrides into `<prefix>.*` and removes overrides matching role defaults).
+- Unit tests for `compactPermissionOverrides` (`apps/api/tests/utils/permissions.test.ts`).
+
+### Fixed
+- Renamed leftover OpenAPI `Assignments` tag to `Works` with updated description.
+
 ## [3.1.0] - 2027-01-01
 
 ### Added

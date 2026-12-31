@@ -3,6 +3,28 @@
 All notable changes to `@xirpl/web` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2027-01-01
+
+### Added
+- Own session management (**Sesi aktif**) in `/settings/account` using reusable `ActiveSessionsList.svelte`.
+- Tabbed user management page at `/u/[username]/manage` (`?tab=account|permissions|sessions`, lazy-loaded with skeletons and permission guards).
+- **Kelola** button on `/u/[username]` profile header for authorized managers.
+- Synced `?tab=` query parameter with shallow `replace: true` + `reset: false` across `/schedules`, `/quests`, `/leaderboards`, `/notifications`, and `/u/[username]/manage`.
+- Added `anim-stagger` list animations across tabbed panels.
+
+### Changed
+- `/members` edit action now navigates to `/u/[username]/manage` (create modal kept for new members).
+- Show skeletons immediately on tab switch in `/leaderboards` and `/notifications`.
+
+### Fixed
+- Derived sidebar and mobile more sheet API docs link from `API_BASE_URL` instead of hardcoded domain.
+- Fixed leaderboard `MonthPicker` disabling the current year after selecting an archived month.
+- Added root `+layout.server.ts` forwarding proxy origin (`x-forwarded-proto` / `x-forwarded-host`) to fix `Seo.svelte` canonical/OG hydration mismatch.
+- Replaced deprecated `{@const}` tags in `GuestTopBar.svelte` and `/activities`.
+
+### Removed
+- Removed standalone `/settings/permissions` page, its route guard, and its sidebar item (replaced by `/u/[username]/manage?tab=permissions`).
+
 ## [3.1.0] - 2027-01-01
 
 ### Added

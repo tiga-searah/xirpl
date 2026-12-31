@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconCode from '@tabler/icons-svelte-runes/icons/code';
+	import { API_BASE_URL } from '#lib/api/client.js';
 	import { animatedImage } from '#lib/assets/images.js';
 	import { resolveDayTheme } from '#lib/utils/day-theme.js';
 
@@ -53,7 +54,7 @@
 				</svg>
 			</a>
 			<a
-				href="https://api-xirpl.tigasearah.my.id"
+				href={`${API_BASE_URL}/docs`}
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label="Dokumentasi API XI RPL"
@@ -122,7 +123,7 @@
 			</svg>
 		</a>
 		<a
-			href="https://api-xirpl.tigasearah.my.id"
+			href={`${API_BASE_URL}/docs`}
 			target="_blank"
 			rel="noopener noreferrer"
 			aria-label="Dokumentasi API XI RPL"

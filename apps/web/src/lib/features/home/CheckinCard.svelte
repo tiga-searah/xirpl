@@ -238,8 +238,8 @@
 							<StreakIcon state="dead" class="size-4" />
 							Belum ada streak
 						{:else if data.streakAlert.kind === 'frozen'}
-							<StreakIcon state="frozen" class="size-4" />
-							Streak terlindungi freeze
+							<StreakIcon state="active" class="size-4" />
+							Streak menyala (freeze terpakai)
 						{:else}
 							<StreakIcon state="active" class="size-4" />
 							Streak aman hari ini

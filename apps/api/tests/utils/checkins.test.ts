@@ -275,4 +275,51 @@ describe('evaluateDailyStreakSettlement & computeStreakUpdate', () => {
 			}),
 		).toEqual({ newStreak: 1, freezesConsumed: 0, freezeUsed: false });
 	});
+
+	test('keeps frozen state into next day before cutoff when yesterday was frozen without check-in', () => {
+		const nextDayMorning = evaluateDailyStreakSettlement({
+			today: '2027-01-01',
+			cutoffMinute: cutoff,
+			nowIsPastCutoff: false,
+			currentStreak: 2,
+			streakFreezes: 2, // refilled by monthly cron at 00:00 WIB
+			streakUpdatedAt: new Date('2026-12-31T02:00:00Z'), // 09:00 WIB (frozen late on Dec 31)
+			hasTodayCheckin: false,
+			lastCheckin: { date: '2026-12-29', isLate: false },
+		});
+
+		expect(nextDayMorning).toEqual({
+			changed: false,
+			newStreak: 2,
+			newFreezes: 2,
+			freezesConsumed: 0,
+			freezeUsedToday: false,
+			lostToday: false,
+			kind: 'frozen',
+			previousStreak: 2,
+		});
+
+		// If user checked in late on Dec 31, Jan 1 before cutoff is 'none' (UI: 'off', not 'frozen')
+		const afterLateCheckin = evaluateDailyStreakSettlement({
+			today: '2027-01-01',
+			cutoffMinute: cutoff,
+			nowIsPastCutoff: false,
+			currentStreak: 2,
+			streakFreezes: 2,
+			streakUpdatedAt: new Date('2026-12-31T02:00:00Z'),
+			hasTodayCheckin: false,
+			lastCheckin: { date: '2026-12-31', isLate: true },
+		});
+
+		expect(afterLateCheckin).toEqual({
+			changed: false,
+			newStreak: 2,
+			newFreezes: 2,
+			freezesConsumed: 0,
+			freezeUsedToday: false,
+			lostToday: false,
+			kind: 'none',
+			previousStreak: 2,
+		});
+	});
 });

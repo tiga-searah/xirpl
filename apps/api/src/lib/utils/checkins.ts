@@ -108,8 +108,13 @@ export function evaluateDailyStreakSettlement(options: DailySettlementOptions) {
 
 	const todayNeedsFreeze = options.nowIsPastCutoff && !todayAlreadyFrozen;
 	const neededFreezes = unsettledPastDays + (todayNeedsFreeze ? 1 : 0);
+	const previousDayWasFrozen =
+		settledDate !== null &&
+		settledDate < options.today &&
+		settledDate > options.lastCheckin.date;
 
 	if (neededFreezes <= 0) {
+		const isFrozen = todayAlreadyFrozen || previousDayWasFrozen;
 		return {
 			changed: false,
 			newStreak: options.currentStreak,
@@ -117,7 +122,7 @@ export function evaluateDailyStreakSettlement(options: DailySettlementOptions) {
 			freezesConsumed: 0,
 			freezeUsedToday: todayAlreadyFrozen,
 			lostToday: false,
-			kind: todayAlreadyFrozen ? ('frozen' as const) : ('none' as const),
+			kind: isFrozen ? ('frozen' as const) : ('none' as const),
 			previousStreak: options.currentStreak,
 		};
 	}

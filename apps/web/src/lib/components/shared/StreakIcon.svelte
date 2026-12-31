@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from '#lib/utils/cn.js';
 
-	export type StreakIconState = 'active' | 'frozen' | 'dead';
+	export type StreakIconState = 'active' | 'off' | 'frozen' | 'dead';
 
 	let {
 		state = 'active',

@@ -145,6 +145,8 @@
 								{checkinToday?.streakAlert.freezesRemaining ?? 0} freeze)
 							{:else if streakState === 'active'}
 								Streak {streakCount} hari
+							{:else if streakState === 'off'}
+								Streak {streakCount} hari (belum check-in hari ini)
 							{:else}
 								Belum ada streak
 							{/if}
@@ -168,7 +170,9 @@
 								Freeze aktif ({checkinToday?.streakAlert.freezesRemaining ?? 0}
 								sisa). Absen hari ini untuk mempertahankan streak
 							{:else if streakState === 'active'}
-								Pertahankan kehadiran hari ini agar streak tetap aman
+								Streak menyala hari ini
+							{:else if streakState === 'off'}
+								Absen hari ini agar streak tetap menyala
 							{:else}
 								Catat kehadiran tepat waktu untuk memulai streak
 							{/if}

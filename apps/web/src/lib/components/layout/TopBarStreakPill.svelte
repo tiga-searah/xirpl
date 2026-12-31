@@ -108,21 +108,25 @@
 	let streakState = $derived.by<StreakIconState>(() => {
 		const count = auth.user?.streakCount ?? 0;
 		const alertKind = checkinToday?.streakAlert.kind;
-		if (alertKind === 'frozen') return 'frozen';
 		if (alertKind === 'lost' || count <= 0) return 'dead';
-		return 'active';
+		if (checkinToday?.checkin) return 'active';
+		if (alertKind === 'frozen') return 'frozen';
+		return 'off';
 	});
 
 	let streakTooltip = $derived.by(() => {
 		const count = auth.user?.streakCount ?? 0;
 		const alert = checkinToday?.streakAlert;
+		if (alert?.kind === 'lost' || count <= 0) {
+			return alert?.kind === 'lost'
+				? `Streak ${alert.previousStreak} hari terputus`
+				: 'Belum ada streak';
+		}
+		if (checkinToday?.checkin) return `Streak ${count} hari`;
 		if (alert?.kind === 'frozen') {
 			return `Streak ${count} hari (beku · sisa ${alert.freezesRemaining} freeze)`;
 		}
-		if (alert?.kind === 'lost') {
-			return `Streak ${alert.previousStreak} hari terputus`;
-		}
-		return count > 0 ? `Streak ${count} hari` : 'Belum ada streak';
+		return `Streak ${count} hari (belum check-in hari ini)`;
 	});
 </script>
 

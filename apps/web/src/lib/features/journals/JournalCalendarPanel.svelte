@@ -241,9 +241,10 @@
 	let streakCount = $derived(auth.user?.streakCount ?? summary?.maxStreak ?? 0);
 	let streakState = $derived.by<StreakIconState>(() => {
 		const alertKind = checkinToday?.streakAlert.kind;
-		if (alertKind === 'frozen') return 'frozen';
 		if (alertKind === 'lost' || streakCount <= 0) return 'dead';
-		return 'active';
+		if (checkinToday?.checkin) return 'active';
+		if (alertKind === 'frozen') return 'frozen';
+		return 'off';
 	});
 	let consistencyPct = $derived.by(() => {
 		if (!summary || summary.daysCount === 0) return 0;
